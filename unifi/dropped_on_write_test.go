@@ -107,3 +107,20 @@ func TestAnUnencodableObjectIsSilent(t *testing.T) {
 		t.Fatalf("an unencodable object produced %d warning(s): %v", len(diags), diags)
 	}
 }
+
+// emptyIfUnset sends a pointer to "" for an attribute the configuration
+// leaves null, so every null in a generated config reached here as "set".
+// An empty value has nothing to lose.
+func TestAnEmptyPointerIsNotReportedAsDropped(t *testing.T) {
+	empty := ""
+	network := &ui.Network{
+		Purpose:           ui.PurposeCorporate,
+		DHCPDWPAdUrl:      &empty,
+		DHCPDBootFilename: &empty,
+		DHCPDTFTPServer:   &empty,
+		DHCPDEnabled:      true,
+	}
+	if diags := droppedOnWrite("corporate network", network); len(diags) != 0 {
+		t.Fatalf("empty values were reported as dropped: %v", diags)
+	}
+}

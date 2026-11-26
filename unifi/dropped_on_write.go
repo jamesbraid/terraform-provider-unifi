@@ -52,7 +52,7 @@ func droppedOnWrite(subject string, object any) diag.Diagnostics {
 			continue
 		}
 		name, _, _ := strings.Cut(tag, ",")
-		if name == "" || value.Field(i).IsZero() {
+		if name == "" || isEmpty(value.Field(i)) {
 			continue
 		}
 		if _, sent := emitted[name]; !sent {
@@ -73,4 +73,13 @@ func droppedOnWrite(subject string, object any) diag.Diagnostics {
 		)
 	}
 	return diags
+}
+
+// isEmpty counts a pointer to a zero value as unset: the encoder drops one the
+// same way it drops nil, and there is no value in it to lose.
+func isEmpty(field reflect.Value) bool {
+	if field.Kind() == reflect.Ptr && !field.IsNil() {
+		return field.Elem().IsZero()
+	}
+	return field.IsZero()
 }
