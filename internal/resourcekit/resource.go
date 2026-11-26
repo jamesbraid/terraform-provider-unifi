@@ -758,13 +758,14 @@ func (r *Resource[M, S]) ImportState(
 	}
 
 	// A surface with a name lookup accepts a human handle: an explicit
-	// "name=" prefix, or anything that isn't a 24-hex controller id.
+	// "name=" prefix, or anything that isn't a controller id (24-hex, or a
+	// UUID from Network 11 on).
 	if r.Spec.Name != nil && r.Spec.Backend.ReadByName != nil {
 		if name, ok := strings.CutPrefix(handle, "name="); ok {
 			resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("name"), name)...)
 			return
 		}
-		if !controllerID.MatchString(handle) {
+		if !controllerID.MatchString(handle) && !controllerUUID.MatchString(handle) {
 			resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("name"), handle)...)
 			return
 		}
@@ -892,3 +893,7 @@ func (r *Resource[M, S]) createObject(
 	}
 	return r.Spec.Backend.CreateFields(ctx, site, sdk, fields...)
 }
+
+// controllerUUID is the id shape Network 11 re-keys objects to.
+var controllerUUID = regexp.MustCompile(
+	`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)

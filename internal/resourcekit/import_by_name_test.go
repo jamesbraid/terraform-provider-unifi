@@ -166,3 +166,15 @@ func TestReadStillRemovesAMissingObjectByID(t *testing.T) {
 		t.Error("state survived a not-found Read by id")
 	}
 }
+
+func TestImportRoutesAUUIDHandleToTheID(t *testing.T) {
+	// Network 11 re-keys objects with UUIDs; one must not be taken for a name.
+	const handle = "3f2b6c1e-8d4a-4b7e-9c2f-0a1b2c3d4e5f"
+	resp := importInto(t, namedKitResource(nil), handle)
+	if got := importedAttr(t, resp, "id"); got.ValueString() != handle {
+		t.Errorf("id = %v, want the UUID handle", got)
+	}
+	if got := importedAttr(t, resp, "name"); !got.IsNull() {
+		t.Errorf("name = %v, want null", got)
+	}
+}
