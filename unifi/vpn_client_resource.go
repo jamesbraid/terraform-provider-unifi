@@ -197,6 +197,7 @@ func (r *vpnClientResource) Configure(
 	}
 	r.Spec.Backend = vpnClientKitBackend(client.ApiClient)
 	r.DefaultSite = client.Site
+	r.ControllerVersion = client.ApiClient.Version
 }
 
 // ValidateConfig warns about values the encoder will not send.

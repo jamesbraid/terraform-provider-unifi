@@ -89,4 +89,5 @@ func (r *natKitResource) Configure(
 	}
 	r.Spec.Backend = natKitBackend(client.ApiClient)
 	r.DefaultSite = client.Site
+	r.ControllerVersion = client.ApiClient.Version
 }

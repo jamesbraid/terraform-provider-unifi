@@ -72,6 +72,7 @@ func (r *radiusUserKitResource) Configure(
 	// seam Backend uses.
 	r.Spec.BeforeSend = radiusUserDeriveVLAN(client.ApiClient)
 	r.DefaultSite = client.Site
+	r.ControllerVersion = client.ApiClient.Version
 }
 
 // radiusUserDeriveVLAN fills in the account's VLAN before the write.

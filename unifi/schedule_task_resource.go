@@ -66,4 +66,5 @@ func (r *scheduleTaskKitResource) Configure(
 	}
 	r.Spec.Backend = scheduleTaskKitBackend(client.ApiClient)
 	r.DefaultSite = client.Site
+	r.ControllerVersion = client.ApiClient.Version
 }

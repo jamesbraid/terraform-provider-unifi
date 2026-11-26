@@ -170,6 +170,7 @@ func (r *wlanFrameworkResource) Configure(
 	// the Spec is built before Configure runs.
 	r.Spec.Prefetch = wlanPrefetch(client.ApiClient)
 	r.DefaultSite = client.Site
+	r.ControllerVersion = client.ApiClient.Version
 }
 
 // ModifyPlan reconciles the fields the controller silently overrides when

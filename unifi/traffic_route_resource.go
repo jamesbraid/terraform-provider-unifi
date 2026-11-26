@@ -73,4 +73,5 @@ func (r *trafficRouteKitResource) Configure(
 	// the spec is built before one exists (Backend, above, is bound the same way).
 	r.Spec.Prefetch = trafficRoutePrefetchWANID(client.ApiClient)
 	r.DefaultSite = client.Site
+	r.ControllerVersion = client.ApiClient.Version
 }

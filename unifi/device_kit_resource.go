@@ -201,4 +201,5 @@ func (r *deviceKitResource) Configure(
 	// talk to the controller.
 	r.Spec.BeforeSend = deviceKitBeforeSend(client.ApiClient)
 	r.DefaultSite = client.Site
+	r.ControllerVersion = client.ApiClient.Version
 }

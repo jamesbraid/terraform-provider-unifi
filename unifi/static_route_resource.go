@@ -74,6 +74,7 @@ func (r *staticRouteKitResource) Configure(
 	}
 	r.Spec.Backend = staticRouteKitBackend(client.ApiClient)
 	r.DefaultSite = client.Site
+	r.ControllerVersion = client.ApiClient.Version
 }
 
 // This validator is the reason a surface file exists here at all: the

@@ -69,6 +69,7 @@ func (r *dynamicDNSKitResource) Configure(
 	}
 	r.Spec.Backend = dynamicDNSKitBackend(client.ApiClient)
 	r.DefaultSite = client.Site
+	r.ControllerVersion = client.ApiClient.Version
 }
 
 // IdentitySchema keeps the two-attribute identity this resource has shipped

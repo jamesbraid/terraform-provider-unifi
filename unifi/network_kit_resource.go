@@ -150,4 +150,5 @@ func (r *networkKitResource) Configure(
 	}
 	r.Spec.Backend = networkKitBackend(client.ApiClient)
 	r.DefaultSite = client.Site
+	r.ControllerVersion = client.ApiClient.Version
 }

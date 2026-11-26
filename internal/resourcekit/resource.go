@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"reflect"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -341,6 +342,9 @@ type Resource[M any, S any] struct {
 	ListSurface ListSpec[S]
 	// SchemaSpec is the schema, its version, and any state upgraders.
 	SchemaSpec SchemaSpec
+	// ControllerVersion reports the connected controller's version, or ""
+	// before login. Nil means unknown, which keeps the pre-11 behaviour.
+	ControllerVersion func() string
 }
 
 // nullTimeouts is the value a listed object carries for an attribute only a
@@ -514,6 +518,11 @@ func (r *Resource[M, S]) Read(
 			// it lets the next plan recreate it.
 			var notFound *ui.NotFoundError
 			if errors.As(err, &notFound) {
+				if r.rekeyedAway(id) {
+					resp.Diagnostics.AddError("Stale Pre-Network-11 ID",
+						staleIDDetail(r.Spec.Subject, site, id))
+					return
+				}
 				resp.State.RemoveResource(ctx)
 				return
 			}
@@ -897,3 +906,38 @@ func (r *Resource[M, S]) createObject(
 // controllerUUID is the id shape Network 11 re-keys objects to.
 var controllerUUID = regexp.MustCompile(
 	`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
+
+// rekeyedAway reports whether a not-found id may only have been re-keyed:
+// Network 11 replaces 24-hex ids with UUIDs, and on some collections the old
+// id stops resolving. Dropping such a resource makes the next apply create a
+// duplicate of an object that still exists.
+func (r *Resource[M, S]) rekeyedAway(id string) bool {
+	if r.ControllerVersion == nil || !controllerID.MatchString(id) {
+		return false
+	}
+	return controllerMajor(r.ControllerVersion()) >= 11
+}
+
+// controllerMajor is the leading number of a version string, or 0 when there
+// is none to read.
+func controllerMajor(version string) int {
+	head, _, _ := strings.Cut(version, ".")
+	major, err := strconv.Atoi(head)
+	if err != nil {
+		return 0
+	}
+	return major
+}
+
+func staleIDDetail(subject, site, id string) string {
+	return fmt.Sprintf("The controller is on Network 11 or later and has no %s with the "+
+		"pre-11 id %q in site %q. Network 11 re-keys objects with UUIDs, so the object "+
+		"probably still exists under a new id. Removing it from state would make the "+
+		"next apply create a duplicate, so the provider stops here instead.\n\n"+
+		"To recover, find the object's new id on the controller, then either:\n"+
+		"  - terraform state rm <address>, then import it again with the new id "+
+		"(terraform import <address> %s:<new-id>, or an import block); or\n"+
+		"  - terraform state rm <address> alone, if the object really was deleted "+
+		"and the next apply should create it.",
+		subject, id, site, site)
+}

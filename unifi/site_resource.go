@@ -76,6 +76,7 @@ func (r *siteKitResource) Configure(
 	}
 	r.Spec.Backend = siteKitBackend(client.ApiClient)
 	r.DefaultSite = client.Site
+	r.ControllerVersion = client.ApiClient.Version
 }
 
 // siteListConfigModel is the list configuration. Sites are global, so there

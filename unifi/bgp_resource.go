@@ -60,4 +60,5 @@ func (r *bgpKitResource) Configure(
 	}
 	r.Spec.Backend = bgpKitBackend(client.ApiClient)
 	r.DefaultSite = client.Site
+	r.ControllerVersion = client.ApiClient.Version
 }

@@ -68,4 +68,5 @@ func (r *firewallZoneKitResource) Configure(
 	}
 	r.Spec.Backend = firewallZoneKitBackend(client.ApiClient)
 	r.DefaultSite = client.Site
+	r.ControllerVersion = client.ApiClient.Version
 }
