@@ -525,7 +525,7 @@ func (r *Resource[M, S]) Read(
 					return
 				}
 				if stale {
-					resp.Diagnostics.AddError("Stale Pre-Network-11 ID",
+					resp.Diagnostics.AddError(StaleIDSummary,
 						staleIDDetail(r.Spec.Subject, site, id))
 					return
 				}
@@ -997,3 +997,8 @@ func staleIDDetail(subject, site, id string) string {
 func Behavior() resource.ResourceBehavior {
 	return resource.ResourceBehavior{MutableIdentity: true}
 }
+
+// StaleIDSummary is the summary of the error Read raises for a pre-11 id that
+// Network 11 re-keyed away. ubitofu's rekey command matches on this exact
+// string, so changing it breaks that tool silently.
+const StaleIDSummary = "Stale Pre-Network-11 ID"

@@ -141,3 +141,37 @@ func TestReadDoesNotListWhenTheVersionIsKnown(t *testing.T) {
 		}
 	}
 }
+
+// The summary is matched verbatim by ubitofu's rekey command, so it is pinned
+// as a literal here: renaming StaleIDSummary must fail this test. The
+// undecidable case must not share it, or rekey would treat a failed listing
+// as a re-key.
+func TestStaleIDSummaryIsAContract(t *testing.T) {
+	const want = "Stale Pre-Network-11 ID"
+	summaries := func(resp *resource.ReadResponse) []string {
+		var out []string
+		for _, d := range resp.Diagnostics.Errors() {
+			out = append(out, d.Summary())
+		}
+		return out
+	}
+	byVersion := notFoundRead(t, "11.0.104", "0123456789abcdef01234567")
+	byListing, _ := listingRead(t, "", func(context.Context, string) ([]kitSDK, error) {
+		return []kitSDK{{ID: "3f2b6c1e-8d4a-4b7e-9c2f-0a1b2c3d4e5f"}}, nil
+	})
+	for name, resp := range map[string]*resource.ReadResponse{
+		"known version": byVersion, "UUID in the collection": byListing,
+	} {
+		if got := summaries(resp); len(got) != 1 || got[0] != want {
+			t.Errorf("%s: summaries = %q, want exactly [%q]", name, got, want)
+		}
+	}
+	failed, _ := listingRead(t, "", func(context.Context, string) ([]kitSDK, error) {
+		return nil, errors.New("connection reset")
+	})
+	for _, got := range summaries(failed) {
+		if got == want {
+			t.Errorf("a failed listing reported %q; rekey would treat it as stale", want)
+		}
+	}
+}
