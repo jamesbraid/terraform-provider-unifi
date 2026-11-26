@@ -51,6 +51,7 @@ func (r *firewallRuleKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_firewall_rule"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func NewFirewallRuleResource() resource.Resource { return newFirewallRuleKitResource() }

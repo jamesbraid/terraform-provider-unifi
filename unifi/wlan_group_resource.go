@@ -49,6 +49,7 @@ func (r *wlanGroupKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_wlan_group"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func NewWLANGroupResource() resource.Resource { return newWLANGroupKitResource() }

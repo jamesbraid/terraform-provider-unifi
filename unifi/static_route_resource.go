@@ -57,6 +57,7 @@ func (r *staticRouteKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_static_route"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func NewStaticRouteFrameworkResource() resource.Resource { return newStaticRouteKitResource() }

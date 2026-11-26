@@ -49,6 +49,7 @@ func (r *hotspotOpKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_hotspot_op"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func NewHotspotOpResource() resource.Resource { return newHotspotOpKitResource() }

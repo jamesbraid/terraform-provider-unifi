@@ -49,6 +49,7 @@ func (r *dpiAppKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_dpi_app"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func NewDpiAppResource() resource.Resource { return newDpiAppKitResource() }

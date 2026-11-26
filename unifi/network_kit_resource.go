@@ -137,6 +137,7 @@ func (r *networkKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_network"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func (r *networkKitResource) Configure(

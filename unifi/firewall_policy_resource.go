@@ -97,6 +97,7 @@ func (r *firewallPolicyKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_firewall_policy"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func (r *firewallPolicyKitResource) Schema(

@@ -58,6 +58,7 @@ func (r *portForwardResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_port_forward"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func (r *portForwardResource) Configure(

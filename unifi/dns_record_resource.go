@@ -52,6 +52,7 @@ func (r *dnsRecordKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_dns_record"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func NewDNSRecordFrameworkResource() resource.Resource { return newDNSRecordKitResource() }

@@ -56,6 +56,7 @@ func (r *radiusUserKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_radius_user"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func (r *radiusUserKitResource) Configure(

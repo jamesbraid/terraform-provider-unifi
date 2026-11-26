@@ -58,3 +58,37 @@ func TestReadNeverRewritesAStoredIdentity(t *testing.T) {
 		t.Errorf("identity id = %v, want the stored %q", got, stored)
 	}
 }
+
+func TestReadMovesTheIdentityWhenTheControllerRekeyedTheObject(t *testing.T) {
+	// Network 11 answers a GET by a network's old 24-hex id with the object
+	// under its new UUID. The id attribute follows, and so must the identity,
+	// or the two disagree for the life of the state.
+	ctx := context.Background()
+	const oldID, newID = "0123456789abcdef01234567", "3f2b6c1e-8d4a-4b7e-9c2f-0a1b2c3d4e5f"
+	r := kitResource(Backend[kitSDK]{
+		Read: func(context.Context, string, string) (*kitSDK, error) {
+			return &kitSDK{ID: newID, Name: "probe"}, nil
+		},
+	})
+	stored := kitIdentity(t)
+	if diags := stored.SetAttribute(ctx, path.Root("id"), oldID); diags.HasError() {
+		t.Fatalf("build stored identity: %v", diags)
+	}
+	respIdentity := stored
+	respIdentity.Raw = stored.Raw.Copy()
+	state := kitStateWith(t, kitModel{
+		ID: types.StringValue(oldID), Site: types.StringValue("default"),
+		Name: types.StringValue("probe"),
+	})
+	resp := &resource.ReadResponse{State: state, Identity: &respIdentity}
+	r.Read(ctx, resource.ReadRequest{State: state, Identity: &stored}, resp)
+	if resp.Diagnostics.HasError() {
+		t.Fatalf("Read: %v", resp.Diagnostics)
+	}
+	var gotIdentity, gotID types.String
+	resp.Identity.GetAttribute(ctx, path.Root("id"), &gotIdentity)
+	resp.State.GetAttribute(ctx, path.Root("id"), &gotID)
+	if gotID.ValueString() != newID || gotIdentity.ValueString() != newID {
+		t.Errorf("id = %v, identity id = %v; want both %q", gotID, gotIdentity, newID)
+	}
+}

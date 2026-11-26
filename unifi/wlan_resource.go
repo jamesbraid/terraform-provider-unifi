@@ -68,6 +68,7 @@ func (r *wlanFrameworkResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_wlan"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 // IdentitySchema implements [resource.ResourceWithIdentity].

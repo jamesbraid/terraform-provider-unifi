@@ -366,6 +366,7 @@ func (r *Resource[M, S]) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_" + r.Spec.TypeName
+	resp.ResourceBehavior = Behavior()
 }
 
 // Site resolves the configured site against the provider default. An empty
@@ -547,7 +548,10 @@ func (r *Resource[M, S]) Read(
 	prior := data
 	resp.Diagnostics.Append(r.Spec.ToModel(ctx, found, &data, site)...)
 	resp.Diagnostics.Append(r.afterReceive(ctx, found, &data, prior, prefetched)...)
-	if !HasStoredIdentity(req.Identity) {
+	// A stored identity stands, unless the id itself moved: Network 11 re-keys
+	// objects, and a GET by the old id can answer under the new one.
+	if !HasStoredIdentity(req.Identity) ||
+		(*r.Spec.ID(&prior)).ValueString() != (*r.Spec.ID(&data)).ValueString() {
 		resp.Diagnostics.Append(
 			resp.Identity.SetAttribute(ctx, path.Root("id"), (*r.Spec.ID(&data)))...)
 	}
@@ -984,4 +988,12 @@ func staleIDDetail(subject, site, id string) string {
 		"  - terraform state rm <address> alone, if the object really was deleted "+
 		"and the next apply should create it.",
 		subject, id, site, site)
+}
+
+// Behavior is what every kit surface declares in Metadata. The identity is
+// mutable because Network 11 re-keys objects: a GET by a network's old id
+// answers with the object under its new UUID, and Read moves the identity
+// along with the id.
+func Behavior() resource.ResourceBehavior {
+	return resource.ResourceBehavior{MutableIdentity: true}
 }

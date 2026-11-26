@@ -52,6 +52,7 @@ func (r *dynamicDNSKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_dynamic_dns"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func NewDynamicDNSResource() resource.Resource { return newDynamicDNSKitResource() }

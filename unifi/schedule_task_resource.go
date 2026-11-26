@@ -49,6 +49,7 @@ func (r *scheduleTaskKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_schedule_task"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func NewScheduleTaskResource() resource.Resource { return newScheduleTaskKitResource() }

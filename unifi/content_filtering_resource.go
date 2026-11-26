@@ -39,6 +39,7 @@ func (r *contentFilteringKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_content_filtering"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func (r *contentFilteringKitResource) Schema(

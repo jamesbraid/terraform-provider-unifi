@@ -140,6 +140,7 @@ func (r *vpnServerResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_vpn_server"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 // IdentitySchema implements [resource.ResourceWithIdentity].

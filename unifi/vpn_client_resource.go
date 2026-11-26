@@ -184,6 +184,7 @@ func (r *vpnClientResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_vpn_client"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func (r *vpnClientResource) Configure(

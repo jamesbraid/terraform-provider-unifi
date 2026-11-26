@@ -79,6 +79,7 @@ func (r *siteToSiteVPNKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_site_to_site_vpn"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func (r *siteToSiteVPNKitResource) Configure(

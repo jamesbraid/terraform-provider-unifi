@@ -49,6 +49,7 @@ func (r *dhcpOptionKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_dhcp_option"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func NewDHCPOptionResource() resource.Resource { return newDHCPOptionKitResource() }

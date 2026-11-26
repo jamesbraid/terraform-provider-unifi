@@ -39,6 +39,7 @@ func (r *ospfRouterKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_ospf_router"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func (r *ospfRouterKitResource) Schema(

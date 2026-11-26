@@ -232,6 +232,7 @@ func (r *clientKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_client"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func (r *clientKitResource) Configure(

@@ -60,6 +60,7 @@ func (r *radiusProfileKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_radius_profile"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 // UpgradeState migrates v0 state (interim_update_interval stored as integer

@@ -185,6 +185,7 @@ func (r *deviceKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_device"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func (r *deviceKitResource) Configure(

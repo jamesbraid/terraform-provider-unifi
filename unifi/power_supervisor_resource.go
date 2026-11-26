@@ -59,6 +59,7 @@ func (r *powerSupervisorKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_power_supervisor"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func NewPowerSupervisorResource() resource.Resource { return newPowerSupervisorKitResource() }

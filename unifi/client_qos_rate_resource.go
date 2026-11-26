@@ -51,6 +51,7 @@ func (r *clientQosRateKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_client_qos_rate"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func NewClientQosRateResource() resource.Resource { return newClientQosRateKitResource() }

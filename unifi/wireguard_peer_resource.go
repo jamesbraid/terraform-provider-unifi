@@ -69,6 +69,7 @@ func (r *wireguardPeerKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_wireguard_peer"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func (r *wireguardPeerKitResource) Configure(

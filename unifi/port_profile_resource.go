@@ -72,6 +72,7 @@ func (r *portProfileKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_port_profile"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func (r *portProfileKitResource) Configure(

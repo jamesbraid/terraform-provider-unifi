@@ -45,6 +45,7 @@ func (r *bgpKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_bgp"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func NewBGPResource() resource.Resource { return newBGPKitResource() }

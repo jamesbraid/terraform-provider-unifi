@@ -66,6 +66,7 @@ func (r *natKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_nat"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func (r *natKitResource) Schema(

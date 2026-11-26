@@ -58,6 +58,7 @@ func (r *apGroupKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_ap_group"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func (r *apGroupKitResource) Configure(

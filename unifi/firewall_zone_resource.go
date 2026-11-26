@@ -51,6 +51,7 @@ func (r *firewallZoneKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_firewall_zone"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func NewFirewallZoneResource() resource.Resource { return newFirewallZoneKitResource() }

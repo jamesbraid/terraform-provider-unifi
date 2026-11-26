@@ -221,6 +221,7 @@ func (r *wanKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_wan"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func (r *wanKitResource) Configure(

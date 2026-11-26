@@ -52,6 +52,7 @@ func (r *firewallGroupKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_firewall_group"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func NewFirewallGroupFrameworkResource() resource.Resource { return newFirewallGroupKitResource() }

@@ -59,6 +59,7 @@ func (r *siteKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_site"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func NewSiteFrameworkResource() resource.Resource { return newSiteKitResource() }

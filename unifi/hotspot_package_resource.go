@@ -39,6 +39,7 @@ func (r *hotspotPackageKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_hotspot_package"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func (r *hotspotPackageKitResource) Schema(

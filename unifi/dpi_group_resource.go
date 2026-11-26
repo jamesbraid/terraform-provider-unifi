@@ -49,6 +49,7 @@ func (r *dpiGroupKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_dpi_group"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func NewDpiGroupResource() resource.Resource { return newDpiGroupKitResource() }

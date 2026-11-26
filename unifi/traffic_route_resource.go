@@ -57,6 +57,7 @@ func (r *trafficRouteKitResource) Metadata(
 	resp *resource.MetadataResponse,
 ) {
 	resp.TypeName = req.ProviderTypeName + "_traffic_route"
+	resp.ResourceBehavior = resourcekit.Behavior()
 }
 
 func (r *trafficRouteKitResource) Configure(
