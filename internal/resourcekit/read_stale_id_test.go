@@ -2,6 +2,7 @@ package resourcekit
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 
@@ -55,6 +56,9 @@ func TestReadStillDropsOnOlderOrUnknownControllers(t *testing.T) {
 		if resp.Diagnostics.HasError() || !resp.State.Raw.IsNull() {
 			t.Errorf("version %q: want the pre-11 removal, got %v", version, resp.Diagnostics)
 		}
+		if version != "10.6.109" && resp.Diagnostics.WarningsCount() == 0 {
+			t.Errorf("version %q: an unknown version should warn", version)
+		}
 	}
 }
 
@@ -75,5 +79,65 @@ func TestReadDropsWhenNoVersionSourceIsWired(t *testing.T) {
 	resp := readState(t, r, "0123456789abcdef01234567")
 	if resp.Diagnostics.HasError() || !resp.State.Raw.IsNull() {
 		t.Errorf("want removal, got %v", resp.Diagnostics)
+	}
+}
+
+// listingRead is a not-found Read on a controller whose version lookup came
+// back empty, as it does when the SDK's sysinfo fallback fails on a console.
+func listingRead(t *testing.T, version string, list func(context.Context, string) ([]kitSDK, error)) (*resource.ReadResponse, *int) {
+	t.Helper()
+	calls := 0
+	r := kitResource(Backend[kitSDK]{
+		Read: func(context.Context, string, string) (*kitSDK, error) {
+			return nil, &ui.NotFoundError{}
+		},
+		List: func(ctx context.Context, site string) ([]kitSDK, error) {
+			calls++
+			return list(ctx, site)
+		},
+	})
+	r.ControllerVersion = func() string { return version }
+	return readState(t, r, "0123456789abcdef01234567"), &calls
+}
+
+func TestReadRefusesToDropWhenTheVersionIsUnknownButTheCollectionIsRekeyed(t *testing.T) {
+	resp, _ := listingRead(t, "", func(context.Context, string) ([]kitSDK, error) {
+		return []kitSDK{{ID: "3f2b6c1e-8d4a-4b7e-9c2f-0a1b2c3d4e5f"}}, nil
+	})
+	if !resp.Diagnostics.HasError() || resp.State.Raw.IsNull() {
+		t.Fatalf("a UUID in the collection means Network 11; want an error and kept "+
+			"state, got %v", resp.Diagnostics)
+	}
+}
+
+func TestReadKeepsStateWhenTheVersionIsUnknownAndTheListingFails(t *testing.T) {
+	resp, _ := listingRead(t, "", func(context.Context, string) ([]kitSDK, error) {
+		return nil, errors.New("connection reset")
+	})
+	if !resp.Diagnostics.HasError() || resp.State.Raw.IsNull() {
+		t.Fatalf("an undecidable not-found must keep state, got %v", resp.Diagnostics)
+	}
+}
+
+func TestReadDropsWithAWarningWhenTheUnknownVersionCollectionIsPre11(t *testing.T) {
+	resp, _ := listingRead(t, "", func(context.Context, string) ([]kitSDK, error) {
+		return []kitSDK{{ID: "89abcdef0123456789abcdef"}}, nil
+	})
+	if resp.Diagnostics.HasError() || !resp.State.Raw.IsNull() {
+		t.Fatalf("want removal, got %v", resp.Diagnostics)
+	}
+	if resp.Diagnostics.WarningsCount() == 0 {
+		t.Error("an unknown version should say so")
+	}
+}
+
+func TestReadDoesNotListWhenTheVersionIsKnown(t *testing.T) {
+	for _, version := range []string{"10.6.109", "11.0.104"} {
+		_, calls := listingRead(t, version, func(context.Context, string) ([]kitSDK, error) {
+			return nil, errors.New("listed")
+		})
+		if *calls != 0 {
+			t.Errorf("version %q: listed %d times", version, *calls)
+		}
 	}
 }

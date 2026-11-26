@@ -518,7 +518,12 @@ func (r *Resource[M, S]) Read(
 			// it lets the next plan recreate it.
 			var notFound *ui.NotFoundError
 			if errors.As(err, &notFound) {
-				if r.rekeyedAway(id) {
+				stale, staleDiags := r.rekeyedAway(ctx, site, id)
+				resp.Diagnostics.Append(staleDiags...)
+				if resp.Diagnostics.HasError() {
+					return
+				}
+				if stale {
 					resp.Diagnostics.AddError("Stale Pre-Network-11 ID",
 						staleIDDetail(r.Spec.Subject, site, id))
 					return
@@ -911,11 +916,50 @@ var controllerUUID = regexp.MustCompile(
 // Network 11 replaces 24-hex ids with UUIDs, and on some collections the old
 // id stops resolving. Dropping such a resource makes the next apply create a
 // duplicate of an object that still exists.
-func (r *Resource[M, S]) rekeyedAway(id string) bool {
-	if r.ControllerVersion == nil || !controllerID.MatchString(id) {
-		return false
+//
+// The version is best-effort: a UniFi OS console reports none in status, and
+// the SDK's sysinfo fallback swallows its own errors. When it is unknown, the
+// collection itself answers: any UUID id means Network 11. A listing that
+// fails keeps the state, since dropping on a guess is what this prevents.
+func (r *Resource[M, S]) rekeyedAway(ctx context.Context, site, id string) (bool, diag.Diagnostics) {
+	if !controllerID.MatchString(id) {
+		return false, nil
 	}
-	return controllerMajor(r.ControllerVersion()) >= 11
+	version := ""
+	if r.ControllerVersion != nil {
+		version = r.ControllerVersion()
+	}
+	if major := controllerMajor(version); major >= 11 {
+		return true, nil
+	} else if major > 0 {
+		return false, nil
+	}
+	var diags diag.Diagnostics
+	if r.Spec.Backend.List == nil {
+		diags.AddWarning("Controller Version Unknown",
+			fmt.Sprintf("The controller reported no version (%q), so the provider cannot "+
+				"tell whether %s %q in site %q was deleted or re-keyed by Network 11. "+
+				"Treating it as deleted.", version, r.Spec.Subject, id, site))
+		return false, diags
+	}
+	objects, err := r.Spec.Backend.List(ctx, site)
+	if err != nil {
+		diags.AddError("Error Reading "+r.Spec.Subject,
+			fmt.Sprintf("%s %q was not found in site %q, and the controller reported no "+
+				"version. Listing the collection to tell a deletion from a Network 11 "+
+				"re-key also failed, so the state is kept: %s",
+				r.Spec.Subject, id, site, DiagErrorText(err)))
+		return false, diags
+	}
+	for i := range objects {
+		if controllerUUID.MatchString(r.Spec.Backend.GetID(&objects[i])) {
+			return true, nil
+		}
+	}
+	diags.AddWarning("Controller Version Unknown",
+		fmt.Sprintf("The controller reported no version (%q). No %s in site %q has a "+
+			"Network 11 id, so %q is treated as deleted.", version, r.Spec.Subject, site, id))
+	return false, diags
 }
 
 // controllerMajor is the leading number of a version string, or 0 when there
