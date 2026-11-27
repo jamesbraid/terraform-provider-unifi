@@ -61,7 +61,11 @@ func TestFrameworkAcceptsARekeyedIdentityOnRefresh(t *testing.T) {
 	}
 	identityType := identities.IdentitySchemas[typeName].ValueType()
 
-	timeoutsType := stateType.(tftypes.Object).AttributeTypes["timeouts"]
+	stateObject, ok := stateType.(tftypes.Object)
+	if !ok {
+		t.Fatalf("state type is %T, want an object", stateType)
+	}
+	timeoutsType := stateObject.AttributeTypes["timeouts"]
 	state, err := tfprotov6.NewDynamicValue(stateType, tftypes.NewValue(stateType, map[string]tftypes.Value{
 		"id":       tftypes.NewValue(tftypes.String, oldID),
 		"site":     tftypes.NewValue(tftypes.String, "default"),
