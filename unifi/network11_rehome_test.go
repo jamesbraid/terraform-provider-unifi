@@ -104,3 +104,56 @@ func TestSiteRehomeMatchesByShortName(t *testing.T) {
 		t.Fatalf("got %+v, %v; want u-lab", site, err)
 	}
 }
+
+// The 11.0.104 shape: a GET of the server network by its old id answers under
+// the new UUID, and the peers list is reached through that new id.
+func wireguardRehomeServer(t *testing.T, peers string) *ui.ApiClient {
+	t.Helper()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch req.URL.Path {
+		case "/proxy/network/status":
+			_, _ = w.Write([]byte(`{"meta":{"server_version":"11.0.104"}}`))
+		case "/proxy/network/api/s/default/rest/networkconf/6b0947f8731748e9173c3196":
+			_, _ = w.Write([]byte(`{"meta":{"rc":"ok"},"data":[{"_id":"u-server","purpose":"remote-user-vpn","name":"wg"}]}`))
+		case "/proxy/network/v2/api/site/default/wireguard/u-server/users":
+			_, _ = w.Write([]byte(peers))
+		default:
+			t.Errorf("unexpected request: %s %s", req.Method, req.URL.Path)
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	t.Cleanup(server.Close)
+	api, err := ui.New(context.Background(), &ui.Config{BaseURL: server.URL, APIKey: "test-key"})
+	if err != nil {
+		t.Fatalf("create the API client: %v", err)
+	}
+	return api
+}
+
+func TestWireGuardPeerRehomeMatchesByPublicKeyUnderTheRehomedServer(t *testing.T) {
+	api := wireguardRehomeServer(t,
+		`[{"_id":"u-a","name":"phone","public_key":"KEY-A"},{"_id":"u-b","name":"phone","public_key":"KEY-B"}]`)
+	peer, err := wireguardPeerRehome(api)(context.Background(), "default", &wireguardPeerKitModel{
+		NetworkID: types.StringValue("6b0947f8731748e9173c3196"),
+		Name:      types.StringValue("phone"),
+		PublicKey: types.StringValue("KEY-B"),
+	})
+	if err != nil || peer == nil || peer.ID != "u-b" {
+		t.Fatalf("got %+v, %v; want u-b (the name alone is shared)", peer, err)
+	}
+	if peer.NetworkID != "u-server" {
+		t.Errorf("network_id = %q, want the server's new id u-server", peer.NetworkID)
+	}
+}
+
+func TestWireGuardPeerRehomeRefusesASharedName(t *testing.T) {
+	api := wireguardRehomeServer(t, `[{"_id":"u-a","name":"phone"},{"_id":"u-b","name":"phone"}]`)
+	if peer, err := wireguardPeerRehome(api)(context.Background(), "default", &wireguardPeerKitModel{
+		NetworkID: types.StringValue("6b0947f8731748e9173c3196"),
+		Name:      types.StringValue("phone"),
+		PublicKey: types.StringNull(),
+	}); err == nil {
+		t.Fatalf("two peers named phone re-homed to %+v; want an error", peer)
+	}
+}

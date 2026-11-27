@@ -87,6 +87,7 @@ func (r *wireguardPeerKitResource) Configure(
 	// Bound without a parent network: Create and UpdateFields read it off
 	// the object, and the Read/Delete overrides rebind with the real one.
 	r.Spec.Backend = r.scopedBackend("")
+	r.Spec.Rehome = wireguardPeerRehome(client.ApiClient)
 	r.DefaultSite = client.Site
 	r.ControllerVersion = client.Version
 }

@@ -2,6 +2,7 @@ package unifi
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strings"
 
@@ -106,5 +107,49 @@ func siteRehome(
 		}
 		return resourcekit.UniqueMatch(sites, fmt.Sprintf("site name %q", name),
 			func(s *ui.Site) bool { return s.Name == name })
+	}
+}
+
+// wireguardPeerRehome finds a peer Network 11 re-keyed. The migration gives
+// both the peer and its server network new ids, and the peer's old id stops
+// resolving. The server network still answers a GET by its old id, under its
+// new one, so the peer's parent is found first. Within that server the
+// peer's public key is unique (WireGuard identifies a peer by it); the name
+// is the fallback only when no key is stored.
+func wireguardPeerRehome(
+	client *ui.ApiClient,
+) func(context.Context, string, *wireguardPeerKitModel) (*ui.WireGuardPeer, error) {
+	return func(ctx context.Context, site string, prior *wireguardPeerKitModel) (*ui.WireGuardPeer, error) {
+		storedNetwork := prior.NetworkID.ValueString()
+		if storedNetwork == "" {
+			return nil, nil
+		}
+		server, err := client.GetNetwork(ctx, site, storedNetwork)
+		var notFound *ui.NotFoundError
+		if errors.As(err, &notFound) {
+			return nil, nil
+		}
+		if err != nil {
+			return nil, err
+		}
+		peers, err := client.ListWireGuardPeers(ctx, site, server.ID)
+		if err != nil {
+			return nil, err
+		}
+		key, name := prior.PublicKey.ValueString(), prior.Name.ValueString()
+		var found *ui.WireGuardPeer
+		switch {
+		case key != "":
+			found, err = resourcekit.UniqueMatch(peers, fmt.Sprintf("WireGuard public key %s", key),
+				func(p *ui.WireGuardPeer) bool { return p.PublicKey == key })
+		case name != "":
+			found, err = resourcekit.UniqueMatch(peers, fmt.Sprintf("WireGuard peer name %q", name),
+				func(p *ui.WireGuardPeer) bool { return p.Name == name })
+		}
+		if found != nil && found.NetworkID == "" {
+			// The peer list is scoped by its URL and may not repeat the parent.
+			found.NetworkID = server.ID
+		}
+		return found, err
 	}
 }
