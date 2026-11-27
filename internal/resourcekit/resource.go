@@ -73,6 +73,13 @@ type Spec[M any, S any] struct {
 	// exclude the SDK's own types.
 	New func() *S
 
+	// Rehome finds an object Network 11 re-keyed away from its stored id, by
+	// a key that survived the migration (a device's MAC). Read calls it only
+	// for a stale id: a 24-hex id that 404s on 11.x. It returns nil, nil when
+	// nothing matches, and an error when more than one does. Optional; without
+	// it, a stale id is an error the practitioner resolves by re-importing.
+	Rehome func(ctx context.Context, site string, prior *M) (*S, error)
+
 	// Prefetch runs before the object is built and its result is handed to both
 	// other hooks. BeforeSend may mutate the SDK object; AfterReceive may write
 	// model attributes the field list does not cover.
@@ -524,17 +531,29 @@ func (r *Resource[M, S]) Read(
 				if resp.Diagnostics.HasError() {
 					return
 				}
-				if stale {
+				if !stale {
+					resp.State.RemoveResource(ctx)
+					return
+				}
+				if r.Spec.Rehome != nil {
+					found, err = r.Spec.Rehome(ctx, site, &data)
+					if err != nil {
+						resp.Diagnostics.AddError("Error Re-homing "+r.Spec.Subject,
+							"Could not find "+r.Spec.Subject+" "+id+" under a Network 11 id: "+
+								DiagErrorText(err))
+						return
+					}
+				}
+				if found == nil {
 					resp.Diagnostics.AddError(StaleIDSummary,
 						staleIDDetail(r.Spec.Subject, site, id))
 					return
 				}
-				resp.State.RemoveResource(ctx)
+			} else {
+				resp.Diagnostics.AddError("Error Reading "+r.Spec.Subject,
+					"Could not read "+r.Spec.Subject+" with ID "+id+": "+DiagErrorText(err))
 				return
 			}
-			resp.Diagnostics.AddError("Error Reading "+r.Spec.Subject,
-				"Could not read "+r.Spec.Subject+" with ID "+id+": "+DiagErrorText(err))
-			return
 		}
 	}
 	// AfterReceive runs here too, or an attribute the field list can't

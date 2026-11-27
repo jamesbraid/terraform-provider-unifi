@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
@@ -173,5 +174,89 @@ func TestStaleIDSummaryIsAContract(t *testing.T) {
 		if got == want {
 			t.Errorf("a failed listing reported %q; rekey would treat it as stale", want)
 		}
+	}
+}
+
+// rehomeRead is a not-found Read of a pre-11 id on Network 11, with a Rehome
+// hook standing in for a surface that can find the object by a surviving key.
+func rehomeRead(t *testing.T, rehome func(context.Context, string, *kitModel) (*kitSDK, error)) *resource.ReadResponse {
+	t.Helper()
+	r := kitResource(Backend[kitSDK]{
+		Read: func(context.Context, string, string) (*kitSDK, error) {
+			return nil, &ui.NotFoundError{}
+		},
+	})
+	r.ControllerVersion = func() string { return "11.0.104" }
+	r.Spec.Rehome = rehome
+	identity := kitIdentity(t)
+	state := kitStateWith(t, kitModel{
+		ID: types.StringValue("0123456789abcdef01234567"), Site: types.StringValue("default"),
+		Name: types.StringValue("probe"),
+	})
+	resp := &resource.ReadResponse{State: state, Identity: &identity}
+	r.Read(context.Background(), resource.ReadRequest{State: state}, resp)
+	return resp
+}
+
+func TestReadRehomesAStaleIDThroughTheHook(t *testing.T) {
+	const newID = "3f2b6c1e-8d4a-4b7e-9c2f-0a1b2c3d4e5f"
+	var askedWith string
+	resp := rehomeRead(t, func(_ context.Context, _ string, prior *kitModel) (*kitSDK, error) {
+		askedWith = prior.Name.ValueString()
+		return &kitSDK{ID: newID, Name: "probe"}, nil
+	})
+	if resp.Diagnostics.HasError() {
+		t.Fatalf("re-home: %v", resp.Diagnostics)
+	}
+	if askedWith != "probe" {
+		t.Errorf("hook saw prior name %q, want the stored state", askedWith)
+	}
+	var id types.String
+	resp.State.GetAttribute(context.Background(), path.Root("id"), &id)
+	if id.ValueString() != newID {
+		t.Errorf("id = %v, want %q", id, newID)
+	}
+	var identityID types.String
+	resp.Identity.GetAttribute(context.Background(), path.Root("id"), &identityID)
+	if identityID.ValueString() != newID {
+		t.Errorf("identity id = %v, want %q; ubitofu reads the move from the identity", identityID, newID)
+	}
+}
+
+func TestReadKeepsTheStaleErrorWhenTheHookFindsNothing(t *testing.T) {
+	resp := rehomeRead(t, func(context.Context, string, *kitModel) (*kitSDK, error) {
+		return nil, nil
+	})
+	errs := resp.Diagnostics.Errors()
+	if len(errs) != 1 || errs[0].Summary() != StaleIDSummary || resp.State.Raw.IsNull() {
+		t.Fatalf("want the stale-id error with state kept, got %v", resp.Diagnostics)
+	}
+}
+
+func TestReadReportsAFailedRehomeAsItsOwnError(t *testing.T) {
+	// An ambiguous match must not look stale: ubitofu's rekey keys on that
+	// summary and would re-import the wrong object.
+	resp := rehomeRead(t, func(context.Context, string, *kitModel) (*kitSDK, error) {
+		return nil, errors.New("2 objects match")
+	})
+	errs := resp.Diagnostics.Errors()
+	if len(errs) != 1 || errs[0].Summary() == StaleIDSummary || resp.State.Raw.IsNull() {
+		t.Fatalf("want a non-stale error with state kept, got %v", resp.Diagnostics)
+	}
+}
+
+func TestReadNeverRehomesBeforeNetwork11(t *testing.T) {
+	r := kitResource(Backend[kitSDK]{
+		Read: func(context.Context, string, string) (*kitSDK, error) {
+			return nil, &ui.NotFoundError{}
+		},
+	})
+	r.ControllerVersion = func() string { return "10.6.109" }
+	r.Spec.Rehome = func(context.Context, string, *kitModel) (*kitSDK, error) {
+		t.Error("Rehome ran on a pre-11 controller; a deleted object would come back")
+		return nil, nil
+	}
+	if resp := readState(t, r, "0123456789abcdef01234567"); !resp.State.Raw.IsNull() {
+		t.Errorf("want removal, got %v", resp.Diagnostics)
 	}
 }
