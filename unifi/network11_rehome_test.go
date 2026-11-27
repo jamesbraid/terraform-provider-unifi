@@ -93,3 +93,14 @@ func TestAPGroupRehomeMatchesByName(t *testing.T) {
 		t.Fatalf("got %+v, %v; want u-office", group, err)
 	}
 }
+
+func TestSiteRehomeMatchesByShortName(t *testing.T) {
+	api := listServer(t, "/self/sites", `{"meta":{"rc":"ok"},"data":[`+
+		`{"_id":"u-default","name":"default","desc":"Default"},`+
+		`{"_id":"u-lab","name":"lab1x2y3","desc":"Lab"}]}`)
+	site, err := siteRehome(api)(context.Background(), "ignored",
+		&siteKitModel{Name: types.StringValue("lab1x2y3")})
+	if err != nil || site == nil || site.ID != "u-lab" {
+		t.Fatalf("got %+v, %v; want u-lab", site, err)
+	}
+}

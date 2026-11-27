@@ -76,6 +76,7 @@ func (r *siteKitResource) Configure(
 		return
 	}
 	r.Spec.Backend = siteKitBackend(client.ApiClient)
+	r.Spec.Rehome = siteRehome(client.ApiClient)
 	r.DefaultSite = client.Site
 	r.ControllerVersion = client.Version
 }

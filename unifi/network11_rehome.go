@@ -88,3 +88,23 @@ func apGroupRehome(
 			func(g *ui.APGroup) bool { return g.Name == name })
 	}
 }
+
+// siteRehome matches by the site's short name ("default"), which the upgrade
+// leaves alone and the controller keeps unique. Sites are controller-wide, so
+// the kit's site argument does not apply.
+func siteRehome(
+	client *ui.ApiClient,
+) func(context.Context, string, *siteKitModel) (*ui.Site, error) {
+	return func(ctx context.Context, _ string, prior *siteKitModel) (*ui.Site, error) {
+		name := prior.Name.ValueString()
+		if name == "" {
+			return nil, nil
+		}
+		sites, err := client.ListSites(ctx)
+		if err != nil {
+			return nil, err
+		}
+		return resourcekit.UniqueMatch(sites, fmt.Sprintf("site name %q", name),
+			func(s *ui.Site) bool { return s.Name == name })
+	}
+}
