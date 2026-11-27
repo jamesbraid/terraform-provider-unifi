@@ -2,6 +2,7 @@ package unifi
 
 import (
 	"context"
+	"errors"
 	"regexp"
 	"strings"
 	"time"
@@ -206,6 +207,7 @@ func (r *deviceKitResource) Configure(
 	// BeforeSend needs the client: adoption and the port-override write both
 	// talk to the controller.
 	r.Spec.BeforeSend = deviceKitBeforeSend(client.ApiClient)
+	r.Spec.Rehome = deviceRehome(client.ApiClient)
 	r.DefaultSite = client.Site
 	r.ControllerVersion = client.Version
 	r.api = client.ApiClient
@@ -246,4 +248,27 @@ func (r *deviceKitResource) ImportState(
 		req.ID = sitePrefix + device.ID
 	}
 	r.Resource.ImportState(ctx, req, resp)
+}
+
+// deviceRehome finds a device Network 11 re-keyed by the MAC in state. The
+// migration gives every device a UUID _id, keeps no legacy_id, and stops
+// answering the old id, but the MAC is unchanged.
+func deviceRehome(
+	client *ui.ApiClient,
+) func(context.Context, string, *deviceKitModel) (*ui.Device, error) {
+	return func(ctx context.Context, site string, prior *deviceKitModel) (*ui.Device, error) {
+		mac := prior.MAC.ValueString()
+		if mac == "" {
+			return nil, nil
+		}
+		device, err := client.GetDeviceByMAC(ctx, site, mac)
+		// An unknown MAC answers 400 api.err.UnknownDevice rather than 404, as
+		// the delete path in device_descriptor.go already allows for.
+		var notFound *ui.NotFoundError
+		if errors.As(err, &notFound) ||
+			(err != nil && strings.Contains(err.Error(), "api.err.UnknownDevice")) {
+			return nil, nil
+		}
+		return device, err
+	}
 }
