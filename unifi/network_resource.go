@@ -234,6 +234,10 @@ func (r *networkKitResource) ModifyPlan(
 	if req.Plan.Raw.IsNull() {
 		return // resource is being destroyed
 	}
+	r.planGuestZone(ctx, req, resp)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	var configPref types.String
 	resp.Diagnostics.Append(

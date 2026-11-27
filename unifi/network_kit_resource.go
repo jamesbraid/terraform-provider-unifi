@@ -17,6 +17,9 @@ import (
 
 type networkKitResource struct {
 	resourcekit.Resource[netModel, ui.Network]
+	// api is for ModifyPlan alone: on Network 11 a guest network's zone is
+	// looked up at plan time.
+	api *ui.ApiClient
 }
 
 var (
@@ -150,7 +153,7 @@ func (r *networkKitResource) Configure(
 		return
 	}
 	r.Spec.Backend = networkKitBackend(client.ApiClient)
-	r.Spec.BeforeSend = networkGuestZone(client.ApiClient, client.Version, r.Site, networkKitBeforeSend)
+	r.api = client.ApiClient
 	r.DefaultSite = client.Site
 	r.ControllerVersion = client.Version
 }
