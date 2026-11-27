@@ -467,6 +467,16 @@ func (r *Resource[M, S]) Create(
 		resp.Diagnostics.AddError("Error Creating "+r.Spec.Subject, DiagErrorText(err))
 		return
 	}
+	// Network 11 answers a create on a retired v1 collection with rc "ok"
+	// and stores nothing; the only sign is a reply with no id.
+	if created == nil || r.Spec.Backend.GetID(created) == "" {
+		resp.Diagnostics.AddError("Error Creating "+r.Spec.Subject,
+			"The controller accepted the create but returned no id, so nothing was "+
+				"stored. On UniFi Network 11 this collection no longer takes new "+
+				"objects: a site on the zone-based firewall replaces classic firewall "+
+				"rules and DPI groups with firewall policies.")
+		return
+	}
 	// prior is the plan here, before ToModel overwrites data.
 	prior := data
 	resp.Diagnostics.Append(r.Spec.ToModel(ctx, created, &data, site)...)
