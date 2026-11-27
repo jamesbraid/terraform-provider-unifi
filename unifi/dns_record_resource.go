@@ -70,6 +70,7 @@ func (r *dnsRecordKitResource) Configure(
 		return
 	}
 	r.Spec.Backend = dnsRecordKitBackend(client.ApiClient)
+	r.Spec.Rehome = dnsRecordRehome(client.ApiClient)
 	r.DefaultSite = client.Site
 	r.ControllerVersion = client.Version
 }
