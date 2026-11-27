@@ -2,9 +2,9 @@
   "format_version": 1,
   "source": {
     "repository": "github.com/jamesbraid/go-unifi",
-    "version": "v1.113.1-0.20260917161811-e3eb2d5d535d",
-    "commit": "e3eb2d5d535dc78c2ee80293f444353a2cdc4655",
-    "specification_sha256": "74cd38cd3bb30bb68b97427c925fb213fbc4dd98528ae3b3926e28201c5c4998"
+    "version": "v1.114.1-0.20261126185932-b9ee64a3e7ca",
+    "commit": "b9ee64a3e7ca802b407bc9861de1ced52d37ccb3",
+    "specification_sha256": "3d1cf6a5e2a411f70f01f0686e187bcbbcf5ba92ddb7b3f40f44ad7d7be98516"
   },
   "behavior": {
     "controller_version": "10.6.101",
@@ -1370,6 +1370,17 @@
         "create_path": "v2/api/site/{site}/wireguard/{network_id}/users/batch",
         "update_verb": "PUT",
         "update_path": "v2/api/site/{site}/wireguard/{network_id}/users/batch"
+      }
+    },
+    "uos_writes": {
+      "DeviceTag": {
+        "create_verb": "POST",
+        "create_path": "v2/api/site/{site}/device-tags",
+        "update_verb": "",
+        "update_path": "",
+        "required_on_create": [
+          "name"
+        ]
       }
     },
     "rejected_creates": {
