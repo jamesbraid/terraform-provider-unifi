@@ -83,3 +83,13 @@ func TestPowerSupervisorRehomeMatchesByClientMAC(t *testing.T) {
 		t.Fatalf("got %+v, %v; want u-ps", supervisor, err)
 	}
 }
+
+func TestAPGroupRehomeMatchesByName(t *testing.T) {
+	api := listServer(t, "/apgroups",
+		`[{"_id":"u-all","name":"All APs","attr_no_delete":true},{"_id":"u-office","name":"Office"}]`)
+	group, err := apGroupRehome(api)(context.Background(), "default",
+		&apGroupKitModel{Name: types.StringValue("Office")})
+	if err != nil || group == nil || group.ID != "u-office" {
+		t.Fatalf("got %+v, %v; want u-office", group, err)
+	}
+}

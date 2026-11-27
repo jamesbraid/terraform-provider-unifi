@@ -69,3 +69,22 @@ func powerSupervisorRehome(
 			func(s *ui.PowerSupervisor) bool { return strings.ToLower(s.ClientMAC) == mac })
 	}
 }
+
+// apGroupRehome matches by name. UniqueMatch refuses a shared name, so a
+// weak key can only stop the refresh, never point state at the wrong group.
+func apGroupRehome(
+	client *ui.ApiClient,
+) func(context.Context, string, *apGroupKitModel) (*ui.APGroup, error) {
+	return func(ctx context.Context, site string, prior *apGroupKitModel) (*ui.APGroup, error) {
+		name := prior.Name.ValueString()
+		if name == "" {
+			return nil, nil
+		}
+		groups, err := client.ListAPGroup(ctx, site)
+		if err != nil {
+			return nil, err
+		}
+		return resourcekit.UniqueMatch(groups, fmt.Sprintf("AP group name %q", name),
+			func(g *ui.APGroup) bool { return g.Name == name })
+	}
+}
