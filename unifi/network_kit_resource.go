@@ -150,6 +150,7 @@ func (r *networkKitResource) Configure(
 		return
 	}
 	r.Spec.Backend = networkKitBackend(client.ApiClient)
+	r.Spec.BeforeSend = networkGuestZone(client.ApiClient, client.Version, r.Site, networkKitBeforeSend)
 	r.DefaultSite = client.Site
 	r.ControllerVersion = client.Version
 }

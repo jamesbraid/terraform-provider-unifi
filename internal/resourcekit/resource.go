@@ -1021,3 +1021,7 @@ func Behavior() resource.ResourceBehavior {
 // Network 11 re-keyed away. ubitofu's rekey command matches on this exact
 // string, so changing it breaks that tool silently.
 const StaleIDSummary = "Stale Pre-Network-11 ID"
+
+// ControllerMajor is the leading number of a controller version, or 0 when
+// the version is unknown, for hooks whose behaviour changes with Network 11.
+func ControllerMajor(version string) int { return controllerMajor(version) }
