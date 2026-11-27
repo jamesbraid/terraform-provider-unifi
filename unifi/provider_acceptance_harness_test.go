@@ -2,9 +2,10 @@
 
 package unifi
 
-// The only file that may import internal/controllertest: that one edge pulls
-// testcontainers and its whole dependency tree into every `go test ./unifi`,
-// which is why it sits behind the acceptance build tag.
+// Only acceptance-tagged files may import internal/controllertest: that edge
+// pulls testcontainers and its whole dependency tree into every
+// `go test ./unifi`, which is why it sits behind the acceptance build tag.
+// This file and network11_upgrade_acc_test.go are the two.
 
 import (
 	"context"

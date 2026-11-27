@@ -1,0 +1,172 @@
+//go:build acceptance
+
+package unifi
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"sort"
+	"testing"
+	"time"
+
+	"github.com/hashicorp/terraform-plugin-testing/config"
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
+
+	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllertest"
+)
+
+// The objects a Network 11 upgrade re-keys, each through a different path:
+// networks answer their old id under the new one, a client's network
+// reference is rewritten by the migration, and WireGuard peers and DNS
+// records re-home through their Rehome hooks.
+const network11UpgradeConfig = `
+variable "api_url" { type = string }
+variable "api_key" { type = string }
+
+provider "unifi" {
+  api_url        = var.api_url
+  api_key        = var.api_key
+  allow_insecure = true
+}
+
+resource "unifi_network" "iot" {
+  name   = "tfacc-n11-iot"
+  subnet = "10.77.0.1/24"
+  vlan   = 77
+}
+
+resource "unifi_port_profile" "cams" {
+  name = "tfacc-n11-cams"
+}
+
+resource "unifi_client_qos_rate" "slow" {
+  name              = "tfacc-n11-slow"
+  qos_rate_max_down = 1000
+  qos_rate_max_up   = 1000
+}
+
+resource "unifi_dns_record" "nas" {
+  name        = "nas.tfacc.lan"
+  record_type = "A"
+  value       = "10.77.0.20"
+}
+
+resource "unifi_client" "cam" {
+  mac        = "02:00:00:77:00:50"
+  name       = "tfacc-n11-cam"
+  network_id = unifi_network.iot.id
+  fixed_ip   = "10.77.0.50"
+}
+
+resource "unifi_vpn_server" "wg" {
+  name      = "tfacc-n11-wg"
+  subnet    = "10.100.0.1/24"
+  wireguard = { port = 51820 }
+}
+
+resource "unifi_wireguard_peer" "a" {
+  network_id   = unifi_vpn_server.wg.id
+  name         = "peer-a"
+  interface_ip = "10.100.0.10"
+  public_key   = "dGZhY2MtbjExLXBlZXItYS1wdWJsaWMta2V5LTAwMDA="
+}
+
+resource "unifi_wireguard_peer" "b" {
+  network_id   = unifi_vpn_server.wg.id
+  name         = "peer-b"
+  interface_ip = "10.100.0.11"
+  public_key   = "dGZhY2MtbjExLXBlZXItYi1wdWJsaWMta2V5LTAwMDA="
+}
+`
+
+// TestAccNetwork11UpgradeRehomesEveryObject builds state on Network 10.6.109,
+// upgrades the console in place to 11.0.104, and requires the next refresh
+// to move every resource to exactly the UUID the controller's own migration
+// recorded for it, with a plan that changes nothing afterwards.
+//
+// Opt in with UNIFI_TEST_UOS_UPGRADE=1: it boots a UniFi OS console (a
+// multi-GB image, pulled beforehand) and runs for several minutes.
+// UNIFI_TEST_UOS_UPGRADE_IMAGE overrides the pinned image.
+func TestAccNetwork11UpgradeRehomesEveryObject(t *testing.T) {
+	if os.Getenv("UNIFI_TEST_UOS_UPGRADE") != "1" {
+		t.Skip("set UNIFI_TEST_UOS_UPGRADE=1 to run the Network 11 upgrade test")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Minute)
+	defer cancel()
+	image := os.Getenv("UNIFI_TEST_UOS_UPGRADE_IMAGE")
+	if image == "" {
+		image = controllertest.DefaultUOSUpgradeImage
+	}
+	console, err := controllertest.StartUOSUpgrade(ctx, image)
+	t.Cleanup(func() {
+		if err := console.Stop(context.Background()); err != nil {
+			t.Errorf("stopping the console: %v", err)
+		}
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	variables := config.Variables{
+		"api_url": config.StringVariable(console.APIURL),
+		"api_key": config.StringVariable(console.APIKey),
+	}
+	before := map[string]string{} // address -> id on 10.6.109
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				ConfigVariables: variables,
+				Config:          network11UpgradeConfig,
+				Check: func(state *terraform.State) error {
+					for address, rs := range state.RootModule().Resources {
+						before[address] = rs.Primary.ID
+					}
+					return nil
+				},
+			},
+			{
+				PreConfig: func() {
+					if err := console.Upgrade(ctx); err != nil {
+						t.Fatal(err)
+					}
+					variables["api_url"] = config.StringVariable(console.APIURL)
+					variables["api_key"] = config.StringVariable(console.APIKey)
+				},
+				ConfigVariables: variables,
+				Config:          network11UpgradeConfig,
+				Check: func(state *terraform.State) error {
+					rows, err := console.IDMapping(ctx)
+					if err != nil {
+						return err
+					}
+					t.Logf("the migration recorded %d id mappings", len(rows))
+					targets := map[string]string{}
+					for _, row := range rows {
+						targets[row.Source] = row.Target
+					}
+					var wrong []string
+					for address, oldID := range before {
+						want, mapped := targets[oldID]
+						if !mapped {
+							wrong = append(wrong, fmt.Sprintf("%s: the migration recorded no new id for %s", address, oldID))
+							continue
+						}
+						got := state.RootModule().Resources[address].Primary.ID
+						t.Logf("%s: %s -> %s (migration: %s)", address, oldID, got, want)
+						if got != want {
+							wrong = append(wrong, fmt.Sprintf("%s: id %s, the migration says %s", address, got, want))
+						}
+					}
+					sort.Strings(wrong)
+					if len(wrong) > 0 {
+						return fmt.Errorf("after the upgrade:\n  %s", fmt.Sprint(wrong))
+					}
+					return nil
+				},
+			},
+		},
+	})
+}
