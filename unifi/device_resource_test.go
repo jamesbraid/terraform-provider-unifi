@@ -98,6 +98,15 @@ func TestAccDeviceFramework_basic(t *testing.T) {
 				// intermittently.
 				ImportStateVerifyIgnore: []string{"allow_adoption", "forget_on_destroy", "state"},
 			},
+			{
+				// The MAC is the handle that survives Network 11's re-keying
+				// of device ids, and the one 0.101.2 accepted.
+				ResourceName:            "unifi_device.test",
+				ImportState:             true,
+				ImportStateId:           mac,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"allow_adoption", "forget_on_destroy", "state"},
+			},
 		},
 	})
 }

@@ -2,6 +2,8 @@ package unifi
 
 import (
 	"context"
+	"regexp"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
@@ -17,6 +19,9 @@ import (
 
 type deviceKitResource struct {
 	resourcekit.Resource[deviceKitModel, ui.Device]
+	// api is here for ImportState alone: a MAC handle resolves to the
+	// device's id before the kit's routing sees it.
+	api *ui.ApiClient
 }
 
 var (
@@ -203,4 +208,42 @@ func (r *deviceKitResource) Configure(
 	r.Spec.BeforeSend = deviceKitBeforeSend(client.ApiClient)
 	r.DefaultSite = client.Site
 	r.ControllerVersion = client.Version
+	r.api = client.ApiClient
+}
+
+// deviceMACPattern matches a MAC in the forms 0.101.2 accepted: colon- or
+// dash-separated, or bare hex. It is checked before the "site:" split, or
+// "00:15:..." would parse as site "00".
+var deviceMACPattern = regexp.MustCompile(
+	`^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$|^([0-9a-fA-F]{2}-){5}[0-9a-fA-F]{2}$|^[0-9a-fA-F]{12}$`)
+
+// ImportState accepts what the kit accepts ("site:id" or "id") plus a MAC or
+// "site:MAC". A MAC is the stable handle for a device: Network 11 re-keys
+// device ids to UUIDs, and the MAC survives.
+func (r *deviceKitResource) ImportState(
+	ctx context.Context,
+	req resource.ImportStateRequest,
+	resp *resource.ImportStateResponse,
+) {
+	site := r.DefaultSite
+	identifier := req.ID
+	sitePrefix := ""
+	if !deviceMACPattern.MatchString(identifier) {
+		if before, after, ok := strings.Cut(identifier, ":"); ok && deviceMACPattern.MatchString(after) {
+			site, identifier, sitePrefix = before, after, before+":"
+		}
+	}
+	if deviceMACPattern.MatchString(identifier) {
+		device, err := r.api.GetDeviceByMAC(ctx, site, identifier)
+		if err != nil {
+			resp.Diagnostics.AddError(
+				"Error Importing Device",
+				"Could not find a device with MAC "+identifier+" in site "+site+": "+
+					resourcekit.DiagErrorText(err),
+			)
+			return
+		}
+		req.ID = sitePrefix + device.ID
+	}
+	r.Resource.ImportState(ctx, req, resp)
 }
