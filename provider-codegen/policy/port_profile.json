@@ -56,10 +56,19 @@
           "type": "timetypes.GoDurationType{}",
           "value_type": "timetypes.GoDuration"
         },
-        "default": {
-          "static": "5m0s"
-        },
-        "description": "The idle timeout to use when using MAC Based 802.1X control, as a Go duration string (e.g. `5m`, `300s`). Defaults to `5m0s`.",
+        "description": "The idle timeout to use when using MAC Based 802.1X control, as a Go duration string (e.g. `5m`, `300s`). Left unset, the controller manages it.",
+        "plan_modifiers": [
+          {
+            "custom": {
+              "imports": [
+                {
+                  "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+                }
+              ],
+              "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+            }
+          }
+        ],
         "validators": [
           {
             "custom": {

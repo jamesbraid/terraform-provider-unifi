@@ -49,13 +49,15 @@ func PortProfileResourceSchema(ctx context.Context) schema.Schema {
 				CustomType:          timetypes.GoDurationType{},
 				Optional:            true,
 				Computed:            true,
-				Description:         "The idle timeout to use when using MAC Based 802.1X control, as a Go duration string (e.g. `5m`, `300s`). Defaults to `5m0s`.",
-				MarkdownDescription: "The idle timeout to use when using MAC Based 802.1X control, as a Go duration string (e.g. `5m`, `300s`). Defaults to `5m0s`.",
+				Description:         "The idle timeout to use when using MAC Based 802.1X control, as a Go duration string (e.g. `5m`, `300s`). Left unset, the controller manages it.",
+				MarkdownDescription: "The idle timeout to use when using MAC Based 802.1X control, as a Go duration string (e.g. `5m`, `300s`). Left unset, the controller manages it.",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 				Validators: []validator.String{
 					validators.GoDurationBetween(0, 65535*time.Second),
 					validators.GoDurationMultipleOf(time.Second),
 				},
-				Default: stringdefault.StaticString("5m0s"),
 			},
 			"egress_rate_limit_kbps": schema.Int64Attribute{
 				Optional:            true,
