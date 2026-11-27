@@ -8,12 +8,12 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllerregex"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -72,20 +72,24 @@ func RadiusUserResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "See [RFC 2868](https://www.rfc-editor.org/rfc/rfc2868) section 3.2",
 				MarkdownDescription: "See [RFC 2868](https://www.rfc-editor.org/rfc/rfc2868) section 3.2",
+				PlanModifiers: []planmodifier.Int64{
+					createdefault.Int64(6),
+				},
 				Validators: []validator.Int64{
 					int64validator.Between(1, 15),
 				},
-				Default: int64default.StaticInt64(6),
 			},
 			"tunnel_type": schema.Int64Attribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "See [RFC 2868](https://www.rfc-editor.org/rfc/rfc2868) section 3.1. Valid values are 1-13; `13` (VLAN) is the most common.",
 				MarkdownDescription: "See [RFC 2868](https://www.rfc-editor.org/rfc/rfc2868) section 3.1. Valid values are 1-13; `13` (VLAN) is the most common.",
+				PlanModifiers: []planmodifier.Int64{
+					createdefault.Int64(3),
+				},
 				Validators: []validator.Int64{
 					int64validator.Between(1, 13),
 				},
-				Default: int64default.StaticInt64(3),
 			},
 			"vlan": schema.Int64Attribute{
 				Optional:            true,

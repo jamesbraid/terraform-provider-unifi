@@ -7,12 +7,11 @@ import (
 	"context"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllerregex"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/validators"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -53,7 +52,9 @@ func PortForwardResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Specifies whether the port forwarding rule is enabled or not.",
 				MarkdownDescription: "Specifies whether the port forwarding rule is enabled or not.",
 				DeprecationMessage:  "This attribute will be removed in a future release. Instead of disabling a port forwarding rule you can remove it from your configuration.",
-				Default:             booldefault.StaticBool(true),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(true),
+				},
 			},
 			"forward": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
@@ -92,7 +93,9 @@ func PortForwardResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Specifies whether to enable syslog logging for forwarded traffic.",
 				MarkdownDescription: "Specifies whether to enable syslog logging for forwarded traffic.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"name": schema.StringAttribute{
 				Optional:            true,
@@ -107,10 +110,12 @@ func PortForwardResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "The protocol for the port forwarding rule. Can be `tcp`, `udp`, or `tcp_udp`.",
 				MarkdownDescription: "The protocol for the port forwarding rule. Can be `tcp`, `udp`, or `tcp_udp`.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("tcp_udp"),
+				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("tcp_udp", "tcp", "udp"),
 				},
-				Default: stringdefault.StaticString("tcp_udp"),
 			},
 			"site": schema.StringAttribute{
 				Optional:            true,
@@ -129,7 +134,9 @@ func PortForwardResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Specifies whether source limiting is enabled.",
 						MarkdownDescription: "Specifies whether source limiting is enabled.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"firewall_group_id": schema.StringAttribute{
 						Optional:            true,
@@ -141,10 +148,12 @@ func PortForwardResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "The source IPv4 address (or CIDR) of the port forwarding rule. For all traffic, specify `any`.",
 						MarkdownDescription: "The source IPv4 address (or CIDR) of the port forwarding rule. For all traffic, specify `any`.",
+						PlanModifiers: []planmodifier.String{
+							createdefault.String("any"),
+						},
 						Validators: []validator.String{
 							controllerregex.Matches(`^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])-(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])/([0-9]|[1-2][0-9]|3[0-2])$|^!(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^!(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])-(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^!(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])/([0-9]|[1-2][0-9]|3[0-2])$|^any$`, ""),
 						},
-						Default: stringdefault.StaticString("any"),
 					},
 					"type": schema.StringAttribute{
 						Optional:            true,

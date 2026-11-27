@@ -11,17 +11,15 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllerregex"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -63,7 +61,9 @@ func VpnServerResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Specifies whether the VPN server is enabled.",
 				MarkdownDescription: "Specifies whether the VPN server is enabled.",
-				Default:             booldefault.StaticBool(true),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(true),
+				},
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
@@ -80,7 +80,9 @@ func VpnServerResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Allow weak ciphers for L2TP connections.",
 						MarkdownDescription: "Allow weak ciphers for L2TP connections.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"pre_shared_key": schema.StringAttribute{
 						Required:            true,
@@ -147,30 +149,36 @@ func VpnServerResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Encryption cipher for OpenVPN. One of `AES_256_CBC` or `BF_CBC`.",
 						MarkdownDescription: "Encryption cipher for OpenVPN. One of `AES_256_CBC` or `BF_CBC`.",
+						PlanModifiers: []planmodifier.String{
+							createdefault.String("AES_256_CBC"),
+						},
 						Validators: []validator.String{
 							stringvalidator.OneOf("AES_256_CBC", "BF_CBC"),
 						},
-						Default: stringdefault.StaticString("AES_256_CBC"),
 					},
 					"mode": schema.StringAttribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "OpenVPN mode.",
 						MarkdownDescription: "OpenVPN mode.",
+						PlanModifiers: []planmodifier.String{
+							createdefault.String("server"),
+						},
 						Validators: []validator.String{
 							stringvalidator.OneOf("site-to-site", "client", "server"),
 						},
-						Default: stringdefault.StaticString("server"),
 					},
 					"port": schema.Int64Attribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "Port for the OpenVPN server to listen on.",
 						MarkdownDescription: "Port for the OpenVPN server to listen on.",
+						PlanModifiers: []planmodifier.Int64{
+							createdefault.Int64(1194),
+						},
 						Validators: []validator.Int64{
 							int64validator.Between(unifi.NetworkLocalPortMin, unifi.NetworkLocalPortMax),
 						},
-						Default: int64default.StaticInt64(1194),
 					},
 					"server_crt": schema.StringAttribute{
 						Computed:            true,
@@ -244,17 +252,21 @@ func VpnServerResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "WAN interface to use for the VPN server (e.g., `wan`, `wan2`).",
 						MarkdownDescription: "WAN interface to use for the VPN server (e.g., `wan`, `wan2`).",
+						PlanModifiers: []planmodifier.String{
+							createdefault.String("wan"),
+						},
 						Validators: []validator.String{
 							stringvalidator.RegexMatches(regexp.MustCompile(`^wan[2-9]?$`), "must be 'wan' or 'wan2' through 'wan9'"),
 						},
-						Default: stringdefault.StaticString("wan"),
 					},
 					"ip": schema.StringAttribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "Local WAN IP to bind the VPN server to. Use `any` to listen on all addresses.",
 						MarkdownDescription: "Local WAN IP to bind the VPN server to. Use `any` to listen on all addresses.",
-						Default:             stringdefault.StaticString("any"),
+						PlanModifiers: []planmodifier.String{
+							createdefault.String("any"),
+						},
 					},
 				},
 				Optional:            true,
@@ -272,10 +284,12 @@ func VpnServerResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "UDP port for the WireGuard server to listen on.",
 						MarkdownDescription: "UDP port for the WireGuard server to listen on.",
+						PlanModifiers: []planmodifier.Int64{
+							createdefault.Int64(51820),
+						},
 						Validators: []validator.Int64{
 							int64validator.Between(unifi.NetworkLocalPortMin, unifi.NetworkLocalPortMax),
 						},
-						Default: int64default.StaticInt64(51820),
 					},
 					"private_key": schema.StringAttribute{
 						Optional:            true,

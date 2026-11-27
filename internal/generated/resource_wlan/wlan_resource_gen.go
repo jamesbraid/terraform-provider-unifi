@@ -12,19 +12,16 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllerregex"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/planmodifiers"
 	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/validators"
 
@@ -52,10 +49,12 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Access point group mode.",
 				MarkdownDescription: "Access point group mode.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("all"),
+				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("all", "groups", "devices"),
 				},
-				Default: stringdefault.StaticString("all"),
 			},
 			"bc_filter_list": schema.SetAttribute{
 				ElementType:         types.StringType,
@@ -76,7 +75,9 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Improves client roaming by providing connection details of nearby APs.",
 				MarkdownDescription: "Improves client roaming by providing connection details of nearby APs.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"dtim_6e": schema.Int64Attribute{
 				Optional:            true,
@@ -95,10 +96,12 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "DTIM mode. Can be one of `default` or `custom`. Use `custom` together with `dtim_ng`/`dtim_na`/`dtim_6e`.",
 				MarkdownDescription: "DTIM mode. Can be one of `default` or `custom`. Use `custom` together with `dtim_ng`/`dtim_na`/`dtim_6e`.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("default"),
+				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("default", "custom"),
 				},
-				Default: stringdefault.StaticString("default"),
 			},
 			"dtim_na": schema.Int64Attribute{
 				Optional:            true,
@@ -129,42 +132,54 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable or disable the WLAN.",
 				MarkdownDescription: "Enable or disable the WLAN.",
-				Default:             booldefault.StaticBool(true),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(true),
+				},
 			},
 			"enhanced_iot": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable enhanced IoT connectivity. When `true`, the controller forces `iapp_enabled = true`, `wpa3_support = false`, `wpa3_transition = false`, `pmf_mode = \"disabled\"` and `dtim_ng = 1`; the provider pins those fields to match, so any conflicting values you set for them are ignored (this disables WPA3 on the SSID).",
 				MarkdownDescription: "Enable enhanced IoT connectivity. When `true`, the controller forces `iapp_enabled = true`, `wpa3_support = false`, `wpa3_transition = false`, `pmf_mode = \"disabled\"` and `dtim_ng = 1`; the provider pins those fields to match, so any conflicting values you set for them are ignored (this disables WPA3 on the SSID).",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"fast_roaming_enabled": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable fast roaming, aka 802.11r.",
 				MarkdownDescription: "Enable fast roaming, aka 802.11r.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"group_rekey": schema.Int64Attribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Group rekey interval in seconds (0 to disable).",
 				MarkdownDescription: "Group rekey interval in seconds (0 to disable).",
-				Default:             int64default.StaticInt64(3600),
+				PlanModifiers: []planmodifier.Int64{
+					createdefault.Int64(3600),
+				},
 			},
 			"hide_ssid": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Indicates whether or not to hide the SSID from broadcast.",
 				MarkdownDescription: "Indicates whether or not to hide the SSID from broadcast.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"hotspot2conf_enabled": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable Hotspot 2.0 configuration.",
 				MarkdownDescription: "Enable Hotspot 2.0 configuration.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"iapp_enabled": schema.BoolAttribute{
 				Optional:            true,
@@ -188,14 +203,18 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Indicates that this is a guest WLAN and should use guest behaviors.",
 				MarkdownDescription: "Indicates that this is a guest WLAN and should use guest behaviors.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"l2_isolation": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Isolates stations on layer 2 (ethernet) level.",
 				MarkdownDescription: "Isolates stations on layer 2 (ethernet) level.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"mac_filter": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
@@ -204,7 +223,9 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Indicates whether or not the MAC filter is turned on for the network.",
 						MarkdownDescription: "Indicates whether or not the MAC filter is turned on for the network.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"list": schema.SetAttribute{
 						ElementType:         types.StringType,
@@ -220,10 +241,12 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "MAC address filter policy (only valid if `enabled` is `true`).",
 						MarkdownDescription: "MAC address filter policy (only valid if `enabled` is `true`).",
+						PlanModifiers: []planmodifier.String{
+							createdefault.String("deny"),
+						},
 						Validators: []validator.String{
 							stringvalidator.OneOf("allow", "deny"),
 						},
-						Default: stringdefault.StaticString("deny"),
 					},
 				},
 				Optional:            true,
@@ -275,14 +298,18 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable Multi-Link Operation (6 GHz).",
 				MarkdownDescription: "Enable Multi-Link Operation (6 GHz).",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"multicast_enhance": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Indicates whether or not Multicast Enhance is turned of for the network.",
 				MarkdownDescription: "Indicates whether or not Multicast Enhance is turned of for the network.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"name": schema.StringAttribute{
 				Required:            true,
@@ -297,10 +324,12 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "NAS identifier type for RADIUS.",
 				MarkdownDescription: "NAS identifier type for RADIUS.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("bssid"),
+				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("ap_name", "ap_mac", "bssid", "site_name", "custom"),
 				},
-				Default: stringdefault.StaticString("bssid"),
 			},
 			"network_id": schema.StringAttribute{
 				Optional:            true,
@@ -316,7 +345,9 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Connect high performance clients to 5 GHz only.",
 				MarkdownDescription: "Connect high performance clients to 5 GHz only.",
-				Default:             booldefault.StaticBool(true),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(true),
+				},
 			},
 			"passphrase": schema.StringAttribute{
 				Optional:            true,
@@ -332,10 +363,12 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable Protected Management Frames. This cannot be disabled if using WPA 3.",
 				MarkdownDescription: "Enable Protected Management Frames. This cannot be disabled if using WPA 3.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("disabled"),
+				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("disabled", "optional", "required"),
 				},
-				Default: stringdefault.StaticString("disabled"),
 			},
 			"private_preshared_keys": schema.ListNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{
@@ -345,7 +378,9 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "ID of the network/VLAN this key is bound to. Leave unset to use the WLAN's default network.",
 							MarkdownDescription: "ID of the network/VLAN this key is bound to. Leave unset to use the WLAN's default network.",
-							Default:             stringdefault.StaticString(""),
+							PlanModifiers: []planmodifier.String{
+								createdefault.String(""),
+							},
 						},
 						"password": schema.StringAttribute{
 							Required:            true,
@@ -367,21 +402,27 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Whether per-key (PPSK) passphrases are enabled for this WLAN. Requires `security = wpapsk`.",
 				MarkdownDescription: "Whether per-key (PPSK) passphrases are enabled for this WLAN. Requires `security = wpapsk`.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"proxy_arp": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Reduces airtime usage by allowing APs to \"proxy\" common broadcast frames as unicast.",
 				MarkdownDescription: "Reduces airtime usage by allowing APs to \"proxy\" common broadcast frames as unicast.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"radius_mac_auth_enabled": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable RADIUS MAC authentication.",
 				MarkdownDescription: "Enable RADIUS MAC authentication.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"radius_profile_id": schema.StringAttribute{
 				Optional:            true,
@@ -457,7 +498,9 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable Unscheduled Automatic Power Save Delivery.",
 				MarkdownDescription: "Enable Unscheduled Automatic Power Save Delivery.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"user_group_id": schema.StringAttribute{
 				Required:            true,
@@ -477,17 +520,21 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable VLAN tagging.",
 				MarkdownDescription: "Enable VLAN tagging.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"wlan_band": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "WLAN band.",
 				MarkdownDescription: "WLAN band.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("both"),
+				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("2g", "5g", "both"),
 				},
-				Default: stringdefault.StaticString("both"),
 			},
 			"wlan_bands": schema.SetAttribute{
 				ElementType:         types.StringType,
@@ -495,58 +542,72 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "List of WLAN bands.",
 				MarkdownDescription: "List of WLAN bands.",
+				PlanModifiers: []planmodifier.Set{
+					createdefault.Set(types.SetValueMust(types.StringType, []attr.Value{types.StringValue("2g"), types.StringValue("5g")})),
+				},
 				Validators: []validator.Set{
 					setvalidator.ValueStringsAre(stringvalidator.OneOf("2g", "5g", "6g")),
 				},
-				Default: setdefault.StaticValue(types.SetValueMust(types.StringType, []attr.Value{types.StringValue("2g"), types.StringValue("5g")})),
 			},
 			"wpa3_enhanced_192": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable WPA3 Enterprise 192-bit mode.",
 				MarkdownDescription: "Enable WPA3 Enterprise 192-bit mode.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"wpa3_fast_roaming": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable WPA3 fast roaming (802.11r).",
 				MarkdownDescription: "Enable WPA3 fast roaming (802.11r).",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"wpa3_support": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable WPA 3 support (security must be `wpapsk` and PMF must be turned on).",
 				MarkdownDescription: "Enable WPA 3 support (security must be `wpapsk` and PMF must be turned on).",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"wpa3_transition": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable WPA 3 and WPA 2 support (security must be `wpapsk` and `wpa3_support` must be true).",
 				MarkdownDescription: "Enable WPA 3 and WPA 2 support (security must be `wpapsk` and `wpa3_support` must be true).",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"wpa_enc": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "WPA encryption. Can be one of `auto`, `ccmp`, `gcmp`, `ccmp-256`, or `gcmp-256`.",
 				MarkdownDescription: "WPA encryption. Can be one of `auto`, `ccmp`, `gcmp`, `ccmp-256`, or `gcmp-256`.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("ccmp"),
+				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("auto", "ccmp", "gcmp", "ccmp-256", "gcmp-256"),
 				},
-				Default: stringdefault.StaticString("ccmp"),
 			},
 			"wpa_mode": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "WPA mode. Can be one of `auto`, `wpa1`, or `wpa2`.",
 				MarkdownDescription: "WPA mode. Can be one of `auto`, `wpa1`, or `wpa2`.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("wpa2"),
+				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("auto", "wpa1", "wpa2"),
 				},
-				Default: stringdefault.StaticString("wpa2"),
 			},
 		},
 		Blocks: map[string]schema.Block{
@@ -592,10 +653,12 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "Start minute for the block (0-59).",
 							MarkdownDescription: "Start minute for the block (0-59).",
+							PlanModifiers: []planmodifier.Int64{
+								createdefault.Int64(0),
+							},
 							Validators: []validator.Int64{
 								int64validator.Between(0, 59),
 							},
-							Default: int64default.StaticInt64(0),
 						},
 					},
 				},

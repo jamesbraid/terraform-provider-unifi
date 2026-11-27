@@ -8,10 +8,10 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllerregex"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -42,11 +42,11 @@ func DynamicDnsResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The WAN interface for the dynamic DNS. One of `wan`, or `wan2` through `wan9`.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
+					createdefault.String("wan"),
 				},
 				Validators: []validator.String{
 					controllerregex.Matches(`wan[2-9]?`, ""),
 				},
-				Default: stringdefault.StaticString("wan"),
 			},
 			"login": schema.StringAttribute{
 				Optional:            true,

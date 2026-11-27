@@ -10,14 +10,12 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllerregex"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/validators"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -31,7 +29,9 @@ func RadiusProfileResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Specifies whether to use RADIUS accounting.",
 				MarkdownDescription: "Specifies whether to use RADIUS accounting.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
@@ -46,7 +46,9 @@ func RadiusProfileResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Specifies whether to use interim_update.",
 				MarkdownDescription: "Specifies whether to use interim_update.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"interim_update_interval": schema.StringAttribute{
 				CustomType:          timetypes.GoDurationType{},
@@ -54,10 +56,12 @@ func RadiusProfileResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Specifies the RADIUS interim update interval, as a Go duration string (e.g. `1h`, `3600s`). Defaults to `1h0m0s`.",
 				MarkdownDescription: "Specifies the RADIUS interim update interval, as a Go duration string (e.g. `1h`, `3600s`). Defaults to `1h0m0s`.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("1h0m0s"),
+				},
 				Validators: []validator.String{
 					validators.GoDurationMultipleOf(time.Second),
 				},
-				Default: stringdefault.StaticString("1h0m0s"),
 			},
 			"name": schema.StringAttribute{
 				Required:            true,
@@ -82,7 +86,9 @@ func RadiusProfileResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Specifies whether to use usg as a RADIUS accounting server.",
 				MarkdownDescription: "Specifies whether to use usg as a RADIUS accounting server.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"use_usg_auth_server": schema.BoolAttribute{
 				Optional:            true,
@@ -98,7 +104,9 @@ func RadiusProfileResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Specifies whether to use vlan on wired connections.",
 				MarkdownDescription: "Specifies whether to use vlan on wired connections.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"vlan_wlan_mode": schema.StringAttribute{
 				Optional:            true,
@@ -131,10 +139,12 @@ func RadiusProfileResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "Port of accounting service.",
 							MarkdownDescription: "Port of accounting service.",
+							PlanModifiers: []planmodifier.Int64{
+								createdefault.Int64(1813),
+							},
 							Validators: []validator.Int64{
 								int64validator.Between(1, 65535),
 							},
-							Default: int64default.StaticInt64(1813),
 						},
 						"secret": schema.StringAttribute{
 							Required:            true,
@@ -164,10 +174,12 @@ func RadiusProfileResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "Port of authentication service.",
 							MarkdownDescription: "Port of authentication service.",
+							PlanModifiers: []planmodifier.Int64{
+								createdefault.Int64(1812),
+							},
 							Validators: []validator.Int64{
 								int64validator.Between(1, 65535),
 							},
-							Default: int64default.StaticInt64(1812),
 						},
 						"secret": schema.StringAttribute{
 							Required:            true,

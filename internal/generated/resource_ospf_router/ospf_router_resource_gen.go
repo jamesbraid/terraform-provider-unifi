@@ -8,11 +8,11 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -25,7 +25,9 @@ func OspfRouterResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Whether the router announces a default route to its neighbours.",
 				MarkdownDescription: "Whether the router announces a default route to its neighbours.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"areas": schema.ListNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{
@@ -68,7 +70,9 @@ func OspfRouterResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Whether the OSPF router is enabled.",
 				MarkdownDescription: "Whether the OSPF router is enabled.",
-				Default:             booldefault.StaticBool(true),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(true),
+				},
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
@@ -111,7 +115,9 @@ func OspfRouterResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "Whether the interface is passive: its networks are announced but no OSPF packets are sent on it.",
 							MarkdownDescription: "Whether the interface is passive: its networks are announced but no OSPF packets are sent on it.",
-							Default:             booldefault.StaticBool(false),
+							PlanModifiers: []planmodifier.Bool{
+								createdefault.Bool(false),
+							},
 						},
 						"priority": schema.StringAttribute{
 							Optional:            true,
@@ -129,14 +135,18 @@ func OspfRouterResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Whether routes learned over BGP are redistributed into OSPF.",
 				MarkdownDescription: "Whether routes learned over BGP are redistributed into OSPF.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"redistribute_connected_routes": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Whether directly connected routes are redistributed into OSPF.",
 				MarkdownDescription: "Whether directly connected routes are redistributed into OSPF.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"redistribute_connected_routes_metric_type": schema.StringAttribute{
 				Optional:            true,
@@ -148,7 +158,9 @@ func OspfRouterResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Whether static routes are redistributed into OSPF.",
 				MarkdownDescription: "Whether static routes are redistributed into OSPF.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"redistribute_static_routes_metric_type": schema.StringAttribute{
 				Optional:            true,

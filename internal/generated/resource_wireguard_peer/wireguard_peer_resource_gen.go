@@ -8,11 +8,11 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/validators"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -27,10 +27,12 @@ func WireguardPeerResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Additional CIDRs routed to this peer beyond its tunnel IP.",
 				MarkdownDescription: "Additional CIDRs routed to this peer beyond its tunnel IP.",
+				PlanModifiers: []planmodifier.List{
+					createdefault.List(types.ListValueMust(types.StringType, []attr.Value{})),
+				},
 				Validators: []validator.List{
 					listvalidator.ValueStringsAre(validators.CIDRValidator()),
 				},
-				Default: listdefault.StaticValue(types.ListValueMust(types.StringType, []attr.Value{})),
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,

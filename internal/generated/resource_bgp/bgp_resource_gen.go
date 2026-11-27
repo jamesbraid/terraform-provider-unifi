@@ -9,12 +9,11 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -45,17 +44,21 @@ func BgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Description of the BGP configuration.",
 				MarkdownDescription: "Description of the BGP configuration.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("BGP Configuration"),
+				},
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(0, 128),
 				},
-				Default: stringdefault.StaticString("BGP Configuration"),
 			},
 			"enabled": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable BGP routing.",
 				MarkdownDescription: "Enable BGP routing.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
@@ -121,10 +124,12 @@ func BgpResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "The name of the uploaded configuration file.",
 				MarkdownDescription: "The name of the uploaded configuration file.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("frr.conf"),
+				},
 				Validators: []validator.String{
 					stringvalidator.LengthBetween(0, 256),
 				},
-				Default: stringdefault.StaticString("frr.conf"),
 			},
 		},
 		MarkdownDescription: "Manages BGP configuration for the UniFi Controller. Configuration can be provided either as a raw FRR config string via `config`, or via structured attributes (`asn`, `router_id`, `peers`) which render a config from a template.",

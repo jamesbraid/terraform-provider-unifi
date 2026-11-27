@@ -9,12 +9,11 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-nettypes/iptypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllerregex"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/validators"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -36,7 +35,9 @@ func StaticRouteResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Whether the static route is enabled.",
 				MarkdownDescription: "Whether the static route is enabled.",
-				Default:             booldefault.StaticBool(true),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(true),
+				},
 			},
 			"gateway_device": schema.StringAttribute{
 				Optional:            true,
@@ -52,10 +53,12 @@ func StaticRouteResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "The type of gateway for the static route. Can be `default` or `switch`.",
 				MarkdownDescription: "The type of gateway for the static route. Can be `default` or `switch`.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("default"),
+				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("default", "switch"),
 				},
-				Default: stringdefault.StaticString("default"),
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,

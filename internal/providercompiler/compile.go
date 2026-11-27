@@ -592,6 +592,17 @@ func Compile(input CompileInput) (Result, error) {
 	// only the artifact a reviewer reads is slimmed, once that's settled.
 	mapping.Fields = withoutOmittedRows(mapping.Fields)
 
+	// Before the provider-owned seams join: they carry no controller value,
+	// so their defaults are not create-only.
+	if rules.SurfaceKind == ManagedResource {
+		if attributes, err = deriveCreateOnlyDefaults(rules.Resource, attributes); err != nil {
+			return Result{}, err
+		}
+		if blocks, err = deriveCreateOnlyDefaults(rules.Resource, blocks); err != nil {
+			return Result{}, err
+		}
+	}
+
 	for _, seam := range providerOwned {
 		mapping.ProviderOwned = append(mapping.ProviderOwned, providerOwnedMapping{
 			TerraformName: seam.TerraformName,

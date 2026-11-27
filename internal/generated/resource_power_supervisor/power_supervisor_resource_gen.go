@@ -9,13 +9,12 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework-nettypes/hwtypes"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/validators"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -49,7 +48,9 @@ func PowerSupervisorResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Whether supervision is enabled. Defaults to `true`.",
 				MarkdownDescription: "Whether supervision is enabled. Defaults to `true`.",
-				Default:             booldefault.StaticBool(true),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(true),
+				},
 			},
 			"heartbeat_interval": schema.StringAttribute{
 				CustomType:          timetypes.GoDurationType{},
@@ -57,10 +58,12 @@ func PowerSupervisorResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "How often the controller probes the device, as a Go duration string (e.g. `60s`, `1m`). Defaults to `1m0s`.",
 				MarkdownDescription: "How often the controller probes the device, as a Go duration string (e.g. `60s`, `1m`). Defaults to `1m0s`.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("1m0s"),
+				},
 				Validators: []validator.String{
 					validators.GoDurationMultipleOf(time.Second),
 				},
-				Default: stringdefault.StaticString("1m0s"),
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
@@ -76,10 +79,12 @@ func PowerSupervisorResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "How long the upstream PoE source stays off during a power-cycle, as a Go duration string (e.g. `2m`). Defaults to `2m0s`.",
 				MarkdownDescription: "How long the upstream PoE source stays off during a power-cycle, as a Go duration string (e.g. `2m`). Defaults to `2m0s`.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("2m0s"),
+				},
 				Validators: []validator.String{
 					validators.GoDurationMultipleOf(time.Second),
 				},
-				Default: stringdefault.StaticString("2m0s"),
 			},
 			"power_sources": schema.ListNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{
@@ -119,10 +124,12 @@ func PowerSupervisorResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "How long the device may be silent before the controller power-cycles its upstream PoE source, as a Go duration string (e.g. `15m`). Defaults to `15m0s`.",
 				MarkdownDescription: "How long the device may be silent before the controller power-cycles its upstream PoE source, as a Go duration string (e.g. `15m`). Defaults to `15m0s`.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("15m0s"),
+				},
 				Validators: []validator.String{
 					validators.GoDurationMultipleOf(time.Second),
 				},
-				Default: stringdefault.StaticString("15m0s"),
 			},
 			"site": schema.StringAttribute{
 				Optional:            true,

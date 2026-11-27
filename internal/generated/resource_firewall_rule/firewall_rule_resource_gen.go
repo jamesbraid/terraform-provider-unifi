@@ -10,13 +10,12 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllerregex"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -64,10 +63,12 @@ func FirewallRuleResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "The destination network type of the firewall rule. Can be one of `ADDRv4` or `NETv4`.",
 				MarkdownDescription: "The destination network type of the firewall rule. Can be one of `ADDRv4` or `NETv4`.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("NETv4"),
+				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("ADDRv4", "NETv4"),
 				},
-				Default: stringdefault.StaticString("NETv4"),
 			},
 			"dst_port": schema.StringAttribute{
 				Optional:            true,
@@ -79,7 +80,9 @@ func FirewallRuleResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Specifies whether the rule should be enabled.",
 				MarkdownDescription: "Specifies whether the rule should be enabled.",
-				Default:             booldefault.StaticBool(true),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(true),
+				},
 			},
 			"icmp_typename": schema.StringAttribute{
 				Optional:            true,
@@ -119,7 +122,9 @@ func FirewallRuleResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable logging for the firewall rule.",
 				MarkdownDescription: "Enable logging for the firewall rule.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"name": schema.StringAttribute{
 				Required:            true,
@@ -142,7 +147,9 @@ func FirewallRuleResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Match packets that do NOT match the specified protocol (protocol negation).",
 				MarkdownDescription: "Match packets that do NOT match the specified protocol (protocol negation).",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"protocol_v6": schema.StringAttribute{
 				Optional:            true,
@@ -228,10 +235,12 @@ func FirewallRuleResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "The source network type of the firewall rule. Can be one of `ADDRv4` or `NETv4`.",
 				MarkdownDescription: "The source network type of the firewall rule. Can be one of `ADDRv4` or `NETv4`.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("NETv4"),
+				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("ADDRv4", "NETv4"),
 				},
-				Default: stringdefault.StaticString("NETv4"),
 			},
 			"src_port": schema.StringAttribute{
 				Optional:            true,
@@ -243,28 +252,36 @@ func FirewallRuleResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Match where the state is established.",
 				MarkdownDescription: "Match where the state is established.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"state_invalid": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Match where the state is invalid.",
 				MarkdownDescription: "Match where the state is invalid.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"state_new": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Match where the state is new.",
 				MarkdownDescription: "Match where the state is new.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"state_related": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Match where the state is related.",
 				MarkdownDescription: "Match where the state is related.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 		},
 		MarkdownDescription: "Manages an individual firewall rule on the gateway.",

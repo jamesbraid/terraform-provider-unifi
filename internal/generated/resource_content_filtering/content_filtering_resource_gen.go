@@ -6,10 +6,10 @@ package resource_content_filtering
 import (
 	"context"
 
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -46,7 +46,9 @@ func ContentFilteringResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Whether the policy is enabled.",
 				MarkdownDescription: "Whether the policy is enabled.",
-				Default:             booldefault.StaticBool(true),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(true),
+				},
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,

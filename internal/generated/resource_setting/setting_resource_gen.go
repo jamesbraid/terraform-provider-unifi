@@ -10,7 +10,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -18,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllerregex"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -38,7 +38,9 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Whether periodic automated speed tests are enabled.",
 						MarkdownDescription: "Whether periodic automated speed tests are enabled.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 				},
 				Optional:            true,
@@ -203,7 +205,9 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 									Computed:            true,
 									Description:         "Enable this custom server. Defaults to true.",
 									MarkdownDescription: "Enable this custom server. Defaults to true.",
-									Default:             booldefault.StaticBool(true),
+									PlanModifiers: []planmodifier.Bool{
+										createdefault.Bool(true),
+									},
 								},
 								"sdns_stamp": schema.StringAttribute{
 									Required:            true,
@@ -257,14 +261,18 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Whether DPI is enabled.",
 						MarkdownDescription: "Whether DPI is enabled.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"fingerprinting_enabled": schema.BoolAttribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "Whether device fingerprinting is enabled.",
 						MarkdownDescription: "Whether device fingerprinting is enabled.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 				},
 				Optional:            true,
@@ -1506,7 +1514,9 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Whether the device display is enabled.",
 						MarkdownDescription: "Whether the device display is enabled.",
-						Default:             booldefault.StaticBool(true),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(true),
+						},
 					},
 					"idle_timeout": schema.Int64Attribute{
 						Optional:            true,
@@ -1522,14 +1532,18 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Sync display settings across devices.",
 						MarkdownDescription: "Sync display settings across devices.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"touch_event": schema.BoolAttribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "Whether touch events on the display are enabled.",
 						MarkdownDescription: "Whether touch events on the display are enabled.",
-						Default:             booldefault.StaticBool(true),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(true),
+						},
 					},
 				},
 				Optional:            true,
@@ -1856,7 +1870,9 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Whether automated network optimization is enabled.",
 						MarkdownDescription: "Whether automated network optimization is enabled.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 				},
 				Optional:            true,
@@ -2282,14 +2298,18 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Enable debug logging.",
 						MarkdownDescription: "Enable debug logging.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"enabled": schema.BoolAttribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "Whether remote syslog is enabled.",
 						MarkdownDescription: "Whether remote syslog is enabled.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"ip": schema.StringAttribute{
 						Optional:            true,
@@ -2302,14 +2322,18 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Log all available facilities.",
 						MarkdownDescription: "Log all available facilities.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"netconsole_enabled": schema.BoolAttribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "Whether netconsole logging is enabled.",
 						MarkdownDescription: "Whether netconsole logging is enabled.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"netconsole_host": schema.StringAttribute{
 						Optional:            true,
@@ -2340,14 +2364,18 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Also log this controller's events.",
 						MarkdownDescription: "Also log this controller's events.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"this_controller_encrypted_only": schema.BoolAttribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "Only send this controller's logs over an encrypted channel.",
 						MarkdownDescription: "Only send this controller's logs over an encrypted channel.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 				},
 				Optional:            true,

@@ -12,15 +12,14 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllerregex"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/validators"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -43,7 +42,9 @@ func SiteToSiteVpnResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Whether the tunnel is enabled.",
 				MarkdownDescription: "Whether the tunnel is enabled.",
-				Default:             booldefault.StaticBool(true),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(true),
+				},
 			},
 			"esp_dh_group": schema.Int64Attribute{
 				Optional:            true,
@@ -158,21 +159,25 @@ func SiteToSiteVpnResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "The local WAN interface the tunnel binds to (e.g. `wan`, `wan2`).",
 				MarkdownDescription: "The local WAN interface the tunnel binds to (e.g. `wan`, `wan2`).",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("wan"),
+				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("wan", "wan2"),
 					controllerregex.Matches(`wan[2-9]?`, ""),
 				},
-				Default: stringdefault.StaticString("wan"),
 			},
 			"key_exchange": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "IKE key-exchange version. One of `ikev1` or `ikev2`.",
 				MarkdownDescription: "IKE key-exchange version. One of `ikev1` or `ikev2`.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("ikev2"),
+				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("ikev1", "ikev2"),
 				},
-				Default: stringdefault.StaticString("ikev2"),
 			},
 			"local_ip": schema.StringAttribute{
 				CustomType:          iptypes.IPv4AddressType{},

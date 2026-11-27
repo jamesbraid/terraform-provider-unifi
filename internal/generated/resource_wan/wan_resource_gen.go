@@ -9,9 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -19,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllerregex"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/validators"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -226,17 +225,21 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Whether egress QoS is enabled",
 						MarkdownDescription: "Whether egress QoS is enabled",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"priority": schema.Int64Attribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "Egress QoS priority",
 						MarkdownDescription: "Egress QoS priority",
+						PlanModifiers: []planmodifier.Int64{
+							createdefault.Int64(0),
+						},
 						Validators: []validator.Int64{
 							int64validator.Between(1, 7),
 						},
-						Default: int64default.StaticInt64(0),
 					},
 				},
 				Optional:            true,
@@ -252,7 +255,9 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Whether the WAN network is enabled",
 				MarkdownDescription: "Whether the WAN network is enabled",
-				Default:             booldefault.StaticBool(true),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(true),
+				},
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
@@ -472,7 +477,9 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Whether Smart Queue is enabled",
 						MarkdownDescription: "Whether Smart Queue is enabled",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"up_rate": schema.Int64Attribute{
 						Optional:            true,
@@ -562,17 +569,21 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Whether VLAN is enabled",
 						MarkdownDescription: "Whether VLAN is enabled",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"id": schema.Int64Attribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "The VLAN ID",
 						MarkdownDescription: "The VLAN ID",
+						PlanModifiers: []planmodifier.Int64{
+							createdefault.Int64(0),
+						},
 						Validators: []validator.Int64{
 							int64validator.Between(0, 4094),
 						},
-						Default: int64default.StaticInt64(0),
 					},
 				},
 				Optional:            true,

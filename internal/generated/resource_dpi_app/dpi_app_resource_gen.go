@@ -7,11 +7,11 @@ import (
 	"context"
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -30,7 +30,9 @@ func DpiAppResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Whether traffic the rule matches is blocked.",
 				MarkdownDescription: "Whether traffic the rule matches is blocked.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"cats": schema.ListAttribute{
 				ElementType:         types.Int64Type,
@@ -43,7 +45,9 @@ func DpiAppResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Whether the rule is enabled.",
 				MarkdownDescription: "Whether the rule is enabled.",
-				Default:             booldefault.StaticBool(true),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(true),
+				},
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
@@ -58,7 +62,9 @@ func DpiAppResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Whether traffic the rule matches is logged.",
 				MarkdownDescription: "Whether traffic the rule matches is logged.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"name": schema.StringAttribute{
 				Required:            true,

@@ -8,10 +8,10 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64default"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -40,20 +40,24 @@ func ClientQosRateResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "The QOS maximum download rate.",
 				MarkdownDescription: "The QOS maximum download rate.",
+				PlanModifiers: []planmodifier.Int64{
+					createdefault.Int64(-1),
+				},
 				Validators: []validator.Int64{
 					int64validator.Any(int64validator.OneOf(-1), int64validator.Between(2, 100000)),
 				},
-				Default: int64default.StaticInt64(-1),
 			},
 			"qos_rate_max_up": schema.Int64Attribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The QOS maximum upload rate.",
 				MarkdownDescription: "The QOS maximum upload rate.",
+				PlanModifiers: []planmodifier.Int64{
+					createdefault.Int64(-1),
+				},
 				Validators: []validator.Int64{
 					int64validator.Any(int64validator.OneOf(-1), int64validator.Between(2, 100000)),
 				},
-				Default: int64default.StaticInt64(-1),
 			},
 			"site": schema.StringAttribute{
 				Optional:            true,

@@ -7,10 +7,10 @@ import (
 	"context"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllerregex"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -23,10 +23,12 @@ func ScheduleTaskResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "The action the task performs. The controller only schedules firmware upgrades, so `upgrade` is the sole value.",
 				MarkdownDescription: "The action the task performs. The controller only schedules firmware upgrades, so `upgrade` is the sole value.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("upgrade"),
+				},
 				Validators: []validator.String{
 					controllerregex.Matches(`upgrade`, ""),
 				},
-				Default: stringdefault.StaticString("upgrade"),
 			},
 			"cron_expr": schema.StringAttribute{
 				Required:            true,

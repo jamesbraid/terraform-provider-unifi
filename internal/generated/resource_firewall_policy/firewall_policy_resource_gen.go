@@ -9,17 +9,16 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllerregex"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -65,14 +64,18 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "When `true`, UniFi automatically creates a matching rule to allow established/related return traffic. Recommended for `ALLOW` policies. Defaults to `false`.",
 				MarkdownDescription: "When `true`, UniFi automatically creates a matching rule to allow established/related return traffic. Recommended for `ALLOW` policies. Defaults to `false`.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"description": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "A description for the policy.",
 				MarkdownDescription: "A description for the policy.",
-				Default:             stringdefault.StaticString(""),
+				PlanModifiers: []planmodifier.String{
+					createdefault.String(""),
+				},
 			},
 			"destination": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
@@ -91,7 +94,9 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "ID of a `unifi_firewall_group` (address-group type) to match. Used when `matching_target` is `IP` with `matching_target_type = OBJECT`.",
 						MarkdownDescription: "ID of a `unifi_firewall_group` (address-group type) to match. Used when `matching_target` is `IP` with `matching_target_type = OBJECT`.",
-						Default:             stringdefault.StaticString(""),
+						PlanModifiers: []planmodifier.String{
+							createdefault.String(""),
+						},
 					},
 					"ips": schema.ListAttribute{
 						ElementType:         types.StringType,
@@ -185,17 +190,21 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "ID of a `unifi_firewall_group` (port-group type) to match. Used when `port_matching_type` is `OBJECT`.",
 						MarkdownDescription: "ID of a `unifi_firewall_group` (port-group type) to match. Used when `port_matching_type` is `OBJECT`.",
-						Default:             stringdefault.StaticString(""),
+						PlanModifiers: []planmodifier.String{
+							createdefault.String(""),
+						},
 					},
 					"port_matching_type": schema.StringAttribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "How to match ports: `ANY`, `SPECIFIC`, or `OBJECT` (port group).",
 						MarkdownDescription: "How to match ports: `ANY`, `SPECIFIC`, or `OBJECT` (port group).",
+						PlanModifiers: []planmodifier.String{
+							createdefault.String("ANY"),
+						},
 						Validators: []validator.String{
 							stringvalidator.OneOf("ANY", "SPECIFIC", "OBJECT"),
 						},
-						Default: stringdefault.StaticString("ANY"),
 					},
 					"web_domains": schema.ListAttribute{
 						ElementType:         types.StringType,
@@ -222,7 +231,9 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Whether the policy is enabled. Defaults to `true`.",
 				MarkdownDescription: "Whether the policy is enabled. Defaults to `true`.",
-				Default:             booldefault.StaticBool(true),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(true),
+				},
 			},
 			"icmp_typename": schema.StringAttribute{
 				Computed:            true,
@@ -267,17 +278,21 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "The IP version to match: `BOTH`, `IPV4`, or `IPV6`. Defaults to `IPV4`. Gates which `protocol` values are accepted at plan time: `BOTH` only accepts a protocol valid under both versions.",
 				MarkdownDescription: "The IP version to match: `BOTH`, `IPV4`, or `IPV6`. Defaults to `IPV4`. Gates which `protocol` values are accepted at plan time: `BOTH` only accepts a protocol valid under both versions.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("IPV4"),
+				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("BOTH", "IPV4", "IPV6"),
 				},
-				Default: stringdefault.StaticString("IPV4"),
 			},
 			"logging": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Whether to log packets matching this policy. Defaults to `false`.",
 				MarkdownDescription: "Whether to log packets matching this policy. Defaults to `false`.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"name": schema.StringAttribute{
 				Required:            true,
@@ -289,10 +304,12 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "The protocol to match: `all`, `tcp`, `udp`, `tcp_udp`, `icmp`, or `icmpv6`, or an IANA protocol name/number. Defaults to `all`. Gated against `ip_version` at plan time (measured against UniFi Network 10.6.101): some names are IPv4-only (e.g. `icmp`) or IPv6-only (e.g. `icmpv6`), while `all`/`tcp`/`udp`/`tcp_udp` and most numbered protocols work under any `ip_version`. Numeric protocol numbers are accepted for every `ip_version` even where the equivalent name is gated — `58` (icmpv6's protocol number) is accepted under `IPV4`, where the name `icmpv6` is not. Note: for `icmp`/`icmpv6` policies the controller rejects `create_allow_respond = true` (`FirewallPolicyCreateRespondTrafficPolicyNotAllowed`) — keep it `false` and add an explicit reverse policy if you need the reply.",
 				MarkdownDescription: "The protocol to match: `all`, `tcp`, `udp`, `tcp_udp`, `icmp`, or `icmpv6`, or an IANA protocol name/number. Defaults to `all`. Gated against `ip_version` at plan time (measured against UniFi Network 10.6.101): some names are IPv4-only (e.g. `icmp`) or IPv6-only (e.g. `icmpv6`), while `all`/`tcp`/`udp`/`tcp_udp` and most numbered protocols work under any `ip_version`. Numeric protocol numbers are accepted for every `ip_version` even where the equivalent name is gated — `58` (icmpv6's protocol number) is accepted under `IPV4`, where the name `icmpv6` is not. Note: for `icmp`/`icmpv6` policies the controller rejects `create_allow_respond = true` (`FirewallPolicyCreateRespondTrafficPolicyNotAllowed`) — keep it `false` and add an explicit reverse policy if you need the reply.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("all"),
+				},
 				Validators: []validator.String{
 					controllerregex.Matches(`all|([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])|tcp|udp|tcp_udp|ah|ax\.25|dccp|ddp|egp|eigrp|encap|esp|etherip|fc|ggp|gre|hip|hmp|icmp|idpr-cmtp|idrp|igmp|igp|ip|ipcomp|ipencap|ipip|isis|iso-tp4|l2tp|manet|mobility-header|mpls-in-ip|ospf|pim|pup|rdp|rohc|rspf|rsvp|sctp|shim6|skip|st|udplite|vmtp|vrrp|wesp|xns-idp|xtp|ipv6|ipv6-frag|ipv6-nonxt|ipv6-opts|ipv6-route|icmpv6`, ""),
 				},
-				Default: stringdefault.StaticString("all"),
 			},
 			"schedule": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
@@ -410,7 +427,9 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "ID of a `unifi_firewall_group` (address-group type) to match. Used when `matching_target` is `IP` with `matching_target_type = OBJECT`.",
 						MarkdownDescription: "ID of a `unifi_firewall_group` (address-group type) to match. Used when `matching_target` is `IP` with `matching_target_type = OBJECT`.",
-						Default:             stringdefault.StaticString(""),
+						PlanModifiers: []planmodifier.String{
+							createdefault.String(""),
+						},
 					},
 					"ips": schema.ListAttribute{
 						ElementType:         types.StringType,
@@ -504,17 +523,21 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "ID of a `unifi_firewall_group` (port-group type) to match. Used when `port_matching_type` is `OBJECT`.",
 						MarkdownDescription: "ID of a `unifi_firewall_group` (port-group type) to match. Used when `port_matching_type` is `OBJECT`.",
-						Default:             stringdefault.StaticString(""),
+						PlanModifiers: []planmodifier.String{
+							createdefault.String(""),
+						},
 					},
 					"port_matching_type": schema.StringAttribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "How to match ports: `ANY`, `SPECIFIC`, or `OBJECT` (port group).",
 						MarkdownDescription: "How to match ports: `ANY`, `SPECIFIC`, or `OBJECT` (port group).",
+						PlanModifiers: []planmodifier.String{
+							createdefault.String("ANY"),
+						},
 						Validators: []validator.String{
 							stringvalidator.OneOf("ANY", "SPECIFIC", "OBJECT"),
 						},
-						Default: stringdefault.StaticString("ANY"),
 					},
 					"web_domains": schema.ListAttribute{
 						ElementType:         types.StringType,

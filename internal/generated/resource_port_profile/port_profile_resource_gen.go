@@ -12,14 +12,13 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllerregex"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/validators"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -33,17 +32,21 @@ func PortProfileResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable link auto negotiation for the port profile. When set to `true` this overrides `speed`.",
 				MarkdownDescription: "Enable link auto negotiation for the port profile. When set to `true` this overrides `speed`.",
-				Default:             booldefault.StaticBool(true),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(true),
+				},
 			},
 			"dot1x_ctrl": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The type of 802.1X control to use. Can be `auto`, `force_authorized`, `force_unauthorized`, `mac_based` or `multi_host`.",
 				MarkdownDescription: "The type of 802.1X control to use. Can be `auto`, `force_authorized`, `force_unauthorized`, `mac_based` or `multi_host`.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("force_authorized"),
+				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("auto", "force_authorized", "force_unauthorized", "mac_based", "multi_host"),
 				},
-				Default: stringdefault.StaticString("force_authorized"),
 			},
 			"dot1x_idle_timeout": schema.StringAttribute{
 				CustomType:          timetypes.GoDurationType{},
@@ -72,7 +75,9 @@ func PortProfileResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable egress rate limiting for the port profile.",
 				MarkdownDescription: "Enable egress rate limiting for the port profile.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"excluded_networkconf_ids": schema.SetAttribute{
 				ElementType:         types.StringType,
@@ -103,7 +108,9 @@ func PortProfileResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable full duplex for the port profile.",
 				MarkdownDescription: "Enable full duplex for the port profile.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
@@ -118,14 +125,18 @@ func PortProfileResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable port isolation for the port profile.",
 				MarkdownDescription: "Enable port isolation for the port profile.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"lldpmed_enabled": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable LLDP-MED for the port profile.",
 				MarkdownDescription: "Enable LLDP-MED for the port profile.",
-				Default:             booldefault.StaticBool(true),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(true),
+				},
 			},
 			"lldpmed_notify_enabled": schema.BoolAttribute{
 				Optional:            true,
@@ -157,11 +168,13 @@ func PortProfileResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "The operation mode for the port profile. Can only be `switch`",
 				MarkdownDescription: "The operation mode for the port profile. Can only be `switch`",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("switch"),
+				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("switch"),
 					controllerregex.Matches(`switch`, ""),
 				},
-				Default: stringdefault.StaticString("switch"),
 			},
 			"poe_mode": schema.StringAttribute{
 				Optional:            true,
@@ -176,14 +189,18 @@ func PortProfileResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable port keepalive for the port profile.",
 				MarkdownDescription: "Enable port keepalive for the port profile.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"port_security_enabled": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Enable port security for the port profile.",
 				MarkdownDescription: "Enable port security for the port profile.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"port_security_mac_address": schema.SetAttribute{
 				ElementType:         types.StringType,
@@ -258,7 +275,9 @@ func PortProfileResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable broadcast Storm Control for the port profile.",
 				MarkdownDescription: "Enable broadcast Storm Control for the port profile.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"stormctrl_bcast_level": schema.Int64Attribute{
 				Optional:            true,
@@ -283,7 +302,9 @@ func PortProfileResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable multicast Storm Control for the port profile.",
 				MarkdownDescription: "Enable multicast Storm Control for the port profile.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"stormctrl_mcast_level": schema.Int64Attribute{
 				Optional:            true,
@@ -316,7 +337,9 @@ func PortProfileResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Enable unknown unicast Storm Control for the port profile.",
 				MarkdownDescription: "Enable unknown unicast Storm Control for the port profile.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"stormctrl_ucast_level": schema.Int64Attribute{
 				Optional:            true,

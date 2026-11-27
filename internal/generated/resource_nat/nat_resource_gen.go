@@ -8,15 +8,14 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -29,7 +28,9 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "A human-readable description of the NAT rule.",
 				MarkdownDescription: "A human-readable description of the NAT rule.",
-				Default:             stringdefault.StaticString(""),
+				PlanModifiers: []planmodifier.String{
+					createdefault.String(""),
+				},
 			},
 			"destination_filter": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
@@ -38,17 +39,21 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "The destination address or CIDR to match when `filter_type` is `ADDRESS_AND_PORT`.",
 						MarkdownDescription: "The destination address or CIDR to match when `filter_type` is `ADDRESS_AND_PORT`.",
-						Default:             stringdefault.StaticString(""),
+						PlanModifiers: []planmodifier.String{
+							createdefault.String(""),
+						},
 					},
 					"filter_type": schema.StringAttribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "How the destination is matched: `NONE`, `ADDRESS_AND_PORT`, `FIREWALL_GROUPS` or `NETWORK_CONF`.",
 						MarkdownDescription: "How the destination is matched: `NONE`, `ADDRESS_AND_PORT`, `FIREWALL_GROUPS` or `NETWORK_CONF`.",
+						PlanModifiers: []planmodifier.String{
+							createdefault.String("NONE"),
+						},
 						Validators: []validator.String{
 							stringvalidator.OneOf("NONE", "ADDRESS_AND_PORT", "FIREWALL_GROUPS", "NETWORK_CONF", "IID_AND_PORT"),
 						},
-						Default: stringdefault.StaticString("NONE"),
 					},
 					"firewall_group_ids": schema.ListAttribute{
 						ElementType:         types.StringType,
@@ -65,21 +70,27 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Match every destination except the one described, rather than only it.",
 						MarkdownDescription: "Match every destination except the one described, rather than only it.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"invert_port": schema.BoolAttribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "Match every destination port except the one described, rather than only it.",
 						MarkdownDescription: "Match every destination port except the one described, rather than only it.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"network_conf_id": schema.StringAttribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "ID of the `unifi_network` to match when `filter_type` is `NETWORK_CONF`.",
 						MarkdownDescription: "ID of the `unifi_network` to match when `filter_type` is `NETWORK_CONF`.",
-						Default:             stringdefault.StaticString(""),
+						PlanModifiers: []planmodifier.String{
+							createdefault.String(""),
+						},
 					},
 					"port": schema.Int64Attribute{
 						Optional:            true,
@@ -99,7 +110,9 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Whether the rule is enabled.",
 				MarkdownDescription: "Whether the rule is enabled.",
-				Default:             booldefault.StaticBool(true),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(true),
+				},
 			},
 			"exclude": schema.BoolAttribute{
 				Computed:            true,
@@ -122,24 +135,30 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "The inbound interface the rule matches on. Usually left unset for a source NAT rule.",
 				MarkdownDescription: "The inbound interface the rule matches on. Usually left unset for a source NAT rule.",
-				Default:             stringdefault.StaticString(""),
+				PlanModifiers: []planmodifier.String{
+					createdefault.String(""),
+				},
 			},
 			"ip_address": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The address traffic is translated to. Empty for `MASQUERADE`, which uses the outbound interface's own address.",
 				MarkdownDescription: "The address traffic is translated to. Empty for `MASQUERADE`, which uses the outbound interface's own address.",
-				Default:             stringdefault.StaticString(""),
+				PlanModifiers: []planmodifier.String{
+					createdefault.String(""),
+				},
 			},
 			"ip_version": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The IP version the rule applies to: `IPV4` or `IPV6`.",
 				MarkdownDescription: "The IP version the rule applies to: `IPV4` or `IPV6`.",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("IPV4"),
+				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("IPV4", "IPV6"),
 				},
-				Default: stringdefault.StaticString("IPV4"),
 			},
 			"is_predefined": schema.BoolAttribute{
 				Computed:            true,
@@ -154,7 +173,9 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Whether traffic the rule matches is logged.",
 				MarkdownDescription: "Whether traffic the rule matches is logged.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"out_interface": schema.StringAttribute{
 				Optional:            true,
@@ -198,10 +219,12 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Whether the controller orders the rule automatically (`auto`) or honours `rule_index` (`manual`).",
 				MarkdownDescription: "Whether the controller orders the rule automatically (`auto`) or honours `rule_index` (`manual`).",
+				PlanModifiers: []planmodifier.String{
+					createdefault.String("auto"),
+				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("auto", "manual"),
 				},
-				Default: stringdefault.StaticString("auto"),
 			},
 			"site": schema.StringAttribute{
 				Optional:            true,
@@ -220,17 +243,21 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "The source address or CIDR to match when `filter_type` is `ADDRESS_AND_PORT`.",
 						MarkdownDescription: "The source address or CIDR to match when `filter_type` is `ADDRESS_AND_PORT`.",
-						Default:             stringdefault.StaticString(""),
+						PlanModifiers: []planmodifier.String{
+							createdefault.String(""),
+						},
 					},
 					"filter_type": schema.StringAttribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "How the source is matched: `NONE`, `ADDRESS_AND_PORT`, `FIREWALL_GROUPS` or `NETWORK_CONF`.",
 						MarkdownDescription: "How the source is matched: `NONE`, `ADDRESS_AND_PORT`, `FIREWALL_GROUPS` or `NETWORK_CONF`.",
+						PlanModifiers: []planmodifier.String{
+							createdefault.String("NONE"),
+						},
 						Validators: []validator.String{
 							stringvalidator.OneOf("NONE", "ADDRESS_AND_PORT", "FIREWALL_GROUPS", "NETWORK_CONF", "IID_AND_PORT"),
 						},
-						Default: stringdefault.StaticString("NONE"),
 					},
 					"firewall_group_ids": schema.ListAttribute{
 						ElementType:         types.StringType,
@@ -247,21 +274,27 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Match every source except the one described, rather than only it.",
 						MarkdownDescription: "Match every source except the one described, rather than only it.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"invert_port": schema.BoolAttribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "Match every source port except the one described, rather than only it.",
 						MarkdownDescription: "Match every source port except the one described, rather than only it.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"network_conf_id": schema.StringAttribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "ID of the `unifi_network` to match when `filter_type` is `NETWORK_CONF`.",
 						MarkdownDescription: "ID of the `unifi_network` to match when `filter_type` is `NETWORK_CONF`.",
-						Default:             stringdefault.StaticString(""),
+						PlanModifiers: []planmodifier.String{
+							createdefault.String(""),
+						},
 					},
 					"port": schema.Int64Attribute{
 						Optional:            true,

@@ -17,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllerregex"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/validators"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -41,9 +42,8 @@ func ClientResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Specifies whether this client should be blocked from the network.",
 				MarkdownDescription: "Specifies whether this client should be blocked from the network.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					createdefault.Bool(false),
 				},
-				Default: booldefault.StaticBool(false),
 			},
 			"display_name": schema.StringAttribute{
 				Optional:            true,

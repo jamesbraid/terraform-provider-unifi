@@ -118,7 +118,9 @@
           "computed": true,
           "description": "See [RFC 2868](https://www.rfc-editor.org/rfc/rfc2868) section 3.2",
           "description_kind": "markdown",
-          "default": "int64default.staticInt64Default: value defaults to 6",
+          "plan_modifiers": [
+            "createdefault.int64Modifier: Defaults to 6 when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "int64validator.betweenValidator: value must be between 1 and 15"
           ]
@@ -130,7 +132,9 @@
           "computed": true,
           "description": "See [RFC 2868](https://www.rfc-editor.org/rfc/rfc2868) section 3.1. Valid values are 1-13; `13` (VLAN) is the most common.",
           "description_kind": "markdown",
-          "default": "int64default.staticInt64Default: value defaults to 3",
+          "plan_modifiers": [
+            "createdefault.int64Modifier: Defaults to 3 when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "int64validator.betweenValidator: value must be between 1 and 13"
           ]
@@ -282,7 +286,9 @@
           "computed": true,
           "description": "Description of the BGP configuration.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to BGP Configuration",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to BGP Configuration when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.lengthBetweenValidator: string length must be between 0 and 128"
           ]
@@ -294,7 +300,9 @@
           "computed": true,
           "description": "Enable BGP routing.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "id": {
           "kind": "attribute",
@@ -420,7 +428,9 @@
           "computed": true,
           "description": "The name of the uploaded configuration file.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to frr.conf",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to frr.conf when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.lengthBetweenValidator: string length must be between 0 and 256"
           ]
@@ -451,9 +461,8 @@
           "computed": true,
           "description": "Specifies whether this client should be blocked from the network.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false",
           "plan_modifiers": [
-            "boolplanmodifier.useStateForUnknownModifier: Once set, the value of this attribute in state will not change."
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
           ]
         },
         "display_name": {
@@ -743,7 +752,9 @@
           "computed": true,
           "description": "The QOS maximum download rate.",
           "description_kind": "markdown",
-          "default": "int64default.staticInt64Default: value defaults to -1",
+          "plan_modifiers": [
+            "createdefault.int64Modifier: Defaults to -1 when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "int64validator.anyValidator: Value must satisfy at least one of the validations: value must be one of: [\"-1\"] + value must be between 2 and 100000"
           ]
@@ -755,7 +766,9 @@
           "computed": true,
           "description": "The QOS maximum upload rate.",
           "description_kind": "markdown",
-          "default": "int64default.staticInt64Default: value defaults to -1",
+          "plan_modifiers": [
+            "createdefault.int64Modifier: Defaults to -1 when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "int64validator.anyValidator: Value must satisfy at least one of the validations: value must be one of: [\"-1\"] + value must be between 2 and 100000"
           ]
@@ -861,7 +874,9 @@
           "computed": true,
           "description": "Whether the policy is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "id": {
           "kind": "attribute",
@@ -1559,7 +1574,9 @@
           "computed": true,
           "description": "Operating mode of the port: `switch` (default), `mirror`, or `aggregate`. Set `aggregate` on the lead port of an SFP+/link-aggregation (LAG) group and list the member ports in `aggregate_members`. Only written when not `switch`, as gateway devices (UDM) reject op_mode on update -- which also means setting this back to `switch` has no effect on the controller; remove the aggregation there directly.",
           "description_kind": "plain",
-          "default": "stringdefault.staticStringDefault: value defaults to switch",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to switch when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"switch\" \"mirror\" \"aggregate\" \"routed\" \"routed_aggregate\"]"
           ]
@@ -2137,7 +2154,9 @@
           "computed": true,
           "description": "Whether the option's integer value is signed.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "site": {
           "kind": "attribute",
@@ -2232,7 +2251,9 @@
           "computed": true,
           "description": "Whether the DNS record is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "id": {
           "kind": "attribute",
@@ -2399,7 +2420,9 @@
           "computed": true,
           "description": "Whether traffic the rule matches is blocked.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "cats": {
           "kind": "attribute",
@@ -2415,7 +2438,9 @@
           "computed": true,
           "description": "Whether the rule is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "id": {
           "kind": "attribute",
@@ -2434,7 +2459,9 @@
           "computed": true,
           "description": "Whether traffic the rule matches is logged.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "name": {
           "kind": "attribute",
@@ -2543,7 +2570,9 @@
           "computed": true,
           "description": "Whether the group is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "id": {
           "kind": "attribute",
@@ -2658,9 +2687,9 @@
           "computed": true,
           "description": "The WAN interface for the dynamic DNS. One of `wan`, or `wan2` through `wan9`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to wan",
           "plan_modifiers": [
-            "stringplanmodifier.requiresReplaceIfModifier: If the value of this attribute changes, Terraform will destroy and recreate the resource."
+            "stringplanmodifier.requiresReplaceIfModifier: If the value of this attribute changes, Terraform will destroy and recreate the resource.",
+            "createdefault.stringModifier: Defaults to wan when the resource is created; otherwise keeps the state's value."
           ],
           "validators": [
             "controllerregex.matchesValidator: value must match regular expression 'wan[2-9]?'"
@@ -2924,7 +2953,9 @@
           "computed": true,
           "description": "When `true`, UniFi automatically creates a matching rule to allow established/related return traffic. Recommended for `ALLOW` policies. Defaults to `false`.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "description": {
           "kind": "attribute",
@@ -2933,7 +2964,9 @@
           "computed": true,
           "description": "A description for the policy.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to "
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to  when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "destination": {
           "kind": "attribute",
@@ -2960,7 +2993,9 @@
           "computed": true,
           "description": "ID of a `unifi_firewall_group` (address-group type) to match. Used when `matching_target` is `IP` with `matching_target_type = OBJECT`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to "
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to  when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "destination.ips": {
           "kind": "attribute",
@@ -3072,7 +3107,9 @@
           "computed": true,
           "description": "ID of a `unifi_firewall_group` (port-group type) to match. Used when `port_matching_type` is `OBJECT`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to "
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to  when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "destination.port_matching_type": {
           "kind": "attribute",
@@ -3081,7 +3118,9 @@
           "computed": true,
           "description": "How to match ports: `ANY`, `SPECIFIC`, or `OBJECT` (port group).",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to ANY",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to ANY when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"ANY\" \"SPECIFIC\" \"OBJECT\"]"
           ]
@@ -3111,7 +3150,9 @@
           "computed": true,
           "description": "Whether the policy is enabled. Defaults to `true`.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "icmp_typename": {
           "kind": "attribute",
@@ -3166,7 +3207,9 @@
           "computed": true,
           "description": "The IP version to match: `BOTH`, `IPV4`, or `IPV6`. Defaults to `IPV4`. Gates which `protocol` values are accepted at plan time: `BOTH` only accepts a protocol valid under both versions.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to IPV4",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to IPV4 when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"BOTH\" \"IPV4\" \"IPV6\"]"
           ]
@@ -3178,7 +3221,9 @@
           "computed": true,
           "description": "Whether to log packets matching this policy. Defaults to `false`.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "name": {
           "kind": "attribute",
@@ -3194,7 +3239,9 @@
           "computed": true,
           "description": "The protocol to match: `all`, `tcp`, `udp`, `tcp_udp`, `icmp`, or `icmpv6`, or an IANA protocol name/number. Defaults to `all`. Gated against `ip_version` at plan time (measured against UniFi Network 10.6.101): some names are IPv4-only (e.g. `icmp`) or IPv6-only (e.g. `icmpv6`), while `all`/`tcp`/`udp`/`tcp_udp` and most numbered protocols work under any `ip_version`. Numeric protocol numbers are accepted for every `ip_version` even where the equivalent name is gated — `58` (icmpv6's protocol number) is accepted under `IPV4`, where the name `icmpv6` is not. Note: for `icmp`/`icmpv6` policies the controller rejects `create_allow_respond = true` (`FirewallPolicyCreateRespondTrafficPolicyNotAllowed`) — keep it `false` and add an explicit reverse policy if you need the reply.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to all",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to all when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "controllerregex.matchesValidator: value must match regular expression 'all|([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])|tcp|udp|tcp_udp|ah|ax\\.25|dccp|ddp|egp|eigrp|encap|esp|etherip|fc|ggp|gre|hip|hmp|icmp|idpr-cmtp|idrp|igmp|igp|ip|ipcomp|ipencap|ipip|isis|iso-tp4|l2tp|manet|mobility-header|mpls-in-ip|ospf|pim|pup|rdp|rohc|rspf|rsvp|sctp|shim6|skip|st|udplite|vmtp|vrrp|wesp|xns-idp|xtp|ipv6|ipv6-frag|ipv6-nonxt|ipv6-opts|ipv6-route|icmpv6'"
           ]
@@ -3340,7 +3387,9 @@
           "computed": true,
           "description": "ID of a `unifi_firewall_group` (address-group type) to match. Used when `matching_target` is `IP` with `matching_target_type = OBJECT`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to "
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to  when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "source.ips": {
           "kind": "attribute",
@@ -3452,7 +3501,9 @@
           "computed": true,
           "description": "ID of a `unifi_firewall_group` (port-group type) to match. Used when `port_matching_type` is `OBJECT`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to "
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to  when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "source.port_matching_type": {
           "kind": "attribute",
@@ -3461,7 +3512,9 @@
           "computed": true,
           "description": "How to match ports: `ANY`, `SPECIFIC`, or `OBJECT` (port group).",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to ANY",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to ANY when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"ANY\" \"SPECIFIC\" \"OBJECT\"]"
           ]
@@ -3589,7 +3642,9 @@
           "computed": true,
           "description": "The destination network type of the firewall rule. Can be one of `ADDRv4` or `NETv4`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to NETv4",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to NETv4 when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"ADDRv4\" \"NETv4\"]"
           ]
@@ -3608,7 +3663,9 @@
           "computed": true,
           "description": "Specifies whether the rule should be enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "icmp_typename": {
           "kind": "attribute",
@@ -3658,7 +3715,9 @@
           "computed": true,
           "description": "Enable logging for the firewall rule.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "name": {
           "kind": "attribute",
@@ -3687,7 +3746,9 @@
           "computed": true,
           "description": "Match packets that do NOT match the specified protocol (protocol negation).",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "protocol_v6": {
           "kind": "attribute",
@@ -3794,7 +3855,9 @@
           "computed": true,
           "description": "The source network type of the firewall rule. Can be one of `ADDRv4` or `NETv4`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to NETv4",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to NETv4 when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"ADDRv4\" \"NETv4\"]"
           ]
@@ -3813,7 +3876,9 @@
           "computed": true,
           "description": "Match where the state is established.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "state_invalid": {
           "kind": "attribute",
@@ -3822,7 +3887,9 @@
           "computed": true,
           "description": "Match where the state is invalid.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "state_new": {
           "kind": "attribute",
@@ -3831,7 +3898,9 @@
           "computed": true,
           "description": "Match where the state is new.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "state_related": {
           "kind": "attribute",
@@ -3840,7 +3909,9 @@
           "computed": true,
           "description": "Match where the state is related.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "timeouts": {
           "kind": "attribute",
@@ -4469,7 +4540,9 @@
           "computed": true,
           "description": "A human-readable description of the NAT rule.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to "
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to  when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "destination_filter": {
           "kind": "attribute",
@@ -4485,7 +4558,9 @@
           "computed": true,
           "description": "The destination address or CIDR to match when `filter_type` is `ADDRESS_AND_PORT`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to "
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to  when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "destination_filter.filter_type": {
           "kind": "attribute",
@@ -4494,7 +4569,9 @@
           "computed": true,
           "description": "How the destination is matched: `NONE`, `ADDRESS_AND_PORT`, `FIREWALL_GROUPS` or `NETWORK_CONF`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to NONE",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to NONE when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"NONE\" \"ADDRESS_AND_PORT\" \"FIREWALL_GROUPS\" \"NETWORK_CONF\" \"IID_AND_PORT\"]"
           ]
@@ -4517,7 +4594,9 @@
           "computed": true,
           "description": "Match every destination except the one described, rather than only it.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "destination_filter.invert_port": {
           "kind": "attribute",
@@ -4526,7 +4605,9 @@
           "computed": true,
           "description": "Match every destination port except the one described, rather than only it.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "destination_filter.network_conf_id": {
           "kind": "attribute",
@@ -4535,7 +4616,9 @@
           "computed": true,
           "description": "ID of the `unifi_network` to match when `filter_type` is `NETWORK_CONF`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to "
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to  when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "destination_filter.port": {
           "kind": "attribute",
@@ -4554,7 +4637,9 @@
           "computed": true,
           "description": "Whether the rule is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "exclude": {
           "kind": "attribute",
@@ -4583,7 +4668,9 @@
           "computed": true,
           "description": "The inbound interface the rule matches on. Usually left unset for a source NAT rule.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to "
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to  when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "ip_address": {
           "kind": "attribute",
@@ -4592,7 +4679,9 @@
           "computed": true,
           "description": "The address traffic is translated to. Empty for `MASQUERADE`, which uses the outbound interface's own address.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to "
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to  when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "ip_version": {
           "kind": "attribute",
@@ -4601,7 +4690,9 @@
           "computed": true,
           "description": "The IP version the rule applies to: `IPV4` or `IPV6`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to IPV4",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to IPV4 when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"IPV4\" \"IPV6\"]"
           ]
@@ -4623,7 +4714,9 @@
           "computed": true,
           "description": "Whether traffic the rule matches is logged.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "out_interface": {
           "kind": "attribute",
@@ -4679,7 +4772,9 @@
           "computed": true,
           "description": "Whether the controller orders the rule automatically (`auto`) or honours `rule_index` (`manual`).",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to auto",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to auto when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"auto\" \"manual\"]"
           ]
@@ -4710,7 +4805,9 @@
           "computed": true,
           "description": "The source address or CIDR to match when `filter_type` is `ADDRESS_AND_PORT`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to "
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to  when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "source_filter.filter_type": {
           "kind": "attribute",
@@ -4719,7 +4816,9 @@
           "computed": true,
           "description": "How the source is matched: `NONE`, `ADDRESS_AND_PORT`, `FIREWALL_GROUPS` or `NETWORK_CONF`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to NONE",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to NONE when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"NONE\" \"ADDRESS_AND_PORT\" \"FIREWALL_GROUPS\" \"NETWORK_CONF\" \"IID_AND_PORT\"]"
           ]
@@ -4742,7 +4841,9 @@
           "computed": true,
           "description": "Match every source except the one described, rather than only it.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "source_filter.invert_port": {
           "kind": "attribute",
@@ -4751,7 +4852,9 @@
           "computed": true,
           "description": "Match every source port except the one described, rather than only it.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "source_filter.network_conf_id": {
           "kind": "attribute",
@@ -4760,7 +4863,9 @@
           "computed": true,
           "description": "ID of the `unifi_network` to match when `filter_type` is `NETWORK_CONF`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to "
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to  when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "source_filter.port": {
           "kind": "attribute",
@@ -4843,7 +4948,9 @@
           "computed": true,
           "description": "Specifies whether auto-scaling is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "dhcp_guarding": {
           "kind": "attribute",
@@ -4863,7 +4970,9 @@
           "computed": true,
           "description": "Specifies whether DHCP guarding is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "dhcp_guarding.servers": {
           "kind": "attribute",
@@ -4893,7 +5002,9 @@
           "computed": true,
           "description": "Specifies whether DHCP relay is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "dhcp_relay.servers": {
           "kind": "attribute",
@@ -4935,7 +5046,9 @@
           "computed": true,
           "description": "Toggles DHCP boot options.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "dhcp_server.boot.filename": {
           "kind": "attribute",
@@ -4966,7 +5079,9 @@
           "computed": true,
           "description": "Specifies whether DHCP conflict checking is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "dhcp_server.dns_enabled": {
           "kind": "attribute",
@@ -4975,7 +5090,9 @@
           "computed": true,
           "description": "Specifies whether DHCP DNS is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "dhcp_server.dns_servers": {
           "kind": "attribute",
@@ -4994,7 +5111,9 @@
           "computed": true,
           "description": "Specifies whether DHCP server is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "dhcp_server.gateway_enabled": {
           "kind": "attribute",
@@ -5003,7 +5122,9 @@
           "computed": true,
           "description": "Specifies whether DHCP gateway is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "dhcp_server.leasetime": {
           "kind": "attribute",
@@ -5024,7 +5145,9 @@
           "computed": true,
           "description": "Specifies whether DHCP NTP is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "dhcp_server.ntp_servers": {
           "kind": "attribute",
@@ -5080,7 +5203,9 @@
           "computed": true,
           "description": "Specifies whether DHCP time offset is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "dhcp_server.unifi_controller": {
           "kind": "attribute",
@@ -5100,7 +5225,9 @@
           "computed": true,
           "description": "WINS server configuration.",
           "description_kind": "markdown",
-          "default": "objectdefault.staticValueDefault: value defaults to {\"addresses\":\u003cnull\u003e,\"enabled\":false}"
+          "plan_modifiers": [
+            "createdefault.objectModifier: Defaults to {\"addresses\":\u003cnull\u003e,\"enabled\":false} when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "dhcp_server.wins.addresses": {
           "kind": "attribute",
@@ -5119,7 +5246,9 @@
           "computed": true,
           "description": "Specifies whether DHCP WINS is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "dhcp_server.wpad_url": {
           "kind": "attribute",
@@ -5167,7 +5296,9 @@
           "computed": true,
           "description": "Specifies whether the DHCPv6 server is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "dhcp_v6_server.lease": {
           "kind": "attribute",
@@ -5219,7 +5350,9 @@
           "computed": true,
           "description": "Specifies whether the network is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "firewall_zone_id": {
           "kind": "attribute",
@@ -5263,7 +5396,9 @@
           "computed": true,
           "description": "Specifies whether IGMP snooping is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "internet_access": {
           "kind": "attribute",
@@ -5272,7 +5407,9 @@
           "computed": true,
           "description": "Specifies whether internet access is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "ip_aliases": {
           "kind": "attribute",
@@ -5542,7 +5679,9 @@
           "computed": true,
           "description": "Specifies whether network isolation is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "purpose": {
           "kind": "attribute",
@@ -5677,7 +5816,9 @@
           "computed": true,
           "description": "Whether the router announces a default route to its neighbours.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "areas": {
           "kind": "attribute",
@@ -5727,7 +5868,9 @@
           "computed": true,
           "description": "Whether the OSPF router is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "id": {
           "kind": "attribute",
@@ -5788,7 +5931,9 @@
           "computed": true,
           "description": "Whether the interface is passive: its networks are announced but no OSPF packets are sent on it.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "interfaces.priority": {
           "kind": "attribute",
@@ -5804,7 +5949,9 @@
           "computed": true,
           "description": "Whether routes learned over BGP are redistributed into OSPF.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "redistribute_connected_routes": {
           "kind": "attribute",
@@ -5813,7 +5960,9 @@
           "computed": true,
           "description": "Whether directly connected routes are redistributed into OSPF.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "redistribute_connected_routes_metric_type": {
           "kind": "attribute",
@@ -5829,7 +5978,9 @@
           "computed": true,
           "description": "Whether static routes are redistributed into OSPF.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "redistribute_static_routes_metric_type": {
           "kind": "attribute",
@@ -5947,7 +6098,9 @@
           "description": "Specifies whether the port forwarding rule is enabled or not.",
           "description_kind": "markdown",
           "deprecation_message": "This attribute will be removed in a future release. Instead of disabling a port forwarding rule you can remove it from your configuration.",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "forward": {
           "kind": "attribute",
@@ -5994,7 +6147,9 @@
           "computed": true,
           "description": "Specifies whether to enable syslog logging for forwarded traffic.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "name": {
           "kind": "attribute",
@@ -6013,7 +6168,9 @@
           "computed": true,
           "description": "The protocol for the port forwarding rule. Can be `tcp`, `udp`, or `tcp_udp`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to tcp_udp",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to tcp_udp when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"tcp_udp\" \"tcp\" \"udp\"]"
           ]
@@ -6044,7 +6201,9 @@
           "computed": true,
           "description": "Specifies whether source limiting is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "source_limiting.firewall_group_id": {
           "kind": "attribute",
@@ -6060,7 +6219,9 @@
           "computed": true,
           "description": "The source IPv4 address (or CIDR) of the port forwarding rule. For all traffic, specify `any`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to any",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to any when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "controllerregex.matchesValidator: value must match regular expression '^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])-(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])/([0-9]|[1-2][0-9]|3[0-2])$|^!(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^!(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])-(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^!(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])/([0-9]|[1-2][0-9]|3[0-2])$|^any$'"
           ]
@@ -6175,7 +6336,9 @@
           "computed": true,
           "description": "Enable link auto negotiation for the port profile. When set to `true` this overrides `speed`.",
           "description_kind": "plain",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "dot1x_ctrl": {
           "kind": "attribute",
@@ -6184,7 +6347,9 @@
           "computed": true,
           "description": "The type of 802.1X control to use. Can be `auto`, `force_authorized`, `force_unauthorized`, `mac_based` or `multi_host`.",
           "description_kind": "plain",
-          "default": "stringdefault.staticStringDefault: value defaults to force_authorized",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to force_authorized when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"auto\" \"force_authorized\" \"force_unauthorized\" \"mac_based\" \"multi_host\"]"
           ]
@@ -6222,7 +6387,9 @@
           "computed": true,
           "description": "Enable egress rate limiting for the port profile.",
           "description_kind": "plain",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "excluded_networkconf_ids": {
           "kind": "attribute",
@@ -6260,7 +6427,9 @@
           "computed": true,
           "description": "Enable full duplex for the port profile.",
           "description_kind": "plain",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "id": {
           "kind": "attribute",
@@ -6279,7 +6448,9 @@
           "computed": true,
           "description": "Enable port isolation for the port profile.",
           "description_kind": "plain",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "lldpmed_enabled": {
           "kind": "attribute",
@@ -6288,7 +6459,9 @@
           "computed": true,
           "description": "Enable LLDP-MED for the port profile.",
           "description_kind": "plain",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "lldpmed_notify_enabled": {
           "kind": "attribute",
@@ -6329,7 +6502,9 @@
           "computed": true,
           "description": "The operation mode for the port profile. Can only be `switch`",
           "description_kind": "plain",
-          "default": "stringdefault.staticStringDefault: value defaults to switch",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to switch when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"switch\"]",
             "controllerregex.matchesValidator: value must match regular expression 'switch'"
@@ -6352,7 +6527,9 @@
           "computed": true,
           "description": "Enable port keepalive for the port profile.",
           "description_kind": "plain",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "port_security_enabled": {
           "kind": "attribute",
@@ -6361,7 +6538,9 @@
           "computed": true,
           "description": "Enable port security for the port profile.",
           "description_kind": "plain",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "port_security_mac_address": {
           "kind": "attribute",
@@ -6453,7 +6632,9 @@
           "computed": true,
           "description": "Enable broadcast Storm Control for the port profile.",
           "description_kind": "plain",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "stormctrl_bcast_level": {
           "kind": "attribute",
@@ -6484,7 +6665,9 @@
           "computed": true,
           "description": "Enable multicast Storm Control for the port profile.",
           "description_kind": "plain",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "stormctrl_mcast_level": {
           "kind": "attribute",
@@ -6525,7 +6708,9 @@
           "computed": true,
           "description": "Enable unknown unicast Storm Control for the port profile.",
           "description_kind": "plain",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "stormctrl_ucast_level": {
           "kind": "attribute",
@@ -6671,7 +6856,9 @@
           "computed": true,
           "description": "Whether supervision is enabled. Defaults to `true`.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "heartbeat_interval": {
           "kind": "attribute",
@@ -6680,7 +6867,9 @@
           "computed": true,
           "description": "How often the controller probes the device, as a Go duration string (e.g. `60s`, `1m`). Defaults to `1m0s`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to 1m0s",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to 1m0s when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "*validators.goDurationMultipleOfValidator: value must be a Go duration string that is a whole multiple of 1s"
           ],
@@ -6703,7 +6892,9 @@
           "computed": true,
           "description": "How long the upstream PoE source stays off during a power-cycle, as a Go duration string (e.g. `2m`). Defaults to `2m0s`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to 2m0s",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to 2m0s when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "*validators.goDurationMultipleOfValidator: value must be a Go duration string that is a whole multiple of 1s"
           ],
@@ -6754,7 +6945,9 @@
           "computed": true,
           "description": "How long the device may be silent before the controller power-cycles its upstream PoE source, as a Go duration string (e.g. `15m`). Defaults to `15m0s`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to 15m0s",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to 15m0s when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "*validators.goDurationMultipleOfValidator: value must be a Go duration string that is a whole multiple of 1s"
           ],
@@ -6833,7 +7026,9 @@
           "computed": true,
           "description": "Specifies whether to use RADIUS accounting.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "acct_server": {
           "kind": "block",
@@ -6859,7 +7054,9 @@
           "computed": true,
           "description": "Port of accounting service.",
           "description_kind": "markdown",
-          "default": "int64default.staticInt64Default: value defaults to 1813",
+          "plan_modifiers": [
+            "createdefault.int64Modifier: Defaults to 1813 when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "int64validator.betweenValidator: value must be between 1 and 65535"
           ]
@@ -6896,7 +7093,9 @@
           "computed": true,
           "description": "Port of authentication service.",
           "description_kind": "markdown",
-          "default": "int64default.staticInt64Default: value defaults to 1812",
+          "plan_modifiers": [
+            "createdefault.int64Modifier: Defaults to 1812 when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "int64validator.betweenValidator: value must be between 1 and 65535"
           ]
@@ -6926,7 +7125,9 @@
           "computed": true,
           "description": "Specifies whether to use interim_update.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "interim_update_interval": {
           "kind": "attribute",
@@ -6935,7 +7136,9 @@
           "computed": true,
           "description": "Specifies the RADIUS interim update interval, as a Go duration string (e.g. `1h`, `3600s`). Defaults to `1h0m0s`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to 1h0m0s",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to 1h0m0s when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "*validators.goDurationMultipleOfValidator: value must be a Go duration string that is a whole multiple of 1s"
           ],
@@ -7017,7 +7220,9 @@
           "computed": true,
           "description": "Specifies whether to use usg as a RADIUS accounting server.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "use_usg_auth_server": {
           "kind": "attribute",
@@ -7037,7 +7242,9 @@
           "computed": true,
           "description": "Specifies whether to use vlan on wired connections.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "vlan_wlan_mode": {
           "kind": "attribute",
@@ -7172,7 +7379,9 @@
           "computed": true,
           "description": "See [RFC 2868](https://www.rfc-editor.org/rfc/rfc2868) section 3.2",
           "description_kind": "markdown",
-          "default": "int64default.staticInt64Default: value defaults to 6",
+          "plan_modifiers": [
+            "createdefault.int64Modifier: Defaults to 6 when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "int64validator.betweenValidator: value must be between 1 and 15"
           ]
@@ -7184,7 +7393,9 @@
           "computed": true,
           "description": "See [RFC 2868](https://www.rfc-editor.org/rfc/rfc2868) section 3.1. Valid values are 1-13; `13` (VLAN) is the most common.",
           "description_kind": "markdown",
-          "default": "int64default.staticInt64Default: value defaults to 3",
+          "plan_modifiers": [
+            "createdefault.int64Modifier: Defaults to 3 when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "int64validator.betweenValidator: value must be between 1 and 13"
           ]
@@ -7217,7 +7428,9 @@
           "computed": true,
           "description": "The action the task performs. The controller only schedules firmware upgrades, so `upgrade` is the sole value.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to upgrade",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to upgrade when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "controllerregex.matchesValidator: value must match regular expression 'upgrade'"
           ]
@@ -7362,7 +7575,9 @@
           "computed": true,
           "description": "Whether periodic automated speed tests are enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "connectivity": {
           "kind": "attribute",
@@ -7558,7 +7773,9 @@
           "computed": true,
           "description": "Enable this custom server. Defaults to true.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "doh.custom_servers.sdns_stamp": {
           "kind": "attribute",
@@ -7614,7 +7831,9 @@
           "computed": true,
           "description": "Whether DPI is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "dpi.fingerprinting_enabled": {
           "kind": "attribute",
@@ -7623,7 +7842,9 @@
           "computed": true,
           "description": "Whether device fingerprinting is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "ether_lighting": {
           "kind": "attribute",
@@ -9136,7 +9357,9 @@
           "computed": true,
           "description": "Whether the device display is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "lcm.idle_timeout": {
           "kind": "attribute",
@@ -9156,7 +9379,9 @@
           "computed": true,
           "description": "Sync display settings across devices.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "lcm.touch_event": {
           "kind": "attribute",
@@ -9165,7 +9390,9 @@
           "computed": true,
           "description": "Whether touch events on the display are enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "locale": {
           "kind": "attribute",
@@ -9551,7 +9778,9 @@
           "computed": true,
           "description": "Whether automated network optimization is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "ntp": {
           "kind": "attribute",
@@ -10043,7 +10272,9 @@
           "computed": true,
           "description": "Enable debug logging.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "syslog.enabled": {
           "kind": "attribute",
@@ -10052,7 +10283,9 @@
           "computed": true,
           "description": "Whether remote syslog is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "syslog.ip": {
           "kind": "attribute",
@@ -10069,7 +10302,9 @@
           "computed": true,
           "description": "Log all available facilities.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "syslog.netconsole_enabled": {
           "kind": "attribute",
@@ -10078,7 +10313,9 @@
           "computed": true,
           "description": "Whether netconsole logging is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "syslog.netconsole_host": {
           "kind": "attribute",
@@ -10117,7 +10354,9 @@
           "computed": true,
           "description": "Also log this controller's events.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "syslog.this_controller_encrypted_only": {
           "kind": "attribute",
@@ -10126,7 +10365,9 @@
           "computed": true,
           "description": "Only send this controller's logs over an encrypted channel.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "teleport": {
           "kind": "attribute",
@@ -10742,7 +10983,9 @@
           "computed": true,
           "description": "Whether the tunnel is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "esp_dh_group": {
           "kind": "attribute",
@@ -10877,7 +11120,9 @@
           "computed": true,
           "description": "The local WAN interface the tunnel binds to (e.g. `wan`, `wan2`).",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to wan",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to wan when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"wan\" \"wan2\"]",
             "controllerregex.matchesValidator: value must match regular expression 'wan[2-9]?'"
@@ -10890,7 +11135,9 @@
           "computed": true,
           "description": "IKE key-exchange version. One of `ikev1` or `ikev2`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to ikev2",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to ikev2 when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"ikev1\" \"ikev2\"]"
           ]
@@ -11087,7 +11334,9 @@
           "computed": true,
           "description": "Whether the static route is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "gateway_device": {
           "kind": "attribute",
@@ -11107,7 +11356,9 @@
           "computed": true,
           "description": "The type of gateway for the static route. Can be `default` or `switch`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to default",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to default when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"default\" \"switch\"]"
           ]
@@ -11309,7 +11560,9 @@
           "computed": true,
           "description": "Whether the traffic route is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "id": {
           "kind": "attribute",
@@ -11328,7 +11581,9 @@
           "computed": true,
           "description": "Whether the kill switch is enabled. When enabled, traffic is blocked if the target network/VPN is unavailable.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "network_id": {
           "kind": "attribute",
@@ -11457,7 +11712,9 @@
           "computed": true,
           "description": "Specifies whether to use the VPN as the default route.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "enabled": {
           "kind": "attribute",
@@ -11466,7 +11723,9 @@
           "computed": true,
           "description": "Specifies whether the VPN client is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "id": {
           "kind": "attribute",
@@ -11495,7 +11754,9 @@
           "computed": true,
           "description": "Specifies whether to pull DNS servers from the VPN.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "site": {
           "kind": "attribute",
@@ -11613,7 +11874,9 @@
           "computed": true,
           "description": "WAN interface to use for the VPN connection (e.g., `wan`, `wan2`).",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to wan",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to wan when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "controllerregex.matchesValidator: value must match regular expression 'wan[2-9]?'"
           ]
@@ -11665,7 +11928,9 @@
           "computed": true,
           "description": "Specifies whether to use a preshared key for additional security.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "wireguard.private_key": {
           "kind": "attribute",
@@ -11749,7 +12014,9 @@
           "computed": true,
           "description": "Specifies whether the VPN server is enabled.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "id": {
           "kind": "attribute",
@@ -11775,7 +12042,9 @@
           "computed": true,
           "description": "Allow weak ciphers for L2TP connections.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "l2tp.pre_shared_key": {
           "kind": "attribute",
@@ -11856,7 +12125,9 @@
           "computed": true,
           "description": "Encryption cipher for OpenVPN. One of `AES_256_CBC` or `BF_CBC`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to AES_256_CBC",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to AES_256_CBC when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"AES_256_CBC\" \"BF_CBC\"]"
           ]
@@ -11868,7 +12139,9 @@
           "computed": true,
           "description": "OpenVPN mode.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to server",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to server when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"site-to-site\" \"client\" \"server\"]"
           ]
@@ -11880,7 +12153,9 @@
           "computed": true,
           "description": "Port for the OpenVPN server to listen on.",
           "description_kind": "markdown",
-          "default": "int64default.staticInt64Default: value defaults to 1194",
+          "plan_modifiers": [
+            "createdefault.int64Modifier: Defaults to 1194 when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "int64validator.betweenValidator: value must be between 1 and 65535"
           ]
@@ -12024,7 +12299,9 @@
           "computed": true,
           "description": "WAN interface to use for the VPN server (e.g., `wan`, `wan2`).",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to wan",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to wan when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.regexMatchesValidator: must be 'wan' or 'wan2' through 'wan9'"
           ]
@@ -12036,7 +12313,9 @@
           "computed": true,
           "description": "Local WAN IP to bind the VPN server to. Use `any` to listen on all addresses.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to any"
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to any when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "wireguard": {
           "kind": "attribute",
@@ -12052,7 +12331,9 @@
           "computed": true,
           "description": "UDP port for the WireGuard server to listen on.",
           "description_kind": "markdown",
-          "default": "int64default.staticInt64Default: value defaults to 51820",
+          "plan_modifiers": [
+            "createdefault.int64Modifier: Defaults to 51820 when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "int64validator.betweenValidator: value must be between 1 and 65535"
           ]
@@ -12322,7 +12603,9 @@
           "computed": true,
           "description": "Whether egress QoS is enabled",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "egress_qos.priority": {
           "kind": "attribute",
@@ -12331,7 +12614,9 @@
           "computed": true,
           "description": "Egress QoS priority",
           "description_kind": "markdown",
-          "default": "int64default.staticInt64Default: value defaults to 0",
+          "plan_modifiers": [
+            "createdefault.int64Modifier: Defaults to 0 when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "int64validator.betweenValidator: value must be between 1 and 7"
           ]
@@ -12343,7 +12628,9 @@
           "computed": true,
           "description": "Whether the WAN network is enabled",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "id": {
           "kind": "attribute",
@@ -12609,7 +12896,9 @@
           "computed": true,
           "description": "Whether Smart Queue is enabled",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "smartq.up_rate": {
           "kind": "attribute",
@@ -12762,7 +13051,9 @@
           "computed": true,
           "description": "Whether VLAN is enabled",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "vlan.id": {
           "kind": "attribute",
@@ -12771,7 +13062,9 @@
           "computed": true,
           "description": "The VLAN ID",
           "description_kind": "markdown",
-          "default": "int64default.staticInt64Default: value defaults to 0",
+          "plan_modifiers": [
+            "createdefault.int64Modifier: Defaults to 0 when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "int64validator.betweenValidator: value must be between 0 and 4094"
           ]
@@ -12812,7 +13105,9 @@
           "computed": true,
           "description": "Additional CIDRs routed to this peer beyond its tunnel IP.",
           "description_kind": "markdown",
-          "default": "listdefault.staticValueDefault: value defaults to []",
+          "plan_modifiers": [
+            "createdefault.listModifier: Defaults to [] when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "listvalidator.valueStringsAreValidator: element value must satisfy all validations: value must be a valid CIDR notation"
           ]
@@ -12948,7 +13243,9 @@
           "computed": true,
           "description": "Access point group mode.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to all",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to all when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"all\" \"groups\" \"devices\"]"
           ]
@@ -12975,7 +13272,9 @@
           "computed": true,
           "description": "Improves client roaming by providing connection details of nearby APs.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "dtim_6e": {
           "kind": "attribute",
@@ -12998,7 +13297,9 @@
           "computed": true,
           "description": "DTIM mode. Can be one of `default` or `custom`. Use `custom` together with `dtim_ng`/`dtim_na`/`dtim_6e`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to default",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to default when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"default\" \"custom\"]"
           ]
@@ -13038,7 +13339,9 @@
           "computed": true,
           "description": "Enable or disable the WLAN.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "enhanced_iot": {
           "kind": "attribute",
@@ -13047,7 +13350,9 @@
           "computed": true,
           "description": "Enable enhanced IoT connectivity. When `true`, the controller forces `iapp_enabled = true`, `wpa3_support = false`, `wpa3_transition = false`, `pmf_mode = \"disabled\"` and `dtim_ng = 1`; the provider pins those fields to match, so any conflicting values you set for them are ignored (this disables WPA3 on the SSID).",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "fast_roaming_enabled": {
           "kind": "attribute",
@@ -13056,7 +13361,9 @@
           "computed": true,
           "description": "Enable fast roaming, aka 802.11r.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "group_rekey": {
           "kind": "attribute",
@@ -13065,7 +13372,9 @@
           "computed": true,
           "description": "Group rekey interval in seconds (0 to disable).",
           "description_kind": "markdown",
-          "default": "int64default.staticInt64Default: value defaults to 3600"
+          "plan_modifiers": [
+            "createdefault.int64Modifier: Defaults to 3600 when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "hide_ssid": {
           "kind": "attribute",
@@ -13074,7 +13383,9 @@
           "computed": true,
           "description": "Indicates whether or not to hide the SSID from broadcast.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "hotspot2conf_enabled": {
           "kind": "attribute",
@@ -13083,7 +13394,9 @@
           "computed": true,
           "description": "Enable Hotspot 2.0 configuration.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "iapp_enabled": {
           "kind": "attribute",
@@ -13113,7 +13426,9 @@
           "computed": true,
           "description": "Indicates that this is a guest WLAN and should use guest behaviors.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "l2_isolation": {
           "kind": "attribute",
@@ -13122,7 +13437,9 @@
           "computed": true,
           "description": "Isolates stations on layer 2 (ethernet) level.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "mac_filter": {
           "kind": "attribute",
@@ -13142,7 +13459,9 @@
           "computed": true,
           "description": "Indicates whether or not the MAC filter is turned on for the network.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "mac_filter.list": {
           "kind": "attribute",
@@ -13161,7 +13480,9 @@
           "computed": true,
           "description": "MAC address filter policy (only valid if `enabled` is `true`).",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to deny",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to deny when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"allow\" \"deny\"]"
           ]
@@ -13215,7 +13536,9 @@
           "computed": true,
           "description": "Enable Multi-Link Operation (6 GHz).",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "multicast_enhance": {
           "kind": "attribute",
@@ -13224,7 +13547,9 @@
           "computed": true,
           "description": "Indicates whether or not Multicast Enhance is turned of for the network.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "name": {
           "kind": "attribute",
@@ -13243,7 +13568,9 @@
           "computed": true,
           "description": "NAS identifier type for RADIUS.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to bssid",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to bssid when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"ap_name\" \"ap_mac\" \"bssid\" \"site_name\" \"custom\"]"
           ]
@@ -13266,7 +13593,9 @@
           "computed": true,
           "description": "Connect high performance clients to 5 GHz only.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to true"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "passphrase": {
           "kind": "attribute",
@@ -13298,7 +13627,9 @@
           "computed": true,
           "description": "Enable Protected Management Frames. This cannot be disabled if using WPA 3.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to disabled",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to disabled when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"disabled\" \"optional\" \"required\"]"
           ]
@@ -13317,7 +13648,9 @@
           "computed": true,
           "description": "ID of the network/VLAN this key is bound to. Leave unset to use the WLAN's default network.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to "
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to  when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "private_preshared_keys.password": {
           "kind": "attribute",
@@ -13337,7 +13670,9 @@
           "computed": true,
           "description": "Whether per-key (PPSK) passphrases are enabled for this WLAN. Requires `security = wpapsk`.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "proxy_arp": {
           "kind": "attribute",
@@ -13346,7 +13681,9 @@
           "computed": true,
           "description": "Reduces airtime usage by allowing APs to \"proxy\" common broadcast frames as unicast.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "radius_mac_auth_enabled": {
           "kind": "attribute",
@@ -13355,7 +13692,9 @@
           "computed": true,
           "description": "Enable RADIUS MAC authentication.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "radius_profile_id": {
           "kind": "attribute",
@@ -13473,7 +13812,9 @@
           "computed": true,
           "description": "Start minute for the block (0-59).",
           "description_kind": "markdown",
-          "default": "int64default.staticInt64Default: value defaults to 0",
+          "plan_modifiers": [
+            "createdefault.int64Modifier: Defaults to 0 when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "int64validator.betweenValidator: value must be between 0 and 59"
           ]
@@ -13554,7 +13895,9 @@
           "computed": true,
           "description": "Enable Unscheduled Automatic Power Save Delivery.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "user_group_id": {
           "kind": "attribute",
@@ -13580,7 +13923,9 @@
           "computed": true,
           "description": "Enable VLAN tagging.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "wlan_band": {
           "kind": "attribute",
@@ -13589,7 +13934,9 @@
           "computed": true,
           "description": "WLAN band.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to both",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to both when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"2g\" \"5g\" \"both\"]"
           ]
@@ -13601,7 +13948,9 @@
           "computed": true,
           "description": "List of WLAN bands.",
           "description_kind": "markdown",
-          "default": "setdefault.staticValueDefault: value defaults to [\"2g\",\"5g\"]",
+          "plan_modifiers": [
+            "createdefault.setModifier: Defaults to [\"2g\",\"5g\"] when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "setvalidator.valueStringsAreValidator: element value must satisfy all validations: value must be one of: [\"2g\" \"5g\" \"6g\"]"
           ]
@@ -13613,7 +13962,9 @@
           "computed": true,
           "description": "Enable WPA3 Enterprise 192-bit mode.",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "wpa3_fast_roaming": {
           "kind": "attribute",
@@ -13622,7 +13973,9 @@
           "computed": true,
           "description": "Enable WPA3 fast roaming (802.11r).",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "wpa3_support": {
           "kind": "attribute",
@@ -13631,7 +13984,9 @@
           "computed": true,
           "description": "Enable WPA 3 support (security must be `wpapsk` and PMF must be turned on).",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "wpa3_transition": {
           "kind": "attribute",
@@ -13640,7 +13995,9 @@
           "computed": true,
           "description": "Enable WPA 3 and WPA 2 support (security must be `wpapsk` and `wpa3_support` must be true).",
           "description_kind": "markdown",
-          "default": "booldefault.staticBoolDefault: value defaults to false"
+          "plan_modifiers": [
+            "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
         },
         "wpa_enc": {
           "kind": "attribute",
@@ -13649,7 +14006,9 @@
           "computed": true,
           "description": "WPA encryption. Can be one of `auto`, `ccmp`, `gcmp`, `ccmp-256`, or `gcmp-256`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to ccmp",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to ccmp when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"auto\" \"ccmp\" \"gcmp\" \"ccmp-256\" \"gcmp-256\"]"
           ]
@@ -13661,7 +14020,9 @@
           "computed": true,
           "description": "WPA mode. Can be one of `auto`, `wpa1`, or `wpa2`.",
           "description_kind": "markdown",
-          "default": "stringdefault.staticStringDefault: value defaults to wpa2",
+          "plan_modifiers": [
+            "createdefault.stringModifier: Defaults to wpa2 when the resource is created; otherwise keeps the state's value."
+          ],
           "validators": [
             "stringvalidator.oneOfValidator: value must be one of: [\"auto\" \"wpa1\" \"wpa2\"]"
           ]

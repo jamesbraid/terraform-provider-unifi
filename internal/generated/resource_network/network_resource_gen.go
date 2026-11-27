@@ -13,10 +13,8 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -24,6 +22,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllerregex"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/validators"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -37,7 +36,9 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Specifies whether auto-scaling is enabled.",
 				MarkdownDescription: "Specifies whether auto-scaling is enabled.",
-				Default:             booldefault.StaticBool(true),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(true),
+				},
 			},
 			"dhcp_guarding": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
@@ -46,7 +47,9 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Specifies whether DHCP guarding is enabled.",
 						MarkdownDescription: "Specifies whether DHCP guarding is enabled.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"servers": schema.ListAttribute{
 						ElementType:         types.StringType,
@@ -73,7 +76,9 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Specifies whether DHCP relay is enabled.",
 						MarkdownDescription: "Specifies whether DHCP relay is enabled.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"servers": schema.ListAttribute{
 						ElementType:         types.StringType,
@@ -103,7 +108,9 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 								Computed:            true,
 								Description:         "Toggles DHCP boot options.",
 								MarkdownDescription: "Toggles DHCP boot options.",
-								Default:             booldefault.StaticBool(false),
+								PlanModifiers: []planmodifier.Bool{
+									createdefault.Bool(false),
+								},
 							},
 							"filename": schema.StringAttribute{
 								Optional:            true,
@@ -137,14 +144,18 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Specifies whether DHCP conflict checking is enabled.",
 						MarkdownDescription: "Specifies whether DHCP conflict checking is enabled.",
-						Default:             booldefault.StaticBool(true),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(true),
+						},
 					},
 					"dns_enabled": schema.BoolAttribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "Specifies whether DHCP DNS is enabled.",
 						MarkdownDescription: "Specifies whether DHCP DNS is enabled.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"dns_servers": schema.ListAttribute{
 						ElementType:         types.StringType,
@@ -160,14 +171,18 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Specifies whether DHCP server is enabled.",
 						MarkdownDescription: "Specifies whether DHCP server is enabled.",
-						Default:             booldefault.StaticBool(true),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(true),
+						},
 					},
 					"gateway_enabled": schema.BoolAttribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "Specifies whether DHCP gateway is enabled.",
 						MarkdownDescription: "Specifies whether DHCP gateway is enabled.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"leasetime": schema.StringAttribute{
 						CustomType:          timetypes.GoDurationType{},
@@ -184,7 +199,9 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Specifies whether DHCP NTP is enabled.",
 						MarkdownDescription: "Specifies whether DHCP NTP is enabled.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"ntp_servers": schema.ListAttribute{
 						ElementType:         types.StringType,
@@ -231,7 +248,9 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Specifies whether DHCP time offset is enabled.",
 						MarkdownDescription: "Specifies whether DHCP time offset is enabled.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"unifi_controller": schema.StringAttribute{
 						Optional:            true,
@@ -258,14 +277,18 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 								Computed:            true,
 								Description:         "Specifies whether DHCP WINS is enabled.",
 								MarkdownDescription: "Specifies whether DHCP WINS is enabled.",
-								Default:             booldefault.StaticBool(false),
+								PlanModifiers: []planmodifier.Bool{
+									createdefault.Bool(false),
+								},
 							},
 						},
 						Optional:            true,
 						Computed:            true,
 						Description:         "WINS server configuration.",
 						MarkdownDescription: "WINS server configuration.",
-						Default:             objectdefault.StaticValue(types.ObjectValueMust(map[string]attr.Type{"enabled": types.BoolType, "addresses": types.ListType{ElemType: types.StringType}}, map[string]attr.Value{"enabled": types.BoolValue(false), "addresses": types.ListNull(types.StringType)})),
+						PlanModifiers: []planmodifier.Object{
+							createdefault.Object(types.ObjectValueMust(map[string]attr.Type{"enabled": types.BoolType, "addresses": types.ListType{ElemType: types.StringType}}, map[string]attr.Value{"enabled": types.BoolValue(false), "addresses": types.ListNull(types.StringType)})),
+						},
 					},
 					"wpad_url": schema.StringAttribute{
 						Optional:            true,
@@ -306,7 +329,9 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Specifies whether the DHCPv6 server is enabled.",
 						MarkdownDescription: "Specifies whether the DHCPv6 server is enabled.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"lease": schema.Int64Attribute{
 						Optional:            true,
@@ -357,7 +382,9 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Specifies whether the network is enabled.",
 				MarkdownDescription: "Specifies whether the network is enabled.",
-				Default:             booldefault.StaticBool(true),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(true),
+				},
 			},
 			"firewall_zone_id": schema.StringAttribute{
 				Optional:            true,
@@ -393,14 +420,18 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Specifies whether IGMP snooping is enabled.",
 				MarkdownDescription: "Specifies whether IGMP snooping is enabled.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"internet_access": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Specifies whether internet access is enabled.",
 				MarkdownDescription: "Specifies whether internet access is enabled.",
-				Default:             booldefault.StaticBool(true),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(true),
+				},
 			},
 			"ip_aliases": schema.ListAttribute{
 				ElementType:         types.StringType,
@@ -631,7 +662,9 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Specifies whether network isolation is enabled.",
 				MarkdownDescription: "Specifies whether network isolation is enabled.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"purpose": schema.StringAttribute{
 				Optional:            true,

@@ -10,14 +10,13 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllerregex"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -30,14 +29,18 @@ func VpnClientResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Specifies whether to use the VPN as the default route.",
 				MarkdownDescription: "Specifies whether to use the VPN as the default route.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"enabled": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Specifies whether the VPN client is enabled.",
 				MarkdownDescription: "Specifies whether the VPN client is enabled.",
-				Default:             booldefault.StaticBool(true),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(true),
+				},
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
@@ -60,7 +63,9 @@ func VpnClientResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Specifies whether to pull DNS servers from the VPN.",
 				MarkdownDescription: "Specifies whether to pull DNS servers from the VPN.",
-				Default:             booldefault.StaticBool(false),
+				PlanModifiers: []planmodifier.Bool{
+					createdefault.Bool(false),
+				},
 			},
 			"site": schema.StringAttribute{
 				Optional:            true,
@@ -115,10 +120,12 @@ func VpnClientResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "WAN interface to use for the VPN connection (e.g., `wan`, `wan2`).",
 						MarkdownDescription: "WAN interface to use for the VPN connection (e.g., `wan`, `wan2`).",
+						PlanModifiers: []planmodifier.String{
+							createdefault.String("wan"),
+						},
 						Validators: []validator.String{
 							controllerregex.Matches(`wan[2-9]?`, ""),
 						},
-						Default: stringdefault.StaticString("wan"),
 					},
 					"peer": schema.SingleNestedAttribute{
 						Attributes: map[string]schema.Attribute{
@@ -157,7 +164,9 @@ func VpnClientResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "Specifies whether to use a preshared key for additional security.",
 						MarkdownDescription: "Specifies whether to use a preshared key for additional security.",
-						Default:             booldefault.StaticBool(false),
+						PlanModifiers: []planmodifier.Bool{
+							createdefault.Bool(false),
+						},
 					},
 					"private_key": schema.StringAttribute{
 						Required:            true,
