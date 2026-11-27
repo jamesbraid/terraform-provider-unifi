@@ -70,5 +70,5 @@ func (r *firewallGroupKitResource) Configure(
 	}
 	r.Spec.Backend = firewallGroupKitBackend(client.ApiClient)
 	r.DefaultSite = client.Site
-	r.ControllerVersion = client.ApiClient.Version
+	r.ControllerVersion = client.Version
 }

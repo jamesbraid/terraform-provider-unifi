@@ -184,7 +184,7 @@ func (r *vpnServerResource) Configure(
 
 	r.Spec.Backend = vpnServerKitBackend(client.ApiClient)
 	r.DefaultSite = client.Site
-	r.ControllerVersion = client.ApiClient.Version
+	r.ControllerVersion = client.Version
 }
 
 // generateWireGuardPrivateKey returns a fresh base64-encoded Curve25519 private

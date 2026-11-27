@@ -67,5 +67,5 @@ func (r *wlanGroupKitResource) Configure(
 	}
 	r.Spec.Backend = wlanGroupKitBackend(client.ApiClient)
 	r.DefaultSite = client.Site
-	r.ControllerVersion = client.ApiClient.Version
+	r.ControllerVersion = client.Version
 }

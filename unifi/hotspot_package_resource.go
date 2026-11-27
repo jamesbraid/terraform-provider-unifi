@@ -63,5 +63,5 @@ func (r *hotspotPackageKitResource) Configure(
 	}
 	r.Spec.Backend = hotspotPackageKitBackend(client.ApiClient)
 	r.DefaultSite = client.Site
-	r.ControllerVersion = client.ApiClient.Version
+	r.ControllerVersion = client.Version
 }

@@ -249,5 +249,5 @@ func (r *clientKitResource) Configure(
 	r.Spec.BeforeSend = clientKitBeforeSend(client.ApiClient, client.Site, &client.clientGroupMu)
 	r.api = client.ApiClient
 	r.DefaultSite = client.Site
-	r.ControllerVersion = client.ApiClient.Version
+	r.ControllerVersion = client.Version
 }

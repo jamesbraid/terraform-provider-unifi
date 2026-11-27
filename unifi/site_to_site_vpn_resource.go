@@ -93,7 +93,7 @@ func (r *siteToSiteVPNKitResource) Configure(
 	}
 	r.Spec.Backend = siteToSiteVPNKitBackend(client.ApiClient)
 	r.DefaultSite = client.Site
-	r.ControllerVersion = client.ApiClient.Version
+	r.ControllerVersion = client.Version
 }
 
 func (r *siteToSiteVPNKitResource) ConfigValidators(

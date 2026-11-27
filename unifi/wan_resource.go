@@ -235,7 +235,7 @@ func (r *wanKitResource) Configure(
 	}
 	r.Spec.Backend = wanKitBackend(client.ApiClient)
 	r.DefaultSite = client.Site
-	r.ControllerVersion = client.ApiClient.Version
+	r.ControllerVersion = client.Version
 }
 
 // ValidateConfig warns when the configuration sets a value the controller

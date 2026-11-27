@@ -129,7 +129,7 @@ func (r *firewallPolicyKitResource) Configure(
 	// controller to read from -- through Backend.Read, so there's one way this resource fetches a policy.
 	r.Spec.BeforeSend = firewallPolicyCarrySchedule(r.Spec.Backend.Read, client.Site)
 	r.DefaultSite = client.Site
-	r.ControllerVersion = client.ApiClient.Version
+	r.ControllerVersion = client.Version
 }
 
 func (r *firewallPolicyKitResource) ConfigValidators(

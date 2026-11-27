@@ -72,5 +72,5 @@ func (r *apGroupKitResource) Configure(
 	}
 	r.Spec.Backend = apGroupKitBackend(client.ApiClient)
 	r.DefaultSite = client.Site
-	r.ControllerVersion = client.ApiClient.Version
+	r.ControllerVersion = client.Version
 }

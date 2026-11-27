@@ -89,7 +89,7 @@ func (r *portProfileKitResource) Configure(
 	// the spec is built before one exists (Backend, above, is bound the same way).
 	r.Spec.Prefetch = portProfilePrefetchNetworks(client.ApiClient)
 	r.DefaultSite = client.Site
-	r.ControllerVersion = client.ApiClient.Version
+	r.ControllerVersion = client.Version
 }
 
 // Prefetch reads the site's networks once; BeforeSend turns the inclusion list

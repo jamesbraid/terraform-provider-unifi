@@ -88,7 +88,7 @@ func (r *wireguardPeerKitResource) Configure(
 	// the object, and the Read/Delete overrides rebind with the real one.
 	r.Spec.Backend = r.scopedBackend("")
 	r.DefaultSite = client.Site
-	r.ControllerVersion = client.ApiClient.Version
+	r.ControllerVersion = client.Version
 }
 
 // Read rebinds the backend to the network the peer belongs to, then runs the

@@ -5,7 +5,6 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
-
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
 )
 

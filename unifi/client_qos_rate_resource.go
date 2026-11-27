@@ -70,5 +70,5 @@ func (r *clientQosRateKitResource) Configure(
 	}
 	r.Spec.Backend = clientQosRateKitBackend(client.ApiClient)
 	r.DefaultSite = client.Site
-	r.ControllerVersion = client.ApiClient.Version
+	r.ControllerVersion = client.Version
 }

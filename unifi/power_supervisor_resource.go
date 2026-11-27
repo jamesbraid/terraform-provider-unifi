@@ -77,7 +77,7 @@ func (r *powerSupervisorKitResource) Configure(
 	}
 	r.Spec.Backend = powerSupervisorKitBackend(client.ApiClient)
 	r.DefaultSite = client.Site
-	r.ControllerVersion = client.ApiClient.Version
+	r.ControllerVersion = client.Version
 	r.api = client.ApiClient
 }
 
