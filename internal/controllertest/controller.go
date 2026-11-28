@@ -249,7 +249,9 @@ func (c *Controller) Stop(logger Logger) error {
 	logger.Printf("RUNNING TEAR DOWN")
 	// Not the caller's context: teardown has to run even when the context
 	// that started everything is already cancelled.
-	options := []compose.StackDownOption{compose.RemoveOrphans(true)}
+	// The image declares VOLUMEs, and Compose down keeps anonymous volumes
+	// unless told otherwise, so every run would leak two.
+	options := []compose.StackDownOption{compose.RemoveOrphans(true), compose.RemoveVolumes(true)}
 	if removeControllerImages() {
 		options = append(options, compose.RemoveImagesLocal)
 	}
