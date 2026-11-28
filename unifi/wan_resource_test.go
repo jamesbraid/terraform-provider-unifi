@@ -2,6 +2,7 @@ package unifi
 
 import (
 	"context"
+	"os"
 	"reflect"
 	"testing"
 
@@ -16,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/util"
 )
 
 func TestAccWANList_basic(t *testing.T) {
@@ -41,7 +43,55 @@ list "unifi_wan" "test" {
 	})
 }
 
+// testAccRestoreDefaultWAN puts the site's primary WAN back after a test that
+// applies a unifi_wan in the "WAN" group. Creating one adopts the primary WAN
+// the harness seeded, and destroying it deletes that WAN outright on the test
+// controller (a real gateway refuses with NoDelete). Every later test that
+// relies on the primary WAN -- a traffic route resolving its default
+// network_id, the WAN list -- would otherwise pass only when it ran first.
+func testAccRestoreDefaultWAN(t *testing.T) {
+	t.Helper()
+	// resource.Test skips without TF_ACC, and there is no controller to fix.
+	if os.Getenv("TF_ACC") == "" {
+		return
+	}
+	t.Cleanup(func() {
+		ctx := context.Background()
+		client, err := unifi.New(ctx, &unifi.Config{
+			BaseURL:       os.Getenv("UNIFI_API"),
+			Username:      os.Getenv("UNIFI_USERNAME"),
+			Password:      os.Getenv("UNIFI_PASSWORD"),
+			AllowInsecure: true,
+		})
+		if err != nil {
+			t.Errorf("restoring the primary WAN: %v", err)
+			return
+		}
+		networks, err := client.ListNetwork(ctx, "default")
+		if err != nil {
+			t.Errorf("restoring the primary WAN: listing networks: %v", err)
+			return
+		}
+		for _, n := range networks {
+			if n.Purpose == unifi.PurposeWAN && n.WANNetworkGroup != nil &&
+				*n.WANNetworkGroup == "WAN" {
+				return
+			}
+		}
+		// The network internal/controllertest seeds at startup.
+		if _, err := client.CreateNetwork(ctx, "default", &unifi.Network{
+			Name:            util.Ptr("Internet 1"),
+			Purpose:         unifi.PurposeWAN,
+			WANNetworkGroup: util.Ptr("WAN"),
+			WANType:         util.Ptr("dhcp"),
+		}); err != nil {
+			t.Errorf("restoring the primary WAN: %v", err)
+		}
+	})
+}
+
 func TestAccWANFramework_basic(t *testing.T) {
+	testAccRestoreDefaultWAN(t)
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -69,6 +119,7 @@ func TestAccWANFramework_basic(t *testing.T) {
 // TestAccWANFramework_minimal verifies that a WAN with no optional nested objects
 // can be created and imported without "was null, but now..." errors from API defaults.
 func TestAccWANFramework_minimal(t *testing.T) {
+	testAccRestoreDefaultWAN(t)
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -94,6 +145,7 @@ func TestAccWANFramework_minimal(t *testing.T) {
 // TestAccWANFramework_withNestedObjects verifies that explicitly configured nested
 // objects are preserved through create, read, and import.
 func TestAccWANFramework_withNestedObjects(t *testing.T) {
+	testAccRestoreDefaultWAN(t)
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -181,6 +233,7 @@ resource "unifi_wan" "nested" {
 // TestAccWANFramework_additionalFields verifies the newly exposed top-level
 // fields round-trip through create, read, and import without spurious diffs.
 func TestAccWANFramework_additionalFields(t *testing.T) {
+	testAccRestoreDefaultWAN(t)
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,

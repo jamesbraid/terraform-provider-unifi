@@ -15,14 +15,16 @@ import (
 // TestAccNat_basic creates a MASQUERADE rule against a WAN interface, updates
 // one attribute, and imports by id. out_interface must be a WAN networkconf
 // _id (the controller answers api.err.NatRuleInvalidNetworkConf for anything
-// else, and the string "wan" is not one), and the sim's default site ships no
-// WAN, so the test creates one with unifi_wan first and references its id --
-// unifi_network cannot stand in, its purpose validator rejects "wan".
+// else, and the string "wan" is not one), so the test applies a unifi_wan and
+// references its id -- unifi_network cannot stand in, its purpose validator
+// rejects "wan". That unifi_wan adopts the primary WAN and deletes it on
+// destroy, hence testAccRestoreDefaultWAN.
 //
 // protocol is set explicitly: the behaviour artifact records it required on
 // create, so the compiler serves it as a required attribute and a config that
 // omits it does not validate.
 func TestAccNat_basic(t *testing.T) {
+	testAccRestoreDefaultWAN(t)
 	name := acctest.RandomWithPrefix("tf-acc-nat")
 	const resourceName = "unifi_nat.test"
 
