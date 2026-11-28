@@ -115,6 +115,78 @@ func TestUseStateUnlessSiblingChanges(t *testing.T) {
 		}
 	})
 
+	// On any update the framework hands every attribute modifier the plan as
+	// it stood before modifiers ran, with each unconfigured Computed
+	// attribute marked unknown. The sibling arrives unknown here although
+	// its own UseStateForUnknown will plan the stored value, so reading
+	// unknown as "changing" turned the rates into "(known after apply)" on
+	// every unrelated edit of a WLAN.
+	t.Run("unset sibling marked unknown by the framework keeps the state value", func(t *testing.T) {
+		s := testSchema()
+		unknownPref := tftypes.NewValue(objType(), map[string]tftypes.Value{
+			rateAttr: tftypes.NewValue(tftypes.Number, tftypes.UnknownValue),
+			prefAttr: tftypes.NewValue(tftypes.String, tftypes.UnknownValue),
+		})
+		nullConfig := tftypes.NewValue(objType(), map[string]tftypes.Value{
+			rateAttr: tftypes.NewValue(tftypes.Number, nil),
+			prefAttr: tftypes.NewValue(tftypes.String, nil),
+		})
+		req := planmodifier.Int64Request{
+			Path:        pathToRate(),
+			ConfigValue: types.Int64Null(),
+			StateValue:  types.Int64Value(6000),
+			PlanValue:   types.Int64Unknown(),
+			State:       tfsdk.State{Schema: s, Raw: rawValue(int64p(6000), "auto")},
+			Plan:        tfsdk.Plan{Schema: s, Raw: unknownPref},
+			Config:      tfsdk.Config{Schema: s, Raw: nullConfig},
+		}
+		resp := &planmodifier.Int64Response{PlanValue: req.PlanValue}
+
+		mod.PlanModifyInt64(ctx, req, resp)
+
+		if resp.Diagnostics.HasError() {
+			t.Fatalf("unexpected diagnostics: %v", resp.Diagnostics)
+		}
+		if !resp.PlanValue.Equal(types.Int64Value(6000)) {
+			t.Errorf("plan value = %v, want the stored 6000: an unset %s keeps its "+
+				"stored value, so the controller has no reason to recompute the rate",
+				resp.PlanValue, prefAttr)
+		}
+	})
+
+	t.Run("unset sibling with nothing stored leaves the value unknown", func(t *testing.T) {
+		s := testSchema()
+		plan := tftypes.NewValue(objType(), map[string]tftypes.Value{
+			rateAttr: tftypes.NewValue(tftypes.Number, tftypes.UnknownValue),
+			prefAttr: tftypes.NewValue(tftypes.String, tftypes.UnknownValue),
+		})
+		config := tftypes.NewValue(objType(), map[string]tftypes.Value{
+			rateAttr: tftypes.NewValue(tftypes.Number, nil),
+			prefAttr: tftypes.NewValue(tftypes.String, nil),
+		})
+		state := tftypes.NewValue(objType(), map[string]tftypes.Value{
+			rateAttr: tftypes.NewValue(tftypes.Number, 6000),
+			prefAttr: tftypes.NewValue(tftypes.String, nil),
+		})
+		req := planmodifier.Int64Request{
+			Path:        pathToRate(),
+			ConfigValue: types.Int64Null(),
+			StateValue:  types.Int64Value(6000),
+			PlanValue:   types.Int64Unknown(),
+			State:       tfsdk.State{Schema: s, Raw: state},
+			Plan:        tfsdk.Plan{Schema: s, Raw: plan},
+			Config:      tfsdk.Config{Schema: s, Raw: config},
+		}
+		resp := &planmodifier.Int64Response{PlanValue: req.PlanValue}
+
+		mod.PlanModifyInt64(ctx, req, resp)
+
+		if !resp.PlanValue.IsUnknown() {
+			t.Errorf("plan value = %v, want unknown: with no stored %s the controller "+
+				"assigns one, and may recompute the rate with it", resp.PlanValue, prefAttr)
+		}
+	})
+
 	t.Run("configured value is never touched", func(t *testing.T) {
 		req := request("auto", 0)
 		req.ConfigValue = types.Int64Value(12000)

@@ -17,6 +17,8 @@ import (
 //
 // Sibling is the attribute name at the root of the resource. A sibling that
 // does not exist is reported as an error rather than treated as unchanged.
+// The sibling must keep its stored value when left unset (UseStateForUnknown
+// or equivalent): an unset sibling with a stored value counts as unchanged.
 type UseStateUnlessSiblingChanges struct {
 	Sibling string
 }
@@ -76,26 +78,33 @@ func (m UseStateUnlessSiblingChanges) PlanModifyInt64(
 }
 
 // siblingIsChanging reports whether the named sibling differs between state
-// and plan; an unknown planned sibling counts as changing.
+// and plan. An unknown planned sibling counts as changing only when its
+// configuration asks for a change: req.Plan is the plan before any modifier
+// ran, and on every update the framework marks each unconfigured Computed
+// attribute unknown there, sibling included, even though the sibling's own
+// state-keeping modifier then plans its stored value.
 func (m UseStateUnlessSiblingChanges) siblingIsChanging(
 	ctx context.Context,
 	req planmodifier.Int64Request,
 ) (bool, error) {
 	p := path.Root(m.Sibling)
 
-	var planned, stored attr.Value
+	var planned, stored, configured attr.Value
 	if diags := req.Plan.GetAttribute(ctx, p, &planned); diags.HasError() {
 		return false, fmt.Errorf("reading %s from the plan: %s", p, diagText(diags))
 	}
 	if diags := req.State.GetAttribute(ctx, p, &stored); diags.HasError() {
 		return false, fmt.Errorf("reading %s from the state: %s", p, diagText(diags))
 	}
+	if diags := req.Config.GetAttribute(ctx, p, &configured); diags.HasError() {
+		return false, fmt.Errorf("reading %s from the config: %s", p, diagText(diags))
+	}
 
-	if planned == nil || stored == nil {
-		return false, fmt.Errorf("%s resolved to no value in the plan or the state", p)
+	if planned == nil || stored == nil || configured == nil {
+		return false, fmt.Errorf("%s resolved to no value in the plan, state or config", p)
 	}
 	if planned.IsUnknown() {
-		return true, nil
+		return !configured.IsNull() || stored.IsNull(), nil
 	}
 
 	return !planned.Equal(stored), nil

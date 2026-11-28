@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
@@ -91,4 +92,90 @@ resource "unifi_wlan" "fresh" {
 			},
 		}},
 	})
+}
+
+// Editing an unrelated attribute of a WLAN that leaves the minimum data rates
+// and minrate_setting_preference unset must not plan the rates as unknown.
+// The controller recomputes them only when that preference changes, and
+// nothing here changes it.
+//
+// mac_filter is configured only so the edit can apply: updating a WLAN
+// created without it sends an empty mac_filter_policy, which the controller
+// refuses.
+func TestAccWLANFramework_unrelatedEditKeepsMinimumRates(t *testing.T) {
+	config := func(extra string) string {
+		return `
+data "unifi_client_qos_rate" "default" {
+  name = "Default"
+}
+
+data "unifi_network" "default" {
+  name = "Default"
+}
+
+resource "unifi_wlan" "fresh" {
+  name          = "tfacc-minrate-edit"
+  security      = "wpapsk"
+  passphrase    = "passphrase"
+  user_group_id = data.unifi_client_qos_rate.default.id
+  network_id    = data.unifi_network.default.id
+  mac_filter = {
+    policy = "deny"
+  }
+  ` + extra + `
+}
+`
+	}
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { preCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{Config: config("")},
+			{
+				Config: config("hide_ssid = true"),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("unifi_wlan.fresh", plancheck.ResourceActionUpdate),
+						expectPlannedKnown("unifi_wlan.fresh",
+							"minimum_data_rate_2g_kbps", "minimum_data_rate_5g_kbps"),
+					},
+				},
+			},
+		},
+	})
+}
+
+// expectPlannedKnown fails when the plan leaves any named top-level attribute
+// of the resource unknown.
+func expectPlannedKnown(address string, attributes ...string) plancheck.PlanCheck {
+	return plannedKnown{address: address, attributes: attributes}
+}
+
+type plannedKnown struct {
+	address    string
+	attributes []string
+}
+
+func (c plannedKnown) CheckPlan(
+	_ context.Context,
+	req plancheck.CheckPlanRequest,
+	resp *plancheck.CheckPlanResponse,
+) {
+	for _, rc := range req.Plan.ResourceChanges {
+		if rc.Address != c.address {
+			continue
+		}
+		unknown, _ := rc.Change.AfterUnknown.(map[string]any)
+		var planned []string
+		for _, attribute := range c.attributes {
+			if v, ok := unknown[attribute].(bool); ok && v {
+				planned = append(planned, attribute)
+			}
+		}
+		if len(planned) > 0 {
+			resp.Error = fmt.Errorf("%s plans %v as known after apply", c.address, planned)
+		}
+		return
+	}
+	resp.Error = fmt.Errorf("%s is not in the plan", c.address)
 }
