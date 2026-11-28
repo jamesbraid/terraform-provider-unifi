@@ -25,8 +25,10 @@ import (
 // The structured test proves nothing the basic one doesn't: both configs
 // fail before any BGP-specific encoding runs. It's kept because the config
 // is the one documented shape, ready for when the surface works.
+//
+// Both write the site's single BGP config, so they run serially.
 func TestAccBGPConfig_basic(t *testing.T) {
-	resource.ParallelTest(t, resource.TestCase{
+	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
@@ -47,7 +49,7 @@ resource "unifi_bgp" "test" {
 `
 
 func TestAccBGPConfig_structured(t *testing.T) {
-	resource.ParallelTest(t, resource.TestCase{
+	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
