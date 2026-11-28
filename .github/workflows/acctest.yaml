@@ -43,6 +43,13 @@ jobs:
             lane: uos
             fixture: migrated-zbf
             uos_image: ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-migrated-zbf@sha256:d1930e70f3748cf85a7ede4e28ab79bc0d3cac8987c7e2a84c432afcb2232eff
+          # The in-place 10.6 to 11 upgrade. The test boots its own console,
+          # so the lane runs that one test.
+          - name: uos-upgrade
+            upgrade: "1"
+            make_args: TEST=./unifi TESTARGS=-run=TestAccNetwork11UpgradeRehomesEveryObject
+            marker: '"Test":"TestAccNetwork11UpgradeRehomesEveryObject"'
+            uos_image: ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-upgrade@sha256:f7fd9301b2988ef19d7d7569d2c4b69c6a9605e9274282c0ef3af59306c0f135
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -94,12 +101,13 @@ jobs:
           UNIFI_TEST_HERDER_BIN: ${{ steps.herder.outputs.path }}
           UNIFI_TEST_LANE: ${{ matrix.lane }}
           UNIFI_TEST_UOS_FIXTURE: ${{ matrix.fixture }}
+          UNIFI_TEST_UOS_UPGRADE: ${{ matrix.upgrade }}
           GOTESTSUM_FORMAT: standard-verbose
           GOTESTSUM_JSONFILE: acctest.json
         with:
           timeout_minutes: 160
           max_attempts: 3
-          command: make testacc TEST_TIMEOUT=150m
+          command: make testacc TEST_TIMEOUT=150m ${{ matrix.make_args }}
           retry_on: "timeout"
 
       # go test exits 0 when every test skips, and a UniFi OS lane run on a
