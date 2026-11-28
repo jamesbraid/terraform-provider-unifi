@@ -84,6 +84,9 @@ func StartUOSLane(ctx context.Context, logger Logger) (*UOSLane, error) {
 	if err := verifyControllerVersion(logger, client.Version()); err != nil {
 		return lane, err
 	}
+	if err := exportControllerVersion(client.Version()); err != nil {
+		return lane, err
+	}
 	return lane, exportProviderEnv(credentials)
 }
 

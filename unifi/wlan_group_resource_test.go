@@ -12,6 +12,7 @@ import (
 )
 
 func TestAccWLANGroupList_emptyOrSeeded(t *testing.T) {
+	skipUnlessServed(t, "WLANGroup")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -35,6 +36,7 @@ list "unifi_wlan_group" "test" {
 }
 
 func TestAccWLANGroupFramework_basic(t *testing.T) {
+	skipUnlessServed(t, "WLANGroup")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,

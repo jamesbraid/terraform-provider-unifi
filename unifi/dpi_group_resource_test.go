@@ -13,6 +13,7 @@ import (
 )
 
 func TestAccDpiGroupList_emptyOrSeeded(t *testing.T) {
+	skipUnlessServed(t, "DpiGroup")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -36,6 +37,7 @@ list "unifi_dpi_group" "test" {
 }
 
 func TestAccDpiGroupFramework_basic(t *testing.T) {
+	skipUnlessServed(t, "DpiGroup")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,

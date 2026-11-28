@@ -16,6 +16,7 @@ import (
 )
 
 func TestAccFirewallRule_basic(t *testing.T) {
+	skipUnlessServed(t, "FirewallRule")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -70,6 +71,7 @@ func TestAccFirewallRule_basic(t *testing.T) {
 }
 
 func TestAccFirewallRule_accept(t *testing.T) {
+	skipUnlessServed(t, "FirewallRule")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -97,6 +99,7 @@ func TestAccFirewallRule_accept(t *testing.T) {
 }
 
 func TestAccFirewallRule_reject(t *testing.T) {
+	skipUnlessServed(t, "FirewallRule")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -119,6 +122,7 @@ func TestAccFirewallRule_reject(t *testing.T) {
 }
 
 func TestAccFirewallRule_disabled(t *testing.T) {
+	skipUnlessServed(t, "FirewallRule")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -140,6 +144,7 @@ func TestAccFirewallRule_disabled(t *testing.T) {
 }
 
 func TestAccFirewallRule_withLogging(t *testing.T) {
+	skipUnlessServed(t, "FirewallRule")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -161,6 +166,7 @@ func TestAccFirewallRule_withLogging(t *testing.T) {
 }
 
 func TestAccFirewallRule_withStateMatching(t *testing.T) {
+	skipUnlessServed(t, "FirewallRule")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -201,6 +207,7 @@ func TestAccFirewallRule_withStateMatching(t *testing.T) {
 }
 
 func TestAccFirewallRule_withProtocol(t *testing.T) {
+	skipUnlessServed(t, "FirewallRule")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -223,6 +230,7 @@ func TestAccFirewallRule_withProtocol(t *testing.T) {
 }
 
 func TestAccFirewallRule_withSrcAddress(t *testing.T) {
+	skipUnlessServed(t, "FirewallRule")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -253,6 +261,7 @@ func TestAccFirewallRule_withSrcAddress(t *testing.T) {
 }
 
 func TestAccFirewallRule_withDstAddress(t *testing.T) {
+	skipUnlessServed(t, "FirewallRule")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -278,6 +287,7 @@ func TestAccFirewallRule_withDstAddress(t *testing.T) {
 }
 
 func TestAccFirewallRule_withFirewallGroups(t *testing.T) {
+	skipUnlessServed(t, "FirewallRule")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -308,6 +318,7 @@ func TestAccFirewallRule_withFirewallGroups(t *testing.T) {
 }
 
 func TestAccFirewallRule_update(t *testing.T) {
+	skipUnlessServed(t, "FirewallRule")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -346,6 +357,7 @@ func TestAccFirewallRule_update(t *testing.T) {
 }
 
 func TestAccFirewallRule_highRuleIndex(t *testing.T) {
+	skipUnlessServed(t, "FirewallRule")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -371,6 +383,7 @@ func TestAccFirewallRule_highRuleIndex(t *testing.T) {
 }
 
 func TestAccFirewallRule_guestRuleset(t *testing.T) {
+	skipUnlessServed(t, "FirewallRule")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -391,6 +404,7 @@ func TestAccFirewallRule_guestRuleset(t *testing.T) {
 }
 
 func TestAccFirewallRule_withSrcMac(t *testing.T) {
+	skipUnlessServed(t, "FirewallRule")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -1176,6 +1190,7 @@ func Test_firewallRuleResource_ListResourceConfigSchema(t *testing.T) {
 }
 
 func TestAccFirewallRuleList_basic(t *testing.T) {
+	skipUnlessServed(t, "FirewallRule")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,

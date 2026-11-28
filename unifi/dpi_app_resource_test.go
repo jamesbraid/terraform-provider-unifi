@@ -13,6 +13,7 @@ import (
 )
 
 func TestAccDpiAppList_emptyOrSeeded(t *testing.T) {
+	skipUnlessServed(t, "DpiApp")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -36,6 +37,7 @@ list "unifi_dpi_app" "test" {
 }
 
 func TestAccDpiAppFramework_basic(t *testing.T) {
+	skipUnlessServed(t, "DpiApp")
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,

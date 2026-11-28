@@ -204,6 +204,9 @@ func Start(ctx context.Context, logger Logger, composePath string) (*Controller,
 	if err := verifyControllerVersion(logger, client.Version()); err != nil {
 		return c, err
 	}
+	if err := exportControllerVersion(client.Version()); err != nil {
+		return c, err
+	}
 
 	// Every device the suite drives comes from the herder, which owns device
 	// planning and device-container lifecycle only: the network, the
@@ -317,6 +320,18 @@ func exportProviderEnv(credentials apiCredentials) error {
 		if err := os.Setenv(name, value); err != nil {
 			return fmt.Errorf("set %s: %w", name, err)
 		}
+	}
+	return nil
+}
+
+// ControllerVersionEnv carries the version the running controller reported,
+// once verifyControllerVersion has accepted it, so a test can ask what the
+// release under it serves without logging in.
+const ControllerVersionEnv = "UNIFI_TEST_CONTROLLER_VERSION"
+
+func exportControllerVersion(version string) error {
+	if err := os.Setenv(ControllerVersionEnv, version); err != nil {
+		return fmt.Errorf("set %s: %w", ControllerVersionEnv, err)
 	}
 	return nil
 }
