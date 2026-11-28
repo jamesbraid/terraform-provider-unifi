@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
@@ -16,6 +17,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/querycheck"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 	"github.com/ubiquiti-community/go-unifi/unifi"
 )
@@ -101,9 +103,29 @@ resource "unifi_port_profile" "vlan" {
 `
 }
 
+// The site may hold VLAN networks of its own (the migrated UniFi OS fixtures
+// do), and every one of them is eligible for tagging, so the sets the provider
+// derives from the site carry those too. The derived sets are checked only
+// over the networks this test created; the site's own must land the same way
+// in exact's exclusions and allow_all's tags.
 func TestAccPortProfileFramework_exactTaggedNetworks(t *testing.T) {
+	preexisting := map[string]bool{}
 	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { preCheck(t) },
+		PreCheck: func() {
+			preCheck(t)
+			for _, n := range testAccListNetworks(t) {
+				preexisting[n.ID] = true
+				// Names what the derived sets will carry beyond the test's own.
+				if n.VLAN != nil {
+					name := ""
+					if n.Name != nil {
+						name = *n.Name
+					}
+					t.Logf("site network %s %q: purpose %s, vlan %d, vlan_enabled %t",
+						n.ID, name, n.Purpose, *n.VLAN, n.VLANEnabled)
+				}
+			}
+		},
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{
@@ -125,21 +147,18 @@ func TestAccPortProfileFramework_exactTaggedNetworks(t *testing.T) {
 						"unifi_network.allowed",
 						"id",
 					),
-					resource.TestCheckResourceAttr(
-						"unifi_port_profile.exact",
-						"excluded_networkconf_ids.#",
-						"2",
+					testAccCheckCreatedNetworkSet(
+						"unifi_port_profile.exact", "excluded_networkconf_ids", preexisting,
+						"unifi_network.excluded", "unifi_network.disabled",
 					),
-					resource.TestCheckTypeSetElemAttrPair(
-						"unifi_port_profile.exact",
-						"excluded_networkconf_ids.*",
-						"unifi_network.excluded",
-						"id",
+					testAccCheckCreatedNetworkSet(
+						"unifi_port_profile.allow_all", "tagged_networkconf_ids", preexisting,
+						"unifi_network.allowed", "unifi_network.excluded", "unifi_network.disabled",
 					),
-					resource.TestCheckResourceAttr(
-						"unifi_port_profile.allow_all",
-						"tagged_networkconf_ids.#",
-						"3",
+					testAccCheckSitesOwnNetworksAgree(
+						preexisting,
+						"unifi_port_profile.exact", "excluded_networkconf_ids",
+						"unifi_port_profile.allow_all", "tagged_networkconf_ids",
 					),
 					resource.TestCheckResourceAttr(
 						"unifi_port_profile.block_all",
@@ -151,10 +170,9 @@ func TestAccPortProfileFramework_exactTaggedNetworks(t *testing.T) {
 						"tagged_networkconf_ids.#",
 						"0",
 					),
-					resource.TestCheckResourceAttr(
-						"unifi_port_profile.raw_exclusions",
-						"tagged_networkconf_ids.#",
-						"2",
+					testAccCheckCreatedNetworkSet(
+						"unifi_port_profile.raw_exclusions", "tagged_networkconf_ids", preexisting,
+						"unifi_network.allowed", "unifi_network.disabled",
 					),
 					resource.TestCheckResourceAttr(
 						"unifi_port_profile.raw_exclusions",
@@ -194,31 +212,28 @@ func TestAccPortProfileFramework_exactTaggedNetworks(t *testing.T) {
 						"tagged_networkconf_ids.#",
 						"1",
 					),
-					resource.TestCheckResourceAttr(
-						"unifi_port_profile.exact",
-						"excluded_networkconf_ids.#",
-						"3",
+					testAccCheckCreatedNetworkSet(
+						"unifi_port_profile.exact", "excluded_networkconf_ids", preexisting,
+						"unifi_network.excluded", "unifi_network.disabled", "unifi_network.added_later",
 					),
-					resource.TestCheckTypeSetElemAttrPair(
-						"unifi_port_profile.exact",
-						"excluded_networkconf_ids.*",
+					testAccCheckCreatedNetworkSet(
+						"unifi_port_profile.allow_all", "tagged_networkconf_ids", preexisting,
+						"unifi_network.allowed", "unifi_network.excluded", "unifi_network.disabled",
 						"unifi_network.added_later",
-						"id",
 					),
-					resource.TestCheckResourceAttr(
-						"unifi_port_profile.allow_all",
-						"tagged_networkconf_ids.#",
-						"4",
+					testAccCheckSitesOwnNetworksAgree(
+						preexisting,
+						"unifi_port_profile.exact", "excluded_networkconf_ids",
+						"unifi_port_profile.allow_all", "tagged_networkconf_ids",
 					),
 					resource.TestCheckResourceAttr(
 						"unifi_port_profile.block_all",
 						"tagged_networkconf_ids.#",
 						"0",
 					),
-					resource.TestCheckResourceAttr(
-						"unifi_port_profile.raw_exclusions",
-						"tagged_networkconf_ids.#",
-						"3",
+					testAccCheckCreatedNetworkSet(
+						"unifi_port_profile.raw_exclusions", "tagged_networkconf_ids", preexisting,
+						"unifi_network.allowed", "unifi_network.disabled", "unifi_network.added_later",
 					),
 					resource.TestCheckResourceAttr(
 						"unifi_port_profile.raw_exclusions",
@@ -317,6 +332,192 @@ data "unifi_port_profile" "exact" {
 	depends_on = [unifi_port_profile.exact]
 }
 `, addedNetwork, addedDependency, addedDependency, addedDependency, addedDependency)
+}
+
+// testAccCheckCreatedNetworkSet checks that attr, a set of network ids, holds
+// exactly the networks named by want among those the test created. Ids in
+// preexisting are the site's own and are left out.
+func testAccCheckCreatedNetworkSet(
+	name, attr string, preexisting map[string]bool, want ...string,
+) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		got, err := testAccStateStringSet(s, name, attr)
+		if err != nil {
+			return err
+		}
+		wantIDs := make([]string, 0, len(want))
+		for _, ref := range want {
+			rs, ok := s.RootModule().Resources[ref]
+			if !ok {
+				return fmt.Errorf("%s not in state", ref)
+			}
+			wantIDs = append(wantIDs, rs.Primary.ID)
+		}
+		created, _ := splitSiteNetworks(got, preexisting)
+		slices.Sort(wantIDs)
+		if !slices.Equal(created, wantIDs) {
+			return fmt.Errorf("%s.%s holds %v of the networks this test created, want %v",
+				name, attr, created, wantIDs)
+		}
+		return nil
+	}
+}
+
+// testAccCheckSitesOwnNetworksAgree checks that the site's own networks land
+// in a's set exactly when they land in b's: exact excludes every network it
+// does not tag, and allow_all tags every one, so the two must name the same
+// pre-existing networks.
+func testAccCheckSitesOwnNetworksAgree(
+	preexisting map[string]bool, a, aAttr, b, bAttr string,
+) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		aIDs, err := testAccStateStringSet(s, a, aAttr)
+		if err != nil {
+			return err
+		}
+		bIDs, err := testAccStateStringSet(s, b, bAttr)
+		if err != nil {
+			return err
+		}
+		_, aOwn := splitSiteNetworks(aIDs, preexisting)
+		_, bOwn := splitSiteNetworks(bIDs, preexisting)
+		if !slices.Equal(aOwn, bOwn) {
+			return fmt.Errorf("the site's own networks in %s.%s are %v but in %s.%s are %v",
+				a, aAttr, aOwn, b, bAttr, bOwn)
+		}
+		return nil
+	}
+}
+
+// splitSiteNetworks sorts ids into those the test created and those the site
+// already had.
+func splitSiteNetworks(ids []string, preexisting map[string]bool) (created, own []string) {
+	created, own = []string{}, []string{}
+	for _, id := range ids {
+		if preexisting[id] {
+			own = append(own, id)
+		} else {
+			created = append(created, id)
+		}
+	}
+	slices.Sort(created)
+	slices.Sort(own)
+	return created, own
+}
+
+func testAccStateStringSet(s *terraform.State, name, attr string) ([]string, error) {
+	rs, ok := s.RootModule().Resources[name]
+	if !ok {
+		return nil, fmt.Errorf("%s not in state", name)
+	}
+	count, ok := rs.Primary.Attributes[attr+".#"]
+	if !ok {
+		return nil, fmt.Errorf("%s has no %s in state", name, attr)
+	}
+	var ids []string
+	for key, value := range rs.Primary.Attributes {
+		if strings.HasPrefix(key, attr+".") && key != attr+".#" {
+			ids = append(ids, value)
+		}
+	}
+	if fmt.Sprint(len(ids)) != count {
+		return nil, fmt.Errorf("%s.%s: state says %s elements, found %d", name, attr, count, len(ids))
+	}
+	return ids, nil
+}
+
+// The migrated UniFi OS fixtures carry a VLAN network of their own, which the
+// provider rightly excludes from exact and tags on allow_all. The checks must
+// pass on that site and still catch a created network that lands wrong.
+func TestPortProfileCreatedNetworkChecks(t *testing.T) {
+	state := func(excluded, allowAll []string) *terraform.State {
+		s := &terraform.State{Modules: []*terraform.ModuleState{{
+			Path:      []string{"root"},
+			Resources: map[string]*terraform.ResourceState{},
+		}}}
+		set := func(name string, attrs map[string]string) {
+			s.RootModule().Resources[name] = &terraform.ResourceState{
+				Type:    strings.SplitN(name, ".", 2)[0],
+				Primary: &terraform.InstanceState{ID: attrs["id"], Attributes: attrs},
+			}
+		}
+		for _, n := range []string{"allowed", "excluded", "disabled"} {
+			set("unifi_network."+n, map[string]string{"id": n})
+		}
+		flat := func(attr string, ids []string) map[string]string {
+			attrs := map[string]string{"id": "profile", attr + ".#": fmt.Sprint(len(ids))}
+			for i, id := range ids {
+				attrs[fmt.Sprintf("%s.%d", attr, i)] = id
+			}
+			return attrs
+		}
+		set("unifi_port_profile.exact", flat("excluded_networkconf_ids", excluded))
+		set("unifi_port_profile.allow_all", flat("tagged_networkconf_ids", allowAll))
+		return s
+	}
+	preexisting := map[string]bool{"default-lan": true, "site-vlan": true}
+	check := resource.ComposeTestCheckFunc(
+		testAccCheckCreatedNetworkSet(
+			"unifi_port_profile.exact", "excluded_networkconf_ids", preexisting,
+			"unifi_network.excluded", "unifi_network.disabled",
+		),
+		testAccCheckCreatedNetworkSet(
+			"unifi_port_profile.allow_all", "tagged_networkconf_ids", preexisting,
+			"unifi_network.allowed", "unifi_network.excluded", "unifi_network.disabled",
+		),
+		testAccCheckSitesOwnNetworksAgree(
+			preexisting,
+			"unifi_port_profile.exact", "excluded_networkconf_ids",
+			"unifi_port_profile.allow_all", "tagged_networkconf_ids",
+		),
+	)
+
+	for _, tc := range []struct {
+		name               string
+		excluded, allowAll []string
+		wantErr            string
+	}{
+		{
+			name:     "fresh site",
+			excluded: []string{"excluded", "disabled"},
+			allowAll: []string{"allowed", "excluded", "disabled"},
+		},
+		{
+			name:     "site with a VLAN of its own",
+			excluded: []string{"site-vlan", "excluded", "disabled"},
+			allowAll: []string{"site-vlan", "allowed", "excluded", "disabled"},
+		},
+		{
+			name:     "a created network missing from the exclusions",
+			excluded: []string{"site-vlan", "excluded"},
+			allowAll: []string{"site-vlan", "allowed", "excluded", "disabled"},
+			wantErr:  "want [disabled excluded]",
+		},
+		{
+			name:     "the tagged network excluded",
+			excluded: []string{"allowed", "excluded", "disabled"},
+			allowAll: []string{"allowed", "excluded", "disabled"},
+			wantErr:  "want [disabled excluded]",
+		},
+		{
+			name:     "a site network excluded but not tagged by allow_all",
+			excluded: []string{"site-vlan", "excluded", "disabled"},
+			allowAll: []string{"allowed", "excluded", "disabled"},
+			wantErr:  "the site's own networks",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			err := check(state(tc.excluded, tc.allowAll))
+			switch {
+			case tc.wantErr == "" && err != nil:
+				t.Fatalf("check failed: %v", err)
+			case tc.wantErr != "" && err == nil:
+				t.Fatalf("check passed, want an error containing %q", tc.wantErr)
+			case tc.wantErr != "" && !strings.Contains(err.Error(), tc.wantErr):
+				t.Fatalf("check error = %v, want one containing %q", err, tc.wantErr)
+			}
+		})
+	}
 }
 
 func TestNewPortProfileFrameworkResource(t *testing.T) {
