@@ -70,10 +70,13 @@ func assertPortPoeMode(t *testing.T, mac string, port int64, wantMode string) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 
+	// The API key, when the lane provides one, skips the console login,
+	// which can outlast this deadline once earlier tests have logged in.
 	client, err := ui.New(ctx, &ui.Config{
 		BaseURL:       os.Getenv("UNIFI_API"),
 		Username:      os.Getenv("UNIFI_USERNAME"),
 		Password:      os.Getenv("UNIFI_PASSWORD"),
+		APIKey:        os.Getenv("UNIFI_API_KEY"),
 		AllowInsecure: true,
 	})
 	if err != nil {
