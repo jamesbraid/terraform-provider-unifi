@@ -3,6 +3,7 @@ package unifi
 import (
 	"context"
 	"fmt"
+	"strings"
 	"sync"
 
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
@@ -120,4 +121,31 @@ func natAllocatingCreate(
 		chosen.RuleIndex = &index
 		return create(ctx, site, &chosen)
 	}
+}
+
+// natDuplicateIndexError turns the controller's duplicate refusal, which
+// names neither the index nor the fix, into one that does. Any other error
+// passes through unchanged. The controller's own text stays wrapped at the
+// end, so DiagErrorText still drops a request payload after it.
+func natDuplicateIndexError(err error, site string, sent *int64) error {
+	if err == nil {
+		return nil
+	}
+	text := err.Error()
+	if !strings.Contains(text, "NatRuleInvalidParameters") ||
+		!strings.Contains(text, "duplicate rule_index") {
+		return err
+	}
+	const advice = "Set rule_index to a value no other NAT rule on the site uses."
+	if sent == nil {
+		return fmt.Errorf(
+			"the controller refused this NAT rule as a duplicate rule_index: it was sent "+
+				"without one, and the controller counts a missing rule_index as a value, so "+
+				"another NAT rule on site %q without one collides with it. %s The controller answered: %w",
+			site, advice, err)
+	}
+	return fmt.Errorf(
+		"the controller refused rule_index %d as a duplicate: another NAT rule on site %q "+
+			"already uses it. %s The controller answered: %w",
+		*sent, site, advice, err)
 }

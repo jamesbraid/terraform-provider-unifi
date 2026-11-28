@@ -220,7 +220,8 @@ func natKitSchema() resourcekit.SchemaSpec {
 func natKitBackend(client *ui.ApiClient) resourcekit.Backend[ui.Nat] {
 	return resourcekit.Backend[ui.Nat]{
 		Create: func(ctx context.Context, site string, in *ui.Nat) (*ui.Nat, error) {
-			return client.CreateNat(ctx, site, in)
+			created, err := client.CreateNat(ctx, site, in)
+			return created, natDuplicateIndexError(err, site, in.RuleIndex)
 		},
 		Read: func(ctx context.Context, site, id string) (*ui.Nat, error) {
 			return client.GetNat(ctx, site, id)
@@ -228,7 +229,8 @@ func natKitBackend(client *ui.ApiClient) resourcekit.Backend[ui.Nat] {
 		UpdateFields: func(
 			ctx context.Context, site string, in *ui.Nat, fields ...string,
 		) (*ui.Nat, error) {
-			return client.UpdateNatFields(ctx, site, in, fields...)
+			updated, err := client.UpdateNatFields(ctx, site, in, fields...)
+			return updated, natDuplicateIndexError(err, site, in.RuleIndex)
 		},
 		Delete: func(ctx context.Context, site, id string) error {
 			return client.DeleteNat(ctx, site, id)
