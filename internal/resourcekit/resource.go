@@ -502,6 +502,11 @@ func (r *Resource[M, S]) Read(
 		resp.Diagnostics.AddError("Error Reading "+r.Spec.Subject, DiagErrorText(err))
 		return
 	}
+	if detail, gone := r.forgetRemoved(); gone {
+		resp.Diagnostics.AddWarning(NotServedSummary, detail)
+		resp.State.RemoveResource(ctx)
+		return
+	}
 	var data M
 	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
@@ -729,6 +734,11 @@ func (r *Resource[M, S]) Delete(
 		resp.Diagnostics.AddError("Error Deleting "+r.Spec.Subject, DiagErrorText(err))
 		return
 	}
+	// Reached with -refresh=false; a refresh has already let the state go.
+	if detail, gone := r.forgetRemoved(); gone {
+		resp.Diagnostics.AddWarning(NotServedSummary, detail)
+		return
+	}
 	var data M
 	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
 	if resp.Diagnostics.HasError() {
@@ -780,6 +790,10 @@ func (r *Resource[M, S]) ImportState(
 	req resource.ImportStateRequest,
 	resp *resource.ImportStateResponse,
 ) {
+	if detail := r.removed(); detail != "" {
+		resp.Diagnostics.AddError(NotServedSummary, detail)
+		return
+	}
 	handle := req.ID
 	if handle == "" && req.Identity != nil {
 		// An import block's identity = {...} (Terraform 1.12+) leaves req.ID

@@ -69,6 +69,12 @@ func (r *Resource[M, S]) List(
 		stream.Results = list.ListResultsStreamDiagnostics(diags)
 		return
 	}
+	if detail := r.removed(); detail != "" {
+		var diags diag.Diagnostics
+		diags.AddError(NotServedSummary, detail)
+		stream.Results = list.ListResultsStreamDiagnostics(diags)
+		return
+	}
 	var config ListConfig
 	if diags := req.Config.Get(ctx, &config); diags.HasError() {
 		stream.Results = list.ListResultsStreamDiagnostics(diags)
