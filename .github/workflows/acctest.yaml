@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: "0 13 * * *"
   workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or commit to test (default the dispatched branch)
+        required: false
+        default: ""
 
 # OIDC token is needed to authenticate uploads to Codecov.
 permissions:
@@ -13,14 +18,35 @@ permissions:
 
 jobs:
   test:
-    # GitHub only -- on the forge this job skips (see renovate.yml for why
-    # both live in one directory).
-    if: github.server_url == 'https://github.com'
-    name: Acceptance Test
-    runs-on: ubuntu-latest
-    timeout-minutes: 75
+    name: Acceptance Test (${{ matrix.name }})
+    # On the forge, the builders labelled large: they hand the job their
+    # docker socket, and an hours-long lane stays off the ubuntu-latest
+    # builders every other repository's CI queues on.
+    runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-latest' || 'large' }}
+    # The builders kill any job at 180 minutes.
+    timeout-minutes: 175
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: standalone
+            marker: "UniFi controller image: "
+          - name: uos-seeded
+            lane: uos
+            fixture: seeded
+            uos_image: ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-seeded@sha256:34ba50f3516b229c84900a707e59eac6df4415f893317b78eeddf18383e51170
+          - name: uos-migrated
+            lane: uos
+            fixture: migrated
+            uos_image: ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-migrated@sha256:6ec5ca92515ded1c8bc8070e3a9f9d7884a8702125008918eab66ad73b9992ab
+          - name: uos-migrated-zbf
+            lane: uos
+            fixture: migrated-zbf
+            uos_image: ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-migrated-zbf@sha256:d1930e70f3748cf85a7ede4e28ab79bc0d3cac8987c7e2a84c432afcb2232eff
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
       - uses: actions/setup-go@v5
         with:
           go-version-file: "go.mod"
@@ -39,6 +65,22 @@ jobs:
         id: herder
         uses: jamesbraid/unifi-emu/.github/actions/install-herder@cc65d6b07ece7f5776335b2e5bab3f2b6bf9fa59 # v0.5.3
 
+      # The forge job image has no docker client; the socket is the builder's.
+      - name: Install the docker client
+        if: github.server_url != 'https://github.com'
+        run: |
+          curl -fsSL https://download.docker.com/linux/static/stable/x86_64/docker-27.5.1.tgz \
+            | tar -xz --strip-components=1 -C /usr/local/bin docker/docker
+          docker version --format 'client={{.Client.Version}} server={{.Server.Version}}'
+
+      # The harness reads the console's runtime contract from the image's
+      # labels before starting it, so the image must already be local. These
+      # refs copy internal/controllertest/lane.go; when it repins, the harness
+      # fails naming the image it wanted.
+      - name: Pull the UniFi OS console image
+        if: matrix.uos_image != ''
+        run: docker pull "${{ matrix.uos_image }}"
+
       # The acceptance tests sometimes timeout for some unknown reason.
       - name: TF acceptance tests
         uses: "nick-fields/retry@v4"
@@ -46,11 +88,94 @@ jobs:
         # It shares go-unifi's name: both suites drive the same process.
         env:
           UNIFI_TEST_HERDER_BIN: ${{ steps.herder.outputs.path }}
+          UNIFI_TEST_LANE: ${{ matrix.lane }}
+          UNIFI_TEST_UOS_FIXTURE: ${{ matrix.fixture }}
+          GOTESTSUM_FORMAT: standard-verbose
+          GOTESTSUM_JSONFILE: acctest.json
         with:
-          timeout_minutes: 20
+          timeout_minutes: 160
           max_attempts: 3
-          command: make testacc TEST_TIMEOUT=1h
+          command: make testacc TEST_TIMEOUT=150m
           retry_on: "timeout"
+
+      # go test exits 0 when every test skips, and a UniFi OS lane run on a
+      # tree without that lane quietly starts the standalone controller.
+      - name: Fail a lane that tested nothing
+        env:
+          MARKER: "${{ matrix.marker || format('UniFi OS console image: {0}', matrix.uos_image) }}"
+        run: |
+          cat > "$RUNNER_TEMP/lanecheck.go" <<'EOF'
+          package main
+
+          import (
+              "encoding/xml"
+              "errors"
+              "fmt"
+              "os"
+              "strings"
+          )
+
+          func main() {
+              if err := check(os.Args[1], os.Args[2], os.Args[3]); err != nil {
+                  fmt.Println("::error::" + err.Error())
+                  os.Exit(1)
+              }
+          }
+
+          func check(junitPath, logPath, marker string) error {
+              if marker == "" {
+                  return errors.New("no lane marker to look for")
+              }
+              raw, err := os.ReadFile(junitPath)
+              if err != nil {
+                  return err
+              }
+              var report struct {
+                  XMLName xml.Name `xml:"testsuites"`
+                  Cases   []struct {
+                      Skipped *struct{} `xml:"skipped"`
+                      Failure *struct{} `xml:"failure"`
+                      Error   *struct{} `xml:"error"`
+                  } `xml:"testsuite>testcase"`
+              }
+              if err := xml.Unmarshal(raw, &report); err != nil {
+                  return fmt.Errorf("%s: %w", junitPath, err)
+              }
+              var skipped, failed int
+              for _, c := range report.Cases {
+                  switch {
+                  case c.Skipped != nil:
+                      skipped++
+                  case c.Failure != nil || c.Error != nil:
+                      failed++
+                  }
+              }
+              passed := len(report.Cases) - skipped - failed
+              fmt.Printf("%s: %d tests, %d passed, %d skipped, %d failed\n",
+                  junitPath, len(report.Cases), passed, skipped, failed)
+              if passed == 0 {
+                  return fmt.Errorf("%s: no test passed", junitPath)
+              }
+              log, err := os.ReadFile(logPath)
+              if err != nil {
+                  return err
+              }
+              if !strings.Contains(string(log), marker) {
+                  return fmt.Errorf("%s never logs %q", logPath, marker)
+              }
+              return nil
+          }
+          EOF
+          go run "$RUNNER_TEMP/lanecheck.go" junit.xml acctest.json "$MARKER"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: acctest-${{ matrix.name }}
+          path: |
+            junit.xml
+            acctest.json
 
       - name: Upload test results to Codecov
         if: ${{ !cancelled() }}
@@ -65,3 +190,15 @@ jobs:
         with:
           use_oidc: true
           flags: acceptance
+
+      # The harness removes what it starts unless the job is killed first.
+      # Each builder runs one job at a time, so these labels select only
+      # containers this lane's harness and herder created.
+      - name: Remove leftover test containers
+        if: always()
+        run: |
+          for label in org.testcontainers=true io.unifi-emu.herder=true; do
+            docker ps -aq --filter "label=$label" | xargs -r docker rm -fv
+            docker network ls -q --filter "label=$label" | xargs -r docker network rm
+            docker volume ls -q --filter "label=$label" | xargs -r docker volume rm
+          done
