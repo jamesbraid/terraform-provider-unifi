@@ -1542,11 +1542,13 @@ func (r *clientKitResource) clientToModel(
 // returns network_members_group_ids in its own order, not the order written,
 // so groups = ["a", "b"] read back as ["b", "a"] and every refresh planned a
 // reorder. Membership is what the controller stores; the order is ours.
+// The controller's order also varies between runs, so the prior order must
+// win whether the wire echoes it, reverses it or rotates it.
 func TestClientGroupsKeepTheirOrderWhenTheControllerReordersThem(t *testing.T) {
 	ctx := context.Background()
 	prefetched := &clientGroups{
 		byID:           map[string]unifi.ClientGroup{},
-		memberNameByID: map[string]string{"id-a": "a", "id-b": "b", "id-c": "c"},
+		memberNameByID: map[string]string{"id-a": "a", "id-b": "b", "id-c": "c", "id-d": "d"},
 	}
 	list := func(names ...string) types.List {
 		v, d := types.ListValueFrom(ctx, types.StringType, names)
@@ -1565,6 +1567,31 @@ func TestClientGroupsKeepTheirOrderWhenTheControllerReordersThem(t *testing.T) {
 			prior: list("a", "b"),
 			wire:  []string{"id-b", "id-a"},
 			want:  []string{"a", "b"},
+		},
+		"two groups, controller keeps the prior order": {
+			prior: list("a", "b"),
+			wire:  []string{"id-a", "id-b"},
+			want:  []string{"a", "b"},
+		},
+		"three groups, controller keeps the prior order": {
+			prior: list("a", "b", "c"),
+			wire:  []string{"id-a", "id-b", "id-c"},
+			want:  []string{"a", "b", "c"},
+		},
+		"three groups, controller reverses them": {
+			prior: list("a", "b", "c"),
+			wire:  []string{"id-c", "id-b", "id-a"},
+			want:  []string{"a", "b", "c"},
+		},
+		"three groups, controller rotates them": {
+			prior: list("a", "b", "c"),
+			wire:  []string{"id-b", "id-c", "id-a"},
+			want:  []string{"a", "b", "c"},
+		},
+		"four groups, controller rotates them": {
+			prior: list("a", "b", "c", "d"),
+			wire:  []string{"id-d", "id-a", "id-b", "id-c"},
+			want:  []string{"a", "b", "c", "d"},
 		},
 		// A real membership change must still surface, in the controller's order.
 		"a member added outside terraform": {
