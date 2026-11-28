@@ -88,9 +88,10 @@ type IDMapping struct {
 	Target string `json:"target"`
 }
 
-// UOSUpgrade is a UniFi OS console that starts on Network 10.6.109 and can be
-// upgraded in place to 11.0.104.
-type UOSUpgrade struct {
+// UOSConsole is a running UniFi OS console. The upgrade image starts on
+// Network 10.6.109 and can be upgraded in place to 11.0.104; the seeded image
+// starts on 11.0.104.
+type UOSConsole struct {
 	container testcontainers.Container
 	// APIURL is the console root the provider is pointed at; it changes if a
 	// restart moves the published port.
@@ -98,12 +99,12 @@ type UOSUpgrade struct {
 	APIKey string
 }
 
-// StartUOSUpgrade boots image with the runtime contract from its label, plus
+// StartUOSConsole boots image with the runtime contract from its label, plus
 // container=docker: without it systemd sees no virtualisation and remounts /
 // read-only on shutdown, and the next boot dies with EROFS. Readiness is the
 // image's /readyz, not Docker's health log, which can carry a stale failing
 // probe across a restart.
-func StartUOSUpgrade(ctx context.Context, image string) (*UOSUpgrade, error) {
+func StartUOSConsole(ctx context.Context, image string) (*UOSConsole, error) {
 	client, err := testcontainers.NewDockerClientWithOpts(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("docker client: %w", err)
@@ -133,18 +134,18 @@ func StartUOSUpgrade(ctx context.Context, image string) (*UOSUpgrade, error) {
 	c, err := testcontainers.GenericContainer(ctx, testcontainers.GenericContainerRequest{
 		ContainerRequest: req, Started: true,
 	})
-	upgrade := &UOSUpgrade{container: c}
+	console := &UOSConsole{container: c}
 	if err != nil {
-		return upgrade, fmt.Errorf("start %s: %w", image, err)
+		return console, fmt.Errorf("start %s: %w", image, err)
 	}
-	if err := upgrade.refresh(ctx); err != nil {
-		return upgrade, err
+	if err := console.refresh(ctx); err != nil {
+		return console, err
 	}
-	return upgrade, nil
+	return console, nil
 }
 
 // refresh re-reads the published console port and the API key.
-func (u *UOSUpgrade) refresh(ctx context.Context) error {
+func (u *UOSConsole) refresh(ctx context.Context) error {
 	host, err := u.container.Host(ctx)
 	if err != nil {
 		return err
@@ -173,7 +174,7 @@ func (u *UOSUpgrade) refresh(ctx context.Context) error {
 	}
 }
 
-func (u *UOSUpgrade) readFile(ctx context.Context, path string) (string, error) {
+func (u *UOSConsole) readFile(ctx context.Context, path string) (string, error) {
 	rc, err := u.container.CopyFileFromContainer(ctx, path)
 	if err != nil {
 		return "", fmt.Errorf("read %s: %w", path, err)
@@ -188,7 +189,7 @@ func (u *UOSUpgrade) readFile(ctx context.Context, path string) (string, error) 
 
 // Upgrade runs the image's offline in-place upgrade to the staged Network
 // release, waits for the console to be ready again, and re-reads its port.
-func (u *UOSUpgrade) Upgrade(ctx context.Context) error {
+func (u *UOSConsole) Upgrade(ctx context.Context) error {
 	code, out, err := u.container.Exec(ctx, []string{"python3", "-m", "unifi_runtime.upgrade"})
 	if err != nil {
 		return fmt.Errorf("run the upgrade: %w", err)
@@ -205,7 +206,7 @@ func (u *UOSUpgrade) Upgrade(ctx context.Context) error {
 }
 
 // IDMapping returns the migrator's old-to-new id table the upgrade wrote.
-func (u *UOSUpgrade) IDMapping(ctx context.Context) ([]IDMapping, error) {
+func (u *UOSConsole) IDMapping(ctx context.Context) ([]IDMapping, error) {
 	raw, err := u.readFile(ctx, uosIDMapping)
 	if err != nil {
 		return nil, err
@@ -219,7 +220,7 @@ func (u *UOSUpgrade) IDMapping(ctx context.Context) ([]IDMapping, error) {
 
 // Stop removes the console and its anonymous volumes: each one is a few GB,
 // and leaked volumes filled the shared VM's disk once already.
-func (u *UOSUpgrade) Stop(ctx context.Context) error {
+func (u *UOSConsole) Stop(ctx context.Context) error {
 	if u == nil || u.container == nil {
 		return nil
 	}

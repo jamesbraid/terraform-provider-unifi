@@ -116,13 +116,15 @@ func TestAccDeviceFramework_basic(t *testing.T) {
 // port_override state only ever holds the ports a config block declares
 // (deviceReconcilePortOverrides' whole reason to exist), so "did an
 // undeclared port change" has to be answered by reading the controller
-// directly.
+// directly. On a UniFi OS console the API key is set too and takes
+// precedence, sparing the console a login per test.
 func testAccRawDeviceClient(t *testing.T) *unifi.ApiClient {
 	t.Helper()
 	client, err := unifi.New(context.Background(), &unifi.Config{
 		BaseURL:       os.Getenv("UNIFI_API"),
 		Username:      os.Getenv("UNIFI_USERNAME"),
 		Password:      os.Getenv("UNIFI_PASSWORD"),
+		APIKey:        os.Getenv("UNIFI_API_KEY"),
 		AllowInsecure: os.Getenv("UNIFI_INSECURE") != "",
 	})
 	if err != nil {

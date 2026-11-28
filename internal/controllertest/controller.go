@@ -62,7 +62,7 @@ type Controller struct {
 // DefaultControllerImage is the emulated controller the standalone lane runs
 // against when UNIFI_TEST_CONTROLLER_IMAGE is unset: the -sim build of the
 // oldest release the SDK serves. Network 11 has no standalone build, so the
-// newest release can only run on a UniFi OS console.
+// newest release runs on a UniFi OS console instead (see StartUOSLane).
 // Bumping the SDK moves the image with it; nothing else in this repository
 // names the version.
 func DefaultControllerImage() string {
@@ -190,11 +190,12 @@ func Start(ctx context.Context, logger Logger, composePath string) (*Controller,
 
 	c.Endpoint = fmt.Sprintf("https://%s:%s", host, port.Port())
 	logger.Printf("UniFi controller endpoint: %s", c.Endpoint)
-	if err := exportProviderEnv(c.Endpoint); err != nil {
+	credentials := apiCredentials{endpoint: c.Endpoint, user: controllerUser, password: controllerPassword}
+	if err := exportProviderEnv(credentials); err != nil {
 		return c, err
 	}
 
-	client, err := waitForAPI(ctx, logger, c.Endpoint, controllerUser, controllerPassword)
+	client, err := waitForAPI(ctx, logger, credentials)
 	if err != nil {
 		logControllerStartupFailure(ctx, logger, stack)
 		return c, err
@@ -305,13 +306,13 @@ func logControllerStartupFailure(ctx context.Context, logger Logger, stack compo
 }
 
 // exportProviderEnv points the provider under test at this controller.
-func exportProviderEnv(endpoint string) error {
+func exportProviderEnv(credentials apiCredentials) error {
 	for name, value := range map[string]string{
-		"UNIFI_USERNAME": controllerUser,
-		"UNIFI_PASSWORD": controllerPassword,
+		"UNIFI_USERNAME": credentials.user,
+		"UNIFI_PASSWORD": credentials.password,
 		"UNIFI_INSECURE": "true",
-		"UNIFI_API":      endpoint,
-		"UNIFI_API_KEY":  "",
+		"UNIFI_API":      credentials.endpoint,
+		"UNIFI_API_KEY":  credentials.apiKey,
 	} {
 		if err := os.Setenv(name, value); err != nil {
 			return fmt.Errorf("set %s: %w", name, err)
@@ -320,13 +321,20 @@ func exportProviderEnv(endpoint string) error {
 	return nil
 }
 
+// apiCredentials is how the harness and the provider under test reach a
+// controller: a standalone controller takes a login, a UniFi OS console its
+// minted API key.
+type apiCredentials struct {
+	endpoint, user, password, apiKey string
+}
+
 // waitForAPI waits for the controller API to be ready and accepting JSON
 // requests. This is the fixture's readiness gate: it proves the API the tests
 // drive is initialized, which the container healthcheck alone never did.
 func waitForAPI(
 	ctx context.Context,
 	logger Logger,
-	endpoint, user, password string,
+	credentials apiCredentials,
 ) (client *unifi.ApiClient, err error) {
 	// Generous on purpose: this is now the only readiness gate, and a cold
 	// controller on a busy runner has been seen spending minutes in JVM
@@ -344,9 +352,10 @@ func waitForAPI(
 	for i := range maxRetries {
 		// Step 1: log in.
 		client, err = unifi.New(ctx, &unifi.Config{
-			BaseURL:        endpoint,
-			Username:       user,
-			Password:       password,
+			BaseURL:        credentials.endpoint,
+			Username:       credentials.user,
+			Password:       credentials.password,
+			APIKey:         credentials.apiKey,
 			AllowInsecure:  true,
 			TimeoutSeconds: util.Ptr(30),
 			CloudConnector: false,

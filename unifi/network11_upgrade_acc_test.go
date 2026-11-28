@@ -99,7 +99,7 @@ func TestAccNetwork11UpgradeRehomesEveryObject(t *testing.T) {
 	if image == "" {
 		image = controllertest.DefaultUOSUpgradeImage
 	}
-	console, err := controllertest.StartUOSUpgrade(ctx, image)
+	console, err := controllertest.StartUOSConsole(ctx, image)
 	t.Cleanup(func() {
 		if err := console.Stop(context.Background()); err != nil {
 			t.Errorf("stopping the console: %v", err)

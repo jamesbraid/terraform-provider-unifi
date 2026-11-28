@@ -31,6 +31,23 @@ func runAcceptanceTests(m *testing.M) int {
 
 	logger := NewLogger(ctx)
 
+	lane, err := controllertest.LaneFromEnv()
+	if err != nil {
+		panic(err)
+	}
+	if lane == controllertest.LaneUOS {
+		console, err := controllertest.StartUOSLane(ctx, logger)
+		defer func() {
+			if stopErr := console.Stop(logger); stopErr != nil {
+				panic(stopErr)
+			}
+		}()
+		if err != nil {
+			panic(err)
+		}
+		return m.Run()
+	}
+
 	controller, err := controllertest.Start(ctx, logger, "../docker-compose.yaml")
 	// Stop unconditionally: Start returns a usable handle even when it fails
 	// partway, and whatever it did bring up still has to come down.
