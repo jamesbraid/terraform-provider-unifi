@@ -62,10 +62,23 @@ func TestEffectiveControllerImageHonoursTheOverride(t *testing.T) {
 }
 
 func TestDefaultControllerImageTracksTheSDK(t *testing.T) {
-	want := "ghcr.io/jamesbraid/unifi-network:" + unifi.FloorVersion + "-sim"
-	if got := DefaultControllerImage(); got != want {
-		t.Errorf("DefaultControllerImage() = %q, want %q", got, want)
+	got := DefaultControllerImage()
+	want := regexp.MustCompile(`^ghcr\.io/jamesbraid/unifi-network:` + regexp.QuoteMeta(unifi.FloorVersion) + `-sim@sha256:[0-9a-f]{64}$`)
+	if !want.MatchString(got) {
+		t.Errorf("DefaultControllerImage() = %q, want the %s -sim tag pinned by digest", got, unifi.FloorVersion)
 	}
+}
+
+func TestDefaultControllerImageRefusesAnUnpinnedFloor(t *testing.T) {
+	saved := controllerImageDigests
+	t.Cleanup(func() { controllerImageDigests = saved })
+	controllerImageDigests = map[string]string{}
+	defer func() {
+		if recover() == nil {
+			t.Error("DefaultControllerImage() returned an image for a floor release with no pinned digest")
+		}
+	}()
+	DefaultControllerImage()
 }
 
 // TestComposeEnv guards the collision fixed after Task 5 shipped: WithOsEnv

@@ -66,7 +66,20 @@ type Controller struct {
 // Bumping the SDK moves the image with it; nothing else in this repository
 // names the version.
 func DefaultControllerImage() string {
-	return "ghcr.io/jamesbraid/unifi-network:" + unifi.FloorVersion + "-sim"
+	digest, ok := controllerImageDigests[unifi.FloorVersion]
+	if !ok {
+		panic("controllertest: no pinned controller image digest for floor release " + unifi.FloorVersion)
+	}
+	return "ghcr.io/jamesbraid/unifi-network:" + unifi.FloorVersion + "-sim@" + digest
+}
+
+// controllerImageDigests pins the -sim tag of each floor release by digest.
+// The tag slides, and with a pull-if-missing policy each runner otherwise
+// tests whichever build it cached first. A floor release with no entry fails
+// the run instead of falling back to the tag.
+var controllerImageDigests = map[string]string{
+	// 10.6.109-2, unifi-containers e016b11.
+	"10.6.109": "sha256:d80a24228de03f9d301dfbb845ebec9d641cff7b9a52645b2c6abd4540cd50a6",
 }
 
 // composeEnv fills UNIFI_TEST_CONTROLLER_IMAGE for compose only when the
