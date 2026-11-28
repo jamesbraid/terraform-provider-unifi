@@ -30,7 +30,7 @@ You can browse documentation on the [Terraform provider registry](https://regist
 
 ## Supported Unifi Controller Versions
 
-The SDK the provider is built on serves UniFi Network 10.6.109 through 11.0.104. Acceptance tests run against UniFi Network 10.6.109 as a standalone controller, with emulated devices. With `UNIFI_TEST_LANE=uos` they run against UniFi Network 11.0.104 on a UniFi OS console instead, since Network 11 has no standalone build. That lane has no emulated devices, so the device tests need the standalone lane. Where the two releases behave differently, the schema takes the stricter answer, so one configuration validates against both.
+The SDK the provider is built on serves UniFi Network 10.6.109 through 11.0.104. Acceptance tests run against UniFi Network 10.6.109 as a standalone controller, with emulated devices. With `UNIFI_TEST_LANE=uos` they run against UniFi Network 11.0.104 on a UniFi OS console instead, since Network 11 has no standalone build. The console starts as an empty site by default. `UNIFI_TEST_UOS_FIXTURE=migrated` starts it from a site upgraded from 10.6.109 with an adopted access point, switch and gateway, for the device tests, and `UNIFI_TEST_UOS_FIXTURE=migrated-zbf` from the same site switched to the zone-based firewall before the upgrade. The migrated devices are offline, so device tests there check what the controller stores, not what a device applies. Where the two releases behave differently, the schema takes the stricter answer, so one configuration validates against both.
 
 Version 6 is the floor, from [v0.34](https://github.com/ubiquiti-community/terraform-provider-unifi/releases/tag/v0.34.0) onwards. Pin an older provider release if you need v5.
 
