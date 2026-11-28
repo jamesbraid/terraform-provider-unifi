@@ -22,6 +22,12 @@ import (
 // protocol is set explicitly: the behaviour artifact records it required on
 // create, so the compiler serves it as a required attribute and a config that
 // omits it does not validate.
+//
+// rule_index is set explicitly too. The controller counts a missing index as
+// a value, so on a site already holding an index-less NAT rule (the migrated
+// Network 11 fixture holds one) a create without it is refused as a
+// duplicate, and the provider only chooses one for a release whose range is
+// recorded. 4242 sits inside the 0-99999 go-unifi measured as accepted.
 func TestAccNat_basic(t *testing.T) {
 	testAccRestoreDefaultWAN(t)
 	name := acctest.RandomWithPrefix("tf-acc-nat")
@@ -47,6 +53,7 @@ func TestAccNat_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "enabled", "true"),
 					resource.TestCheckResourceAttr(resourceName, "logging", "false"),
 					resource.TestCheckResourceAttr(resourceName, "description", "created by tfacc"),
+					resource.TestCheckResourceAttr(resourceName, "rule_index", "4242"),
 					resource.TestCheckResourceAttr(
 						resourceName, "source_filter.filter_type", "NONE"),
 					resource.TestCheckResourceAttr(
@@ -163,6 +170,7 @@ resource "unifi_nat" "test" {
   out_interface = unifi_wan.test.id
   protocol      = "all"
   logging       = %[3]t
+  rule_index    = 4242
 
   source_filter = {
     filter_type = "NONE"
