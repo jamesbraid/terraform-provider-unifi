@@ -19,6 +19,16 @@ both.
 - **`unifi_setting.guest_access.auth_url` rejects control characters.**
   Network 11.0.104's definition constrains the field to
   `^[^\x00-\x1F\x7F]*$`. 10.6.109 had no pattern for it.
+- **`unifi_firewall_rule`, `unifi_dpi_app`, `unifi_dpi_group` and
+  `unifi_wlan_group` fail at plan time on Network 11.** Network 11.0.104
+  no longer serves these object types. Before, a create failed at apply
+  with no clear reason. Now the plan stops with an error that names the
+  replacement: `unifi_firewall_policy` for firewall rules, and
+  `unifi_ap_group` with `unifi_wlan.ap_group_ids` for WLAN groups. The
+  DPI types have no replacement in this provider. On 11, a refresh drops
+  state left over from 10.x with a warning and sends the controller
+  nothing, so removing the resource from configuration plans cleanly.
+  Import and list fail with the same error. Nothing changes on 10.x.
 
 ### ✨ Features
 
