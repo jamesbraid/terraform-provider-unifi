@@ -44,10 +44,10 @@ jobs:
             fixture: migrated-zbf
             uos_image: ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-migrated-zbf@sha256:d1930e70f3748cf85a7ede4e28ab79bc0d3cac8987c7e2a84c432afcb2232eff
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ inputs.ref }}
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: "go.mod"
           cache: true
@@ -83,7 +83,7 @@ jobs:
 
       # The acceptance tests sometimes timeout for some unknown reason.
       - name: TF acceptance tests
-        uses: "nick-fields/retry@v4"
+        uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4
         # The harness takes the herder from this variable, not from PATH.
         # It shares go-unifi's name: both suites drive the same process.
         env:
@@ -114,7 +114,7 @@ jobs:
 
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: acctest-${{ matrix.name }}
           path: |
@@ -124,14 +124,14 @@ jobs:
       # Codecov authenticates with GitHub's OIDC token, which the forge lacks.
       - name: Upload test results to Codecov
         if: ${{ !cancelled() && github.server_url == 'https://github.com' }}
-        uses: codecov/test-results-action@v1
+        uses: codecov/test-results-action@0fa95f0e1eeaafde2c782583b36b28ad0d8c77d3 # v1
         with:
           use_oidc: true
           flags: acceptance
 
       - name: Upload coverage to Codecov
         if: ${{ !cancelled() && github.server_url == 'https://github.com' }}
-        uses: codecov/codecov-action@v7
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
         with:
           use_oidc: true
           flags: acceptance
