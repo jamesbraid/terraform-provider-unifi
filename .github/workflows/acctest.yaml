@@ -103,70 +103,14 @@ jobs:
       - name: Fail a lane that tested nothing
         env:
           MARKER: "${{ matrix.marker || format('UniFi OS console image: {0}', matrix.uos_image) }}"
+        # gotestsum leaves skipped off the root element, so count the cases.
         run: |
-          cat > "$RUNNER_TEMP/lanecheck.go" <<'EOF'
-          package main
-
-          import (
-              "encoding/xml"
-              "errors"
-              "fmt"
-              "os"
-              "strings"
-          )
-
-          func main() {
-              if err := check(os.Args[1], os.Args[2], os.Args[3]); err != nil {
-                  fmt.Println("::error::" + err.Error())
-                  os.Exit(1)
-              }
-          }
-
-          func check(junitPath, logPath, marker string) error {
-              if marker == "" {
-                  return errors.New("no lane marker to look for")
-              }
-              raw, err := os.ReadFile(junitPath)
-              if err != nil {
-                  return err
-              }
-              var report struct {
-                  XMLName xml.Name `xml:"testsuites"`
-                  Cases   []struct {
-                      Skipped *struct{} `xml:"skipped"`
-                      Failure *struct{} `xml:"failure"`
-                      Error   *struct{} `xml:"error"`
-                  } `xml:"testsuite>testcase"`
-              }
-              if err := xml.Unmarshal(raw, &report); err != nil {
-                  return fmt.Errorf("%s: %w", junitPath, err)
-              }
-              var skipped, failed int
-              for _, c := range report.Cases {
-                  switch {
-                  case c.Skipped != nil:
-                      skipped++
-                  case c.Failure != nil || c.Error != nil:
-                      failed++
-                  }
-              }
-              passed := len(report.Cases) - skipped - failed
-              fmt.Printf("%s: %d tests, %d passed, %d skipped, %d failed\n",
-                  junitPath, len(report.Cases), passed, skipped, failed)
-              if passed == 0 {
-                  return fmt.Errorf("%s: no test passed", junitPath)
-              }
-              log, err := os.ReadFile(logPath)
-              if err != nil {
-                  return err
-              }
-              if !strings.Contains(string(log), marker) {
-                  return fmt.Errorf("%s never logs %q", logPath, marker)
-              }
-              return nil
-          }
-          EOF
-          go run "$RUNNER_TEMP/lanecheck.go" junit.xml acctest.json "$MARKER"
+          root=$(grep -m1 '<testsuites ' junit.xml) || { echo "::error::no junit.xml report"; exit 1; }
+          attr() { echo "$root" | sed -n "s/.* $1=\"\([0-9]*\)\".*/\1/p"; }
+          tests=$(attr tests) failures=$(attr failures) errors=$(attr errors) skipped=$(grep -c '<skipped' junit.xml || true)
+          echo "tests=$tests failures=$failures errors=$errors skipped=$skipped"
+          [ "$failures" = 0 ] && [ "$errors" = 0 ] && [ "${tests:-0}" -gt "$skipped" ] || { echo "::error::lane failed or tested nothing"; exit 1; }
+          grep -qF "$MARKER" acctest.json || { echo "::error::acctest.json never logs: $MARKER"; exit 1; }
 
       - name: Upload test results
         if: always()
@@ -177,15 +121,16 @@ jobs:
             junit.xml
             acctest.json
 
+      # Codecov authenticates with GitHub's OIDC token, which the forge lacks.
       - name: Upload test results to Codecov
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && github.server_url == 'https://github.com' }}
         uses: codecov/test-results-action@v1
         with:
           use_oidc: true
           flags: acceptance
 
       - name: Upload coverage to Codecov
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && github.server_url == 'https://github.com' }}
         uses: codecov/codecov-action@v7
         with:
           use_oidc: true
