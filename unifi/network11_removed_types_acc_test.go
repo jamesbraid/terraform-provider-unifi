@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
-
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllertest"
 )
 
