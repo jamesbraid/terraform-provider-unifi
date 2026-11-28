@@ -69,6 +69,12 @@ does not define them and refuses them on apply.
   migration writes `"autoneg": true` into such a profile, so the next plan
   turned autonegotiation off on every port using it. The provider now
   reads a missing key as null and keeps it off the wire.
+- **`unifi_client.groups` no longer plans a reorder after every refresh on
+  Network 11.** Network 11 returns a client's network-members groups in
+  its own order rather than the order written, so a client with two or
+  more groups never reached an empty plan. When the controller reports the
+  same groups, the provider now keeps the order from configuration; a
+  change in membership still shows up as drift.
 - go-unifi is resolved at b4d3f9e.
 
 ## [v0.115.0] - 2026-11-27

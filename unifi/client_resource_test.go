@@ -1537,3 +1537,74 @@ func (r *clientKitResource) clientToModel(
 	diags.Append(r.Spec.AfterReceive(ctx, client, model, clientModel{}, nil)...)
 	return diags
 }
+
+// TestClientGroupsKeepTheirOrderWhenTheControllerReordersThem: Network 11
+// returns network_members_group_ids in its own order, not the order written,
+// so groups = ["a", "b"] read back as ["b", "a"] and every refresh planned a
+// reorder. Membership is what the controller stores; the order is ours.
+func TestClientGroupsKeepTheirOrderWhenTheControllerReordersThem(t *testing.T) {
+	ctx := context.Background()
+	prefetched := &clientGroups{
+		byID:           map[string]unifi.ClientGroup{},
+		memberNameByID: map[string]string{"id-a": "a", "id-b": "b", "id-c": "c"},
+	}
+	list := func(names ...string) types.List {
+		v, d := types.ListValueFrom(ctx, types.StringType, names)
+		if d.HasError() {
+			t.Fatal(d)
+		}
+		return v
+	}
+
+	cases := map[string]struct {
+		prior types.List
+		wire  []string
+		want  []string
+	}{
+		"same members, controller order differs": {
+			prior: list("a", "b"),
+			wire:  []string{"id-b", "id-a"},
+			want:  []string{"a", "b"},
+		},
+		// A real membership change must still surface, in the controller's order.
+		"a member added outside terraform": {
+			prior: list("a", "b"),
+			wire:  []string{"id-c", "id-b", "id-a"},
+			want:  []string{"c", "b", "a"},
+		},
+		"a member swapped for another": {
+			prior: list("a", "b"),
+			wire:  []string{"id-c", "id-a"},
+			want:  []string{"c", "a"},
+		},
+		// Same length, same distinct names, different counts: not the same members.
+		"a duplicate is not a reorder": {
+			prior: list("a", "a", "b"),
+			wire:  []string{"id-b", "id-b", "id-a"},
+			want:  []string{"b", "b", "a"},
+		},
+		// A list read has no prior to borrow an order from.
+		"no prior": {
+			prior: types.ListNull(types.StringType),
+			wire:  []string{"id-b", "id-a"},
+			want:  []string{"b", "a"},
+		},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			sdk := &unifi.Client{NetworkMembersGroupIDs: tc.wire}
+			var model clientModel
+			prior := clientModel{Groups: tc.prior}
+			if d := clientKitAfterReceive(ctx, sdk, &model, prior, prefetched); d.HasError() {
+				t.Fatal(d)
+			}
+			var got []string
+			if d := model.Groups.ElementsAs(ctx, &got, false); d.HasError() {
+				t.Fatal(d)
+			}
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("groups = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}

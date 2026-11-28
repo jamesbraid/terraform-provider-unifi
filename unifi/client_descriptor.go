@@ -3,6 +3,7 @@ package unifi
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sync"
 
 	"github.com/hashicorp/terraform-plugin-framework-nettypes/hwtypes"
@@ -245,7 +246,7 @@ func clientResolveMemberGroupsLocked(
 // corrects two more that ToModel read too literally. It does no IO: the
 // vocabularies Prefetch already holds answer it.
 func clientKitAfterReceive(
-	_ context.Context, sdk *ui.Client, model *clientModel, _ clientModel, prefetched any,
+	_ context.Context, sdk *ui.Client, model *clientModel, prior clientModel, prefetched any,
 ) diag.Diagnostics {
 	var diags diag.Diagnostics
 
@@ -317,10 +318,31 @@ func clientKitAfterReceive(
 		// dropping it silently, which would read as the client having left it.
 		names = append(names, id)
 	}
+	// Network 11 answers with the ids in its own order, not the order
+	// written. Membership is all it stores, so same members keep the
+	// prior order rather than planning a reorder on every refresh.
+	if clientSameGroupMembers(prior.Groups, names) {
+		model.Groups = prior.Groups
+		return diags
+	}
 	list, d := types.ListValueFrom(context.Background(), types.StringType, names)
 	diags.Append(d...)
 	model.Groups = list
 	return diags
+}
+
+func clientSameGroupMembers(prior types.List, names []string) bool {
+	if prior.IsNull() || prior.IsUnknown() || len(prior.Elements()) != len(names) {
+		return false
+	}
+	var held []string
+	if d := prior.ElementsAs(context.Background(), &held, false); d.HasError() {
+		return false
+	}
+	got := slices.Clone(names)
+	slices.Sort(held)
+	slices.Sort(got)
+	return slices.Equal(held, got)
 }
 
 // clientResolveGroup turns a qos_rate block into a usergroup id, creating or
