@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"strings"
 	"sync"
 	"testing"
@@ -88,16 +89,57 @@ func (s *wanRecordingServer) ApplyResourceChange(
 // testAccWANInGroup returns the id of the site's WAN in group, or "".
 func testAccWANInGroup(t *testing.T, group string) string {
 	t.Helper()
+	return wanInGroup(testAccListNetworks(t), group)
+}
+
+func testAccListNetworks(t *testing.T) []unifi.Network {
+	t.Helper()
 	networks, err := testAccRawDeviceClient(t).ListNetwork(context.Background(), testAccDeviceSite())
 	if err != nil {
 		t.Fatalf("listing networks: %v", err)
 	}
+	return networks
+}
+
+func wanInGroup(networks []unifi.Network, group string) string {
 	for _, n := range networks {
 		if n.Purpose == unifi.PurposeWAN && n.WANNetworkGroup != nil && *n.WANNetworkGroup == group {
 			return n.ID
 		}
 	}
 	return ""
+}
+
+// secondaryWANGroups are the groups past the primary that the networkconf
+// definitions allow (wan_networkgroup matches WAN[2-9]?), in fill order.
+var secondaryWANGroups = []string{"WAN2", "WAN3", "WAN4", "WAN5", "WAN6", "WAN7", "WAN8", "WAN9"}
+
+// freeWANGroup returns the first secondary group with no WAN in it, or "". A
+// site with a dual-WAN gateway already holds WAN2.
+func freeWANGroup(networks []unifi.Network) string {
+	for _, group := range secondaryWANGroups {
+		if wanInGroup(networks, group) == "" {
+			return group
+		}
+	}
+	return ""
+}
+
+// testAccFreeWANGroup is freeWANGroup against the site under test. It runs
+// before resource.Test because the step's config names the group, so it
+// returns "" without TF_ACC, where resource.Test skips anyway.
+func testAccFreeWANGroup(t *testing.T) string {
+	t.Helper()
+	if os.Getenv("TF_ACC") == "" {
+		return ""
+	}
+	preCheck(t)
+	group := freeWANGroup(testAccListNetworks(t))
+	if group == "" {
+		t.Fatalf("every secondary WAN group %v already has a WAN; this test needs one free",
+			secondaryWANGroups)
+	}
+	return group
 }
 
 func testAccCaptureID(name string, id *string) resource.TestCheckFunc {
@@ -174,13 +216,9 @@ func TestAccWANFramework_destroyReleasesAdoptedWAN(t *testing.T) {
 func TestAccWANFramework_destroyDeletesCreatedWAN(t *testing.T) {
 	recorder := &wanApplyRecorder{}
 	var id string
+	group := testAccFreeWANGroup(t)
 	resource.Test(t, resource.TestCase{
-		PreCheck: func() {
-			preCheck(t)
-			if existing := testAccWANInGroup(t, "WAN2"); existing != "" {
-				t.Fatalf("group WAN2 already has WAN %s; this test needs it free", existing)
-			}
-		},
+		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: recorder.factories(),
 		CheckDestroy: func(*terraform.State) error {
 			_, err := testAccRawDeviceClient(t).GetNetwork(context.Background(), testAccDeviceSite(), id)
@@ -191,7 +229,7 @@ func TestAccWANFramework_destroyDeletesCreatedWAN(t *testing.T) {
 			return recorder.noWarnings()
 		},
 		Steps: []resource.TestStep{{
-			Config: testAccWANConfig(acctest.RandomWithPrefix("tf-acc-wan-created"), "WAN2"),
+			Config: testAccWANConfig(acctest.RandomWithPrefix("tf-acc-wan-created"), group),
 			Check:  testAccCaptureID("unifi_wan.test", &id),
 		}},
 	})
@@ -203,6 +241,7 @@ func TestAccWANFramework_destroyDeletesCreatedWAN(t *testing.T) {
 func TestAccWANFramework_destroyReleasesWANWithoutTheFlag(t *testing.T) {
 	recorder := &wanApplyRecorder{dropPrivate: true}
 	var id string
+	group := testAccFreeWANGroup(t)
 	t.Cleanup(func() {
 		if id == "" {
 			return
@@ -214,16 +253,11 @@ func TestAccWANFramework_destroyReleasesWANWithoutTheFlag(t *testing.T) {
 			return
 		}
 		if err := client.DeleteNetwork(ctx, testAccDeviceSite(), id, *n.Name); err != nil {
-			t.Errorf("removing the released WAN2 %s: %v", id, err)
+			t.Errorf("removing the released %s WAN %s: %v", group, id, err)
 		}
 	})
 	resource.Test(t, resource.TestCase{
-		PreCheck: func() {
-			preCheck(t)
-			if existing := testAccWANInGroup(t, "WAN2"); existing != "" {
-				t.Fatalf("group WAN2 already has WAN %s; this test needs it free", existing)
-			}
-		},
+		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: recorder.factories(),
 		CheckDestroy: func(*terraform.State) error {
 			recorder.mu.Lock()
@@ -239,8 +273,48 @@ func TestAccWANFramework_destroyReleasesWANWithoutTheFlag(t *testing.T) {
 			return recorder.releaseWarning(id)
 		},
 		Steps: []resource.TestStep{{
-			Config: testAccWANConfig(acctest.RandomWithPrefix("tf-acc-wan-noflag"), "WAN2"),
+			Config: testAccWANConfig(acctest.RandomWithPrefix("tf-acc-wan-noflag"), group),
 			Check:  testAccCaptureID("unifi_wan.test", &id),
 		}},
 	})
+}
+
+// The migrated Network 11 fixtures hold a WAN2 for their gateway, so the
+// create-and-delete tests pick a group by what the site holds.
+func TestFreeWANGroup(t *testing.T) {
+	wan := func(id, group string) unifi.Network {
+		return unifi.Network{ID: id, Purpose: unifi.PurposeWAN, WANNetworkGroup: &group}
+	}
+	notAWAN := "WAN3"
+	for _, tc := range []struct {
+		name     string
+		networks []unifi.Network
+		want     string
+	}{
+		{"fresh site", []unifi.Network{wan("a", "WAN")}, "WAN2"},
+		{"site already holding WAN2", []unifi.Network{wan("a", "WAN"), wan("b", "WAN2")}, "WAN3"},
+		{"a gap is filled first", []unifi.Network{wan("a", "WAN"), wan("c", "WAN3")}, "WAN2"},
+		{
+			"only a WAN holds a group",
+			[]unifi.Network{
+				wan("a", "WAN"), wan("b", "WAN2"),
+				{ID: "c", Purpose: unifi.PurposeCorporate, WANNetworkGroup: &notAWAN},
+			},
+			"WAN3",
+		},
+		{
+			"every group held",
+			[]unifi.Network{
+				wan("a", "WAN2"), wan("b", "WAN3"), wan("c", "WAN4"), wan("d", "WAN5"),
+				wan("e", "WAN6"), wan("f", "WAN7"), wan("g", "WAN8"), wan("h", "WAN9"),
+			},
+			"",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := freeWANGroup(tc.networks); got != tc.want {
+				t.Errorf("freeWANGroup = %q, want %q", got, tc.want)
+			}
+		})
+	}
 }
