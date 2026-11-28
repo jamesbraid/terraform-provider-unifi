@@ -14,6 +14,8 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -57,12 +59,14 @@ type Controller struct {
 	herder *herder
 }
 
-// DefaultControllerImage is the emulated controller the suite runs against
-// when UNIFI_TEST_CONTROLLER_IMAGE is unset: the -sim build of the release
-// go-unifi's field definitions were generated from. Bumping the SDK moves
-// the image with it; nothing else in this repository names the version.
+// DefaultControllerImage is the emulated controller the standalone lane runs
+// against when UNIFI_TEST_CONTROLLER_IMAGE is unset: the -sim build of the
+// oldest release the SDK serves. Network 11 has no standalone build, so the
+// newest release can only run on a UniFi OS console.
+// Bumping the SDK moves the image with it; nothing else in this repository
+// names the version.
 func DefaultControllerImage() string {
-	return "ghcr.io/jamesbraid/unifi-network:" + unifi.UnifiVersion + "-sim"
+	return "ghcr.io/jamesbraid/unifi-network:" + unifi.FloorVersion + "-sim"
 }
 
 // composeEnv fills UNIFI_TEST_CONTROLLER_IMAGE for compose only when the
@@ -90,22 +94,50 @@ func composeEnv() map[string]string {
 }
 
 // verifyControllerVersion fails the run when the version the controller
-// itself reports disagrees with unifi.UnifiVersion, the SDK pin
-// DefaultControllerImage derives the image tag from. The tag cannot drift
-// from the pin, but nothing before this checked that the image that actually
-// booted agrees with its own tag — a mismatch here means the published image
-// was built from the wrong controller release. Start logs what it asked for
+// itself reports falls outside the releases the SDK serves,
+// [unifi.FloorVersion, unifi.UnifiVersion]. The image tags derive from those
+// pins and cannot drift, but nothing else checks that the image that actually
+// booted agrees with its tag. Start logs what it asked for
 // (effectiveControllerImage) before it starts anything; this logs what it
 // got, once there is a logged-in client to ask.
 func verifyControllerVersion(logger Logger, reported string) error {
 	logger.Printf("UniFi controller version: %s", reported)
-	if reported != unifi.UnifiVersion {
+	if !releaseInRange(reported, unifi.FloorVersion, unifi.UnifiVersion) {
 		return fmt.Errorf(
-			"controller reported version %q, the SDK is pinned to %q: the running image does not match its own tag",
-			reported, unifi.UnifiVersion,
+			"controller reported version %q, outside the releases the SDK serves (%s to %s): "+
+				"the running image does not match its tag",
+			reported, unifi.FloorVersion, unifi.UnifiVersion,
 		)
 	}
 	return nil
+}
+
+// releaseInRange reports whether a dotted numeric release lies between floor
+// and ceiling inclusive. An unreadable release is out of range.
+func releaseInRange(release, floor, ceiling string) bool {
+	parsed, ok := parseRelease(release)
+	if !ok {
+		return false
+	}
+	low, lowOK := parseRelease(floor)
+	high, highOK := parseRelease(ceiling)
+	return lowOK && highOK && slices.Compare(low, parsed) <= 0 && slices.Compare(parsed, high) <= 0
+}
+
+func parseRelease(release string) ([]int, bool) {
+	if release == "" {
+		return nil, false
+	}
+	parts := strings.Split(release, ".")
+	numbers := make([]int, len(parts))
+	for i, part := range parts {
+		number, err := strconv.Atoi(part)
+		if err != nil || number < 0 {
+			return nil, false
+		}
+		numbers[i] = number
+	}
+	return numbers, true
 }
 
 // Start brings up the controller, waits for its API, then starts the device

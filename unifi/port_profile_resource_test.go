@@ -539,7 +539,7 @@ func Test_portProfileResource_modelToAPIPortProfile(t *testing.T) {
 			want: &unifi.PortProfile{
 				Name:    "test",
 				OpMode:  "switch",
-				Autoneg: true,
+				Autoneg: new(true),
 			},
 			want1: nil,
 		},

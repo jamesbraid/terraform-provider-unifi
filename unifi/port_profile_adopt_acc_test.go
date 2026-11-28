@@ -31,7 +31,7 @@ func TestAccPortProfileFramework_adoptPlansNothing(t *testing.T) {
 	client := testAccRawDeviceClient(t)
 	created, err := client.CreatePortProfile(context.Background(), site, &unifi.PortProfile{
 		Name:                         "tfacc-adopt-profile",
-		Autoneg:                      false, // default true
+		Autoneg:                      new(false), // default true
 		Dot1XCtrl:                    "auto",
 		EgressRateLimitKbpsEnabled:   true,
 		FullDuplex:                   true,
@@ -61,7 +61,7 @@ func TestAccPortProfileFramework_adoptPlansNothing(t *testing.T) {
 	// A controller that ignored these and stored the defaults would make the
 	// no-op plan below trivially true.
 	stored := map[string]bool{
-		"autoneg": !before.Autoneg, "dot1x_ctrl": before.Dot1XCtrl == "auto",
+		"autoneg": before.Autoneg != nil && !*before.Autoneg, "dot1x_ctrl": before.Dot1XCtrl == "auto",
 		"egress_rate_limit_kbps_enabled": before.EgressRateLimitKbpsEnabled,
 		"full_duplex":                    before.FullDuplex, "isolation": before.Isolation,
 		"lldpmed_enabled": !before.LldpmedEnabled, "port_keepalive_enabled": before.PortKeepaliveEnabled,

@@ -389,7 +389,7 @@ func DeviceResourceSchema(ctx context.Context) schema.Schema {
 							Description:         "Channel number or 'auto'.",
 							MarkdownDescription: "Channel number or 'auto'.",
 							Validators: []validator.String{
-								controllerregex.Matches(`[0-9]|[1][0-4]|1.5|2.5|3.5|4.5|5.5|6.5|5|16|17|21|25|29|33|34|36|37|38|40|41|42|44|45|46|48|49|52|53|56|57|60|61|64|65|69|73|77|81|85|89|93|97|100|101|104|105|108|109|112|113|117|116|120|121|124|125|128|129|132|133|136|137|140|141|144|145|149|153|157|161|165|169|173|177|181|183|184|185|187|188|189|192|193|196|197|201|205|209|213|217|221|225|229|233|auto`, ""),
+								controllerregex.Matches(`[0-9]|[1][0-4]|1.5|2.5|3.5|4.5|5.5|6.5|5|15|16|17|18|19|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|55|56|57|59|60|61|64|65|69|73|77|81|85|89|93|97|100|101|104|105|108|109|112|113|117|116|120|121|124|125|128|129|132|133|136|137|140|141|144|145|149|153|157|161|165|169|173|177|181|183|184|185|187|188|189|192|193|196|197|201|205|209|213|217|221|225|229|233|auto`, ""),
 							},
 						},
 						"dfs": schema.BoolAttribute{
@@ -410,7 +410,7 @@ func DeviceResourceSchema(ctx context.Context) schema.Schema {
 							Description:         "Channel width (20, 40, 80, 160).",
 							MarkdownDescription: "Channel width (20, 40, 80, 160).",
 							Validators: []validator.Int64{
-								int64validator.OneOf(20, 40, 80, 160, 240, 320, 1080, 2160, 4320),
+								int64validator.OneOf(20, 40, 80, 160, 240, 320, 1080, 2160, 4320, 1, 2, 4, 8),
 							},
 						},
 						"loadbalance_enabled": schema.BoolAttribute{
@@ -455,7 +455,7 @@ func DeviceResourceSchema(ctx context.Context) schema.Schema {
 							Description:         "Radio band (ng, na, ad, 6e).",
 							MarkdownDescription: "Radio band (ng, na, ad, 6e).",
 							Validators: []validator.String{
-								stringvalidator.OneOf("ng", "na", "ad", "6e"),
+								stringvalidator.OneOf("ng", "na", "ad", "6e", "ah"),
 							},
 						},
 						"sens_level": schema.Int64Attribute{

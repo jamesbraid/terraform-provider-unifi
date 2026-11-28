@@ -16,14 +16,15 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
 )
 
 // behaviorArtifactDocument is the wrapper cmd/sdk-bootstrap commits to
-// provider-codegen/bootstrap/behavior.json: the SDK's measured behaviour,
-// stamped with the module it was resolved from.
+// provider-codegen/bootstrap/behavior.json: the SDK's measured behaviour for
+// every release it serves, stamped with the module it was resolved from.
 type behaviorArtifactDocument struct {
 	FormatVersion int `json:"format_version"`
 	Source        struct {
@@ -31,15 +32,25 @@ type behaviorArtifactDocument struct {
 		Version    string `json:"version"`
 		Commit     string `json:"commit"`
 	} `json:"source"`
-	Behavior struct {
-		ControllerVersion string `json:"controller_version"`
-		Writes            map[string]struct {
-			RequiredOnCreate []string `json:"required_on_create"`
-		} `json:"writes"`
-	} `json:"behavior"`
+	Releases []struct {
+		Release  string `json:"release"`
+		Behavior struct {
+			Writes map[string]struct {
+				RequiredOnCreate []string `json:"required_on_create"`
+			} `json:"writes"`
+		} `json:"behavior"`
+	} `json:"releases"`
 }
 
-func loadBehaviorArtifact(t *testing.T) behaviorArtifactDocument {
+// behaviorRequirements is the artifact as the schema has to see it: a wire is
+// required on create when any release requires it, since one configuration
+// must validate against every release.
+type behaviorRequirements struct {
+	releases []string
+	writes   map[string][]string
+}
+
+func loadBehaviorArtifact(t *testing.T) behaviorRequirements {
 	t.Helper()
 	path := filepath.Join("..", "provider-codegen", "bootstrap", "behavior.json")
 	raw, err := os.ReadFile(path)
@@ -51,23 +62,43 @@ func loadBehaviorArtifact(t *testing.T) behaviorArtifactDocument {
 	if err := json.Unmarshal(raw, &document); err != nil {
 		t.Fatalf("parse %s: %v", path, err)
 	}
-	if document.FormatVersion != 1 {
-		t.Fatalf("%s has format_version %d, want 1", path, document.FormatVersion)
+	if document.FormatVersion != 2 {
+		t.Fatalf("%s has format_version %d, want 2", path, document.FormatVersion)
+	}
+	if len(document.Releases) == 0 {
+		t.Fatalf("%s carries no releases", path)
 	}
 	// A renamed or dropped writes member would decode to an empty map and
 	// skip this check forever without anyone deciding that; only a writes
 	// member that is present and empty is a legitimate no-facts state.
 	var shape struct {
-		Behavior map[string]json.RawMessage `json:"behavior"`
+		Releases []struct {
+			Behavior map[string]json.RawMessage `json:"behavior"`
+		} `json:"releases"`
 	}
 	if err := json.Unmarshal(raw, &shape); err != nil {
 		t.Fatal(err)
 	}
-	if _, present := shape.Behavior["writes"]; !present {
-		t.Fatalf("%s carries no writes member at all; the artifact's shape moved under this "+
-			"check, which can no longer see write behaviour", path)
+	requirements := behaviorRequirements{writes: map[string][]string{}}
+	for i, release := range shape.Releases {
+		if _, present := release.Behavior["writes"]; !present {
+			t.Fatalf("%s release %s carries no writes member at all; the artifact's shape moved "+
+				"under this check, which can no longer see write behaviour", path, document.Releases[i].Release)
+		}
 	}
-	return document
+	for _, release := range document.Releases {
+		requirements.releases = append(requirements.releases, release.Release)
+		for sdkType, writes := range release.Behavior.Writes {
+			merged := requirements.writes[sdkType]
+			for _, wire := range writes.RequiredOnCreate {
+				if !slices.Contains(merged, wire) {
+					merged = append(merged, wire)
+				}
+			}
+			requirements.writes[sdkType] = merged
+		}
+	}
+	return requirements
 }
 
 func loadCommittedSchemaSnapshot(t *testing.T) providerSchemaSnapshot {
@@ -160,7 +191,7 @@ func TestEveryServedRequiredOnCreateWireIsRequiredInTheSchema(t *testing.T) {
 
 	var covered []string
 	for _, surface := range surfaces {
-		writes, measured := artifact.Behavior.Writes[policy.Surfaces[surface].SDKType]
+		requiredOnCreate, measured := artifact.writes[policy.Surfaces[surface].SDKType]
 		if !measured {
 			continue
 		}
@@ -182,20 +213,20 @@ func TestEveryServedRequiredOnCreateWireIsRequiredInTheSchema(t *testing.T) {
 			continue
 		}
 		for _, finding := range requiredOnCreateFindings(
-			surface, writes.RequiredOnCreate, mapped, served.Attributes) {
+			surface, requiredOnCreate, mapped, served.Attributes) {
 			t.Error(finding)
 		}
 	}
 
 	if len(covered) == 0 {
-		writeTypes := make([]string, 0, len(artifact.Behavior.Writes))
-		for name := range artifact.Behavior.Writes {
+		writeTypes := make([]string, 0, len(artifact.writes))
+		for name := range artifact.writes {
 			writeTypes = append(writeTypes, name)
 		}
 		sort.Strings(writeTypes)
-		t.Skipf("the behaviour artifact covers no served surface: writes names %v (controller %s) "+
+		t.Skipf("the behaviour artifact covers no served surface: writes names %v (controllers %v) "+
 			"and no served resource's sdk_type matches, so this check asserted nothing",
-			writeTypes, artifact.Behavior.ControllerVersion)
+			writeTypes, artifact.releases)
 	}
 	t.Logf("checked required-on-create agreement for %v", covered)
 }

@@ -69,6 +69,7 @@
 {"source":"settings","type":"SettingGlobalSwitch","field":"stp_version","pattern":"stp|rstp|disabled","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"settings","type":"SettingGlobalSwitch","field":"switch_exclusions","pattern":"^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$","verdict":"RRRRRRRRRRRRRRRAARRRRRRRRRR"}
 {"source":"settings","type":"SettingGuestAccess","field":"auth","pattern":"none|hotspot|custom","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
+{"source":"settings","type":"SettingGuestAccess","field":"auth_url","pattern":"^[^\\x00-\\x1F\\x7F]*$","verdict":"ARRAAAAARRAAAAAAAAAAAAAAAAA"}
 {"source":"settings","type":"SettingGuestAccess","field":"custom_ip","pattern":"^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$","verdict":"ARRRRRRRRRRRRRARRRRRRRRRRRR"}
 {"source":"settings","type":"SettingGuestAccess","field":"expire","pattern":"[\\d]+|custom","verdict":"RRRRARRRRRRRRARRRRRRRRRRRRR"}
 {"source":"settings","type":"SettingGuestAccess","field":"expire_number","pattern":"^[1-9][0-9]{0,5}|1000000$","verdict":"RRRRARRRRRRRRRRRRRRRRRRRRRR"}
@@ -108,6 +109,7 @@
 {"source":"settings","type":"SettingIpsSuppressionWhitelist","field":"mode","pattern":"ip|subnet|network","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"settings","type":"SettingLcm","field":"brightness","pattern":"[1-9]|[1-9][0-9]|100","verdict":"RRRRARRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"settings","type":"SettingLcm","field":"idle_timeout","pattern":"[1-9][0-9]|[1-9][0-9][0-9]|[1-2][0-9][0-9][0-9]|3[0-5][0-9][0-9]|3600","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
+{"source":"settings","type":"SettingLte","field":"lan_enabled_devices","pattern":"^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$","verdict":"RRRRRRRRRRRRRRRAARRRRRRRRRR"}
 {"source":"settings","type":"SettingMdns","field":"mode","pattern":"all|auto|custom","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"settings","type":"SettingMdnsCustomServices","field":"address","pattern":"^_[a-zA-Z0-9._-]+\\._(tcp|udp)(\\.local)?$","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"settings","type":"SettingMdnsPredefinedServices","field":"code","pattern":"amazon_devices|android_tv_remote|apple_airDrop|apple_airPlay|apple_file_sharing|apple_iChat|apple_iTunes|aqara|bose|dns_service_discovery|ftp_servers|google_chromecast|homeKit|matter_network|philips_hue|printers|roku|scanners|shelly|sonos|spotify_connect|ssh_servers|time_capsule|web_servers|windows_file_sharing_samba","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
@@ -149,8 +151,8 @@
 {"source":"settings","type":"SettingSnmp","field":"username","pattern":"[a-zA-Z0-9_-]{1,30}","verdict":"RRRRARARRRAAAARRRRRRARRRARR"}
 {"source":"settings","type":"SettingSnmp","field":"x_password","pattern":"[^'\"]{8,32}","verdict":"RRRRRRRRRRRRRRAAAAAAAARRRRR"}
 {"source":"settings","type":"SettingSslInspection","field":"state","pattern":"off|simple|advanced","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
-{"source":"settings","type":"SettingSuperFwupdate","field":"controller_channel","pattern":"internal|alpha|beta|release-candidate|release","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
-{"source":"settings","type":"SettingSuperFwupdate","field":"firmware_channel","pattern":"internal|alpha|beta|release-candidate|release","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
+{"source":"settings","type":"SettingSuperFwupdate","field":"controller_channel","pattern":"dev|qa|internal|alpha|beta|release-candidate|lts|release","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
+{"source":"settings","type":"SettingSuperFwupdate","field":"firmware_channel","pattern":"dev|qa|internal|alpha|beta|release-candidate|lts|release","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"settings","type":"SettingSuperMail","field":"provider","pattern":"smtp|cloud|disabled","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"settings","type":"SettingSuperMgmt","field":"autobackup_post_actions","pattern":"copy_local|copy_cloud","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"settings","type":"SettingSuperMgmt","field":"data_retention_setting_preference","pattern":"auto|manual","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
@@ -327,11 +329,11 @@
 {"source":"unifi","type":"DeviceQOSProfile","field":"qos_profile_mode","pattern":"custom|unifi_play|aes67_audio|crestron_audio_video|dante_audio|ndi_aes67_audio|ndi_dante_audio|qsys_audio_video|qsys_video_dante_audio|sdvoe_aes67_audio|sdvoe_dante_audio|shure_audio|smpte_st2110","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"DeviceRadioTable","field":"antenna_gain","pattern":"^-?([0-9]|[1-9][0-9])","verdict":"RRRRARRRRRRRAARRRRRRRRRRRRR"}
 {"source":"unifi","type":"DeviceRadioTable","field":"antenna_id","pattern":"-1|[0-9]","verdict":"RRRRARRRRRRRAARRRRRRRRRRRRR"}
-{"source":"unifi","type":"DeviceRadioTable","field":"channel","pattern":"[0-9]|[1][0-4]|1.5|2.5|3.5|4.5|5.5|6.5|5|16|17|21|25|29|33|34|36|37|38|40|41|42|44|45|46|48|49|52|53|56|57|60|61|64|65|69|73|77|81|85|89|93|97|100|101|104|105|108|109|112|113|117|116|120|121|124|125|128|129|132|133|136|137|140|141|144|145|149|153|157|161|165|169|173|177|181|183|184|185|187|188|189|192|193|196|197|201|205|209|213|217|221|225|229|233|auto","verdict":"RRRRARRRRRRRRARRRRRRRRRRRRR"}
-{"source":"unifi","type":"DeviceRadioTable","field":"ht","pattern":"20|40|80|160|240|320|1080|2160|4320","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
+{"source":"unifi","type":"DeviceRadioTable","field":"channel","pattern":"[0-9]|[1][0-4]|1.5|2.5|3.5|4.5|5.5|6.5|5|15|16|17|18|19|21|22|23|24|25|26|27|28|29|30|31|32|33|34|35|36|37|38|39|40|41|42|43|44|45|46|47|48|49|50|51|52|53|55|56|57|59|60|61|64|65|69|73|77|81|85|89|93|97|100|101|104|105|108|109|112|113|117|116|120|121|124|125|128|129|132|133|136|137|140|141|144|145|149|153|157|161|165|169|173|177|181|183|184|185|187|188|189|192|193|196|197|201|205|209|213|217|221|225|229|233|auto","verdict":"RRRRARRRRRRRRARRRRRRRRRRRRR"}
+{"source":"unifi","type":"DeviceRadioTable","field":"ht","pattern":"20|40|80|160|240|320|1080|2160|4320|1|2|4|8","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"DeviceRadioTable","field":"maxsta","pattern":"[1-9]|[1-9][0-9]|1[0-9]{2}|200|^$","verdict":"ARRRARRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"DeviceRadioTable","field":"min_rssi","pattern":"^-(6[7-9]|[7-8][0-9]|90)$","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
-{"source":"unifi","type":"DeviceRadioTable","field":"radio","pattern":"ng|na|ad|6e","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
+{"source":"unifi","type":"DeviceRadioTable","field":"radio","pattern":"ng|na|ad|6e|ah","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"DeviceRadioTable","field":"sens_level","pattern":"^-([5-8][0-9]|90)$","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"DeviceRadioTable","field":"tx_power","pattern":"[\\d]+|auto","verdict":"RRRRARRRRRRRRARRRRRRRRRRRRR"}
 {"source":"unifi","type":"DeviceRadioTable","field":"tx_power_mode","pattern":"auto|medium|high|low|custom|disabled","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
@@ -347,6 +349,8 @@
 {"source":"unifi","type":"DeviceSmaPortConfig","field":"clock_source","pattern":"gps|external","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"DeviceSmaPortConfig","field":"display","pattern":"ns|m|ft","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"DeviceVbmsOverride","field":"input_thd_level","pattern":"[0-2]","verdict":"RRRRRRRRRRRRRARRRRRRRRRRRRR"}
+{"source":"unifi","type":"DeviceVbmsOverride","field":"rated_voltage","pattern":"[1-9]|[1-9]\\d|[12]\\d{2}|300","verdict":"RRRRARRRRRRRRRRRRRRRRRRRRRR"}
+{"source":"unifi","type":"DeviceVbmsOverride","field":"self_test_interval","pattern":"0|[1-9]\\d{0,5}|[1-6]\\d{6}|7[0-6]\\d{5}|77[0-6]\\d{4}|777[0-5]\\d{3}|7776000","verdict":"RRRRARRRRRRRRARRRRRRRRRRRRR"}
 {"source":"unifi","type":"DeviceVideoInfo","field":"audio_mode","pattern":"auto|pcm","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"DeviceVideoInfo","field":"channel","pattern":"[2-9]|[1-9][0-9]|[1-9][0-9][0-9]|[1-9][0-9][0-9][0-9]","verdict":"RRRRARRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"DeviceVideoInfo","field":"color_format","pattern":"rgb|ycbcr444|ycbcr422","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
@@ -524,7 +528,7 @@
 {"source":"unifi","type":"Network","field":"mss_clamp_mss_ipv6","pattern":"^(50[0-9]|5[1-9][0-9]|[6-9][0-9]{2}|[1-7][0-9]{3}|8[0-8][0-9]{2}|89[0-5][0-9]|8960)$","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"name","pattern":".{1,128}","verdict":"RRRAAAAAAAAAAAAAAAAAAAARAAA"}
 {"source":"unifi","type":"Network","field":"networkgroup","pattern":"LAN[2-8]?","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
-{"source":"unifi","type":"Network","field":"openvpn_encryption_cipher","pattern":"AES_256_CBC|BF_CBC","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
+{"source":"unifi","type":"Network","field":"openvpn_encryption_cipher","pattern":"AES_256_CBC|AES_192_CBC|AES_128_CBC|BF_CBC","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"openvpn_interface","pattern":"wan[2-9]?","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"openvpn_local_address","pattern":"^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$","verdict":"RRRRRRRRRRRRRRARRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"openvpn_local_port","pattern":"^([1-9][0-9]{0,3}|[1-5][0-9]{4}|[6][0-4][0-9]{3}|[6][5][0-4][0-9]{2}|[6][5][5][0-2][0-9]|[6][5][5][3][0-5])$","verdict":"RRRRARRRRRRRRRRRRRRRRRRRRRR"}
@@ -550,7 +554,7 @@
 {"source":"unifi","type":"Network","field":"uid_vpn_type","pattern":"openvpn|wireguard","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"uplink_band","pattern":"ng|na|6e","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"uplink_identity","pattern":"^.{0,128}$","verdict":"ARRAAAAAAAAAAAAAAAAAAAARAAA"}
-{"source":"unifi","type":"Network","field":"uplink_security","pattern":"Open|WEP|WPA2-Personal|WPA3-Personal|WPA2-Enterprise|WPA3-Enterprise","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
+{"source":"unifi","type":"Network","field":"uplink_security","pattern":"Open|Enhanced Open|WEP|WPA2-Personal|WPA3-Personal|WPA2-Enterprise|WPA3-Enterprise","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"uplink_ssid","pattern":"^.{0,32}$","verdict":"ARRAAAAAAAAAAAAAAAAAAARRAAA"}
 {"source":"unifi","type":"Network","field":"vlan","pattern":"[2-9]|[1-9][0-9]{1,2}|[1-3][0-9]{3}|400[0-9]|401[0-8]|^$","verdict":"ARRRARRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"vpn_binding_mode","pattern":"static|interface|any","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
@@ -573,18 +577,21 @@
 {"source":"unifi","type":"Network","field":"wan_gateway_v6","pattern":"^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$","verdict":"ARRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"wan_ip","pattern":"^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$","verdict":"RRRRRRRRRRRRRRARRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"wan_ip_aliases","pattern":"^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\/([8-9]|[1-2][0-9]|3[0-2])$|^$","verdict":"ARRRRRRRRRRRRRRRRRRRRRRRRRR"}
+{"source":"unifi","type":"Network","field":"wan_ipip_ipv6_gateway","pattern":"^[A-Za-z0-9:._-]{0,253}$","verdict":"ARRRARARRRAAAAAAAAAAARAAAAA"}
+{"source":"unifi","type":"Network","field":"wan_ipip_ipv6_identifier","pattern":"^[A-Fa-f0-9:]{0,45}$","verdict":"ARRRARARRRRRRARAARRRRRRRRRR"}
+{"source":"unifi","type":"Network","field":"wan_ipip_username","pattern":"^[^\"' ]{0,64}$","verdict":"AAAAAAARAAAAAAAAAAAAAAARAAA"}
 {"source":"unifi","type":"Network","field":"wan_ipv6","pattern":"^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$","verdict":"ARRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"wan_ipv6_dns1","pattern":"^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$","verdict":"ARRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"wan_ipv6_dns2","pattern":"^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$|^$","verdict":"ARRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"wan_ipv6_dns_preference","pattern":"auto|manual","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"wan_load_balance_type","pattern":"failover-only|weighted","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"wan_load_balance_weight","pattern":"^$|[1-9]|[1-9][0-9]","verdict":"ARRRARRRRRRRRRRRRRRRRRRRRRR"}
-{"source":"unifi","type":"Network","field":"wan_netmask","pattern":"^((128|192|224|240|248|252|254)\\.0\\.0\\.0)|(255\\.(((0|128|192|224|240|248|252|254)\\.0\\.0)|(255\\.(((0|128|192|224|240|248|252|254)\\.0)|255\\.(0|128|192|224|240|248|252|254)))))$","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
+{"source":"unifi","type":"Network","field":"wan_netmask","pattern":"^((128|192|224|240|248|252|254)\\.0\\.0\\.0)|(255\\.(((0|128|192|224|240|248|252|254)\\.0\\.0)|(255\\.(((0|128|192|224|240|248|252|254)\\.0)|255\\.(0|128|192|224|240|248|252|254|255)))))$","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"wan_networkgroup","pattern":"WAN[2-9]?|WAN_LTE_FAILOVER","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"wan_prefixlen","pattern":"^([1-9]|[1-8][0-9]|9[0-9]|1[01][0-9]|12[0-8])$|^$","verdict":"ARRRARRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"wan_smartq_down_rate","pattern":"[0-9]{1,9}|1000000000","verdict":"RRRRARRRRRRRRARRRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"wan_smartq_up_rate","pattern":"[0-9]{1,9}|1000000000","verdict":"RRRRARRRRRRRRARRRRRRRRRRRRR"}
-{"source":"unifi","type":"Network","field":"wan_type","pattern":"disabled|dhcp|static|pppoe|dslite|map-e,hubspoke|map-e,jpix|map-e,ntt|dslite-over-pppoe","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
+{"source":"unifi","type":"Network","field":"wan_type","pattern":"disabled|dhcp|static|pppoe|dslite|map-e,hubspoke|map-e,jpix|map-e,ntt|dslite-over-pppoe|ipip,asahi|ipip,jpix|ipip,multifeed|ipip,ntt","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"wan_type_v6","pattern":"disabled|slaac|dhcpv6|static","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"wan_username","pattern":"[^\"' ]+|^$","verdict":"AAAAAAARAAAAAAAAAAAAAAAAAAA"}
 {"source":"unifi","type":"Network","field":"wan_vlan","pattern":"[0-9]|[1-9][0-9]{1,2}|[1-3][0-9]{3}|40[0-8][0-9]|409[0-4]|^$","verdict":"ARRRARRRRRRRRARRRRRRRRRRRRR"}
@@ -596,6 +603,7 @@
 {"source":"unifi","type":"Network","field":"x_openvpn_shared_secret_key","pattern":"[0-9A-Fa-f]{512}","verdict":"RRRRRRRRRRRRRRRRRRRRRRRRRRR"}
 {"source":"unifi","type":"Network","field":"x_pptpc_password","pattern":"[^\\\"\\' ]+","verdict":"RAAAAAARAAAAAAAAAAAAAAAAAAA"}
 {"source":"unifi","type":"Network","field":"x_uplink_password","pattern":"^.{0,256}$","verdict":"ARRAAAAAAAAAAAAAAAAAAAAAAAA"}
+{"source":"unifi","type":"Network","field":"x_wan_ipip_password","pattern":"^.{0,64}$","verdict":"ARRAAAAAAAAAAAAAAAAAAAARAAA"}
 {"source":"unifi","type":"Network","field":"x_wan_password","pattern":"[^\"' ]+|^$","verdict":"AAAAAAARAAAAAAAAAAAAAAAAAAA"}
 {"source":"unifi","type":"NetworkIGMPQuerierSwitches","field":"querier_address","pattern":"^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$","verdict":"ARRRRRRRRRRRRRARRRRRRRRRRRR"}
 {"source":"unifi","type":"NetworkIGMPQuerierSwitches","field":"switch_mac","pattern":"^([0-9A-Fa-f]{2}[:]){5}([0-9A-Fa-f]{2})$","verdict":"RRRRRRRRRRRRRRRAARRRRRRRRRR"}

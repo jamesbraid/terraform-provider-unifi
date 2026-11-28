@@ -61,10 +61,10 @@ type portProfileKitModel struct {
 // over these with resourcekit.Override.
 func portProfileGenFields() []resourcekit.Field[portProfileKitModel, ui.PortProfile] {
 	return []resourcekit.Field[portProfileKitModel, ui.PortProfile]{
-		resourcekit.BoolField[portProfileKitModel, ui.PortProfile]{
+		resourcekit.BoolPtrField[portProfileKitModel, ui.PortProfile]{
 			Wire:  "autoneg",
 			Model: func(m *portProfileKitModel) *types.Bool { return &m.Autoneg },
-			SDK:   func(s *ui.PortProfile) *bool { return &s.Autoneg },
+			SDK:   func(s *ui.PortProfile) **bool { return &s.Autoneg },
 		},
 		resourcekit.Int64PtrField[portProfileKitModel, ui.PortProfile]{
 			Wire:     "egress_rate_limit_kbps",
@@ -114,7 +114,7 @@ func portProfileGenFields() []resourcekit.Field[portProfileKitModel, ui.PortProf
 			Wire:  "name",
 			Model: func(m *portProfileKitModel) *types.String { return &m.Name },
 			SDK:   func(s *ui.PortProfile) *string { return &s.Name },
-			Elide: resourcekit.NullZero,
+			Elide: resourcekit.KeepZero,
 		},
 		resourcekit.StringField[portProfileKitModel, ui.PortProfile]{
 			Wire:  "native_networkconf_id",

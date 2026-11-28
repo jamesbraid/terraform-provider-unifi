@@ -5,7 +5,7 @@ services:
     # every device the tests see, so nothing here needs simulation mode. The
     # image declares its own healthcheck; the harness polls it before the
     # first login (internal/controllertest.waitForHealthy).
-    image: ${UNIFI_TEST_CONTROLLER_IMAGE:?internal/controllertest sets this from unifi.UnifiVersion}
+    image: ${UNIFI_TEST_CONTROLLER_IMAGE:?internal/controllertest sets this from unifi.FloorVersion}
     # Promotion jobs set this to "never" after inspecting the expected local
     # manifest. Developer runs retain Compose's ordinary pull-if-missing
     # behaviour.

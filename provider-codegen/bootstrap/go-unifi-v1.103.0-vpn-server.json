@@ -2,9 +2,9 @@
   "format_version": 1,
   "source": {
     "repository": "github.com/jamesbraid/go-unifi",
-    "version": "v1.114.1-0.20261127152453-ab2250587fde",
-    "commit": "ab2250587fdec7978b3e26b79440fb4038297cef",
-    "specification_sha256": "58a62319859b17302c33c9e9e450ce621c646b1fe2b38b7ee787308721c0d094"
+    "version": "v1.114.1-0.20261128021041-b4d3f9e7ebcf",
+    "commit": "b4d3f9e7ebcf618c6cd1d17a36d1ebb8d84b88ab",
+    "specification_sha256": "42b904eeda8a8a4724e95fac7eaaa0998805f104c152056cf4c5c61add946b3f"
   },
   "resource": {
     "name": "unifi_vpn_server",
@@ -1267,9 +1267,11 @@
         "constraint": {
           "values": [
             "AES_256_CBC",
+            "AES_192_CBC",
+            "AES_128_CBC",
             "BF_CBC"
           ],
-          "pattern": "AES_256_CBC|BF_CBC"
+          "pattern": "AES_256_CBC|AES_192_CBC|AES_128_CBC|BF_CBC"
         }
       },
       {
@@ -1655,13 +1657,14 @@
         "constraint": {
           "values": [
             "Open",
+            "Enhanced Open",
             "WEP",
             "WPA2-Personal",
             "WPA3-Personal",
             "WPA2-Enterprise",
             "WPA3-Enterprise"
           ],
-          "pattern": "Open|WEP|WPA2-Personal|WPA3-Personal|WPA2-Enterprise|WPA3-Enterprise"
+          "pattern": "Open|Enhanced Open|WEP|WPA2-Personal|WPA3-Personal|WPA2-Enterprise|WPA3-Enterprise"
         }
       },
       {
@@ -2038,6 +2041,33 @@
         }
       },
       {
+        "name": "wan_ipip_ipv6_gateway",
+        "type": "string",
+        "go_name": "WANIPipIPV6Gateway",
+        "pointer": true,
+        "constraint": {
+          "pattern": "^[A-Za-z0-9:._-]{0,253}$"
+        }
+      },
+      {
+        "name": "wan_ipip_ipv6_identifier",
+        "type": "string",
+        "go_name": "WANIPipIPV6IDentifier",
+        "pointer": true,
+        "constraint": {
+          "pattern": "^[A-Fa-f0-9:]{0,45}$"
+        }
+      },
+      {
+        "name": "wan_ipip_username",
+        "type": "string",
+        "go_name": "WANIPipUsername",
+        "pointer": true,
+        "constraint": {
+          "pattern": "^[^\"' ]{0,64}$"
+        }
+      },
+      {
         "name": "wan_ipv6",
         "type": "string",
         "go_name": "WANIPV6",
@@ -2107,7 +2137,7 @@
         "go_name": "WANNetmask",
         "pointer": true,
         "constraint": {
-          "pattern": "^((128|192|224|240|248|252|254)\\.0\\.0\\.0)|(255\\.(((0|128|192|224|240|248|252|254)\\.0\\.0)|(255\\.(((0|128|192|224|240|248|252|254)\\.0)|255\\.(0|128|192|224|240|248|252|254)))))$"
+          "pattern": "^((128|192|224|240|248|252|254)\\.0\\.0\\.0)|(255\\.(((0|128|192|224|240|248|252|254)\\.0\\.0)|(255\\.(((0|128|192|224|240|248|252|254)\\.0)|255\\.(0|128|192|224|240|248|252|254|255)))))$"
         }
       },
       {
@@ -2216,9 +2246,13 @@
             "map-e,hubspoke",
             "map-e,jpix",
             "map-e,ntt",
-            "dslite-over-pppoe"
+            "dslite-over-pppoe",
+            "ipip,asahi",
+            "ipip,jpix",
+            "ipip,multifeed",
+            "ipip,ntt"
           ],
-          "pattern": "disabled|dhcp|static|pppoe|dslite|map-e,hubspoke|map-e,jpix|map-e,ntt|dslite-over-pppoe"
+          "pattern": "disabled|dhcp|static|pppoe|dslite|map-e,hubspoke|map-e,jpix|map-e,ntt|dslite-over-pppoe|ipip,asahi|ipip,jpix|ipip,multifeed|ipip,ntt"
         }
       },
       {
@@ -2463,6 +2497,19 @@
         "constraint": {
           "pattern": "^.{0,256}$",
           "max_length": 256,
+          "has_length": true
+        }
+      },
+      {
+        "name": "x_wan_ipip_password",
+        "type": "string",
+        "secret_candidate": true,
+        "sensitive": true,
+        "go_name": "WANIPipPassword",
+        "pointer": true,
+        "constraint": {
+          "pattern": "^.{0,64}$",
+          "max_length": 64,
           "has_length": true
         }
       },

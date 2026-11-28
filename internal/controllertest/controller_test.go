@@ -40,7 +40,7 @@ func TestComposeControllerImageComesFromTheHarnessNotALiteral(t *testing.T) {
 	}
 	contents := string(data)
 	if !strings.Contains(contents, "${UNIFI_TEST_CONTROLLER_IMAGE:?") {
-		t.Error("docker-compose.yaml must require UNIFI_TEST_CONTROLLER_IMAGE (the harness sets it from unifi.UnifiVersion); a :- default would let a literal version drift from the SDK")
+		t.Error("docker-compose.yaml must require UNIFI_TEST_CONTROLLER_IMAGE (the harness sets it from unifi.FloorVersion); a :- default would let a literal version drift from the SDK")
 	}
 	if regexp.MustCompile(`unifi-network:[0-9]+\.[0-9]+\.[0-9]+`).MatchString(contents) {
 		t.Error("docker-compose.yaml names a controller version literally; the SDK owns that fact")
@@ -62,7 +62,7 @@ func TestEffectiveControllerImageHonoursTheOverride(t *testing.T) {
 }
 
 func TestDefaultControllerImageTracksTheSDK(t *testing.T) {
-	want := "ghcr.io/jamesbraid/unifi-network:" + unifi.UnifiVersion + "-sim"
+	want := "ghcr.io/jamesbraid/unifi-network:" + unifi.FloorVersion + "-sim"
 	if got := DefaultControllerImage(); got != want {
 		t.Errorf("DefaultControllerImage() = %q, want %q", got, want)
 	}
@@ -107,31 +107,36 @@ func TestComposePublishesControllerOnEphemeralHostPort(t *testing.T) {
 
 // TestVerifyControllerVersion guards the rider a sibling project's incident
 // motivated: a container published under the right tag is not proof it runs
-// the release that tag names. The image tag is derived from
-// unifi.UnifiVersion and cannot drift on its own, but nothing before this
-// checked that the booted controller's own report agrees with it.
+// the release that tag names. The image tags derive from the SDK's pins and
+// cannot drift on their own, but nothing before this checked that the booted
+// controller's own report lies within the releases the SDK serves.
 func TestVerifyControllerVersion(t *testing.T) {
-	t.Run("reported version matches the SDK pin", func(t *testing.T) {
-		logger := &fakeLogger{}
-		if err := verifyControllerVersion(logger, unifi.UnifiVersion); err != nil {
-			t.Fatalf("verifyControllerVersion() = %v, want nil for a matching version", err)
-		}
-		if len(logger.lines) != 1 || !strings.Contains(logger.lines[0], unifi.UnifiVersion) {
-			t.Errorf("verifyControllerVersion() logged %v, want one line naming %q", logger.lines, unifi.UnifiVersion)
-		}
-	})
+	for _, served := range []string{unifi.FloorVersion, unifi.UnifiVersion} {
+		t.Run("served release "+served, func(t *testing.T) {
+			logger := &fakeLogger{}
+			if err := verifyControllerVersion(logger, served); err != nil {
+				t.Fatalf("verifyControllerVersion() = %v, want nil for a served release", err)
+			}
+			if len(logger.lines) != 1 || !strings.Contains(logger.lines[0], served) {
+				t.Errorf("verifyControllerVersion() logged %v, want one line naming %q", logger.lines, served)
+			}
+		})
+	}
 
-	t.Run("reported version disagrees with the SDK pin", func(t *testing.T) {
-		logger := &fakeLogger{}
-		const drifted = "1.2.3"
-		err := verifyControllerVersion(logger, drifted)
-		if err == nil {
-			t.Fatal("verifyControllerVersion() = nil, want an error for a mismatched version")
-		}
-		if !strings.Contains(err.Error(), drifted) || !strings.Contains(err.Error(), unifi.UnifiVersion) {
-			t.Errorf("verifyControllerVersion() error = %q, want it to name both %q and %q", err, drifted, unifi.UnifiVersion)
-		}
-	})
+	for _, outside := range []string{"1.2.3", "99.0.0", "10.x.1"} {
+		t.Run("release outside the SDK's span "+outside, func(t *testing.T) {
+			logger := &fakeLogger{}
+			err := verifyControllerVersion(logger, outside)
+			if err == nil {
+				t.Fatal("verifyControllerVersion() = nil, want an error for a release the SDK does not serve")
+			}
+			for _, named := range []string{outside, unifi.FloorVersion, unifi.UnifiVersion} {
+				if !strings.Contains(err.Error(), named) {
+					t.Errorf("verifyControllerVersion() error = %q, want it to name %q", err, named)
+				}
+			}
+		})
+	}
 
 	t.Run("empty report counts as a mismatch", func(t *testing.T) {
 		logger := &fakeLogger{}
@@ -139,4 +144,22 @@ func TestVerifyControllerVersion(t *testing.T) {
 			t.Fatal("verifyControllerVersion() = nil, want an error when the controller reported no version")
 		}
 	})
+}
+
+func TestReleaseInRangeComparesNumerically(t *testing.T) {
+	for _, testCase := range []struct {
+		release string
+		want    bool
+	}{
+		{"10.6.109", true},
+		{"10.10.0", true}, // 10 > 6 numerically, though "1" < "6" as text
+		{"11.0.104", true},
+		{"10.6.108", false},
+		{"11.0.105", false},
+		{"9.99.999", false},
+	} {
+		if got := releaseInRange(testCase.release, "10.6.109", "11.0.104"); got != testCase.want {
+			t.Errorf("releaseInRange(%q) = %t, want %t", testCase.release, got, testCase.want)
+		}
+	}
 }

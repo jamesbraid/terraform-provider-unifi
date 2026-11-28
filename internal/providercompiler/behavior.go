@@ -3,17 +3,117 @@ package providercompiler
 import (
 	"encoding/json"
 	"fmt"
+	"reflect"
 	"sort"
 	"strings"
 )
 
 // behaviorDocument mirrors the wrapper cmd/sdk-bootstrap writes around the
-// SDK's schemas/behavior.json: the artifact verbatim, stamped with the module
-// it was resolved from.
+// SDK's measured-behaviour artifacts, stamped with the module they were
+// resolved from. Format 1 carries one release's artifact in Behavior; format 2
+// carries every release the SDK serves in Releases, oldest first.
 type behaviorDocument struct {
-	FormatVersion int             `json:"format_version"`
-	Source        bootstrapSource `json:"source"`
-	Behavior      json.RawMessage `json:"behavior"`
+	FormatVersion int                      `json:"format_version"`
+	Source        bootstrapSource          `json:"source"`
+	Behavior      json.RawMessage          `json:"behavior,omitempty"`
+	Releases      []behaviorReleaseWrapper `json:"releases,omitempty"`
+}
+
+// behaviorReleaseWrapper is one release's artifact inside a format 2 wrapper.
+type behaviorReleaseWrapper struct {
+	Release  string          `json:"release"`
+	Artifact string          `json:"artifact"`
+	SHA256   string          `json:"sha256"`
+	Behavior json.RawMessage `json:"behavior"`
+}
+
+// behaviorRelease is one release's decoded facts.
+type behaviorRelease struct {
+	release string
+	facts   behaviorFacts
+}
+
+// decodeBehaviorReleases reads the wrapper into one entry per release. Nil
+// when there is no artifact.
+func decodeBehaviorReleases(behavior []byte) ([]behaviorRelease, error) {
+	if len(behavior) == 0 {
+		return nil, nil
+	}
+	var document behaviorDocument
+	if err := decodeJSON("behaviour artifact", behavior, &document, true); err != nil {
+		return nil, err
+	}
+	var raw []behaviorReleaseWrapper
+	switch document.FormatVersion {
+	case 1:
+		raw = []behaviorReleaseWrapper{{Behavior: document.Behavior}}
+	case 2:
+		if len(document.Releases) == 0 {
+			return nil, fmt.Errorf("behaviour artifact format 2 carries no releases")
+		}
+		raw = document.Releases
+	default:
+		return nil, fmt.Errorf("unsupported behaviour artifact format %d", document.FormatVersion)
+	}
+	releases := make([]behaviorRelease, 0, len(raw))
+	for _, entry := range raw {
+		var facts behaviorFacts
+		if err := decodeJSON("behaviour facts", entry.Behavior, &facts, false); err != nil {
+			return nil, err
+		}
+		releases = append(releases, behaviorRelease{release: entry.Release, facts: facts})
+	}
+	return releases, nil
+}
+
+// servingReleases drops the releases that do not serve the surface's lead
+// struct: a type a release no longer serves says nothing about how that
+// release writes it.
+func servingReleases(releases []behaviorRelease, source bootstrap) []behaviorRelease {
+	serving := make([]behaviorRelease, 0, len(releases))
+	for _, release := range releases {
+		if release.facts.Writes[source.Resource.Struct].NotServed != "" {
+			continue
+		}
+		serving = append(serving, release)
+	}
+	return serving
+}
+
+// agreedWriteRule returns the one wire rule every serving release derives.
+// A wire rule decides what goes on the wire, so it has to hold on whichever
+// release the provider talks to. Where releases disagree the compiler cannot
+// pick one at generation time, and it refuses rather than serve a rule
+// measured on only some of them.
+func agreedWriteRule[T any](
+	family string,
+	source bootstrap,
+	releases []behaviorRelease,
+	derive func(behaviorFacts) (T, error),
+	isEmpty func(T) bool,
+) (T, error) {
+	var agreed, zero T
+	var first string
+	for i, release := range servingReleases(releases, source) {
+		rule, err := derive(release.facts)
+		if err != nil {
+			return zero, err
+		}
+		if isEmpty(rule) {
+			rule = zero
+		}
+		if i == 0 {
+			agreed, first = rule, release.release
+			continue
+		}
+		if !reflect.DeepEqual(agreed, rule) {
+			return zero, fmt.Errorf(
+				"the %s write rule for %s differs between controller releases %s (%v) and %s (%v); "+
+					"a rule that varies by release cannot be chosen at generation time",
+				family, source.Resource.Struct, first, agreed, release.release, rule)
+		}
+	}
+	return agreed, nil
 }
 
 // behaviorFacts is the slice of the artifact this compiler consumes. Decoded
@@ -42,6 +142,9 @@ type behaviorFacts struct {
 // clients.
 type behaviorWrites struct {
 	RequiredOnCreate []string `json:"required_on_create"`
+	// NotServed is set when the release no longer serves the type, to the
+	// reply a known-good create got.
+	NotServed string `json:"not_served,omitempty"`
 	// UpdatePath is the controller path the masked update addresses. Kept so
 	// a surface with no bootstrap collection (a v2-API resource such as nat)
 	// can still be tied to its empty-family entry by the path's collection
@@ -105,31 +208,45 @@ type conditionalOmitWire struct {
 // A required wire the catalog does not observe is refused: the artifact and
 // the bootstrap resolve from the same module, so disagreement means one of
 // them is stale, not a fact to skip past.
+//
+// Requiredness shapes the schema, and one configuration has to validate
+// against every release the SDK serves, so a wire required by any release is
+// required here.
 func behaviorRequiredWires(
 	behavior []byte,
 	kind SurfaceKind,
 	source bootstrap,
 	sourceFields map[string]bootstrapField,
 ) (map[string]struct{}, error) {
-	if len(behavior) == 0 {
-		return nil, nil
-	}
-	var document behaviorDocument
-	if err := decodeJSON("behaviour artifact", behavior, &document, true); err != nil {
+	releases, err := decodeBehaviorReleases(behavior)
+	if err != nil || kind != ManagedResource {
 		return nil, err
 	}
-	if document.FormatVersion != 1 {
-		return nil, fmt.Errorf("unsupported behaviour artifact format %d", document.FormatVersion)
+	required := map[string]struct{}{}
+	for _, release := range releases {
+		if err := releaseRequiredWires(release.facts, source, sourceFields, required); err != nil {
+			return nil, err
+		}
 	}
-	var facts behaviorFacts
-	if err := decodeJSON("behaviour facts", document.Behavior, &facts, false); err != nil {
-		return nil, err
-	}
-	if kind != ManagedResource || len(facts.Writes) == 0 {
+	if len(required) == 0 {
 		return nil, nil
+	}
+	return required, nil
+}
+
+// releaseRequiredWires adds one release's required_on_create facts to
+// required.
+func releaseRequiredWires(
+	facts behaviorFacts,
+	source bootstrap,
+	sourceFields map[string]bootstrapField,
+	required map[string]struct{},
+) error {
+	if len(facts.Writes) == 0 {
+		return nil
 	}
 	if source.Resource.Struct == "" {
-		return nil, fmt.Errorf(
+		return fmt.Errorf(
 			"the behaviour artifact names write behaviour by SDK struct, but the bootstrap "+
 				"records no lead struct for %s; regenerate the bootstrap",
 			source.Resource.Name,
@@ -139,7 +256,6 @@ func behaviorRequiredWires(
 	for _, companion := range source.Companions {
 		structs = append(structs, struct{ qualifier, name string }{companion.Struct, companion.Struct})
 	}
-	required := map[string]struct{}{}
 	for _, entry := range structs {
 		writes, measured := facts.Writes[entry.name]
 		if !measured {
@@ -147,7 +263,7 @@ func behaviorRequiredWires(
 		}
 		for _, wire := range writes.RequiredOnCreate {
 			if !requiredWireObserved(sourceFields, entry.qualifier, wire) {
-				return nil, fmt.Errorf(
+				return fmt.Errorf(
 					"the behaviour artifact marks %q required on create of %s, but the catalog "+
 						"does not observe that field; the artifact and the bootstrap disagree",
 					wire, entry.name,
@@ -156,7 +272,7 @@ func behaviorRequiredWires(
 			required[qualifyField(entry.qualifier, wire)] = struct{}{}
 		}
 	}
-	return required, nil
+	return nil
 }
 
 // requiredWireObserved reports whether a required_on_create wire names a field
@@ -217,31 +333,32 @@ func structuralMemberField(fields []bootstrapField, name string) (bootstrapField
 // A field the controller refuses both empty and omitted (OMIT-REJECTED) is
 // deliberately left out: omitting it is not safe, so there is no suppression
 // to derive -- that field simply must always carry a value.
+//
+// Every release serving the surface must derive the same set; see
+// agreedWriteRule.
 func behaviorEmptySuppressedWires(behavior []byte, kind SurfaceKind, source bootstrap) (map[string]struct{}, error) {
-	if len(behavior) == 0 {
-		return nil, nil
-	}
-	var document behaviorDocument
-	if err := decodeJSON("behaviour artifact", behavior, &document, true); err != nil {
+	releases, err := decodeBehaviorReleases(behavior)
+	if err != nil || kind != ManagedResource {
 		return nil, err
 	}
-	if document.FormatVersion != 1 {
-		return nil, fmt.Errorf("unsupported behaviour artifact format %d", document.FormatVersion)
-	}
-	var facts behaviorFacts
-	if err := decodeJSON("behaviour facts", document.Behavior, &facts, false); err != nil {
-		return nil, err
-	}
-	if kind != ManagedResource || len(facts.Empty) == 0 {
-		return nil, nil
+	return agreedWriteRule("empty-write suppression", source, releases,
+		func(facts behaviorFacts) (map[string]struct{}, error) {
+			return releaseEmptySuppressedWires(facts, source), nil
+		},
+		func(rule map[string]struct{}) bool { return len(rule) == 0 })
+}
+
+func releaseEmptySuppressedWires(facts behaviorFacts, source bootstrap) map[string]struct{} {
+	if len(facts.Empty) == 0 {
+		return nil
 	}
 	collection := emptyFamilyCollection(source, facts.Writes)
 	if collection == "" {
-		return nil, nil
+		return nil
 	}
 	fields, named := facts.Empty[collection]
 	if !named {
-		return nil, nil
+		return nil
 	}
 	suppressed := map[string]struct{}{}
 	for wire, disposition := range fields {
@@ -250,9 +367,9 @@ func behaviorEmptySuppressedWires(behavior []byte, kind SurfaceKind, source boot
 		}
 	}
 	if len(suppressed) == 0 {
-		return nil, nil
+		return nil
 	}
-	return suppressed, nil
+	return suppressed
 }
 
 // behaviorConditionalOmitWires resolves, for the surface's controller
@@ -270,22 +387,23 @@ func behaviorEmptySuppressedWires(behavior []byte, kind SurfaceKind, source boot
 // EMPTY-REJECTED, a key that is not "wire=value", a field marked
 // OMIT-VARIES-BY-TYPE with no branch, or two branches naming different
 // discriminator wires for one field.
+//
+// Every release serving the surface must derive the same rules; see
+// agreedWriteRule.
 func behaviorConditionalOmitWires(behavior []byte, kind SurfaceKind, source bootstrap) (map[string]conditionalOmitWire, error) {
-	if len(behavior) == 0 {
-		return nil, nil
-	}
-	var document behaviorDocument
-	if err := decodeJSON("behaviour artifact", behavior, &document, true); err != nil {
+	releases, err := decodeBehaviorReleases(behavior)
+	if err != nil || kind != ManagedResource {
 		return nil, err
 	}
-	if document.FormatVersion != 1 {
-		return nil, fmt.Errorf("unsupported behaviour artifact format %d", document.FormatVersion)
-	}
-	var facts behaviorFacts
-	if err := decodeJSON("behaviour facts", document.Behavior, &facts, false); err != nil {
-		return nil, err
-	}
-	if kind != ManagedResource || len(facts.Empty) == 0 {
+	return agreedWriteRule("discriminator-conditional omission", source, releases,
+		func(facts behaviorFacts) (map[string]conditionalOmitWire, error) {
+			return releaseConditionalOmitWires(facts, source)
+		},
+		func(rule map[string]conditionalOmitWire) bool { return len(rule) == 0 })
+}
+
+func releaseConditionalOmitWires(facts behaviorFacts, source bootstrap) (map[string]conditionalOmitWire, error) {
+	if len(facts.Empty) == 0 {
 		return nil, nil
 	}
 	collection := emptyFamilyCollection(source, facts.Writes)
@@ -386,38 +504,34 @@ func pathCollection(path string) string {
 // required_on_create wire is: the artifact and bootstrap resolve from one
 // module, so disagreement is staleness. Nil when there is no artifact, the
 // surface never writes, or the lead struct records no min_items.
+//
+// The minimum becomes a schema validator, so where releases differ the
+// largest wins: one configuration has to satisfy every release.
 func behaviorMinItems(behavior []byte, kind SurfaceKind, source bootstrap, sourceFields map[string]bootstrapField) (map[string]int, error) {
-	if len(behavior) == 0 {
-		return nil, nil
-	}
-	var document behaviorDocument
-	if err := decodeJSON("behaviour artifact", behavior, &document, true); err != nil {
+	releases, err := decodeBehaviorReleases(behavior)
+	if err != nil || kind != ManagedResource {
 		return nil, err
-	}
-	if document.FormatVersion != 1 {
-		return nil, fmt.Errorf("unsupported behaviour artifact format %d", document.FormatVersion)
-	}
-	var facts behaviorFacts
-	if err := decodeJSON("behaviour facts", document.Behavior, &facts, false); err != nil {
-		return nil, err
-	}
-	if kind != ManagedResource {
-		return nil, nil
-	}
-	entry, measured := facts.Writes[source.Resource.Struct]
-	if !measured || len(entry.MinItems) == 0 {
-		return nil, nil
 	}
 	resolved := map[string]int{}
-	for wire, count := range entry.MinItems {
-		if !requiredWireObserved(sourceFields, "", wire) {
-			return nil, fmt.Errorf(
-				"the behaviour artifact records min_items on %q of %s, but the catalog does not "+
-					"observe that field; the artifact and the bootstrap disagree",
-				wire, source.Resource.Struct,
-			)
+	for _, release := range releases {
+		entry, measured := release.facts.Writes[source.Resource.Struct]
+		if !measured {
+			continue
 		}
-		resolved[strings.ReplaceAll(wire, "[]", "")] = count
+		for wire, count := range entry.MinItems {
+			if !requiredWireObserved(sourceFields, "", wire) {
+				return nil, fmt.Errorf(
+					"the behaviour artifact records min_items on %q of %s, but the catalog does not "+
+						"observe that field; the artifact and the bootstrap disagree",
+					wire, source.Resource.Struct,
+				)
+			}
+			path := strings.ReplaceAll(wire, "[]", "")
+			resolved[path] = max(resolved[path], count)
+		}
+	}
+	if len(resolved) == 0 {
+		return nil, nil
 	}
 	return resolved, nil
 }

@@ -10,35 +10,66 @@ import (
 	"strings"
 )
 
-// behaviorDocument wraps the SDK's measured-behaviour artifact
-// (schemas/behavior.json in the module) with the same source record every
-// structural bootstrap carries, so the committed copy says which module the
-// facts were measured against. SpecificationSHA256 here digests the artifact
-// bytes themselves -- the artifact is its own specification.
+// behaviorDocument wraps the SDK's measured-behaviour artifacts, one per
+// release the SDK serves, with the same source record every structural
+// bootstrap carries, so the committed copy says which module the facts were
+// measured against. SpecificationSHA256 digests the per-release digests in
+// order -- the artifacts are their own specification.
 type behaviorDocument struct {
-	FormatVersion int             `json:"format_version"`
-	Source        bootstrapSource `json:"source"`
-	Behavior      json.RawMessage `json:"behavior"`
+	FormatVersion int               `json:"format_version"`
+	Source        bootstrapSource   `json:"source"`
+	Releases      []behaviorRelease `json:"releases"`
 }
 
-// writeBehaviorArtifact copies the resolved module's schemas/behavior.json
-// to output, wrapped with its source. The artifact travels verbatim: this
-// step stamps provenance, it never edits measured facts.
-func writeBehaviorArtifact(source bootstrapSource, moduleDir, output string) error {
+// behaviorRelease is one release's artifact, carried verbatim.
+type behaviorRelease struct {
+	Release  string          `json:"release"`
+	Artifact string          `json:"artifact"`
+	SHA256   string          `json:"sha256"`
+	Behavior json.RawMessage `json:"behavior"`
+}
+
+// releaseArtifact names one release's artifact inside the SDK module, as the
+// SDK's own BehaviorByRelease lists it.
+type releaseArtifact struct {
+	Release  string
+	Artifact string
+}
+
+// writeBehaviorArtifact copies every release's artifact out of the resolved
+// module into one wrapper at output, oldest release first. The artifacts
+// travel verbatim: this step stamps provenance, it never edits measured
+// facts.
+func writeBehaviorArtifact(source bootstrapSource, moduleDir string, releases []releaseArtifact, output string) error {
 	if moduleDir == "" {
 		return fmt.Errorf("go list reported no directory for the SDK module")
 	}
-	path := filepath.Join(moduleDir, "schemas", "behavior.json")
-	raw, err := os.ReadFile(path) // #nosec G304 -- path comes from resolving the -package build-time flag through go list
-	if err != nil {
-		return fmt.Errorf("read the SDK's behaviour artifact: %w", err)
+	if len(releases) == 0 {
+		return fmt.Errorf("the SDK lists no release behaviour artifacts")
 	}
-	if !json.Valid(raw) {
-		return fmt.Errorf("%s is not valid JSON", path)
+	document := behaviorDocument{FormatVersion: 2, Source: source}
+	digests := new(strings.Builder)
+	for _, release := range releases {
+		path := filepath.Join(moduleDir, filepath.FromSlash(release.Artifact))
+		raw, err := os.ReadFile(path) // #nosec G304 -- path comes from the SDK's own release table under the module go list resolved
+		if err != nil {
+			return fmt.Errorf("read the SDK's behaviour artifact for %s: %w", release.Release, err)
+		}
+		if !json.Valid(raw) {
+			return fmt.Errorf("%s is not valid JSON", path)
+		}
+		sum := sha256.Sum256(raw)
+		digest := hex.EncodeToString(sum[:])
+		fmt.Fprintf(digests, "%s %s\n", release.Release, digest)
+		document.Releases = append(document.Releases, behaviorRelease{
+			Release:  release.Release,
+			Artifact: release.Artifact,
+			SHA256:   digest,
+			Behavior: raw,
+		})
 	}
-	sum := sha256.Sum256(raw)
-	source.SpecificationSHA256 = hex.EncodeToString(sum[:])
-	document := behaviorDocument{FormatVersion: 1, Source: source, Behavior: raw}
+	sum := sha256.Sum256([]byte(digests.String()))
+	document.Source.SpecificationSHA256 = hex.EncodeToString(sum[:])
 	encoded := new(strings.Builder)
 	encoder := json.NewEncoder(encoded)
 	encoder.SetEscapeHTML(false)

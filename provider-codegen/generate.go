@@ -3,9 +3,9 @@ package providercodegen
 // sdkbootstrap resolves go-unifi the way the build does -- through go.mod and
 // its replace -- so a bump is one go.mod edit and nothing here can go stale.
 //go:generate -command sdkbootstrap go run ../cmd/sdk-bootstrap -package github.com/ubiquiti-community/go-unifi/unifi
-// The SDK also ships measured controller behaviour (schemas/behavior.json);
-// this carries the pinned module's copy in-repo, source-stamped, so
-// downstream consumers read committed bytes and drift shows up as a diff.
+// The SDK also ships measured controller behaviour, one artifact per release
+// it serves; this carries the pinned module's copies in-repo, source-stamped,
+// so downstream consumers read committed bytes and drift shows up as a diff.
 //go:generate sdkbootstrap -behavior-output bootstrap/behavior.json
 // Every compile reads the behaviour artifact through this alias, so a writes
 // entry gaining coverage of a compiled surface takes effect without anyone

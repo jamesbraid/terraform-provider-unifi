@@ -509,7 +509,7 @@ func NetworkDsDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The IPv4 netmask of the WAN.",
 				MarkdownDescription: "The IPv4 netmask of the WAN.",
 				Validators: []validator.String{
-					controllerregex.Matches(`^((128|192|224|240|248|252|254)\.0\.0\.0)|(255\.(((0|128|192|224|240|248|252|254)\.0\.0)|(255\.(((0|128|192|224|240|248|252|254)\.0)|255\.(0|128|192|224|240|248|252|254)))))$`, ""),
+					controllerregex.Matches(`^((128|192|224|240|248|252|254)\.0\.0\.0)|(255\.(((0|128|192|224|240|248|252|254)\.0\.0)|(255\.(((0|128|192|224|240|248|252|254)\.0)|255\.(0|128|192|224|240|248|252|254|255)))))$`, ""),
 				},
 			},
 			"wan_network_group": schema.StringAttribute{
@@ -525,7 +525,7 @@ func NetworkDsDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Specifies the IPv4 WAN connection type. One of `disabled`, `static`, `dhcp`, or `pppoe`.",
 				MarkdownDescription: "Specifies the IPv4 WAN connection type. One of `disabled`, `static`, `dhcp`, or `pppoe`.",
 				Validators: []validator.String{
-					stringvalidator.OneOf("disabled", "dhcp", "static", "pppoe", "dslite", "map-e,hubspoke", "map-e,jpix", "map-e,ntt", "dslite-over-pppoe"),
+					stringvalidator.OneOf("disabled", "dhcp", "static", "pppoe", "dslite", "map-e,hubspoke", "map-e,jpix", "map-e,ntt", "dslite-over-pppoe", "ipip,asahi", "ipip,jpix", "ipip,multifeed", "ipip,ntt"),
 				},
 			},
 			"wan_type_v6": schema.StringAttribute{

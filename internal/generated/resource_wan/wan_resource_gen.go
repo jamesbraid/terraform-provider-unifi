@@ -504,7 +504,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 					stringplanmodifier.UseStateForUnknown(),
 				},
 				Validators: []validator.String{
-					stringvalidator.OneOf("disabled", "dhcp", "static", "pppoe", "dslite", "map-e,hubspoke", "map-e,jpix", "map-e,ntt", "dslite-over-pppoe"),
+					stringvalidator.OneOf("disabled", "dhcp", "static", "pppoe", "dslite", "map-e,hubspoke", "map-e,jpix", "map-e,ntt", "dslite-over-pppoe", "ipip,asahi", "ipip,jpix", "ipip,multifeed", "ipip,ntt"),
 				},
 			},
 			"type_v6": schema.StringAttribute{

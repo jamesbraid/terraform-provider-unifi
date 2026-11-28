@@ -5,6 +5,7 @@
     "_id",
     "adopted",
     "afc_enabled",
+    "alarm_relay_config",
     "atf_enabled",
     "attr_hidden",
     "attr_hidden_id",
@@ -158,6 +159,6 @@
     }
   ],
   "resource": "unifi_port",
-  "source_specification_sha256": "f8413d6e8fca56c9c54a59776dd2c2c3ed67df141ec301ff3c22a3947bd631bf",
+  "source_specification_sha256": "c759f4d0f113e04b72b841a4162fa500518791b655876020710c946c36807e3b",
   "surface_kind": "action"
 }

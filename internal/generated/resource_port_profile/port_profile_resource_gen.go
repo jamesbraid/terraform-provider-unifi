@@ -150,7 +150,7 @@ func PortProfileResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The IDs of networks designated as multicast routers for the port profile.",
 			},
 			"name": schema.StringAttribute{
-				Optional:            true,
+				Required:            true,
 				Description:         "The name of the port profile.",
 				MarkdownDescription: "The name of the port profile.",
 			},

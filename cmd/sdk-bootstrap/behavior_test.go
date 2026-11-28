@@ -5,29 +5,41 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 )
 
-// behaviorModuleDir lays out a fake module root carrying just
-// schemas/behavior.json, the only file writeBehaviorArtifact reads.
-func behaviorModuleDir(t *testing.T, artifact string) string {
+const (
+	floorArtifact  = `{"controller_version":"10.6.109","writes":{"Nat":{"required_on_create":["protocol"]}}}`
+	newestArtifact = `{"controller_version":"11.0.104","writes":{"Nat":{"required_on_create":["protocol","name"]}}}`
+)
+
+var testReleases = []releaseArtifact{
+	{Release: "10.6.109", Artifact: "schemas/behavior.floor.json"},
+	{Release: "11.0.104", Artifact: "schemas/behavior.json"},
+}
+
+// behaviorModuleDir lays out a fake module root carrying the two artifacts
+// testReleases names.
+func behaviorModuleDir(t *testing.T, floor, newest string) string {
 	t.Helper()
 	dir := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(dir, "schemas"), 0o750); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "schemas", "behavior.json"), []byte(artifact), 0o600); err != nil {
-		t.Fatal(err)
+	for name, body := range map[string]string{"behavior.floor.json": floor, "behavior.json": newest} {
+		if err := os.WriteFile(filepath.Join(dir, "schemas", name), []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
 	}
 	return dir
 }
 
-func Test_writeBehaviorArtifactWrapsTheArtifactAndStampsItsSource(t *testing.T) {
-	artifact := `{"controller_version":"10.6.101","writes":{"Nat":{"required_on_create":["protocol"]}}}`
-	moduleDir := behaviorModuleDir(t, artifact)
+func Test_writeBehaviorArtifactWrapsEveryReleaseAndStampsItsSource(t *testing.T) {
+	moduleDir := behaviorModuleDir(t, floorArtifact, newestArtifact)
 	output := filepath.Join(t.TempDir(), "behavior.json")
 	source := bootstrapSource{
 		Repository: "github.com/jamesbraid/go-unifi",
@@ -35,7 +47,7 @@ func Test_writeBehaviorArtifactWrapsTheArtifactAndStampsItsSource(t *testing.T) 
 		Commit:     "7d5c1431100adeadbeefdeadbeefdeadbeefdead",
 	}
 
-	if err := writeBehaviorArtifact(source, moduleDir, output); err != nil {
+	if err := writeBehaviorArtifact(source, moduleDir, testReleases, output); err != nil {
 		t.Fatal(err)
 	}
 
@@ -46,47 +58,58 @@ func Test_writeBehaviorArtifactWrapsTheArtifactAndStampsItsSource(t *testing.T) 
 	if len(raw) == 0 || raw[len(raw)-1] != '\n' {
 		t.Error("the wrapper does not end with a newline")
 	}
-	var document struct {
-		FormatVersion int             `json:"format_version"`
-		Source        bootstrapSource `json:"source"`
-		Behavior      json.RawMessage `json:"behavior"`
-	}
+	var document behaviorDocument
 	if err := json.Unmarshal(raw, &document); err != nil {
 		t.Fatalf("parse the wrapper: %v", err)
 	}
-	if document.FormatVersion != 1 {
-		t.Errorf("format_version = %d, want 1", document.FormatVersion)
+	if document.FormatVersion != 2 {
+		t.Errorf("format_version = %d, want 2", document.FormatVersion)
 	}
 	if document.Source.Repository != source.Repository ||
 		document.Source.Version != source.Version ||
 		document.Source.Commit != source.Commit {
 		t.Errorf("source = %+v, want the resolved module's identity carried through", document.Source)
 	}
-	sum := sha256.Sum256([]byte(artifact))
+	if len(document.Releases) != 2 {
+		t.Fatalf("releases = %d, want 2", len(document.Releases))
+	}
+	digests := new(strings.Builder)
+	for i, want := range []struct{ release, artifact, body string }{
+		{"10.6.109", "schemas/behavior.floor.json", floorArtifact},
+		{"11.0.104", "schemas/behavior.json", newestArtifact},
+	} {
+		got := document.Releases[i]
+		if got.Release != want.release || got.Artifact != want.artifact {
+			t.Errorf("releases[%d] = %s %s, want %s %s, oldest first", i, got.Release, got.Artifact, want.release, want.artifact)
+		}
+		sum := sha256.Sum256([]byte(want.body))
+		digest := hex.EncodeToString(sum[:])
+		if got.SHA256 != digest {
+			t.Errorf("releases[%d].sha256 = %q, want the digest of the artifact bytes %q", i, got.SHA256, digest)
+		}
+		var compacted bytes.Buffer
+		if err := json.Compact(&compacted, got.Behavior); err != nil {
+			t.Fatal(err)
+		}
+		if compacted.String() != want.body {
+			t.Errorf("releases[%d].behavior = %s, want the artifact verbatim", i, compacted.String())
+		}
+		fmt.Fprintf(digests, "%s %s\n", want.release, digest)
+	}
+	sum := sha256.Sum256([]byte(digests.String()))
 	if want := hex.EncodeToString(sum[:]); document.Source.SpecificationSHA256 != want {
-		t.Errorf("specification_sha256 = %q, want the digest of the artifact bytes %q",
+		t.Errorf("specification_sha256 = %q, want the digest of the release digests %q",
 			document.Source.SpecificationSHA256, want)
-	}
-	var behavior struct {
-		Writes map[string]struct {
-			RequiredOnCreate []string `json:"required_on_create"`
-		} `json:"writes"`
-	}
-	if err := json.Unmarshal(document.Behavior, &behavior); err != nil {
-		t.Fatalf("parse the wrapped behaviour: %v", err)
-	}
-	if got := behavior.Writes["Nat"].RequiredOnCreate; len(got) != 1 || got[0] != "protocol" {
-		t.Errorf("wrapped writes.Nat.required_on_create = %v, want [protocol] carried verbatim", got)
 	}
 }
 
 func Test_writeBehaviorArtifactIsDeterministic(t *testing.T) {
-	moduleDir := behaviorModuleDir(t, `{"writes":{}}`)
+	moduleDir := behaviorModuleDir(t, `{"writes":{}}`, `{"writes":{}}`)
 	source := bootstrapSource{Repository: "r", Version: "v", Commit: "c"}
 	outputs := make([][]byte, 2)
 	for i := range outputs {
 		output := filepath.Join(t.TempDir(), "behavior.json")
-		if err := writeBehaviorArtifact(source, moduleDir, output); err != nil {
+		if err := writeBehaviorArtifact(source, moduleDir, testReleases, output); err != nil {
 			t.Fatal(err)
 		}
 		raw, err := os.ReadFile(output)
@@ -100,16 +123,24 @@ func Test_writeBehaviorArtifactIsDeterministic(t *testing.T) {
 	}
 }
 
-func Test_writeBehaviorArtifactRefusesAModuleWithoutTheArtifact(t *testing.T) {
-	err := writeBehaviorArtifact(bootstrapSource{}, t.TempDir(), filepath.Join(t.TempDir(), "behavior.json"))
-	if err == nil || !strings.Contains(err.Error(), "behavior.json") {
-		t.Fatalf("writeBehaviorArtifact() error = %v, want it to name the missing artifact", err)
+func Test_writeBehaviorArtifactRefusesAModuleWithoutAnArtifact(t *testing.T) {
+	err := writeBehaviorArtifact(bootstrapSource{}, t.TempDir(), testReleases, filepath.Join(t.TempDir(), "behavior.json"))
+	if err == nil || !strings.Contains(err.Error(), "10.6.109") {
+		t.Fatalf("writeBehaviorArtifact() error = %v, want it to name the release whose artifact is missing", err)
+	}
+}
+
+func Test_writeBehaviorArtifactRefusesAnEmptyReleaseTable(t *testing.T) {
+	moduleDir := behaviorModuleDir(t, floorArtifact, newestArtifact)
+	err := writeBehaviorArtifact(bootstrapSource{}, moduleDir, nil, filepath.Join(t.TempDir(), "behavior.json"))
+	if err == nil {
+		t.Fatal("writeBehaviorArtifact() wrapped no releases without complaint")
 	}
 }
 
 func Test_writeBehaviorArtifactRefusesAnInvalidArtifact(t *testing.T) {
-	moduleDir := behaviorModuleDir(t, `{"writes":`)
-	err := writeBehaviorArtifact(bootstrapSource{}, moduleDir, filepath.Join(t.TempDir(), "behavior.json"))
+	moduleDir := behaviorModuleDir(t, floorArtifact, `{"writes":`)
+	err := writeBehaviorArtifact(bootstrapSource{}, moduleDir, testReleases, filepath.Join(t.TempDir(), "behavior.json"))
 	if err == nil || !strings.Contains(err.Error(), "not valid JSON") {
 		t.Fatalf("writeBehaviorArtifact() error = %v, want a refusal to wrap invalid JSON", err)
 	}

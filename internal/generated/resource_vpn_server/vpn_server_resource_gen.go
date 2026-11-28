@@ -153,7 +153,7 @@ func VpnServerResourceSchema(ctx context.Context) schema.Schema {
 							createdefault.String("AES_256_CBC"),
 						},
 						Validators: []validator.String{
-							stringvalidator.OneOf("AES_256_CBC", "BF_CBC"),
+							stringvalidator.OneOf("AES_256_CBC", "AES_192_CBC", "AES_128_CBC", "BF_CBC"),
 						},
 					},
 					"mode": schema.StringAttribute{

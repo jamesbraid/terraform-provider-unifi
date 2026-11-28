@@ -607,6 +607,9 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Computed:            true,
 						Description:         "External authentication server URL. Optional at all times -- the controller silently discards it unless `auth` is `custom` -- confirmed live against the pinned controller.",
 						MarkdownDescription: "External authentication server URL. Optional at all times -- the controller silently discards it unless `auth` is `custom` -- confirmed live against the pinned controller.",
+						Validators: []validator.String{
+							controllerregex.Matches(`^[^\x00-\x1F\x7F]*$`, ""),
+						},
 					},
 					"authorize_loginid": schema.StringAttribute{
 						Optional:            true,

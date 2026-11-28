@@ -337,6 +337,9 @@
     "wan_gateway_v6",
     "wan_ip",
     "wan_ip_aliases",
+    "wan_ipip_ipv6_gateway",
+    "wan_ipip_ipv6_identifier",
+    "wan_ipip_username",
     "wan_ipv6",
     "wan_ipv6_dns1",
     "wan_ipv6_dns2",
@@ -377,6 +380,7 @@
     "x_shared_client_crt",
     "x_shared_client_key",
     "x_uplink_password",
+    "x_wan_ipip_password",
     "x_wan_password"
   ],
   "format_version": 1,
@@ -575,6 +579,6 @@
     }
   ],
   "resource": "unifi_vpn_client",
-  "source_specification_sha256": "58a62319859b17302c33c9e9e450ce621c646b1fe2b38b7ee787308721c0d094",
+  "source_specification_sha256": "42b904eeda8a8a4724e95fac7eaaa0998805f104c152056cf4c5c61add946b3f",
   "surface_kind": "managed_resource"
 }

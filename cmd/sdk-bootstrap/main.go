@@ -18,6 +18,8 @@ import (
 	"reflect"
 	"sort"
 	"strings"
+
+	"github.com/ubiquiti-community/go-unifi/unifi"
 )
 
 // A struct, not a map, so field order in the output stays deterministic.
@@ -113,8 +115,8 @@ func run(args []string, stderr io.Writer) int {
 	resource := flags.String("resource", "", "Terraform resource name")
 	output := flags.String("output", "", "file to write")
 	behaviorOutput := flags.String("behavior-output", "",
-		"copy the SDK's measured-behaviour artifact (schemas/behavior.json), wrapped with its "+
-			"source, to this file instead of deriving a struct bootstrap")
+		"copy the SDK's measured-behaviour artifacts, one per release it serves, wrapped with "+
+			"their source, to this file instead of deriving a struct bootstrap")
 	if err := flags.Parse(args); err != nil {
 		return 2
 	}
@@ -134,7 +136,13 @@ func run(args []string, stderr io.Writer) int {
 			fmt.Fprintf(stderr, "resolve the SDK module: %v\n", err)
 			return 1
 		}
-		if err := writeBehaviorArtifact(source, moduleDir, *behaviorOutput); err != nil {
+		// The release table comes from the same module go list resolved: this
+		// tool builds against the go.mod that pins it.
+		releases := make([]releaseArtifact, 0, len(unifi.BehaviorByRelease))
+		for _, release := range unifi.BehaviorByRelease {
+			releases = append(releases, releaseArtifact{Release: release.Release, Artifact: release.Artifact})
+		}
+		if err := writeBehaviorArtifact(source, moduleDir, releases, *behaviorOutput); err != nil {
 			fmt.Fprintf(stderr, "%v\n", err)
 			return 1
 		}

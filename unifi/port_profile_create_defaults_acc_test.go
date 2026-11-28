@@ -31,7 +31,7 @@ resource "unifi_port_profile" "fresh" {
 					return err
 				}
 				for attribute, held := range map[string]bool{
-					"autoneg":                        stored.Autoneg,
+					"autoneg":                        stored.Autoneg != nil && *stored.Autoneg,
 					"dot1x_ctrl":                     stored.Dot1XCtrl == "force_authorized",
 					"egress_rate_limit_kbps_enabled": !stored.EgressRateLimitKbpsEnabled,
 					"full_duplex":                    !stored.FullDuplex,

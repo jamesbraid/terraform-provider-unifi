@@ -8,6 +8,10 @@
 // forms are both measured; a pair the artifact does not carry was never
 // measured and the validator stays silent on it, so this generator emits only
 // what was measured and never invents a verdict.
+//
+// The validator is part of the schema, and one configuration has to validate
+// against every release the SDK serves, so a pair is accepted only when every
+// release accepts it. Every release must have measured the same pairs.
 package main
 
 import (
@@ -21,12 +25,17 @@ import (
 	"strings"
 )
 
+type capabilityRows map[string]struct {
+	Accepted bool `json:"accepted"`
+}
+
 type document struct {
-	Behavior struct {
-		Capabilities map[string]map[string]struct {
-			Accepted bool `json:"accepted"`
-		} `json:"capabilities"`
-	} `json:"behavior"`
+	Releases []struct {
+		Release  string `json:"release"`
+		Behavior struct {
+			Capabilities map[string]capabilityRows `json:"capabilities"`
+		} `json:"behavior"`
+	} `json:"releases"`
 }
 
 func main() {
@@ -45,24 +54,45 @@ func main() {
 	if err := json.Unmarshal(raw, &doc); err != nil {
 		fail("parse %s: %v", *behaviorPath, err)
 	}
-	rows := doc.Behavior.Capabilities["FirewallPolicy"]
-	// An empty matrix would make the validator assert nothing while looking
-	// like it checks something; refuse rather than ship that.
-	if len(rows) == 0 {
-		fail("behaviour artifact carries no capabilities.FirewallPolicy rows")
+	if len(doc.Releases) == 0 {
+		fail("behaviour artifact %s carries no releases", *behaviorPath)
 	}
 
 	// Each artifact key is "ip_version=V,protocol=P" or
 	// "ip_version=V,protocol_number=N"; both collapse to "V|value" so the
 	// validator can look up a practitioner's protocol, name or number alike,
 	// with one lookup.
-	matrix := make(map[string]bool, len(rows))
-	for key, verdict := range rows {
-		version, value, err := parseKey(key)
-		if err != nil {
-			fail("capabilities.FirewallPolicy key %q: %v", key, err)
+	var matrix map[string]bool
+	for i, release := range doc.Releases {
+		rows := release.Behavior.Capabilities["FirewallPolicy"]
+		// An empty matrix would make the validator assert nothing while
+		// looking like it checks something; refuse rather than ship that.
+		if len(rows) == 0 {
+			fail("behaviour artifact carries no capabilities.FirewallPolicy rows for %s", release.Release)
 		}
-		matrix[version+"|"+value] = verdict.Accepted
+		if i == 0 {
+			matrix = make(map[string]bool, len(rows))
+		} else if len(rows) != len(matrix) {
+			fail("capabilities.FirewallPolicy: %s measured %d pairs, %s measured %d",
+				doc.Releases[0].Release, len(matrix), release.Release, len(rows))
+		}
+		for key, verdict := range rows {
+			version, value, err := parseKey(key)
+			if err != nil {
+				fail("capabilities.FirewallPolicy key %q: %v", key, err)
+			}
+			pair := version + "|" + value
+			if i == 0 {
+				matrix[pair] = verdict.Accepted
+				continue
+			}
+			accepted, measured := matrix[pair]
+			if !measured {
+				fail("capabilities.FirewallPolicy: %s measured %q, %s did not",
+					release.Release, key, doc.Releases[0].Release)
+			}
+			matrix[pair] = accepted && verdict.Accepted
+		}
 	}
 
 	var buf bytes.Buffer

@@ -30,7 +30,7 @@ You can browse documentation on the [Terraform provider registry](https://regist
 
 ## Supported Unifi Controller Versions
 
-Acceptance tests run against UniFi Network 10.6.101. That is the version the SDK's field definitions are generated from, and the one to assume when a resource's behaviour is in question.
+The SDK the provider is built on serves UniFi Network 10.6.109 through 11.0.104. Acceptance tests run against UniFi Network 10.6.109 as a standalone controller. Where the two releases behave differently, the schema takes the stricter answer, so one configuration validates against both.
 
 Version 6 is the floor, from [v0.34](https://github.com/ubiquiti-community/terraform-provider-unifi/releases/tag/v0.34.0) onwards. Pin an older provider release if you need v5.
 
