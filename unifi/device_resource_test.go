@@ -34,6 +34,11 @@ import (
 )
 
 func TestAccDeviceList_basic(t *testing.T) {
+	// The check wants at least one device, which only a lane that publishes
+	// one has.
+	if os.Getenv(acctestenv.EnvAccDeviceMAC) == "" {
+		t.Skipf("%s not set; the lane has no device to list", acctestenv.EnvAccDeviceMAC)
+	}
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
