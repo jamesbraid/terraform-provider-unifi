@@ -413,7 +413,11 @@ func wanKitBackend(client *ui.ApiClient) resourcekit.Backend[ui.Network] {
 			if !strings.Contains(err.Error(), "WanConfigurationForNetworkGroupAlreadyExists") {
 				return nil, err
 			}
-			return adoptExistingWAN(ctx, client, site, in, fields)
+			adopted, err := adoptExistingWAN(ctx, client, site, in, fields)
+			if err == nil {
+				markWANAdopted(ctx)
+			}
+			return adopted, err
 		},
 		Read: func(ctx context.Context, site, id string) (*ui.Network, error) {
 			return client.GetNetwork(ctx, site, id)
@@ -429,7 +433,9 @@ func wanKitBackend(client *ui.ApiClient) resourcekit.Backend[ui.Network] {
 		// Delete's body carries the name, which the kit's Delete signature
 		// doesn't pass, so this reads the object for it. A controller refuses
 		// to delete a WAN outright ("NoDelete"); the hand resource dropped it
-		// from state and left the controller alone, and so does this.
+		// from state and left the controller alone, and so does this. Only a
+		// WAN this resource created gets here: wanKitResource.Delete releases
+		// an adopted one before the kit runs.
 		Delete: func(ctx context.Context, site, id string) error {
 			existing, err := client.GetNetwork(ctx, site, id)
 			if err != nil {

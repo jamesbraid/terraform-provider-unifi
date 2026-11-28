@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### 🔄 Changed
+
+- **Destroying a `unifi_wan` no longer deletes a WAN it did not create.**
+  Creating a `unifi_wan` in a group that already has a WAN, such as the
+  site's own "Internet 1" in the default `WAN` group, takes that WAN over.
+  Destroy used to delete it whenever the controller allowed it, taking
+  down an uplink Terraform never created. The provider now records at
+  create time whether it adopted the WAN or created it. Destroying an
+  adopted or imported WAN removes it from state, leaves it on the
+  controller and warns `WAN Released, Not Deleted`, naming the WAN and its
+  id. A WAN the provider created is still deleted. State written by an
+  earlier provider version carries no record, so those WANs are released
+  too. To delete a released WAN, remove it in UniFi Network after the
+  destroy.
+
 ## [v0.115.0] - 2026-11-27
 
 This release supports UniFi Network 11. Network 11 (11.0.83 and later)

@@ -2,8 +2,11 @@ package unifi
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/list"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -282,4 +285,110 @@ func (r *wanKitResource) ValidateConfig(
 		network.SingleNetworkLan = model.SingleNetworkLAN.ValueStringPointer()
 	}
 	resp.Diagnostics.Append(droppedOnWrite("WAN", network)...)
+}
+
+// wanAdoptedKey is the private-state key recording whether this resource took
+// over a WAN that already existed (true) or created its own (false). Destroy
+// reads it rather than guessing from name or group: deleting a WAN Terraform
+// never created would take down a site's live uplink.
+const wanAdoptedKey = "adopted"
+
+// wanAdoptionFlag is the context key the Create wrapper uses to learn whether
+// the backend adopted; the kit's Create passes the context through to the
+// backend but returns nothing a wrapper could read the answer from.
+type wanAdoptionFlag struct{}
+
+// markWANAdopted reports an adoption to the Create wrapper, if one is
+// listening.
+func markWANAdopted(ctx context.Context) {
+	if adopted, ok := ctx.Value(wanAdoptionFlag{}).(*bool); ok {
+		*adopted = true
+	}
+}
+
+// wanPrivateState is the part of the framework's private-state handle these
+// helpers use; the framework's own type is internal and can't be named here.
+type wanPrivateState interface {
+	GetKey(ctx context.Context, key string) ([]byte, diag.Diagnostics)
+	SetKey(ctx context.Context, key string, value []byte) diag.Diagnostics
+}
+
+func setWANAdopted(ctx context.Context, private wanPrivateState, adopted bool) diag.Diagnostics {
+	value, _ := json.Marshal(adopted)
+	return private.SetKey(ctx, wanAdoptedKey, value)
+}
+
+// wanWasAdopted reports whether destroy must release the WAN rather than
+// delete it. Anything but an explicit false counts as adopted: state written
+// before the flag existed carries no key, and a WAN the provider can't prove
+// it created is one it must not delete.
+func wanWasAdopted(ctx context.Context, private wanPrivateState) (bool, diag.Diagnostics) {
+	raw, diags := private.GetKey(ctx, wanAdoptedKey)
+	if diags.HasError() {
+		return true, diags
+	}
+	var adopted bool
+	if err := json.Unmarshal(raw, &adopted); err != nil {
+		return true, diags
+	}
+	return adopted, diags
+}
+
+func (r *wanKitResource) Create(
+	ctx context.Context,
+	req resource.CreateRequest,
+	resp *resource.CreateResponse,
+) {
+	adopted := false
+	r.Resource.Create(context.WithValue(ctx, wanAdoptionFlag{}, &adopted), req, resp)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(setWANAdopted(ctx, resp.Private, adopted)...)
+}
+
+// ImportState marks the WAN adopted: Terraform did not create an imported
+// WAN, so destroying the resource must not delete it.
+func (r *wanKitResource) ImportState(
+	ctx context.Context,
+	req resource.ImportStateRequest,
+	resp *resource.ImportStateResponse,
+) {
+	r.Resource.ImportState(ctx, req, resp)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.Append(setWANAdopted(ctx, resp.Private, true)...)
+}
+
+// Delete deletes only a WAN this resource created. An adopted WAN is
+// released: dropped from state and left on the controller, with a warning so
+// the destroy doesn't read as having removed it.
+func (r *wanKitResource) Delete(
+	ctx context.Context,
+	req resource.DeleteRequest,
+	resp *resource.DeleteResponse,
+) {
+	adopted, diags := wanWasAdopted(ctx, req.Private)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	if !adopted {
+		r.Resource.Delete(ctx, req, resp)
+		return
+	}
+	var state wanKitModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.Diagnostics.AddWarning(
+		"WAN Released, Not Deleted",
+		fmt.Sprintf("The WAN %q (id %s) existed before Terraform managed it: it was adopted "+
+			"or imported, or its state predates the provider recording which. Destroying "+
+			"the resource removed it from Terraform state and left it on the controller. "+
+			"To delete it, remove it in UniFi Network.",
+			state.Name.ValueString(), state.ID.ValueString()),
+	)
 }
