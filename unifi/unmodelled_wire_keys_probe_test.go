@@ -8,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/cookiejar"
+	"net/http/httptest"
 	"os"
 	"reflect"
 	"sort"
@@ -171,14 +172,20 @@ func rawWireSession(t *testing.T) (string, *http.Client) {
 		t.Skip("acceptance only")
 	}
 	base := os.Getenv("UNIFI_API")
+	transport := &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}} //nolint:gosec // the test controller uses a self-signed certificate
+
+	// A UniFi OS console refuses the password login below, and serves the
+	// Network API under /proxy/network, which is where the SDK sends a key.
+	if key := os.Getenv("UNIFI_API_KEY"); key != "" {
+		return strings.TrimRight(base, "/") + "/proxy/network",
+			&http.Client{Transport: apiKeyTransport{key: key, next: transport}}
+	}
+
 	jar, err := cookiejar.New(nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	client := &http.Client{
-		Jar:       jar,
-		Transport: &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}, //nolint:gosec // the test controller uses a self-signed certificate
-	}
+	client := &http.Client{Jar: jar, Transport: transport}
 	encoded, err := json.Marshal(map[string]string{
 		"username": os.Getenv("UNIFI_USERNAME"),
 		"password": os.Getenv("UNIFI_PASSWORD"),
@@ -198,9 +205,44 @@ func rawWireSession(t *testing.T) (string, *http.Client) {
 	}
 	defer response.Body.Close()
 	if response.StatusCode != http.StatusOK {
-		t.Skipf("login returned %d; this probe needs the old-style /api/login", response.StatusCode)
+		t.Fatalf("POST /api/login returned %d; a UniFi OS console needs UNIFI_API_KEY", response.StatusCode)
 	}
 	return base, client
+}
+
+type apiKeyTransport struct {
+	key  string
+	next http.RoundTripper
+}
+
+func (a apiKeyTransport) RoundTrip(request *http.Request) (*http.Response, error) {
+	request = request.Clone(request.Context())
+	request.Header.Set("X-API-KEY", a.key)
+	return a.next.RoundTrip(request)
+}
+
+func TestRawWireSessionSendsTheAPIKeyUnderTheConsolePrefix(t *testing.T) {
+	var gotPath, gotKey string
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath, gotKey = r.URL.Path, r.Header.Get("X-API-KEY")
+		_, _ = w.Write([]byte(`{"data":[{"_id":"n1"}]}`))
+	}))
+	defer server.Close()
+	t.Setenv("TF_ACC", "1")
+	t.Setenv("UNIFI_API", server.URL)
+	t.Setenv("UNIFI_API_KEY", "test-key")
+
+	base, client := rawWireSession(t)
+	documents, ok := rawDocuments(t, base, client, "/api/s/default/rest/networkconf")
+	if !ok || len(documents) != 1 {
+		t.Fatalf("documents = %v, ok = %v", documents, ok)
+	}
+	if gotPath != "/proxy/network/api/s/default/rest/networkconf" {
+		t.Errorf("path = %q, want the /proxy/network prefix", gotPath)
+	}
+	if gotKey != "test-key" {
+		t.Errorf("X-API-KEY = %q, want test-key", gotKey)
+	}
 }
 
 func rawDocuments(t *testing.T, base string, client *http.Client, path string) ([]map[string]any, bool) {
