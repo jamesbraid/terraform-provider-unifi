@@ -249,7 +249,6 @@ func TestNoSurfaceMasksAZeroForAPartlyFilledBlock(t *testing.T) {
 
 	wlanBenignAlwaysAssigned := map[string]string{
 		"mac_filter_enabled": `carries the schema default false, so a plan never leaves it null`,
-		"mac_filter_policy":  `carries the schema default "deny", so a plan never leaves it null`,
 		"mac_filter_list":    `Optional-only; sending the zero keeps the apply consistent`,
 	}
 	seenWlanBenign := map[string]bool{}
@@ -393,6 +392,31 @@ func TestWANConditionalWiresAgreeWithEncode(t *testing.T) {
 	}
 	if checked != 9 {
 		t.Errorf("checked %d scattered field(s) on wan, want 9; a field the walk "+
+			"missed is a field nothing here compares against its Encode", checked)
+	}
+}
+
+// TestWLANConditionalWiresAgreeWithEncode is the wlan copy of the wan check
+// above, for mac_filter's conditional policy wire.
+func TestWLANConditionalWiresAgreeWithEncode(t *testing.T) {
+	checked := 0
+	for _, field := range wlanKitSpec().Fields {
+		scattered, ok := field.(resourcekit.ScatteredObjectField[wlanKitModel, ui.WLAN])
+		if !ok {
+			continue
+		}
+		full := fullProbeObject(t, scattered.AttrTypes)
+		objects := []types.Object{full}
+		for name := range scattered.AttrTypes {
+			objects = append(objects, withoutProbeMember(t, full, name))
+		}
+		for _, problem := range resourcekit.ConditionalWireProblems(scattered, objects, nil) {
+			t.Errorf("wlan/%s: %s", scattered.Wires[0], problem)
+		}
+		checked++
+	}
+	if checked != 1 {
+		t.Errorf("checked %d scattered field(s) on wlan, want 1; a field the walk "+
 			"missed is a field nothing here compares against its Encode", checked)
 	}
 }

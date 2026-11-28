@@ -56,7 +56,9 @@ func encodeWlanMacFilter(ctx context.Context, object types.Object, sdk *ui.WLAN)
 		return diags
 	}
 	sdk.MACFilterEnabled = block.Enabled.ValueBool()
-	sdk.MACFilterPolicy = block.Policy.ValueString()
+	if wlanMemberSet("policy")(object) {
+		sdk.MACFilterPolicy = block.Policy.ValueString()
+	}
 	sdk.MACFilterList = nil
 	if !block.List.IsNull() && !block.List.IsUnknown() {
 		var macs []types.String
@@ -69,6 +71,15 @@ func encodeWlanMacFilter(ctx context.Context, object types.Object, sdk *ui.WLAN)
 		}
 	}
 	return diags
+}
+
+// wlanMemberSet reports whether a nested object carries a known, non-null
+// value for one member.
+func wlanMemberSet(member string) func(types.Object) bool {
+	return func(object types.Object) bool {
+		value, ok := object.Attributes()[member]
+		return ok && !value.IsNull() && !value.IsUnknown()
+	}
 }
 
 func decodeWlanMacFilter(ctx context.Context, sdk *ui.WLAN, _ types.Object) (types.Object, diag.Diagnostics) {
@@ -479,8 +490,14 @@ func wlanKitSpec() resourcekit.Spec[wlanKitModel, ui.WLAN] {
 				Wires:     []string{"mac_filter_enabled", "mac_filter_list", "mac_filter_policy"},
 				Model:     func(m *wlanKitModel) *types.Object { return &m.MACFilter },
 				AttrTypes: wlanMacFilterModel{}.AttributeTypes(),
-				Encode:    encodeWlanMacFilter,
-				Decode:    decodeWlanMacFilter,
+				// A WLAN created without the block stores "" for its policy,
+				// which the controller's allow|deny validator refuses on a
+				// write, so an unset policy stays off the wire.
+				ConditionalWires: map[string]func(types.Object) bool{
+					"mac_filter_policy": wlanMemberSet("policy"),
+				},
+				Encode: encodeWlanMacFilter,
+				Decode: decodeWlanMacFilter,
 			},
 			// ppsk maps one to one, so it is a Field. The per-key password is
 			// sensitive and the controller does not always echo it; the plan

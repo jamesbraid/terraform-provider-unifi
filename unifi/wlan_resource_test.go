@@ -947,3 +947,80 @@ func TestApplyEnhancedIotOverrides(t *testing.T) {
 		}
 	})
 }
+
+// TestWLANMacFilterPolicyStaysOffTheWireWhenUnset covers a WLAN created with
+// no mac_filter block. The controller stores "" for its policy, the read
+// keeps that as a null member, and the next update plans the block from
+// state. Masking mac_filter_policy then sends "", which the controller's
+// allow|deny validator refuses (api.err.InvalidValue), so an unset policy --
+// null from state, or unknown when the block is configured without one --
+// must stay off the mask while a configured policy is still written.
+func TestWLANMacFilterPolicyStaysOffTheWireWhenUnset(t *testing.T) {
+	ctx := context.Background()
+	spec := wlanKitSpec()
+	macFilter := func(policy types.String) types.Object {
+		object, diags := types.ObjectValue(wlanMacFilterModel{}.AttributeTypes(), map[string]attr.Value{
+			"enabled": types.BoolValue(false),
+			"list":    types.SetNull(types.StringType),
+			"policy":  policy,
+		})
+		if diags.HasError() {
+			t.Fatalf("building mac_filter: %v", diags)
+		}
+		return object
+	}
+	plan := func(policy types.String) wlanKitModel {
+		return wlanKitModel{
+			Name:      types.StringValue("test"),
+			Security:  types.StringValue("wpapsk"),
+			MACFilter: macFilter(policy),
+			PrivatePresharedKeys: types.ListNull(
+				types.ObjectType{AttrTypes: wlanPrivatePresharedKeysAttrTypes},
+			),
+			APGroupIDs:   types.SetNull(types.StringType),
+			WLANBands:    types.SetNull(types.StringType),
+			Schedule:     types.ListNull(types.ObjectType{}),
+			BcFilterList: types.SetNull(types.StringType),
+		}
+	}
+
+	for name, policy := range map[string]types.String{
+		"null":    types.StringNull(),
+		"unknown": types.StringUnknown(),
+	} {
+		t.Run(name, func(t *testing.T) {
+			model := plan(policy)
+			mask, err := spec.WireFields(&model)
+			if err != nil {
+				t.Fatalf("WireFields: %v", err)
+			}
+			if slices.Contains(mask, "mac_filter_policy") {
+				t.Errorf("mac_filter_policy is in the update mask when the policy is %s, so "+
+					"the update sends \"\" and the controller refuses it", name)
+			}
+			// The rest of the block still travels, or this would pass for a
+			// field that dropped out of the mask entirely.
+			if !slices.Contains(mask, "mac_filter_enabled") {
+				t.Error("mac_filter_enabled is missing from the update mask")
+			}
+		})
+	}
+
+	// The control: a configured policy reaches both the struct and the mask.
+	model := plan(types.StringValue("allow"))
+	got, diags := spec.ToSDK(ctx, &model)
+	if diags.HasError() {
+		t.Fatalf("ToSDK() diagnostics: %v", diags)
+	}
+	if got.MACFilterPolicy != "allow" {
+		t.Errorf("MACFilterPolicy = %q, want the configured %q", got.MACFilterPolicy, "allow")
+	}
+	mask, err := spec.WireFields(&model)
+	if err != nil {
+		t.Fatalf("WireFields: %v", err)
+	}
+	if !slices.Contains(mask, "mac_filter_policy") {
+		t.Error("mac_filter_policy is missing from the update mask; a configured policy " +
+			"would never be written")
+	}
+}

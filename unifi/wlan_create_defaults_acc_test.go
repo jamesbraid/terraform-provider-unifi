@@ -179,3 +179,81 @@ func (c plannedKnown) CheckPlan(
 	}
 	resp.Error = fmt.Errorf("%s is not in the plan", c.address)
 }
+
+// Editing a WLAN that was created with no mac_filter block must apply and
+// leave the controller's MAC filter policy alone. The controller stores ""
+// for a WLAN created that way, which its own allow|deny validator refuses on
+// a write, so an update that sends the stored value back fails with
+// api.err.InvalidValue. The last step is the other direction: a policy the
+// practitioner does configure must still reach the controller.
+func TestAccWLANFramework_unrelatedEditKeepsMacFilterPolicy(t *testing.T) {
+	site := testAccDeviceSite()
+	const prerequisites = `
+data "unifi_client_qos_rate" "default" {
+  name = "Default"
+}
+
+data "unifi_network" "default" {
+  name = "Default"
+}
+`
+	wlan := func(extra string) string {
+		return prerequisites + `
+resource "unifi_wlan" "edited" {
+  name          = "tfacc-mac-filter-edit"
+  security      = "wpapsk"
+  passphrase    = "passphrase"
+  user_group_id = data.unifi_client_qos_rate.default.id
+  network_id    = data.unifi_network.default.id
+` + extra + `}
+`
+	}
+	var created string
+	stored := func(check func(policy string, hidden bool) error) resource.TestCheckFunc {
+		return func(state *terraform.State) error {
+			id := state.RootModule().Resources["unifi_wlan.edited"].Primary.ID
+			wlan, err := testAccRawDeviceClient(t).GetWLAN(context.Background(), site, id)
+			if err != nil {
+				return err
+			}
+			return check(wlan.MACFilterPolicy, wlan.HideSSID)
+		}
+	}
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { preCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: wlan(""),
+				Check: stored(func(policy string, _ bool) error {
+					created = policy
+					return nil
+				}),
+			},
+			{
+				Config: wlan("  hide_ssid     = true\n"),
+				Check: stored(func(policy string, hidden bool) error {
+					if !hidden {
+						return fmt.Errorf("hide_ssid was not applied")
+					}
+					if policy != created {
+						return fmt.Errorf("mac_filter_policy = %q after an unrelated edit, want %q as created", policy, created)
+					}
+					return nil
+				}),
+			},
+			{
+				Config: wlan("  hide_ssid     = true\n  mac_filter    = { policy = \"allow\" }\n"),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("unifi_wlan.edited", "mac_filter.policy", "allow"),
+					stored(func(policy string, _ bool) error {
+						if policy != "allow" {
+							return fmt.Errorf("mac_filter_policy = %q, want the configured \"allow\"", policy)
+						}
+						return nil
+					}),
+				),
+			},
+		},
+	})
+}
