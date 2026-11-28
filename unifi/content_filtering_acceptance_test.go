@@ -3,7 +3,6 @@ package unifi
 import (
 	"context"
 	"fmt"
-	"os"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -90,12 +89,7 @@ func testAccContentFilteringCheckDestroy(state *terraform.State) error {
 }
 
 func testAccContentFilteringRawClient(ctx context.Context) (*ui.ApiClient, error) {
-	return ui.New(ctx, &ui.Config{
-		BaseURL:       os.Getenv("UNIFI_API"),
-		Username:      os.Getenv("UNIFI_USERNAME"),
-		Password:      os.Getenv("UNIFI_PASSWORD"),
-		AllowInsecure: true,
-	})
+	return testAccRawClient(ctx)
 }
 
 func testAccContentFilteringConfig(name string, enabled bool) string {

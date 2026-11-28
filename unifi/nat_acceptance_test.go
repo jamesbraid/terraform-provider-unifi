@@ -3,7 +3,6 @@ package unifi
 import (
 	"context"
 	"fmt"
-	"os"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
@@ -103,12 +102,7 @@ func testAccNatCheckDestroy(state *terraform.State) error {
 }
 
 func testAccNatRawClient(ctx context.Context) (*ui.ApiClient, error) {
-	return ui.New(ctx, &ui.Config{
-		BaseURL:       os.Getenv("UNIFI_API"),
-		Username:      os.Getenv("UNIFI_USERNAME"),
-		Password:      os.Getenv("UNIFI_PASSWORD"),
-		AllowInsecure: true,
-	})
+	return testAccRawClient(ctx)
 }
 
 func testAccNatConfig(name, description string, logging bool) string {

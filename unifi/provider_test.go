@@ -48,6 +48,20 @@ func preCheck(t *testing.T) {
 	}
 }
 
+// testAccRawClient builds an API client from the same variables the provider
+// reads, for checks Terraform state cannot make. The API key, which only the
+// UniFi OS lane sets, spares the console a login per check: password logins
+// there have outlasted a short check deadline late in a run.
+func testAccRawClient(ctx context.Context) (*unifi.ApiClient, error) {
+	return unifi.New(ctx, &unifi.Config{
+		BaseURL:       os.Getenv("UNIFI_API"),
+		Username:      os.Getenv("UNIFI_USERNAME"),
+		Password:      os.Getenv("UNIFI_PASSWORD"),
+		APIKey:        os.Getenv("UNIFI_API_KEY"),
+		AllowInsecure: true,
+	})
+}
+
 func TestClient_GetSiteName(t *testing.T) {
 	tests := []struct {
 		name string

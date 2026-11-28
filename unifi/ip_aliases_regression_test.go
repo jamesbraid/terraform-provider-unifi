@@ -25,12 +25,7 @@ func probeClient(t *testing.T) (*ui.ApiClient, string) {
 	if os.Getenv("TF_ACC") == "" {
 		t.Skip("acceptance only")
 	}
-	client, err := ui.New(context.Background(), &ui.Config{
-		BaseURL:       os.Getenv("UNIFI_API"),
-		AllowInsecure: true,
-		Username:      os.Getenv("UNIFI_USERNAME"),
-		Password:      os.Getenv("UNIFI_PASSWORD"),
-	})
+	client, err := testAccRawClient(context.Background())
 	if err != nil {
 		t.Fatalf("connecting to %s: %v", os.Getenv("UNIFI_API"), err)
 	}

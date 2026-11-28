@@ -10,7 +10,6 @@ import (
 	fwaction "github.com/hashicorp/terraform-plugin-framework/action"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/tfversion"
-	ui "github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/acctestenv"
 )
 
@@ -70,15 +69,7 @@ func assertPortPoeMode(t *testing.T, mac string, port int64, wantMode string) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
 
-	// The API key, when the lane provides one, skips the console login,
-	// which can outlast this deadline once earlier tests have logged in.
-	client, err := ui.New(ctx, &ui.Config{
-		BaseURL:       os.Getenv("UNIFI_API"),
-		Username:      os.Getenv("UNIFI_USERNAME"),
-		Password:      os.Getenv("UNIFI_PASSWORD"),
-		APIKey:        os.Getenv("UNIFI_API_KEY"),
-		AllowInsecure: true,
-	})
+	client, err := testAccRawClient(ctx)
 	if err != nil {
 		t.Fatalf("connect to controller after action: %v", err)
 	}

@@ -23,12 +23,7 @@ func testAccRadiusUserCheckDestroy(s *terraform.State) error {
 	if apiURL == "" {
 		return nil
 	}
-	apiClient, err := unifi.New(ctx, &unifi.Config{
-		BaseURL:       apiURL,
-		Username:      os.Getenv("UNIFI_USERNAME"),
-		Password:      os.Getenv("UNIFI_PASSWORD"),
-		AllowInsecure: true,
-	})
+	apiClient, err := testAccRawClient(ctx)
 	if err != nil {
 		return nil //nolint:nilerr // best-effort check; skip when no live client
 	}
