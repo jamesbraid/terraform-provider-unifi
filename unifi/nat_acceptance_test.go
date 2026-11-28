@@ -28,7 +28,10 @@ func TestAccNat_basic(t *testing.T) {
 	const resourceName = "unifi_nat.test"
 
 	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { preCheck(t) },
+		PreCheck: func() {
+			preCheck(t)
+			testAccLogSiteNatRules(t)
+		},
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		CheckDestroy:             testAccNatCheckDestroy,
 		Steps: []resource.TestStep{
@@ -99,6 +102,47 @@ func testAccNatCheckDestroy(state *terraform.State) error {
 		}
 	}
 	return nil
+}
+
+// testAccLogSiteNatRules logs the NAT rules the site holds before the test
+// applies its own. The controller refuses a create it judges a duplicate of a
+// stored rule ("duplicate rule_index"), and a migrated site starts with rules
+// of its own, so a failed create needs to show what was already there.
+func testAccLogSiteNatRules(t *testing.T) {
+	t.Helper()
+	ctx := context.Background()
+	client, err := testAccNatRawClient(ctx)
+	if err != nil {
+		t.Logf("listing the site's NAT rules: %v", err)
+		return
+	}
+	rules, err := client.ListNat(ctx, testAccDeviceSite())
+	if err != nil {
+		t.Logf("listing the site's NAT rules: %v", err)
+		return
+	}
+	filterType := func(source *ui.NatSourceFilter, destination *ui.NatDestinationFilter) (string, string) {
+		s, d := "", ""
+		if source != nil {
+			s = source.FilterType
+		}
+		if destination != nil {
+			d = destination.FilterType
+		}
+		return s, d
+	}
+	t.Logf("the site holds %d NAT rule(s) before the test", len(rules))
+	for _, r := range rules {
+		index := "unset"
+		if r.RuleIndex != nil {
+			index = fmt.Sprint(*r.RuleIndex)
+		}
+		source, destination := filterType(r.SourceFilter, r.DestinationFilter)
+		t.Logf("site NAT rule %s: type %s, out_interface %q, protocol %s, ip_version %s, "+
+			"source %s, destination %s, rule_index %s, is_predefined %t, enabled %t",
+			r.ID, r.Type, r.OutInterface, r.Protocol, r.Version,
+			source, destination, index, r.IsPredefined, r.Enabled)
+	}
 }
 
 func testAccNatRawClient(ctx context.Context) (*ui.ApiClient, error) {
