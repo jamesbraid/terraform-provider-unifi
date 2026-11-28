@@ -27,10 +27,14 @@ jobs:
     timeout-minutes: 175
     strategy:
       fail-fast: false
+      # The large builders are guests on one host, and a controller there
+      # boots in about 7 minutes with two others booting beside it.
+      max-parallel: 2
       matrix:
         include:
           - name: standalone
-            marker: "UniFi controller image: "
+            controller_image: ghcr.io/jamesbraid/unifi-network:10.6.109-sim@sha256:d80a24228de03f9d301dfbb845ebec9d641cff7b9a52645b2c6abd4540cd50a6
+            marker: "UniFi controller image: ghcr.io/jamesbraid/unifi-network:10.6.109-sim@sha256:d80a24228de03f9d301dfbb845ebec9d641cff7b9a52645b2c6abd4540cd50a6"
           - name: uos-seeded
             lane: uos
             fixture: seeded
@@ -85,12 +89,14 @@ jobs:
           docker version --format 'client={{.Client.Version}} server={{.Server.Version}}'
 
       # The harness reads the console's runtime contract from the image's
-      # labels before starting it, so the image must already be local. These
-      # refs copy internal/controllertest/lane.go; when it repins, the harness
-      # fails naming the image it wanted.
-      - name: Pull the UniFi OS console image
-        if: matrix.uos_image != ''
-        run: docker pull "${{ matrix.uos_image }}"
+      # labels before starting it, so the image must already be local, and
+      # the standalone controller starts only if missing, so a builder's cache
+      # would otherwise decide its build. These refs copy
+      # internal/controllertest; when it repins, the lane check fails on the
+      # marker.
+      - name: Pull the controller image
+        if: matrix.uos_image != '' || matrix.controller_image != ''
+        run: docker pull "${{ matrix.uos_image || matrix.controller_image }}"
 
       # The acceptance tests sometimes timeout for some unknown reason.
       - name: TF acceptance tests
