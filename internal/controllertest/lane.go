@@ -19,10 +19,11 @@ const (
 )
 
 // DefaultUOSConsoleImage is UniFi OS Server 6.0.21 with its setup completed
-// and an owner seeded, running Network 11.0.104. Pinned by digest, the same
-// pin go-unifi's own harness runs its Network 11 lane on.
+// and an owner seeded, running Network 11.0.104. Pinned by digest: the tag
+// slides. Every UniFi OS image this package names is the same build
+// (unifi-containers e016b11), so the lanes differ only in their state.
 const DefaultUOSConsoleImage = "ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-seeded" +
-	"@sha256:67c45ed8023c286c62670d6e03b32785ca045a8218c532bdcc9f8bd2c0d2dc0c"
+	"@sha256:34ba50f3516b229c84900a707e59eac6df4415f893317b78eeddf18383e51170"
 
 // The owner account the seeded console provisions. The provider authenticates
 // with the console's minted API key; the login is exported only for the

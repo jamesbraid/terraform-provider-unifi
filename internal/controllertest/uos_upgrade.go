@@ -17,7 +17,7 @@ import (
 // 10.6.109 with 11.0.104 staged for an offline in-place upgrade. Pinned by
 // digest: the tag slides.
 const DefaultUOSUpgradeImage = "ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-upgrade" +
-	"@sha256:e0d654faec6f8c3da44c7cd509d0f9096070ff8cca98e17d1af2eaadd1b3e9a6"
+	"@sha256:f7fd9301b2988ef19d7d7569d2c4b69c6a9605e9274282c0ef3af59306c0f135"
 
 const (
 	uosConsolePort  = "443/tcp"
