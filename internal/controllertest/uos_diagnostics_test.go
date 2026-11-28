@@ -1,0 +1,92 @@
+package controllertest
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"io"
+	"strings"
+	"testing"
+	"time"
+
+	tcexec "github.com/testcontainers/testcontainers-go/exec"
+)
+
+type fakeExecer struct {
+	ran     [][]string
+	outputs map[string]string
+	codes   map[string]int
+	fail    map[string]error
+}
+
+func (f *fakeExecer) Exec(_ context.Context, cmd []string, _ ...tcexec.ProcessOption) (int, io.Reader, error) {
+	f.ran = append(f.ran, cmd)
+	key := cmd[0]
+	if err := f.fail[key]; err != nil {
+		return 0, nil, err
+	}
+	return f.codes[key], strings.NewReader(f.outputs[key]), nil
+}
+
+func TestWriteUOSBootDiagnosticsRunsEveryCommandUnderItsHeader(t *testing.T) {
+	c := &fakeExecer{
+		outputs: map[string]string{
+			"journalctl": "unifi-core.service: start-pre operation timed out",
+			"systemctl":  "JOB UNIT TYPE STATE\n",
+			"ps":         "UID PID PPID\n",
+		},
+		codes: map[string]int{"systemctl": 1},
+		fail:  map[string]error{},
+	}
+	var out bytes.Buffer
+	writeUOSBootDiagnostics(&out, c, "early tree\n")
+
+	if len(c.ran) != len(uosBootDiagnostics) {
+		t.Fatalf("ran %d commands, want %d", len(c.ran), len(uosBootDiagnostics))
+	}
+	text := out.String()
+	for _, want := range []string{
+		"---- ps -ef --forest at about 2m0s into the boot ----\nearly tree\n",
+		"---- journalctl -o short-precise -u unifi-core",
+		"unifi-core.service: start-pre operation timed out\n",
+		"---- systemctl list-jobs ----\nJOB UNIT TYPE STATE\n(exit 1)\n",
+		"---- ps -ef --forest ----\nUID PID PPID\n",
+		"==== end of boot diagnostics ====",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("diagnostics lack %q:\n%s", want, text)
+		}
+	}
+}
+
+func TestWriteUOSBootDiagnosticsReportsAFailedExecAndAMissingSnapshot(t *testing.T) {
+	c := &fakeExecer{fail: map[string]error{"journalctl": errors.New("container gone")}}
+	var out bytes.Buffer
+	writeUOSBootDiagnostics(&out, c, "")
+	text := out.String()
+	if !strings.Contains(text, "(not captured)") {
+		t.Errorf("a missing early snapshot is not reported:\n%s", text)
+	}
+	if !strings.Contains(text, "(exec failed: container gone)") {
+		t.Errorf("a failed exec is not reported:\n%s", text)
+	}
+	if len(c.ran) != len(uosBootDiagnostics) {
+		t.Errorf("a failed command stopped the rest: ran %d of %d", len(c.ran), len(uosBootDiagnostics))
+	}
+}
+
+func TestCaptureEarlyStopsWhenTheBootFinishesFirst(t *testing.T) {
+	c := &fakeExecer{outputs: map[string]string{"ps": "tree\n"}}
+	done := make(chan struct{})
+	close(done)
+	var s uosBootSnapshot
+	s.captureEarly(c, time.Hour, done)
+	if len(c.ran) != 0 || s.get() != "" {
+		t.Errorf("captured after the boot finished: ran %v, snapshot %q", c.ran, s.get())
+	}
+
+	s.captureEarly(c, 0, make(chan struct{}))
+	if s.get() != "tree\n" {
+		t.Errorf("snapshot = %q, want the process tree", s.get())
+	}
+}

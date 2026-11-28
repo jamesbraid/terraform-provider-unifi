@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"os"
 	"strings"
 	"time"
 
@@ -119,7 +120,16 @@ func StartUOSConsole(ctx context.Context, image string) (*UOSConsole, error) {
 		return nil, err
 	}
 	stopSignal := runtime.StopSignal
+	early := &uosBootSnapshot{}
+	booted := make(chan struct{})
+	defer close(booted)
 	req := testcontainers.ContainerRequest{
+		LifecycleHooks: []testcontainers.ContainerLifecycleHooks{{
+			PostCreates: []testcontainers.ContainerHook{func(_ context.Context, c testcontainers.Container) error {
+				go early.captureEarly(c, uosEarlyProcessDelay, booted)
+				return nil
+			}},
+		}},
 		Image:        image,
 		ExposedPorts: []string{uosConsolePort, uosReadyPort},
 		Env:          map[string]string{"container": "docker"},
@@ -136,6 +146,9 @@ func StartUOSConsole(ctx context.Context, image string) (*UOSConsole, error) {
 	})
 	console := &UOSConsole{container: c}
 	if err != nil {
+		if c != nil {
+			writeUOSBootDiagnostics(os.Stderr, c, early.get())
+		}
 		return console, fmt.Errorf("start %s: %w", image, err)
 	}
 	if err := console.refresh(ctx); err != nil {
