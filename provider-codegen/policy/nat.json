@@ -308,8 +308,8 @@
       "terraform_name": "rule_index",
       "disposition": "managed",
       "attribute": {
-        "computed_optional_required": "computed",
-        "description": "The rule's position in the controller's evaluation order. Controller-assigned.",
+        "computed_optional_required": "computed_optional",
+        "description": "The rule's position in the controller's evaluation order. No two NAT rules on a site may share one, and the controller counts a missing index as a value. Left unset, the provider picks the lowest free index on the site for controller versions whose allowed range is known; otherwise the rule is created without one.",
         "plan_modifiers": [
           {
             "custom": {

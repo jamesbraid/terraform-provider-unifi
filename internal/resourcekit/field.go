@@ -264,6 +264,11 @@ type Int64PtrField[M any, S any] struct {
 	// OmitZero sends nothing rather than a pointer to zero. See ToSDK for why
 	// this is separate from Elide.
 	OmitZero bool
+
+	// OmitUnknown sends nothing for an Unknown value but keeps an explicit
+	// zero, for an Optional+Computed field whose 0 is a value a practitioner
+	// may write (unifi_nat's rule_index).
+	OmitUnknown bool
 }
 
 func (f Int64PtrField[M, S]) WireName() string { return f.Wire }
@@ -279,6 +284,9 @@ func (f Int64PtrField[M, S]) ToSDK(_ context.Context, model *M, sdk *S) diag.Dia
 	// collapses that to the same zero pointer the controller's validator
 	// rejects. OmitZero is a write rule, distinct from Elide's read rule.
 	if f.OmitZero && (value.IsUnknown() || (!value.IsNull() && value.ValueInt64() == 0)) {
+		return nil
+	}
+	if f.OmitUnknown && value.IsUnknown() {
 		return nil
 	}
 	*f.SDK(sdk) = value.ValueInt64Pointer()

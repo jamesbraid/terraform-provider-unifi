@@ -4758,8 +4758,9 @@
         "rule_index": {
           "kind": "attribute",
           "type": "\"number\"",
+          "optional": true,
           "computed": true,
-          "description": "The rule's position in the controller's evaluation order. Controller-assigned.",
+          "description": "The rule's position in the controller's evaluation order. No two NAT rules on a site may share one, and the controller counts a missing index as a value. Left unset, the provider picks the lowest free index on the site for controller versions whose allowed range is known; otherwise the rule is created without one.",
           "description_kind": "markdown",
           "plan_modifiers": [
             "int64planmodifier.useStateForUnknownModifier: Once set, the value of this attribute in state will not change."

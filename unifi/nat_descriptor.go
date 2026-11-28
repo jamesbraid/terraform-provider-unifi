@@ -18,9 +18,11 @@ import (
 //
 //   - source_filter and destination_filter are one shared shape (natFilterModel)
 //     over two distinct SDK structs, so they carry hand encode/decode.
-//   - exclude, is_predefined, pppoe_use_base_interface and rule_index are
+//   - exclude, is_predefined and pppoe_use_base_interface are
 //     controller-managed (schema-computed); ReadOnly keeps them off the write
 //     mask, though a create's full-struct write still carries them.
+//   - rule_index is Optional+Computed and must not send an Unknown as 0 (0 is
+//     a real index); when unset, natAllocatingCreate may choose one.
 //
 // protocol, source_filter and destination_filter are required on create; that
 // requiredness is not declared here but forced by the compiler from the
@@ -121,14 +123,16 @@ func natKitSpec() resourcekit.Spec[natKitModel, ui.Nat] {
 					SDK:   func(s *ui.Nat) *bool { return &s.PppoeUseBaseInterface },
 				},
 			),
-			// rule_index is controller-assigned; UniFi ignores a client value.
-			resourcekit.ReadOnly[natKitModel, ui.Nat](
-				resourcekit.Int64PtrField[natKitModel, ui.Nat]{
-					Wire:  "rule_index",
-					Model: func(m *natKitModel) *types.Int64 { return &m.RuleIndex },
-					SDK:   func(s *ui.Nat) **int64 { return &s.RuleIndex },
-				},
-			),
+			// The controller never assigns rule_index, yet treats a missing
+			// one as a value in its duplicate check, so it is the
+			// practitioner's (or natAllocatingCreate's) to send.
+			resourcekit.Int64PtrField[natKitModel, ui.Nat]{
+				Wire:        "rule_index",
+				Model:       func(m *natKitModel) *types.Int64 { return &m.RuleIndex },
+				SDK:         func(s *ui.Nat) **int64 { return &s.RuleIndex },
+				Elide:       resourcekit.KeepZero,
+				OmitUnknown: true,
+			},
 			resourcekit.ObjectField[natKitModel, ui.Nat, ui.NatSourceFilter]{
 				Wire:      "source_filter",
 				Model:     func(m *natKitModel) *types.Object { return &m.SourceFilter },

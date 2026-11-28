@@ -49,6 +49,11 @@ type Client struct {
 	// rather than on clientKitResource because the framework builds a fresh
 	// one per RPC.
 	clientGroupMu sync.Mutex
+
+	// natIndexLocks serializes unifi_nat creates per site, so two parallel
+	// creates cannot pick the same free rule_index. Here for the same
+	// reason as clientGroupMu.
+	natIndexLocks siteLocks
 }
 
 // GetSiteName returns the site name for this client.

@@ -88,7 +88,11 @@ func (r *natKitResource) Configure(
 	if !ok {
 		return
 	}
-	r.Spec.Backend = natKitBackend(client.ApiClient)
+	backend := natKitBackend(client.ApiClient)
+	backend.Create = natAllocatingCreate(backend.Create, backend.List,
+		func() (natIndexPolicy, bool) { return natRecordedIndexPolicy(client.Version()) },
+		&client.natIndexLocks)
+	r.Spec.Backend = backend
 	r.DefaultSite = client.Site
 	r.ControllerVersion = client.Version
 }

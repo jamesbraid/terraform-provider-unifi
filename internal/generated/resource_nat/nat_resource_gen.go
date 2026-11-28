@@ -207,9 +207,10 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 			"rule_index": schema.Int64Attribute{
+				Optional:            true,
 				Computed:            true,
-				Description:         "The rule's position in the controller's evaluation order. Controller-assigned.",
-				MarkdownDescription: "The rule's position in the controller's evaluation order. Controller-assigned.",
+				Description:         "The rule's position in the controller's evaluation order. No two NAT rules on a site may share one, and the controller counts a missing index as a value. Left unset, the provider picks the lowest free index on the site for controller versions whose allowed range is known; otherwise the rule is created without one.",
+				MarkdownDescription: "The rule's position in the controller's evaluation order. No two NAT rules on a site may share one, and the controller counts a missing index as a value. Left unset, the provider picks the lowest free index on the site for controller versions whose allowed range is known; otherwise the rule is created without one.",
 				PlanModifiers: []planmodifier.Int64{
 					int64planmodifier.UseStateForUnknown(),
 				},
