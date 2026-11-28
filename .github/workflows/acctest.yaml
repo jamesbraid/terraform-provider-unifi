@@ -27,9 +27,6 @@ jobs:
     timeout-minutes: 175
     strategy:
       fail-fast: false
-      # The large builders are guests on one host, and a controller there
-      # boots in about 7 minutes with two others booting beside it.
-      max-parallel: 2
       matrix:
         include:
           - name: standalone
