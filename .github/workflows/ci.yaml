@@ -16,6 +16,12 @@ on:
     - "go.sum"
     - ".github/workflows/ci.yaml"
 
+# A newer push to a pull request cancels its run in progress. Pushes to main
+# and tags group on their commit, so they always run to the end.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
 # contents: read is needed to check out the repository.
 # id-token: write is needed for Codecov OIDC uploads.
 permissions:
