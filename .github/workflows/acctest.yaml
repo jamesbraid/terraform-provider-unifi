@@ -19,10 +19,8 @@ permissions:
 jobs:
   test:
     name: Acceptance Test (${{ matrix.name }})
-    # On the forge, the builders labelled large: they hand the job their
-    # docker socket, and an hours-long lane stays off the ubuntu-latest
-    # builders every other repository's CI queues on.
-    runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-latest' || 'large' }}
+    # A label GitHub-hosted runners also carry, so one value works on both.
+    runs-on: ubuntu-24.04
     # The builders kill any job at 180 minutes.
     timeout-minutes: 175
     strategy:
