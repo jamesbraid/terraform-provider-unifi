@@ -193,7 +193,7 @@ Optional:
 Optional:
 
 - `failover_priority` (Number) Failover priority
-- `type` (String) Load balance type (failover-only, weighted)
+- `type` (String) Load balance type (`failover-only`, `weighted`). On Network 11, a WAN created without `load_balance.type` is sent as `failover-only`, because 11 requires a type.
 - `weight` (Number) Load balance weight
 
 

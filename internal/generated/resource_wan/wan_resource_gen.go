@@ -337,8 +337,8 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 					"type": schema.StringAttribute{
 						Optional:            true,
 						Computed:            true,
-						Description:         "Load balance type (failover-only, weighted)",
-						MarkdownDescription: "Load balance type (failover-only, weighted)",
+						Description:         "Load balance type (`failover-only`, `weighted`). On Network 11, a WAN created without `load_balance.type` is sent as `failover-only`, because 11 requires a type.",
+						MarkdownDescription: "Load balance type (`failover-only`, `weighted`). On Network 11, a WAN created without `load_balance.type` is sent as `failover-only`, because 11 requires a type.",
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.UseStateForUnknown(),
 						},

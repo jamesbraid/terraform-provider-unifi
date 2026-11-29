@@ -1176,7 +1176,7 @@
         {
           "attribute": {
             "computed_optional_required": "computed_optional",
-            "description": "Load balance type (failover-only, weighted)",
+            "description": "Load balance type (`failover-only`, `weighted`). On Network 11, a WAN created without `load_balance.type` is sent as `failover-only`, because 11 requires a type.",
             "plan_modifiers": [
               {
                 "custom": {

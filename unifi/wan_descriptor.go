@@ -403,7 +403,7 @@ func wanKitBackend(client *ui.ApiClient) resourcekit.Backend[ui.Network] {
 		// asserting values the plan never set over an existing
 		// controller-configured WAN (the hand adoptExistingWAN masked its
 		// overlay for the same reason).
-		CreateFields: func(
+		CreateFields: wanCreateWithLoadBalanceType(func(
 			ctx context.Context, site string, in *ui.Network, fields ...string,
 		) (*ui.Network, error) {
 			created, err := client.CreateNetwork(ctx, site, in)
@@ -418,7 +418,7 @@ func wanKitBackend(client *ui.ApiClient) resourcekit.Backend[ui.Network] {
 				markWANAdopted(ctx)
 			}
 			return adopted, err
-		},
+		}, client.Version),
 		Read: func(ctx context.Context, site, id string) (*ui.Network, error) {
 			return client.GetNetwork(ctx, site, id)
 		},

@@ -12884,7 +12884,7 @@
           "type": "\"string\"",
           "optional": true,
           "computed": true,
-          "description": "Load balance type (failover-only, weighted)",
+          "description": "Load balance type (`failover-only`, `weighted`). On Network 11, a WAN created without `load_balance.type` is sent as `failover-only`, because 11 requires a type.",
           "description_kind": "markdown",
           "plan_modifiers": [
             "stringplanmodifier.useStateForUnknownModifier: Once set, the value of this attribute in state will not change."

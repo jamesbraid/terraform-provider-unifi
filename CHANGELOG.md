@@ -87,6 +87,14 @@ does not define them and refuses them on apply.
   same plan that has not been created yet, so set it on every rule to
   avoid that. When the controller refuses a duplicate, the error names
   the index the provider sent.
+- **On Network 11, a WAN created without `load_balance.type` is sent as
+  `failover-only`, because 11 requires a type.** Network 11.0.104 refuses
+  a WAN create that carries no type and has no default of its own, so
+  such a `unifi_wan` failed at apply. `failover-only` is the provider's
+  choice. It is stored with no weight and does not change how traffic is
+  distributed. A type set in configuration is sent as written, and
+  nothing changes on 10.6, which accepts the omission. Adopting an
+  existing WAN leaves its type alone.
 
 ### 🔒 Fixed
 
