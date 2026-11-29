@@ -17,12 +17,6 @@ import (
 )
 
 func runAcceptanceTests(m *testing.M) int {
-	// The provider's own Compose lifecycle does not want the Testcontainers
-	// reaper. The herder child does, and gets it back: see herderChildEnv.
-	if err := os.Setenv("TESTCONTAINERS_RYUK_DISABLED", "true"); err != nil {
-		panic(err)
-	}
-
 	ctx, cancel := context.WithCancel(
 		tflogtest.RootLogger(context.Background(), os.Stdout),
 	)
@@ -34,29 +28,31 @@ func runAcceptanceTests(m *testing.M) int {
 	if err != nil {
 		panic(err)
 	}
+	// Start returns a usable handle even when it fails partway, and whatever
+	// it did bring up still has to come down, so stop runs either way.
+	var stop func() error
 	if lane == controllertest.LaneUOS {
-		console, err := controllertest.StartUOSLane(ctx, logger)
-		defer func() {
-			if stopErr := console.Stop(logger); stopErr != nil {
-				panic(stopErr)
-			}
-		}()
-		if err != nil {
-			panic(err)
-		}
-		return m.Run()
+		console, startErr := controllertest.StartUOSLane(ctx, logger)
+		stop, err = func() error { return console.Stop(logger) }, startErr
+	} else {
+		controller, startErr := controllertest.Start(ctx, logger, "../docker-compose.yaml")
+		stop, err = func() error { return controller.Stop(logger) }, startErr
 	}
-
-	controller, err := controllertest.Start(ctx, logger, "../docker-compose.yaml")
-	// Stop unconditionally: Start returns a usable handle even when it fails
-	// partway, and whatever it did bring up still has to come down.
-	defer func() {
-		if stopErr := controller.Stop(logger); stopErr != nil {
-			panic(stopErr)
-		}
-	}()
 	if err != nil {
+		if stopErr := stop(); stopErr != nil {
+			logger.Printf("teardown after a failed start: %v", stopErr)
+		}
 		panic(err)
 	}
-	return m.Run()
+
+	code := m.Run()
+	if err := stop(); err != nil {
+		panic(err)
+	}
+	// After teardown, so anything found is something teardown missed.
+	if err := controllertest.CheckLeaks(ctx); err != nil {
+		logger.Printf("FAIL: %v", err)
+		return 1
+	}
+	return code
 }

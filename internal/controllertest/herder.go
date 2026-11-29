@@ -85,26 +85,28 @@ var herderFleet = []herderFleetMember{
 	},
 }
 
-// envRyukDisabled is the Testcontainers reaper switch runAcceptanceTests sets
-// for its own Compose lifecycle. The herder reads effective Testcontainers
-// configuration and refuses to create anything while the reaper is disabled,
-// because crash cleanup is the only thing that removes device containers when
-// the herder is killed. Inherited process state must not downgrade that, so
-// the variable is removed from the child's environment rather than the check
-// being worked around.
+// envRyukDisabled is the Testcontainers reaper switch. The harness leaves it
+// to the environment: someone whose runtime cannot start the reaper (Colima,
+// without the socket override below) may set it for their own run. The
+// herder reads effective Testcontainers configuration and refuses to create
+// anything while the reaper is disabled, because crash cleanup is the only
+// thing that removes device containers when the herder is killed. Inherited
+// process state must not downgrade that, so the variable is removed from the
+// child's environment rather than the check being worked around.
 const envRyukDisabled = "TESTCONTAINERS_RYUK_DISABLED"
 
 // envDockerSocketOverride tells Testcontainers which socket path to give the
 // reaper container, as opposed to the one this process dials.
 //
-// Re-enabling the reaper for the child makes that distinction matter. Colima
+// The reaper makes that distinction matter. Colima
 // puts its socket under the user's home directory on the host and mounts the
 // daemon's own socket at inVMDockerSocket, so the reaper is created with a
 // bind mount of a path the daemon cannot see, fails to start, and takes the
 // whole session down with it. Testcontainers reports that as a plain creation
 // failure of the device container, which says nothing about the socket, so the
-// override is derived here rather than left as an unexplained failure. An
-// override the caller set already wins.
+// override is derived for the child rather than left as an unexplained
+// failure. An override the caller set already wins. The harness's own reaper
+// gets no such help: on Colima, set the override or the reaper switch.
 const (
 	envDockerSocketOverride = "TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE"
 	colimaSocketMarker      = "/.colima/"
@@ -309,6 +311,10 @@ func (h *herder) waitForReady(ctx context.Context) ([]herderDevice, error) {
 				)
 			}
 			switch ev.Event {
+			case "started":
+				// Named before the herder creates anything, so the leak
+				// check covers a run killed before ready.
+				recordHerderRun(ev.RunID)
 			case "ready":
 				return ev.Devices, nil
 			case "failed":

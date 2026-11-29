@@ -192,6 +192,7 @@ func Start(ctx context.Context, logger Logger, composePath string) (*Controller,
 	if err != nil {
 		return c, fmt.Errorf("find the controller container: %w", err)
 	}
+	logSessionEvidence(ctx, logger, container)
 	host, err := container.Host(ctx)
 	if err != nil {
 		return c, fmt.Errorf("controller host: %w", err)

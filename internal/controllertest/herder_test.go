@@ -7,7 +7,7 @@ import (
 )
 
 func TestHerderChildEnv(t *testing.T) {
-	t.Run("drops the reaper switch the harness sets for Compose", func(t *testing.T) {
+	t.Run("drops a reaper switch the caller set", func(t *testing.T) {
 		got := herderChildEnv([]string{
 			"PATH=/usr/bin",
 			"TESTCONTAINERS_RYUK_DISABLED=true",

@@ -163,6 +163,7 @@ func StartUOSLane(ctx context.Context, logger Logger) (*UOSLane, error) {
 	if err != nil {
 		return lane, err
 	}
+	logSessionEvidence(ctx, logger, console.container)
 	logger.Printf("UniFi OS console endpoint: %s", console.APIURL)
 	credentials := apiCredentials{
 		endpoint: console.APIURL,
