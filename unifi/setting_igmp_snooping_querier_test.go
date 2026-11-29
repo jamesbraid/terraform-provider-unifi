@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/go-unifi/unifi/settings"
 )
@@ -455,6 +456,34 @@ func TestIgmpSnoopingConfiguredQuerierFieldsAreSent(t *testing.T) {
 	requireString(t, igmp, "failover_querier", "aa:bb:cc:00:00:02")
 }
 
+// TestIgmpSnoopingImportLeavesSectionNull: import claims no section, so the
+// read after it leaves igmp_snooping null even though the controller holds
+// querier settings, and nothing is written.
+func TestIgmpSnoopingImportLeavesSectionNull(t *testing.T) {
+	controller := newIgmpSnoopingController()
+	p := newSettingProtocol(t, controller.serve(t))
+
+	imported, err := p.server.ImportResourceState(context.Background(), &tfprotov6.ImportResourceStateRequest{
+		TypeName: "unifi_setting",
+		ID:       "default",
+	})
+	if err != nil {
+		t.Fatalf("ImportResourceState: %v", err)
+	}
+	requireNoProtoErrors(t, "ImportResourceState", imported.Diagnostics)
+	if len(imported.ImportedResources) != 1 {
+		t.Fatalf("import produced %d resource(s), want 1", len(imported.ImportedResources))
+	}
+
+	state := p.read(t, imported.ImportedResources[0].State)
+	if section := p.decode(t, state)["igmp_snooping"]; !section.IsNull() {
+		t.Errorf("igmp_snooping after import and read = %v, want null", section)
+	}
+	if len(controller.puts) != 0 {
+		t.Errorf("import wrote to the controller: %v", controller.puts)
+	}
+}
+
 // TestIgmpSnoopingSchemaCarriesEveryField pins all fifteen of
 // settings.IgmpSnooping's fields as Optional+Computed attributes, so the
 // section can hold whatever the controller stores.
@@ -506,5 +535,21 @@ func TestIgmpSnoopingWriteErrorNamesTheFix(t *testing.T) {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("error %q does not mention %q", err, want)
 		}
+	}
+}
+
+// TestCheckImportedSectionNull proves the acceptance test's import check can
+// fail: it refuses a state carrying any attribute under the section.
+func TestCheckImportedSectionNull(t *testing.T) {
+	check := checkImportedSectionNull("igmp_snooping")
+	clean := &terraform.InstanceState{Attributes: map[string]string{"id": "default", "site": "default"}}
+	if err := check([]*terraform.InstanceState{clean}); err != nil {
+		t.Errorf("a state with no igmp_snooping attribute was refused: %v", err)
+	}
+	hydrated := &terraform.InstanceState{Attributes: map[string]string{
+		"id": "default", "igmp_snooping.querier_mode": "PRIMARY_AND_FAILOVER",
+	}}
+	if err := check([]*terraform.InstanceState{hydrated}); err == nil {
+		t.Error("a state carrying igmp_snooping.querier_mode passed the null check")
 	}
 }

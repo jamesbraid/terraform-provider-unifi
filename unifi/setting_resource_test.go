@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"regexp"
+	"strings"
 	"testing"
 
 	fwresource "github.com/hashicorp/terraform-plugin-framework/resource"
@@ -1263,11 +1264,10 @@ resource "unifi_setting" "test" {
 }
 
 // TestAccSettingResource_igmpSnooping exercises the site-level
-// igmp_snooping setting's two modelled fields (of the controller's 15; the
-// other 13 -- querier mode, switches, flood options -- are advanced UI-only
-// options preserved via read-modify-write, not schema attributes):
-// enabled, and network_ids pointed at a real network so the round 1 finding
-// (enabled read back false with no networks named) gets a fair test.
+// igmp_snooping setting through enabled, and network_ids pointed at a real
+// network so the round 1 finding (enabled read back false with no networks
+// named) gets a fair test. The querier and flood attributes are left to the
+// controller.
 func TestAccSettingResource_igmpSnooping(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
@@ -1296,11 +1296,11 @@ func TestAccSettingResource_igmpSnooping(t *testing.T) {
 				ResourceName:      "unifi_setting.test",
 				ImportState:       true,
 				ImportStateVerify: true,
-				ImportStateVerifyIgnore: []string{
-					"igmp_snooping.%",
-					"igmp_snooping.enabled",
-					"igmp_snooping.network_ids",
-				},
+				// Import leaves every section null (see settingResource's
+				// ImportState), so verify skips the section and the check
+				// asserts it is null instead.
+				ImportStateVerifyIgnore: []string{"igmp_snooping."},
+				ImportStateCheck:        checkImportedSectionNull("igmp_snooping"),
 			},
 			{
 				Config: testAccSettingConfig_igmpSnoopingUpdate(),
@@ -1319,6 +1319,22 @@ func TestAccSettingResource_igmpSnooping(t *testing.T) {
 			},
 		},
 	})
+}
+
+// checkImportedSectionNull asserts the imported unifi_setting carries no
+// attribute under section.
+func checkImportedSectionNull(section string) resource.ImportStateCheckFunc {
+	return func(states []*terraform.InstanceState) error {
+		if len(states) != 1 {
+			return fmt.Errorf("import produced %d instance(s), want 1", len(states))
+		}
+		for key, value := range states[0].Attributes {
+			if strings.HasPrefix(key, section+".") {
+				return fmt.Errorf("imported state carries %s = %q, want %s null", key, value, section)
+			}
+		}
+		return nil
+	}
 }
 
 func testAccSettingConfig_igmpSnooping() string {
