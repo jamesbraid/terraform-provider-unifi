@@ -183,3 +183,15 @@ func TestStopToleratesTheNilControllerAFailedStartReturns(t *testing.T) {
 		t.Errorf("Stop on a nil controller = %v, want nil so the start error is the one reported", err)
 	}
 }
+
+func TestDefaultWANCarriesALoadBalanceTypeOnlyWhereRequired(t *testing.T) {
+	for version, want := range map[string]string{"10.6.109": "", "11.0.104": "failover-only"} {
+		got := ""
+		if wan := defaultWAN(version); wan.WANLoadBalanceType != nil {
+			got = *wan.WANLoadBalanceType
+		}
+		if got != want {
+			t.Errorf("defaultWAN(%q) load balance type %q, want %q", version, got, want)
+		}
+	}
+}

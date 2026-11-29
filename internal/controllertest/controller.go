@@ -511,14 +511,26 @@ func ensureWAN(
 		}
 	}
 	logger.Printf("No default WAN network found, creating \"Internet 1\"...")
-	if _, err := client.CreateNetwork(ctx, "default", &unifi.Network{
-		Name:            util.Ptr("Internet 1"),
-		Purpose:         unifi.PurposeWAN,
-		WANNetworkGroup: util.Ptr("WAN"),
-		WANType:         util.Ptr("dhcp"),
-	}); err != nil {
+	if _, err := client.CreateNetwork(ctx, "default", defaultWAN(client.Version())); err != nil {
 		logger.Printf("Failed to create default WAN network: %v", err)
 		return
 	}
 	logger.Printf("✓ Created default WAN network \"Internet 1\"")
+}
+
+// defaultWAN is the WAN ensureWAN creates. A release that refuses a WAN
+// create without wan_load_balance_type, as Network 11 does with no default
+// of its own, gets failover-only, the same choice unifi_wan makes.
+func defaultWAN(version string) *unifi.Network {
+	wan := &unifi.Network{
+		Name:            util.Ptr("Internet 1"),
+		Purpose:         unifi.PurposeWAN,
+		WANNetworkGroup: util.Ptr("WAN"),
+		WANType:         util.Ptr("dhcp"),
+	}
+	required := unifi.BehaviorFor(version).RequiredOnCreateWhen["Network"]["purpose=wan"]
+	if slices.Contains(required, "wan_load_balance_type") {
+		wan.WANLoadBalanceType = util.Ptr("failover-only")
+	}
+	return wan
 }
