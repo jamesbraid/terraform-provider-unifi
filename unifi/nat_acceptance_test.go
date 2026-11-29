@@ -23,11 +23,10 @@ import (
 // create, so the compiler serves it as a required attribute and a config that
 // omits it does not validate.
 //
-// rule_index is set explicitly too. The controller counts a missing index as
-// a value, so on a site already holding an index-less NAT rule (the migrated
-// Network 11 fixture holds one) a create without it is refused as a
-// duplicate, and the provider only chooses one for a release whose range is
-// recorded. 4242 sits inside the 0-99999 go-unifi measured as accepted.
+// unifi_nat.test sets rule_index and unifi_nat.unindexed leaves it unset, so
+// the provider chooses one. The controller counts a missing index as a value,
+// and the migrated Network 11 fixture already holds an index-less rule, so a
+// create sent without an index there would be refused as a duplicate.
 func TestAccNat_basic(t *testing.T) {
 	testAccRestoreDefaultWAN(t)
 	name := acctest.RandomWithPrefix("tf-acc-nat")
@@ -54,6 +53,8 @@ func TestAccNat_basic(t *testing.T) {
 					resource.TestCheckResourceAttr(resourceName, "logging", "false"),
 					resource.TestCheckResourceAttr(resourceName, "description", "created by tfacc"),
 					resource.TestCheckResourceAttr(resourceName, "rule_index", "4242"),
+					resource.TestCheckResourceAttrSet("unifi_nat.unindexed", "rule_index"),
+					testAccCheckNatRuleIndexStored("unifi_nat.unindexed"),
 					resource.TestCheckResourceAttr(
 						resourceName, "source_filter.filter_type", "NONE"),
 					resource.TestCheckResourceAttr(
@@ -180,5 +181,51 @@ resource "unifi_nat" "test" {
     filter_type = "NONE"
   }
 }
+
+resource "unifi_nat" "unindexed" {
+  description   = "%[1]s-unindexed"
+  type          = "MASQUERADE"
+  out_interface = unifi_wan.test.id
+  protocol      = "all"
+
+  source_filter = {
+    filter_type = "NONE"
+  }
+
+  destination_filter = {
+    filter_type = "NONE"
+  }
+}
 `, name, description, logging)
+}
+
+// testAccCheckNatRuleIndexStored checks that the controller holds the
+// rule_index state recorded, so a chosen index was sent and not only planned.
+func testAccCheckNatRuleIndexStored(name string) resource.TestCheckFunc {
+	return func(state *terraform.State) error {
+		rs, ok := state.RootModule().Resources[name]
+		if !ok {
+			return fmt.Errorf("%s is not in state", name)
+		}
+		ctx := context.Background()
+		client, err := testAccNatRawClient(ctx)
+		if err != nil {
+			return err
+		}
+		site := rs.Primary.Attributes["site"]
+		if site == "" {
+			site = "default"
+		}
+		rule, err := client.GetNat(ctx, site, rs.Primary.ID)
+		if err != nil {
+			return err
+		}
+		if rule.RuleIndex == nil {
+			return fmt.Errorf("%s: the controller stored no rule_index", name)
+		}
+		if got, want := fmt.Sprint(*rule.RuleIndex), rs.Primary.Attributes["rule_index"]; got != want {
+			return fmt.Errorf("%s: the controller stored rule_index %s, state holds %s", name, got, want)
+		}
+		return nil
+	}
 }

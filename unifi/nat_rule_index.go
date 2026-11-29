@@ -3,6 +3,7 @@ package unifi
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 	"sync"
 
@@ -27,14 +28,26 @@ type natIndexPolicy struct {
 }
 
 // natRecordedIndexPolicy is the one place the provider learns a release's
-// rule_index range and how an index-less rule counts against it. go-unifi
-// is to publish both per release through ui.BehaviorFor (a per-field range,
-// and Nat.rule_index on its list of fields the controller does not assign
-// on create), and this will read them from there once it does. No release
-// records them yet, so it reports none: the provider then chooses nothing
-// and a create without rule_index goes out without one, as before.
-func natRecordedIndexPolicy(string) (natIndexPolicy, bool) {
-	return natIndexPolicy{}, false
+// rule_index range and how an index-less rule counts against it, from what
+// go-unifi measured on that release.
+func natRecordedIndexPolicy(version string) (natIndexPolicy, bool) {
+	return natIndexPolicyFrom(ui.BehaviorFor(version))
+}
+
+// natIndexPolicyFrom chooses only when the release records both that the
+// controller never assigns rule_index and the range it accepts. Otherwise a
+// create without rule_index goes out without one. No release records an
+// explicit index that an index-less rule collides with, so unsetOccupies
+// stays nil.
+func natIndexPolicyFrom(behavior ui.ReleaseBehavior) (natIndexPolicy, bool) {
+	if !slices.Contains(behavior.NeverAssigned["Nat"], "rule_index") {
+		return natIndexPolicy{}, false
+	}
+	span, ok := behavior.FieldRanges["Nat"]["rule_index"]
+	if !ok {
+		return natIndexPolicy{}, false
+	}
+	return natIndexPolicy{min: span.Min, max: span.Max}, true
 }
 
 // natLowestFreeIndex is the smallest index in the policy's range that no

@@ -75,15 +75,18 @@ does not define them and refuses them on apply.
   earlier provider version carries no record, so those WANs are released
   too. To delete a released WAN, remove it in UniFi Network after the
   destroy.
-- **`unifi_nat.rule_index` can be set; a rule created without one keeps
-  today's behaviour.** The controller counts a missing index as a value,
-  so on any site already holding an index-less NAT rule, such as one
-  migrated to Network 11, every create failed with a duplicate
-  `rule_index`. Setting `rule_index` avoids it, and the provider now says
-  so when the controller refuses a duplicate, naming the index it sent.
-  Once the provider chooses indexes itself, an index it picks can still
-  collide with a `rule_index` set on another rule in the same plan that
-  has not been created yet.
+- **`unifi_nat.rule_index` can be set, and a rule created without one
+  gets the lowest free index on its site.** The controller counts a
+  missing index as a value and never assigns one, so on any site already
+  holding an index-less NAT rule, such as one migrated to Network 11,
+  every create without `rule_index` failed as a duplicate. The provider
+  now lists the site's rules and sends the lowest index in the range
+  go-unifi measured (0 to 2147483647 on 10.6.109 and 11.0.104). Rules
+  already on the controller are not renumbered. An index the provider
+  picks can still collide with a `rule_index` set on another rule in the
+  same plan that has not been created yet, so set it on every rule to
+  avoid that. When the controller refuses a duplicate, the error names
+  the index the provider sent.
 
 ### 🔒 Fixed
 
