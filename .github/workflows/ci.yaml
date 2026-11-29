@@ -24,12 +24,12 @@ permissions:
 
 # The forge checks pull requests and the mirror keeps main truthful. Jobs
 # that need an action the forge cannot fetch are GitHub-only and have a
-# forge- copy without it. None needs a container daemon, so on the forge
-# they ask for the runner tier without one.
+# forge- copy without it. Jobs that run on both ask for ubuntu-24.04, a
+# label GitHub-hosted runners and the forge's builders both carry.
 jobs:
   lint:
     name: GolangCI Lint
-    runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-latest' || 'podman-general' }}
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       - uses: actions/setup-go@3041bf56c941b39c61721a86cd11f3bb1338122a # v5.2.0
@@ -46,7 +46,7 @@ jobs:
 
   build:
     name: Build
-    runs-on: ${{ github.server_url == 'https://github.com' && 'ubuntu-latest' || 'podman-general' }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
     - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -133,7 +133,7 @@ jobs:
   # .gitignore keeps out of the tree, so they run after it.
   forge-test:
     if: github.server_url != 'https://github.com'
-    runs-on: podman-general
+    runs-on: ubuntu-24.04
     steps:
     - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
     - uses: actions/setup-go@3041bf56c941b39c61721a86cd11f3bb1338122a # v5.2.0

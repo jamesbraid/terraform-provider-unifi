@@ -10,11 +10,9 @@ name: denylist
 on: pull_request
 
 jobs:
-  # podman-general: the scan needs no container daemon, and ubuntu-latest
-  # jobs get a docker socket.
   denylist:
     if: github.server_url != 'https://github.com'
-    runs-on: podman-general
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
