@@ -33,22 +33,22 @@ jobs:
           - name: uos-seeded
             lane: uos
             fixture: seeded
-            uos_image: ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-seeded@sha256:34ba50f3516b229c84900a707e59eac6df4415f893317b78eeddf18383e51170
+            uos_image: ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-seeded@sha256:77ea33fe19c96cfcdd9149ffdb55a864ce9e81826cc5f43b4a60b66b3793d0f4
           - name: uos-migrated
             lane: uos
             fixture: migrated
-            uos_image: ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-migrated@sha256:6ec5ca92515ded1c8bc8070e3a9f9d7884a8702125008918eab66ad73b9992ab
+            uos_image: ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-migrated@sha256:e185ca14573468e0db4d38548a36e1197f77bfb3ebdf2d31fdfbba74d6d10603
           - name: uos-migrated-zbf
             lane: uos
             fixture: migrated-zbf
-            uos_image: ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-migrated-zbf@sha256:d1930e70f3748cf85a7ede4e28ab79bc0d3cac8987c7e2a84c432afcb2232eff
+            uos_image: ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-migrated-zbf@sha256:2eb8207ffbe97021fea95c0db91c990cb87eeb21bcab7f2772e46155ce3ae0e9
           # The in-place 10.6 to 11 upgrade. The test boots its own console,
           # so the lane runs that one test.
           - name: uos-upgrade
             upgrade: "1"
             make_args: TEST=./unifi TESTARGS=-run=TestAccNetwork11UpgradeRehomesEveryObject
             marker: '"Test":"TestAccNetwork11UpgradeRehomesEveryObject"'
-            uos_image: ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-upgrade@sha256:f7fd9301b2988ef19d7d7569d2c4b69c6a9605e9274282c0ef3af59306c0f135
+            uos_image: ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-upgrade@sha256:33489a221159f1cad858923c17de19ac09a771c925b9bd51acdb65338a5043b9
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
