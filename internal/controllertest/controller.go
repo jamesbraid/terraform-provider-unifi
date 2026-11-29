@@ -254,6 +254,9 @@ func Start(ctx context.Context, logger Logger, composePath string) (*Controller,
 // Stop tears the fixture down in the only order that works: the herder first,
 // then Compose.
 func (c *Controller) Stop(logger Logger) error {
+	if c == nil {
+		return nil
+	}
 	if c.herder != nil {
 		c.herder.stop(logger)
 	}

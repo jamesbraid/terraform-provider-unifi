@@ -176,3 +176,10 @@ func TestReleaseInRangeComparesNumerically(t *testing.T) {
 		}
 	}
 }
+
+func TestStopToleratesTheNilControllerAFailedStartReturns(t *testing.T) {
+	var c *Controller
+	if err := c.Stop(&fakeLogger{}); err != nil {
+		t.Errorf("Stop on a nil controller = %v, want nil so the start error is the one reported", err)
+	}
+}
