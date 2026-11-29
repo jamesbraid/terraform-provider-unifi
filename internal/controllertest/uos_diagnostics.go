@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -69,17 +70,49 @@ func (s *uosBootSnapshot) captureEarly(c uosExecer, delay time.Duration, done <-
 // writeUOSBootDiagnostics writes the early snapshot and every diagnostic
 // command's output to w, each under a header naming it.
 func writeUOSBootDiagnostics(w io.Writer, c uosExecer, early string) {
+	redact := uosDiagnosticRedactor(c)
 	fmt.Fprintf(w, "==== UniFi OS console did not become ready: boot diagnostics ====\n")
 	fmt.Fprintf(w, "---- ps -ef --forest at about %s into the boot ----\n", uosEarlyProcessDelay)
 	if early == "" {
 		early = "(not captured)\n"
 	}
-	fmt.Fprint(w, early)
+	fmt.Fprint(w, redact.Replace(early))
 	for _, cmd := range uosBootDiagnostics {
 		fmt.Fprintf(w, "---- %s ----\n", strings.Join(cmd, " "))
-		fmt.Fprint(w, uosExec(c, cmd))
+		fmt.Fprint(w, redact.Replace(uosExec(c, cmd)))
 	}
 	fmt.Fprintf(w, "==== end of boot diagnostics ====\n")
+}
+
+// uosRedacted replaces every secret value in the diagnostics. The capture
+// lands in CI job logs, and the console's own services have printed its
+// API key to the journal.
+const uosRedacted = "[REDACTED]"
+
+// uosMinSecretLen keeps short fixture passwords such as "admin" out of the
+// replacer: they are not secrets, and replacing them would garble the
+// journal wherever the word appears.
+const uosMinSecretLen = 8
+
+// uosDiagnosticRedactor collects the secret values the capture could
+// contain: the API key the console wrote, if it got that far, and the
+// credentials the harness exported for the provider.
+func uosDiagnosticRedactor(c uosExecer) *strings.Replacer {
+	secrets := []string{os.Getenv("UNIFI_API_KEY"), os.Getenv("UNIFI_PASSWORD")}
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	if code, out, err := c.Exec(ctx, []string{"cat", uosAPIKeyPath}, tcexec.Multiplexed()); err == nil && code == 0 {
+		if raw, err := io.ReadAll(out); err == nil {
+			secrets = append(secrets, strings.TrimSpace(string(raw)))
+		}
+	}
+	var pairs []string
+	for _, s := range secrets {
+		if len(s) >= uosMinSecretLen {
+			pairs = append(pairs, s, uosRedacted)
+		}
+	}
+	return strings.NewReplacer(pairs...)
 }
 
 // uosExec runs cmd with its own deadline, since the caller's context may

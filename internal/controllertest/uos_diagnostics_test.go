@@ -41,8 +41,8 @@ func TestWriteUOSBootDiagnosticsRunsEveryCommandUnderItsHeader(t *testing.T) {
 	var out bytes.Buffer
 	writeUOSBootDiagnostics(&out, c, "early tree\n")
 
-	if len(c.ran) != len(uosBootDiagnostics) {
-		t.Fatalf("ran %d commands, want %d", len(c.ran), len(uosBootDiagnostics))
+	if len(c.ran) != len(uosBootDiagnostics)+1 {
+		t.Fatalf("ran %d commands, want %d (the key read plus every diagnostic)", len(c.ran), len(uosBootDiagnostics)+1)
 	}
 	text := out.String()
 	for _, want := range []string{
@@ -70,8 +70,8 @@ func TestWriteUOSBootDiagnosticsReportsAFailedExecAndAMissingSnapshot(t *testing
 	if !strings.Contains(text, "(exec failed: container gone)") {
 		t.Errorf("a failed exec is not reported:\n%s", text)
 	}
-	if len(c.ran) != len(uosBootDiagnostics) {
-		t.Errorf("a failed command stopped the rest: ran %d of %d", len(c.ran), len(uosBootDiagnostics))
+	if len(c.ran) != len(uosBootDiagnostics)+1 {
+		t.Errorf("a failed command stopped the rest: ran %d of %d", len(c.ran), len(uosBootDiagnostics)+1)
 	}
 }
 
@@ -88,5 +88,34 @@ func TestCaptureEarlyStopsWhenTheBootFinishesFirst(t *testing.T) {
 	s.captureEarly(c, 0, make(chan struct{}))
 	if s.get() != "tree\n" {
 		t.Errorf("snapshot = %q, want the process tree", s.get())
+	}
+}
+
+func TestWriteUOSBootDiagnosticsRedactsTheConsoleKeyAndHarnessSecrets(t *testing.T) {
+	t.Setenv("UNIFI_API_KEY", "harness-exported-key-value")
+	t.Setenv("UNIFI_PASSWORD", "admin")
+	const consoleKey = "loSIbuJQ5OsHvopXiQESakfCYW5NrsR-"
+	c := &fakeExecer{
+		outputs: map[string]string{
+			"cat":        consoleKey + "\n",
+			"journalctl": "uos-seed-owner: minted API key 'unifi-containers-seeded': " + consoleKey + " -> /unifi/api-key\nowner 'admin' created\n",
+			"systemctl":  "UNIFI_API_KEY=harness-exported-key-value\n",
+			"ps":         "\n",
+		},
+		fail: map[string]error{},
+	}
+	var out bytes.Buffer
+	writeUOSBootDiagnostics(&out, c, "early "+consoleKey+"\n")
+	text := out.String()
+	for _, secret := range []string{consoleKey, "harness-exported-key-value"} {
+		if strings.Contains(text, secret) {
+			t.Errorf("diagnostics leak %q:\n%s", secret, text)
+		}
+	}
+	if !strings.Contains(text, "minted API key 'unifi-containers-seeded': [REDACTED]") {
+		t.Errorf("the console key is not replaced in place:\n%s", text)
+	}
+	if !strings.Contains(text, "owner 'admin' created") {
+		t.Errorf("a short fixture password was redacted, garbling the journal:\n%s", text)
 	}
 }
