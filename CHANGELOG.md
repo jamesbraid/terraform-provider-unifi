@@ -84,6 +84,13 @@ does not define them and refuses them on apply.
   more groups never reached an empty plan. When the controller reports the
   same groups, the provider now keeps the order from configuration; a
   change in membership still shows up as drift.
+- **Updating an OpenVPN `unifi_vpn_server` no longer fails with
+  "inconsistent values for sensitive attribute" on Network 11.** When
+  state held no value for one of the controller-issued keys or
+  certificates, the plan promised it would stay empty, and the update
+  failed once the controller returned it. The plan now leaves such a
+  member unknown, so the controller's value is accepted. A key already in
+  state is kept as before.
 - go-unifi is resolved at b4d3f9e.
 
 ## [v0.115.0] - 2026-11-27
