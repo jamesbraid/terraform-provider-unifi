@@ -9047,7 +9047,15 @@
           "kind": "attribute",
           "nesting_mode": "single",
           "optional": true,
-          "description": "Site-level IGMP snooping setting. On UniFi Network 10.3.x+ the effective IGMP snooping toggle lives here rather than on each network. Advanced querier/flood options configured in the UI are preserved across updates.",
+          "description": "Site-level IGMP snooping setting. On UniFi Network 10.3.x+ the effective IGMP snooping toggle lives here rather than on each network. An attribute left out of the configuration is read from the controller and never sent, so querier and flood options set in the UI are kept.",
+          "description_kind": "markdown"
+        },
+        "igmp_snooping.auto_unknown_traffic_handling": {
+          "kind": "attribute",
+          "type": "\"bool\"",
+          "optional": true,
+          "computed": true,
+          "description": "Handle unknown multicast traffic automatically.",
           "description_kind": "markdown"
         },
         "igmp_snooping.enabled": {
@@ -9056,6 +9064,46 @@
           "optional": true,
           "computed": true,
           "description": "Whether IGMP snooping is enabled for the site. Enabling it only takes effect when `network_ids` names a network.",
+          "description_kind": "markdown"
+        },
+        "igmp_snooping.failover_querier": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "optional": true,
+          "computed": true,
+          "description": "Switch that takes over as the IGMP querier when the primary querier is unavailable, in the form the controller stores. Used when `querier_mode` is `PRIMARY_AND_FAILOVER`.",
+          "description_kind": "markdown"
+        },
+        "igmp_snooping.fastleave_for_network_ids": {
+          "kind": "attribute",
+          "type": "[\"list\",\"string\"]",
+          "optional": true,
+          "computed": true,
+          "description": "IDs of the networks IGMP fast leave applies to.",
+          "description_kind": "markdown"
+        },
+        "igmp_snooping.flood_known_protocols": {
+          "kind": "attribute",
+          "type": "\"bool\"",
+          "optional": true,
+          "computed": true,
+          "description": "Flood traffic for known protocols.",
+          "description_kind": "markdown"
+        },
+        "igmp_snooping.flood_unknown_multicast_for_network_ids": {
+          "kind": "attribute",
+          "type": "[\"list\",\"string\"]",
+          "optional": true,
+          "computed": true,
+          "description": "IDs of the networks that flood unknown multicast traffic.",
+          "description_kind": "markdown"
+        },
+        "igmp_snooping.forward_unknown_mcast_router_ports": {
+          "kind": "attribute",
+          "type": "\"bool\"",
+          "optional": true,
+          "computed": true,
+          "description": "Forward unknown multicast traffic to router ports.",
           "description_kind": "markdown"
         },
         "igmp_snooping.network_ids": {
@@ -9068,6 +9116,106 @@
           "plan_modifiers": [
             "listplanmodifier.useStateForUnknownModifier: Once set, the value of this attribute in state will not change."
           ]
+        },
+        "igmp_snooping.primary_querier": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "optional": true,
+          "computed": true,
+          "description": "Switch that acts as the IGMP querier when `querier_mode` is `PRIMARY_AND_FAILOVER`, in the form the controller stores. A UniFi Network 11 controller has been measured refusing an enabling write that leaves `querier_mode` at `PRIMARY_AND_FAILOVER` without a primary querier (`api.err.PrimaryAndFailoverRequiresPrimaryQuerierCandidate`); set this, or set `querier_mode` to `OFF`.",
+          "description_kind": "markdown"
+        },
+        "igmp_snooping.querier_addresses": {
+          "kind": "attribute",
+          "nesting_mode": "list",
+          "optional": true,
+          "computed": true,
+          "description": "Per-network IGMP querier entries.",
+          "description_kind": "markdown"
+        },
+        "igmp_snooping.querier_addresses.mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "optional": true,
+          "computed": true,
+          "description": "MAC address of this querier entry.",
+          "description_kind": "markdown"
+        },
+        "igmp_snooping.querier_addresses.network_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "optional": true,
+          "computed": true,
+          "description": "ID of the network this querier entry applies to.",
+          "description_kind": "markdown"
+        },
+        "igmp_snooping.querier_addresses.querier_address": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "optional": true,
+          "computed": true,
+          "description": "Querier IP address on that network.",
+          "description_kind": "markdown"
+        },
+        "igmp_snooping.querier_addresses.query_interval": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "optional": true,
+          "computed": true,
+          "description": "IGMP query interval, from 30 to 180.",
+          "description_kind": "markdown",
+          "validators": [
+            "int64validator.betweenValidator: value must be between 30 and 180"
+          ]
+        },
+        "igmp_snooping.querier_mode": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "optional": true,
+          "computed": true,
+          "description": "How the IGMP querier is chosen: `PRIMARY_AND_FAILOVER` (the controller's default), `CUSTOM`, or `OFF`.",
+          "description_kind": "markdown",
+          "validators": [
+            "stringvalidator.oneOfValidator: value must be one of: [\"PRIMARY_AND_FAILOVER\" \"CUSTOM\" \"OFF\"]"
+          ]
+        },
+        "igmp_snooping.querier_subscription_mode": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "optional": true,
+          "computed": true,
+          "description": "Which switches take part in querier selection: `ALL` or `CUSTOM`.",
+          "description_kind": "markdown",
+          "validators": [
+            "stringvalidator.oneOfValidator: value must be one of: [\"ALL\" \"CUSTOM\"]"
+          ]
+        },
+        "igmp_snooping.querier_switches": {
+          "kind": "attribute",
+          "type": "[\"list\",\"string\"]",
+          "optional": true,
+          "computed": true,
+          "description": "Switches that take part in querier selection when `querier_subscription_mode` is `CUSTOM`.",
+          "description_kind": "markdown"
+        },
+        "igmp_snooping.subscription_mode": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "optional": true,
+          "computed": true,
+          "description": "Which switches IGMP snooping applies to: `ALL` or `CUSTOM`.",
+          "description_kind": "markdown",
+          "validators": [
+            "stringvalidator.oneOfValidator: value must be one of: [\"ALL\" \"CUSTOM\"]"
+          ]
+        },
+        "igmp_snooping.switches": {
+          "kind": "attribute",
+          "type": "[\"list\",\"string\"]",
+          "optional": true,
+          "computed": true,
+          "description": "Switches IGMP snooping applies to when `subscription_mode` is `CUSTOM`.",
+          "description_kind": "markdown"
         },
         "ips": {
           "kind": "attribute",

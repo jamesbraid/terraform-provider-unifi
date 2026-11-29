@@ -37,21 +37,8 @@
     "IgmpSnooping.attr_hidden_id",
     "IgmpSnooping.attr_no_delete",
     "IgmpSnooping.attr_no_edit",
-    "IgmpSnooping.auto_unknown_traffic_handling",
-    "IgmpSnooping.failover_querier",
-    "IgmpSnooping.fastleave_for_network_ids",
-    "IgmpSnooping.flood_known_protocols",
-    "IgmpSnooping.flood_unknown_multicast_for_network_ids",
-    "IgmpSnooping.forward_unknown_mcast_router_ports",
     "IgmpSnooping.key",
-    "IgmpSnooping.primary_querier",
-    "IgmpSnooping.querier_addresses",
-    "IgmpSnooping.querier_mode",
-    "IgmpSnooping.querier_subscription_mode",
-    "IgmpSnooping.querier_switches",
     "IgmpSnooping.site_id",
-    "IgmpSnooping.subscription_mode",
-    "IgmpSnooping.switches",
     "Ips._id",
     "Ips.attr_hidden",
     "Ips.attr_hidden_id",
@@ -1962,9 +1949,19 @@
     {
       "attribute": {
         "computed_optional_required": "optional",
-        "description": "Site-level IGMP snooping setting. On UniFi Network 10.3.x+ the effective IGMP snooping toggle lives here rather than on each network. Advanced querier/flood options configured in the UI are preserved across updates."
+        "description": "Site-level IGMP snooping setting. On UniFi Network 10.3.x+ the effective IGMP snooping toggle lives here rather than on each network. An attribute left out of the configuration is read from the controller and never sent, so querier and flood options set in the UI are kept."
       },
       "members": [
+        {
+          "attribute": {
+            "computed_optional_required": "computed_optional",
+            "description": "Handle unknown multicast traffic automatically."
+          },
+          "disposition": "managed",
+          "structural_name": "auto_unknown_traffic_handling",
+          "structural_source": "IgmpSnooping",
+          "terraform_name": "auto_unknown_traffic_handling"
+        },
         {
           "attribute": {
             "computed_optional_required": "computed_optional",
@@ -1974,6 +1971,64 @@
           "structural_name": "enabled",
           "structural_source": "IgmpSnooping",
           "terraform_name": "enabled"
+        },
+        {
+          "attribute": {
+            "computed_optional_required": "computed_optional",
+            "description": "Switch that takes over as the IGMP querier when the primary querier is unavailable, in the form the controller stores. Used when `querier_mode` is `PRIMARY_AND_FAILOVER`."
+          },
+          "disposition": "managed",
+          "structural_name": "failover_querier",
+          "structural_source": "IgmpSnooping",
+          "terraform_name": "failover_querier"
+        },
+        {
+          "attribute": {
+            "computed_optional_required": "computed_optional",
+            "description": "IDs of the networks IGMP fast leave applies to.",
+            "element_type": {
+              "string": {}
+            }
+          },
+          "disposition": "managed",
+          "structural_name": "fastleave_for_network_ids",
+          "structural_source": "IgmpSnooping",
+          "terraform_name": "fastleave_for_network_ids",
+          "terraform_type": "list"
+        },
+        {
+          "attribute": {
+            "computed_optional_required": "computed_optional",
+            "description": "Flood traffic for known protocols."
+          },
+          "disposition": "managed",
+          "structural_name": "flood_known_protocols",
+          "structural_source": "IgmpSnooping",
+          "terraform_name": "flood_known_protocols"
+        },
+        {
+          "attribute": {
+            "computed_optional_required": "computed_optional",
+            "description": "IDs of the networks that flood unknown multicast traffic.",
+            "element_type": {
+              "string": {}
+            }
+          },
+          "disposition": "managed",
+          "structural_name": "flood_unknown_multicast_for_network_ids",
+          "structural_source": "IgmpSnooping",
+          "terraform_name": "flood_unknown_multicast_for_network_ids",
+          "terraform_type": "list"
+        },
+        {
+          "attribute": {
+            "computed_optional_required": "computed_optional",
+            "description": "Forward unknown multicast traffic to router ports."
+          },
+          "disposition": "managed",
+          "structural_name": "forward_unknown_mcast_router_ports",
+          "structural_source": "IgmpSnooping",
+          "terraform_name": "forward_unknown_mcast_router_ports"
         },
         {
           "attribute": {
@@ -1999,6 +2054,123 @@
           "structural_name": "network_ids",
           "structural_source": "IgmpSnooping",
           "terraform_name": "network_ids",
+          "terraform_type": "list"
+        },
+        {
+          "attribute": {
+            "computed_optional_required": "computed_optional",
+            "description": "Switch that acts as the IGMP querier when `querier_mode` is `PRIMARY_AND_FAILOVER`, in the form the controller stores. A UniFi Network 11 controller has been measured refusing an enabling write that leaves `querier_mode` at `PRIMARY_AND_FAILOVER` without a primary querier (`api.err.PrimaryAndFailoverRequiresPrimaryQuerierCandidate`); set this, or set `querier_mode` to `OFF`."
+          },
+          "disposition": "managed",
+          "structural_name": "primary_querier",
+          "structural_source": "IgmpSnooping",
+          "terraform_name": "primary_querier"
+        },
+        {
+          "attribute": {
+            "computed_optional_required": "computed_optional",
+            "description": "Per-network IGMP querier entries."
+          },
+          "disposition": "managed",
+          "fields": [
+            {
+              "attribute": {
+                "computed_optional_required": "computed_optional",
+                "description": "MAC address of this querier entry."
+              },
+              "disposition": "managed",
+              "structural_name": "mac",
+              "terraform_name": "mac"
+            },
+            {
+              "attribute": {
+                "computed_optional_required": "computed_optional",
+                "description": "ID of the network this querier entry applies to."
+              },
+              "disposition": "managed",
+              "structural_name": "network_id",
+              "terraform_name": "network_id"
+            },
+            {
+              "attribute": {
+                "computed_optional_required": "computed_optional",
+                "description": "Querier IP address on that network."
+              },
+              "disposition": "managed",
+              "structural_name": "querier_address",
+              "terraform_name": "querier_address"
+            },
+            {
+              "attribute": {
+                "computed_optional_required": "computed_optional",
+                "description": "IGMP query interval, from 30 to 180."
+              },
+              "disposition": "managed",
+              "structural_name": "query_interval",
+              "terraform_name": "query_interval"
+            }
+          ],
+          "structural_name": "querier_addresses",
+          "structural_source": "IgmpSnooping",
+          "terraform_name": "querier_addresses",
+          "terraform_type": "list_nested"
+        },
+        {
+          "attribute": {
+            "computed_optional_required": "computed_optional",
+            "description": "How the IGMP querier is chosen: `PRIMARY_AND_FAILOVER` (the controller's default), `CUSTOM`, or `OFF`."
+          },
+          "disposition": "managed",
+          "structural_name": "querier_mode",
+          "structural_source": "IgmpSnooping",
+          "terraform_name": "querier_mode"
+        },
+        {
+          "attribute": {
+            "computed_optional_required": "computed_optional",
+            "description": "Which switches take part in querier selection: `ALL` or `CUSTOM`."
+          },
+          "disposition": "managed",
+          "structural_name": "querier_subscription_mode",
+          "structural_source": "IgmpSnooping",
+          "terraform_name": "querier_subscription_mode"
+        },
+        {
+          "attribute": {
+            "computed_optional_required": "computed_optional",
+            "description": "Switches that take part in querier selection when `querier_subscription_mode` is `CUSTOM`.",
+            "element_type": {
+              "string": {}
+            }
+          },
+          "disposition": "managed",
+          "structural_name": "querier_switches",
+          "structural_source": "IgmpSnooping",
+          "terraform_name": "querier_switches",
+          "terraform_type": "list"
+        },
+        {
+          "attribute": {
+            "computed_optional_required": "computed_optional",
+            "description": "Which switches IGMP snooping applies to: `ALL` or `CUSTOM`."
+          },
+          "disposition": "managed",
+          "structural_name": "subscription_mode",
+          "structural_source": "IgmpSnooping",
+          "terraform_name": "subscription_mode"
+        },
+        {
+          "attribute": {
+            "computed_optional_required": "computed_optional",
+            "description": "Switches IGMP snooping applies to when `subscription_mode` is `CUSTOM`.",
+            "element_type": {
+              "string": {}
+            }
+          },
+          "disposition": "managed",
+          "structural_name": "switches",
+          "structural_source": "IgmpSnooping",
+          "terraform_name": "switches",
           "terraform_type": "list"
         }
       ],

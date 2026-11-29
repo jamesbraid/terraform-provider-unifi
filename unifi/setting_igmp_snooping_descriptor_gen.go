@@ -7,20 +7,59 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	ui "github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/go-unifi/unifi/settings"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_setting"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
 )
 
 type settingIgmpSnoopingModel struct {
-	Enabled    types.Bool `tfsdk:"enabled"`
-	NetworkIDs types.List `tfsdk:"network_ids"`
+	AutoUnknownTrafficHandling         types.Bool   `tfsdk:"auto_unknown_traffic_handling"`
+	Enabled                            types.Bool   `tfsdk:"enabled"`
+	FailoverQuerier                    types.String `tfsdk:"failover_querier"`
+	FastleaveForNetworkIDs             types.List   `tfsdk:"fastleave_for_network_ids"`
+	FloodKnownProtocols                types.Bool   `tfsdk:"flood_known_protocols"`
+	FloodUnknownMulticastForNetworkIDs types.List   `tfsdk:"flood_unknown_multicast_for_network_ids"`
+	ForwardUnknownMcastRouterPorts     types.Bool   `tfsdk:"forward_unknown_mcast_router_ports"`
+	NetworkIDs                         types.List   `tfsdk:"network_ids"`
+	PrimaryQuerier                     types.String `tfsdk:"primary_querier"`
+	QuerierAddresses                   types.List   `tfsdk:"querier_addresses"`
+	QuerierMode                        types.String `tfsdk:"querier_mode"`
+	QuerierSubscriptionMode            types.String `tfsdk:"querier_subscription_mode"`
+	QuerierSwitches                    types.List   `tfsdk:"querier_switches"`
+	SubscriptionMode                   types.String `tfsdk:"subscription_mode"`
+	Switches                           types.List   `tfsdk:"switches"`
+}
+
+type igmpSnoopingQuerierAddressesModel struct {
+	MAC            types.String `tfsdk:"mac"`
+	NetworkID      types.String `tfsdk:"network_id"`
+	QuerierAddress types.String `tfsdk:"querier_address"`
+	QueryInterval  types.Int64  `tfsdk:"query_interval"`
+}
+
+var igmpSnoopingQuerierAddressesAttrTypes = map[string]attr.Type{
+	"mac":             types.StringType,
+	"network_id":      types.StringType,
+	"querier_address": types.StringType,
+	"query_interval":  types.Int64Type,
 }
 
 var igmpSnoopingAttrTypes = map[string]attr.Type{
-	"enabled":     types.BoolType,
-	"network_ids": types.ListType{ElemType: types.StringType},
+	"auto_unknown_traffic_handling":           types.BoolType,
+	"enabled":                                 types.BoolType,
+	"failover_querier":                        types.StringType,
+	"fastleave_for_network_ids":               types.ListType{ElemType: types.StringType},
+	"flood_known_protocols":                   types.BoolType,
+	"flood_unknown_multicast_for_network_ids": types.ListType{ElemType: types.StringType},
+	"forward_unknown_mcast_router_ports":      types.BoolType,
+	"network_ids":                             types.ListType{ElemType: types.StringType},
+	"primary_querier":                         types.StringType,
+	"querier_addresses":                       types.ListType{ElemType: types.ObjectType{AttrTypes: igmpSnoopingQuerierAddressesAttrTypes}},
+	"querier_mode":                            types.StringType,
+	"querier_subscription_mode":               types.StringType,
+	"querier_switches":                        types.ListType{ElemType: types.StringType},
+	"subscription_mode":                       types.StringType,
+	"switches":                                types.ListType{ElemType: types.StringType},
 }
 
 // igmpSnoopingNestedSchema is the igmp_snooping SingleNestedAttribute's own Attributes,
@@ -39,9 +78,42 @@ func igmpSnoopingNestedSchema(ctx context.Context) schema.Schema {
 func settingIgmpSnoopingGenFields() []resourcekit.Field[settingIgmpSnoopingModel, settings.IgmpSnooping] {
 	return []resourcekit.Field[settingIgmpSnoopingModel, settings.IgmpSnooping]{
 		resourcekit.BoolField[settingIgmpSnoopingModel, settings.IgmpSnooping]{
+			Wire:  "auto_unknown_traffic_handling",
+			Model: func(m *settingIgmpSnoopingModel) *types.Bool { return &m.AutoUnknownTrafficHandling },
+			SDK:   func(s *settings.IgmpSnooping) *bool { return &s.AutoUnknownTrafficHandling },
+		},
+		resourcekit.BoolField[settingIgmpSnoopingModel, settings.IgmpSnooping]{
 			Wire:  "enabled",
 			Model: func(m *settingIgmpSnoopingModel) *types.Bool { return &m.Enabled },
 			SDK:   func(s *settings.IgmpSnooping) *bool { return &s.Enabled },
+		},
+		resourcekit.StringField[settingIgmpSnoopingModel, settings.IgmpSnooping]{
+			Wire:  "failover_querier",
+			Model: func(m *settingIgmpSnoopingModel) *types.String { return &m.FailoverQuerier },
+			SDK:   func(s *settings.IgmpSnooping) *string { return &s.FailoverQuerier },
+			Elide: resourcekit.KeepZero,
+		},
+		resourcekit.StringListField[settingIgmpSnoopingModel, settings.IgmpSnooping]{
+			Wire:  "fastleave_for_network_ids",
+			Model: func(m *settingIgmpSnoopingModel) *types.List { return &m.FastleaveForNetworkIDs },
+			SDK:   func(s *settings.IgmpSnooping) *[]string { return &s.FastleaveForNetworkIDs },
+			Elide: resourcekit.KeepZero,
+		},
+		resourcekit.BoolField[settingIgmpSnoopingModel, settings.IgmpSnooping]{
+			Wire:  "flood_known_protocols",
+			Model: func(m *settingIgmpSnoopingModel) *types.Bool { return &m.FloodKnownProtocols },
+			SDK:   func(s *settings.IgmpSnooping) *bool { return &s.FloodKnownProtocols },
+		},
+		resourcekit.StringListField[settingIgmpSnoopingModel, settings.IgmpSnooping]{
+			Wire:  "flood_unknown_multicast_for_network_ids",
+			Model: func(m *settingIgmpSnoopingModel) *types.List { return &m.FloodUnknownMulticastForNetworkIDs },
+			SDK:   func(s *settings.IgmpSnooping) *[]string { return &s.FloodUnknownMulticastForNetworkIDs },
+			Elide: resourcekit.KeepZero,
+		},
+		resourcekit.BoolField[settingIgmpSnoopingModel, settings.IgmpSnooping]{
+			Wire:  "forward_unknown_mcast_router_ports",
+			Model: func(m *settingIgmpSnoopingModel) *types.Bool { return &m.ForwardUnknownMcastRouterPorts },
+			SDK:   func(s *settings.IgmpSnooping) *bool { return &s.ForwardUnknownMcastRouterPorts },
 		},
 		resourcekit.StringListField[settingIgmpSnoopingModel, settings.IgmpSnooping]{
 			Wire:  "network_ids",
@@ -49,53 +121,41 @@ func settingIgmpSnoopingGenFields() []resourcekit.Field[settingIgmpSnoopingModel
 			SDK:   func(s *settings.IgmpSnooping) *[]string { return &s.NetworkIDs },
 			Elide: resourcekit.KeepZero,
 		},
-	}
-}
-
-// igmpSnoopingKitSpec is the igmp_snooping section's Spec: the generated field
-// list over settings.IgmpSnooping, with no hook and no conditional write.
-func igmpSnoopingKitSpec() resourcekit.Spec[settingIgmpSnoopingModel, settings.IgmpSnooping] {
-	return resourcekit.Spec[settingIgmpSnoopingModel, settings.IgmpSnooping]{
-		TypeName: "setting_igmp_snooping",
-		Subject:  "IGMP Snooping Setting",
-		New:      func() *settings.IgmpSnooping { return &settings.IgmpSnooping{} },
-		Fields:   settingIgmpSnoopingGenFields(),
-	}
-}
-
-// igmpSnoopingKitBackend binds igmpSnoopingKitSpec to a client: Read is
-// GetSetting[*settings.IgmpSnooping], UpdateFields is the masked UpdateSettingFields --
-// naming only the fields the plan set.
-func igmpSnoopingKitBackend(client *ui.ApiClient) resourcekit.Backend[settings.IgmpSnooping] {
-	return resourcekit.Backend[settings.IgmpSnooping]{
-		Read: func(ctx context.Context, site, _ string) (*settings.IgmpSnooping, error) {
-			_, doc, err := ui.GetSetting[*settings.IgmpSnooping](client, ctx, site)
-			if err != nil {
-				return nil, err
-			}
-			return doc, nil
+		resourcekit.StringField[settingIgmpSnoopingModel, settings.IgmpSnooping]{
+			Wire:  "primary_querier",
+			Model: func(m *settingIgmpSnoopingModel) *types.String { return &m.PrimaryQuerier },
+			SDK:   func(s *settings.IgmpSnooping) *string { return &s.PrimaryQuerier },
+			Elide: resourcekit.KeepZero,
 		},
-		UpdateFields: func(
-			ctx context.Context, site string, in *settings.IgmpSnooping, fields ...string,
-		) (*settings.IgmpSnooping, error) {
-			if err := client.UpdateSettingFields(ctx, site, in, fields...); err != nil {
-				return nil, err
-			}
-			return in, nil
+		resourcekit.StringField[settingIgmpSnoopingModel, settings.IgmpSnooping]{
+			Wire:  "querier_mode",
+			Model: func(m *settingIgmpSnoopingModel) *types.String { return &m.QuerierMode },
+			SDK:   func(s *settings.IgmpSnooping) *string { return &s.QuerierMode },
+			Elide: resourcekit.NullZero,
 		},
-	}
-}
-
-// igmpSnoopingKitSection builds the igmp_snooping entry for settingResource's
-// Sections, bound to client via settingKitSections.
-func igmpSnoopingKitSection(client *ui.ApiClient) resourcekit.Section[settingResourceModel] {
-	spec := igmpSnoopingKitSpec()
-	spec.Backend = igmpSnoopingKitBackend(client)
-	return resourcekit.SpecSection[settingResourceModel, settingIgmpSnoopingModel, settings.IgmpSnooping]{
-		SectionName: "igmp_snooping",
-		Get:         func(m *settingResourceModel) *types.Object { return &m.IgmpSnooping },
-		Set:         func(m *settingResourceModel, o types.Object) { m.IgmpSnooping = o },
-		AttrTypes:   igmpSnoopingAttrTypes,
-		Spec:        spec,
+		resourcekit.StringField[settingIgmpSnoopingModel, settings.IgmpSnooping]{
+			Wire:  "querier_subscription_mode",
+			Model: func(m *settingIgmpSnoopingModel) *types.String { return &m.QuerierSubscriptionMode },
+			SDK:   func(s *settings.IgmpSnooping) *string { return &s.QuerierSubscriptionMode },
+			Elide: resourcekit.NullZero,
+		},
+		resourcekit.StringListField[settingIgmpSnoopingModel, settings.IgmpSnooping]{
+			Wire:  "querier_switches",
+			Model: func(m *settingIgmpSnoopingModel) *types.List { return &m.QuerierSwitches },
+			SDK:   func(s *settings.IgmpSnooping) *[]string { return &s.QuerierSwitches },
+			Elide: resourcekit.KeepZero,
+		},
+		resourcekit.StringField[settingIgmpSnoopingModel, settings.IgmpSnooping]{
+			Wire:  "subscription_mode",
+			Model: func(m *settingIgmpSnoopingModel) *types.String { return &m.SubscriptionMode },
+			SDK:   func(s *settings.IgmpSnooping) *string { return &s.SubscriptionMode },
+			Elide: resourcekit.NullZero,
+		},
+		resourcekit.StringListField[settingIgmpSnoopingModel, settings.IgmpSnooping]{
+			Wire:  "switches",
+			Model: func(m *settingIgmpSnoopingModel) *types.List { return &m.Switches },
+			SDK:   func(s *settings.IgmpSnooping) *[]string { return &s.Switches },
+			Elide: resourcekit.KeepZero,
+		},
 	}
 }

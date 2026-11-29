@@ -1253,11 +1253,49 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"igmp_snooping": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
+					"auto_unknown_traffic_handling": schema.BoolAttribute{
+						Optional:            true,
+						Computed:            true,
+						Description:         "Handle unknown multicast traffic automatically.",
+						MarkdownDescription: "Handle unknown multicast traffic automatically.",
+					},
 					"enabled": schema.BoolAttribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "Whether IGMP snooping is enabled for the site. Enabling it only takes effect when `network_ids` names a network.",
 						MarkdownDescription: "Whether IGMP snooping is enabled for the site. Enabling it only takes effect when `network_ids` names a network.",
+					},
+					"failover_querier": schema.StringAttribute{
+						Optional:            true,
+						Computed:            true,
+						Description:         "Switch that takes over as the IGMP querier when the primary querier is unavailable, in the form the controller stores. Used when `querier_mode` is `PRIMARY_AND_FAILOVER`.",
+						MarkdownDescription: "Switch that takes over as the IGMP querier when the primary querier is unavailable, in the form the controller stores. Used when `querier_mode` is `PRIMARY_AND_FAILOVER`.",
+					},
+					"fastleave_for_network_ids": schema.ListAttribute{
+						ElementType:         types.StringType,
+						Optional:            true,
+						Computed:            true,
+						Description:         "IDs of the networks IGMP fast leave applies to.",
+						MarkdownDescription: "IDs of the networks IGMP fast leave applies to.",
+					},
+					"flood_known_protocols": schema.BoolAttribute{
+						Optional:            true,
+						Computed:            true,
+						Description:         "Flood traffic for known protocols.",
+						MarkdownDescription: "Flood traffic for known protocols.",
+					},
+					"flood_unknown_multicast_for_network_ids": schema.ListAttribute{
+						ElementType:         types.StringType,
+						Optional:            true,
+						Computed:            true,
+						Description:         "IDs of the networks that flood unknown multicast traffic.",
+						MarkdownDescription: "IDs of the networks that flood unknown multicast traffic.",
+					},
+					"forward_unknown_mcast_router_ports": schema.BoolAttribute{
+						Optional:            true,
+						Computed:            true,
+						Description:         "Forward unknown multicast traffic to router ports.",
+						MarkdownDescription: "Forward unknown multicast traffic to router ports.",
 					},
 					"network_ids": schema.ListAttribute{
 						ElementType:         types.StringType,
@@ -1269,10 +1307,94 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 							listplanmodifier.UseStateForUnknown(),
 						},
 					},
+					"primary_querier": schema.StringAttribute{
+						Optional:            true,
+						Computed:            true,
+						Description:         "Switch that acts as the IGMP querier when `querier_mode` is `PRIMARY_AND_FAILOVER`, in the form the controller stores. A UniFi Network 11 controller has been measured refusing an enabling write that leaves `querier_mode` at `PRIMARY_AND_FAILOVER` without a primary querier (`api.err.PrimaryAndFailoverRequiresPrimaryQuerierCandidate`); set this, or set `querier_mode` to `OFF`.",
+						MarkdownDescription: "Switch that acts as the IGMP querier when `querier_mode` is `PRIMARY_AND_FAILOVER`, in the form the controller stores. A UniFi Network 11 controller has been measured refusing an enabling write that leaves `querier_mode` at `PRIMARY_AND_FAILOVER` without a primary querier (`api.err.PrimaryAndFailoverRequiresPrimaryQuerierCandidate`); set this, or set `querier_mode` to `OFF`.",
+					},
+					"querier_addresses": schema.ListNestedAttribute{
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"mac": schema.StringAttribute{
+									Optional:            true,
+									Computed:            true,
+									Description:         "MAC address of this querier entry.",
+									MarkdownDescription: "MAC address of this querier entry.",
+								},
+								"network_id": schema.StringAttribute{
+									Optional:            true,
+									Computed:            true,
+									Description:         "ID of the network this querier entry applies to.",
+									MarkdownDescription: "ID of the network this querier entry applies to.",
+								},
+								"querier_address": schema.StringAttribute{
+									Optional:            true,
+									Computed:            true,
+									Description:         "Querier IP address on that network.",
+									MarkdownDescription: "Querier IP address on that network.",
+								},
+								"query_interval": schema.Int64Attribute{
+									Optional:            true,
+									Computed:            true,
+									Description:         "IGMP query interval, from 30 to 180.",
+									MarkdownDescription: "IGMP query interval, from 30 to 180.",
+									Validators: []validator.Int64{
+										int64validator.Between(30, 180),
+									},
+								},
+							},
+						},
+						Optional:            true,
+						Computed:            true,
+						Description:         "Per-network IGMP querier entries.",
+						MarkdownDescription: "Per-network IGMP querier entries.",
+					},
+					"querier_mode": schema.StringAttribute{
+						Optional:            true,
+						Computed:            true,
+						Description:         "How the IGMP querier is chosen: `PRIMARY_AND_FAILOVER` (the controller's default), `CUSTOM`, or `OFF`.",
+						MarkdownDescription: "How the IGMP querier is chosen: `PRIMARY_AND_FAILOVER` (the controller's default), `CUSTOM`, or `OFF`.",
+						Validators: []validator.String{
+							stringvalidator.OneOf("PRIMARY_AND_FAILOVER", "CUSTOM", "OFF"),
+						},
+					},
+					"querier_subscription_mode": schema.StringAttribute{
+						Optional:            true,
+						Computed:            true,
+						Description:         "Which switches take part in querier selection: `ALL` or `CUSTOM`.",
+						MarkdownDescription: "Which switches take part in querier selection: `ALL` or `CUSTOM`.",
+						Validators: []validator.String{
+							stringvalidator.OneOf("ALL", "CUSTOM"),
+						},
+					},
+					"querier_switches": schema.ListAttribute{
+						ElementType:         types.StringType,
+						Optional:            true,
+						Computed:            true,
+						Description:         "Switches that take part in querier selection when `querier_subscription_mode` is `CUSTOM`.",
+						MarkdownDescription: "Switches that take part in querier selection when `querier_subscription_mode` is `CUSTOM`.",
+					},
+					"subscription_mode": schema.StringAttribute{
+						Optional:            true,
+						Computed:            true,
+						Description:         "Which switches IGMP snooping applies to: `ALL` or `CUSTOM`.",
+						MarkdownDescription: "Which switches IGMP snooping applies to: `ALL` or `CUSTOM`.",
+						Validators: []validator.String{
+							stringvalidator.OneOf("ALL", "CUSTOM"),
+						},
+					},
+					"switches": schema.ListAttribute{
+						ElementType:         types.StringType,
+						Optional:            true,
+						Computed:            true,
+						Description:         "Switches IGMP snooping applies to when `subscription_mode` is `CUSTOM`.",
+						MarkdownDescription: "Switches IGMP snooping applies to when `subscription_mode` is `CUSTOM`.",
+					},
 				},
 				Optional:            true,
-				Description:         "Site-level IGMP snooping setting. On UniFi Network 10.3.x+ the effective IGMP snooping toggle lives here rather than on each network. Advanced querier/flood options configured in the UI are preserved across updates.",
-				MarkdownDescription: "Site-level IGMP snooping setting. On UniFi Network 10.3.x+ the effective IGMP snooping toggle lives here rather than on each network. Advanced querier/flood options configured in the UI are preserved across updates.",
+				Description:         "Site-level IGMP snooping setting. On UniFi Network 10.3.x+ the effective IGMP snooping toggle lives here rather than on each network. An attribute left out of the configuration is read from the controller and never sent, so querier and flood options set in the UI are kept.",
+				MarkdownDescription: "Site-level IGMP snooping setting. On UniFi Network 10.3.x+ the effective IGMP snooping toggle lives here rather than on each network. An attribute left out of the configuration is read from the controller and never sent, so querier and flood options set in the UI are kept.",
 			},
 			"ips": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{

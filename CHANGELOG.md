@@ -32,6 +32,22 @@ both.
 
 ### ✨ Features
 
+- **`unifi_setting.igmp_snooping` carries the querier and flood
+  settings.** The section modelled only `enabled` and `network_ids`, so a
+  controller with a querier set in UniFi Network, such as
+  `failover_querier`, showed drift the provider could not capture. It now
+  also has `querier_mode`, `primary_querier`, `failover_querier`,
+  `querier_subscription_mode`, `querier_switches`, `querier_addresses`,
+  `subscription_mode`, `switches`, `fastleave_for_network_ids`,
+  `flood_known_protocols`, `flood_unknown_multicast_for_network_ids`,
+  `forward_unknown_mcast_router_ports` and
+  `auto_unknown_traffic_handling`. An attribute left out of the
+  configuration is read from the controller and never sent, so existing
+  configurations plan no change and keep what the UI set. A Network 11
+  controller can refuse to enable snooping while `querier_mode` is left
+  at its default, `PRIMARY_AND_FAILOVER`, with no primary querier; the
+  error now says to set `primary_querier` or `querier_mode = "OFF"`.
+
 These values come from the Network 11.0.104 definitions. Network 10.6.109
 does not define them and refuses them on apply.
 

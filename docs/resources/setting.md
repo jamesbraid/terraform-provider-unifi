@@ -89,7 +89,7 @@ resource "unifi_setting" "radius_only" {
 - `global_network` (Attributes) Global network settings for zone-based firewalling. (see [below for nested schema](#nestedatt--global_network))
 - `global_switch` (Attributes) Global switch (wired network) settings. (see [below for nested schema](#nestedatt--global_switch))
 - `guest_access` (Attributes) Guest network portal, authentication and payment settings. The eighteen credential and identifier attributes below (payment gateway keys and identifiers, social-login secrets, and the portal password) are all marked Sensitive, and on this controller generation each one is echoed back verbatim on read -- not masked, hashed, or truncated. (see [below for nested schema](#nestedatt--guest_access))
-- `igmp_snooping` (Attributes) Site-level IGMP snooping setting. On UniFi Network 10.3.x+ the effective IGMP snooping toggle lives here rather than on each network. Advanced querier/flood options configured in the UI are preserved across updates. (see [below for nested schema](#nestedatt--igmp_snooping))
+- `igmp_snooping` (Attributes) Site-level IGMP snooping setting. On UniFi Network 10.3.x+ the effective IGMP snooping toggle lives here rather than on each network. An attribute left out of the configuration is read from the controller and never sent, so querier and flood options set in the UI are kept. (see [below for nested schema](#nestedatt--igmp_snooping))
 - `ips` (Attributes) Intrusion Prevention System (IPS/IDS) and threat management settings. Basic IDS/IPS uses the built-in Emerging Threats ruleset and is free. A UniFi CyberSecure subscription adds enhanced threat intelligence from Proofpoint and Cloudflare on top of the base ruleset. (see [below for nested schema](#nestedatt--ips))
 - `ipsec` (Attributes) IPsec settings for site-to-site VPNs. (see [below for nested schema](#nestedatt--ipsec))
 - `lcm` (Attributes) LCD/display (LCM) settings for devices with a screen. (see [below for nested schema](#nestedatt--lcm))
@@ -396,8 +396,32 @@ Optional:
 
 Optional:
 
+- `auto_unknown_traffic_handling` (Boolean) Handle unknown multicast traffic automatically.
 - `enabled` (Boolean) Whether IGMP snooping is enabled for the site. Enabling it only takes effect when `network_ids` names a network.
+- `failover_querier` (String) Switch that takes over as the IGMP querier when the primary querier is unavailable, in the form the controller stores. Used when `querier_mode` is `PRIMARY_AND_FAILOVER`.
+- `fastleave_for_network_ids` (List of String) IDs of the networks IGMP fast leave applies to.
+- `flood_known_protocols` (Boolean) Flood traffic for known protocols.
+- `flood_unknown_multicast_for_network_ids` (List of String) IDs of the networks that flood unknown multicast traffic.
+- `forward_unknown_mcast_router_ports` (Boolean) Forward unknown multicast traffic to router ports.
 - `network_ids` (List of String) IDs of the networks IGMP snooping applies to.
+- `primary_querier` (String) Switch that acts as the IGMP querier when `querier_mode` is `PRIMARY_AND_FAILOVER`, in the form the controller stores. A UniFi Network 11 controller has been measured refusing an enabling write that leaves `querier_mode` at `PRIMARY_AND_FAILOVER` without a primary querier (`api.err.PrimaryAndFailoverRequiresPrimaryQuerierCandidate`); set this, or set `querier_mode` to `OFF`.
+- `querier_addresses` (Attributes List) Per-network IGMP querier entries. (see [below for nested schema](#nestedatt--igmp_snooping--querier_addresses))
+- `querier_mode` (String) How the IGMP querier is chosen: `PRIMARY_AND_FAILOVER` (the controller's default), `CUSTOM`, or `OFF`.
+- `querier_subscription_mode` (String) Which switches take part in querier selection: `ALL` or `CUSTOM`.
+- `querier_switches` (List of String) Switches that take part in querier selection when `querier_subscription_mode` is `CUSTOM`.
+- `subscription_mode` (String) Which switches IGMP snooping applies to: `ALL` or `CUSTOM`.
+- `switches` (List of String) Switches IGMP snooping applies to when `subscription_mode` is `CUSTOM`.
+
+<a id="nestedatt--igmp_snooping--querier_addresses"></a>
+### Nested Schema for `igmp_snooping.querier_addresses`
+
+Optional:
+
+- `mac` (String) MAC address of this querier entry.
+- `network_id` (String) ID of the network this querier entry applies to.
+- `querier_address` (String) Querier IP address on that network.
+- `query_interval` (Number) IGMP query interval, from 30 to 180.
+
 
 
 <a id="nestedatt--ips"></a>

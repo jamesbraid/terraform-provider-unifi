@@ -78,24 +78,13 @@ func TestIgmpSnoopingSpecReadsEmptyNetworkIDs(t *testing.T) {
 	}
 }
 
-// TestIgmpSnoopingModelMerge and the "overlaid onto base"/"advanced fields
-// preserved" assertions it and Test_settingResource_igmpSnoopingModelToSetting
-// pinned are retired outright, not ported: they proved a Go-level
-// read-modify-write kept querier_mode/querier_switches/flood_known_protocols
-// alive across an update, and that merge no longer exists. What replaces it
-// is TestIgmpSnoopingSpecMasksOnlyEnabled below, at a different level --
-// UpdateSettingFields' field mask is what now keeps every advanced field
-// untouched, not a Go struct overlay -- the same substitution
-// TestMgmtAfterReceive's own comment records for mgmt's WifimanEnabled case.
-
-// TestIgmpSnoopingSpecMasksOnlyEnabled pins the point of the migration for
-// this section: a plan that configures only "enabled" -- network_ids left
-// unset -- must mask exactly one wire. The thirteen SDK members this schema
-// never modelled (querier_mode, switches, flood options, ...) can't appear
-// on the mask at all, since nothing in Fields carries their names; this
-// proves the plan-driven half of that (SetInPlan), the httptest-backed
+// TestIgmpSnoopingSpecMasksOnlyEnabled pins the masked write for this
+// section: a plan that configures only "enabled" -- every other attribute
+// left null -- must mask exactly one wire. This proves the plan-driven half
+// (SetInPlan); the httptest-backed
 // TestIgmpSnoopingBackendUpdateFieldsSendsOnlyTheNamedWiresPlusKey proves
-// the wire half.
+// the wire half, and TestIgmpSnoopingOmittedQuerierFieldsStayOffTheWire
+// proves it through a real plan.
 func TestIgmpSnoopingSpecMasksOnlyEnabled(t *testing.T) {
 	spec := igmpSnoopingKitSpec()
 	plan := &settingIgmpSnoopingModel{
@@ -119,8 +108,7 @@ func TestIgmpSnoopingSpecMasksOnlyEnabled(t *testing.T) {
 // resource -- against an httptest server that keeps the raw, undecoded PUT
 // body, and asserts it carries exactly the field the mask named plus "key":
 // no force-emitted sibling (auto_unknown_traffic_handling, which carries no
-// omitempty on settings.IgmpSnooping) and none of the other twelve
-// unmodelled fields either.
+// omitempty on settings.IgmpSnooping) and none of the other fields either.
 func TestIgmpSnoopingBackendUpdateFieldsSendsOnlyTheNamedWiresPlusKey(t *testing.T) {
 	var body map[string]json.RawMessage
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
@@ -183,8 +171,8 @@ func TestIgmpSnoopingNestedSchemaHasExactlyItsAttributes(t *testing.T) {
 		t.Error(`"igmp_snooping" is Computed; it is expected to stay Optional-only`)
 	}
 	nested := igmpSnoopingNestedSchema(ctx)
-	if len(nested.Attributes) != 2 {
-		t.Errorf("igmp_snooping has %d attribute(s), want 2; update igmpSnoopingKitSpec and this count together",
+	if len(nested.Attributes) != 15 {
+		t.Errorf("igmp_snooping has %d attribute(s), want 15; update igmpSnoopingKitSpec and this count together",
 			len(nested.Attributes))
 	}
 }

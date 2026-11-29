@@ -952,6 +952,13 @@
       "disposition": "managed"
     },
     {
+      "structural_name": "IgmpSnooping.auto_unknown_traffic_handling",
+      "terraform_name": "igmp_snooping.auto_unknown_traffic_handling",
+      "structural_type": "bool",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
       "structural_name": "IgmpSnooping.enabled",
       "terraform_name": "igmp_snooping.enabled",
       "structural_type": "bool",
@@ -959,8 +966,92 @@
       "disposition": "managed"
     },
     {
+      "structural_name": "IgmpSnooping.failover_querier",
+      "terraform_name": "igmp_snooping.failover_querier",
+      "structural_type": "string",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "IgmpSnooping.fastleave_for_network_ids",
+      "terraform_name": "igmp_snooping.fastleave_for_network_ids",
+      "structural_type": "array<string>",
+      "terraform_type": "list",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "IgmpSnooping.flood_known_protocols",
+      "terraform_name": "igmp_snooping.flood_known_protocols",
+      "structural_type": "bool",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "IgmpSnooping.flood_unknown_multicast_for_network_ids",
+      "terraform_name": "igmp_snooping.flood_unknown_multicast_for_network_ids",
+      "structural_type": "array<string>",
+      "terraform_type": "list",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "IgmpSnooping.forward_unknown_mcast_router_ports",
+      "terraform_name": "igmp_snooping.forward_unknown_mcast_router_ports",
+      "structural_type": "bool",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
       "structural_name": "IgmpSnooping.network_ids",
       "terraform_name": "igmp_snooping.network_ids",
+      "structural_type": "array<string>",
+      "terraform_type": "list",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "IgmpSnooping.primary_querier",
+      "terraform_name": "igmp_snooping.primary_querier",
+      "structural_type": "string",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "IgmpSnooping.querier_addresses",
+      "terraform_name": "igmp_snooping.querier_addresses",
+      "structural_type": "array<object>",
+      "terraform_type": "list_nested",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "IgmpSnooping.querier_mode",
+      "terraform_name": "igmp_snooping.querier_mode",
+      "structural_type": "string",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "IgmpSnooping.querier_subscription_mode",
+      "terraform_name": "igmp_snooping.querier_subscription_mode",
+      "structural_type": "string",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "IgmpSnooping.querier_switches",
+      "terraform_name": "igmp_snooping.querier_switches",
+      "structural_type": "array<string>",
+      "terraform_type": "list",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "IgmpSnooping.subscription_mode",
+      "terraform_name": "igmp_snooping.subscription_mode",
+      "structural_type": "string",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "IgmpSnooping.switches",
+      "terraform_name": "igmp_snooping.switches",
       "structural_type": "array<string>",
       "terraform_type": "list",
       "disposition": "managed"
