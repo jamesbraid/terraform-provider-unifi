@@ -23,21 +23,21 @@ const (
 // DefaultUOSConsoleImage is UniFi OS Server 6.0.21 with its setup completed
 // and an owner seeded, running Network 11.0.104. Pinned by digest: the tag
 // slides. Every UniFi OS image this package names is the same build
-// (unifi-containers e016b11), so the lanes differ only in their state.
+// (unifi-containers 07d681d), so the lanes differ only in their state.
 const DefaultUOSConsoleImage = "ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-seeded" +
-	"@sha256:34ba50f3516b229c84900a707e59eac6df4415f893317b78eeddf18383e51170"
+	"@sha256:77ea33fe19c96cfcdd9149ffdb55a864ce9e81826cc5f43b4a60b66b3793d0f4"
 
 // UOSMigratedImage is the seeded console with a fixture site written on
 // Network 10.6.109, on the legacy firewall, and already upgraded to 11.0.104.
 // Its site holds an adopted access point, switch and gateway, re-keyed by the
 // upgrade and offline until something informs as them again.
 const UOSMigratedImage = "ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-migrated" +
-	"@sha256:6ec5ca92515ded1c8bc8070e3a9f9d7884a8702125008918eab66ad73b9992ab"
+	"@sha256:e185ca14573468e0db4d38548a36e1197f77bfb3ebdf2d31fdfbba74d6d10603"
 
 // UOSMigratedZBFImage is UOSMigratedImage with the site switched to the
 // zone-based firewall on 10.6.109, before the upgrade.
 const UOSMigratedZBFImage = "ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-migrated-zbf" +
-	"@sha256:d1930e70f3748cf85a7ede4e28ab79bc0d3cac8987c7e2a84c432afcb2232eff"
+	"@sha256:2eb8207ffbe97021fea95c0db91c990cb87eeb21bcab7f2772e46155ce3ae0e9"
 
 // UNIFI_TEST_UOS_FIXTURE picks the state the UniFi OS lane starts from. The
 // seeded console is an empty site, so the device tests need one of the
