@@ -107,7 +107,7 @@ does not define them and refuses them on apply.
   failed once the controller returned it. The plan now leaves such a
   member unknown, so the controller's value is accepted. A key already in
   state is kept as before.
-- go-unifi is resolved at b4d3f9e.
+- go-unifi is resolved at v1.116.0.
 
 ## [v0.115.0] - 2026-11-27
 

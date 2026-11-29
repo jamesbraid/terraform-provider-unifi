@@ -2,15 +2,15 @@
   "format_version": 2,
   "source": {
     "repository": "github.com/jamesbraid/go-unifi",
-    "version": "v1.114.1-0.20261128021041-b4d3f9e7ebcf",
-    "commit": "b4d3f9e7ebcf618c6cd1d17a36d1ebb8d84b88ab",
-    "specification_sha256": "e817ca74f139b7e83e2976102f73cd2cce9e132b1f3bdc0e94936b3778ec0167"
+    "version": "v1.116.0",
+    "commit": "b5e9cf5125d9b05960de84a3e4861bd43c0bcc2e",
+    "specification_sha256": "52b96a0fda02c22d09f39f32d500f33d54cd553a2970cf1001e531c5da64e4d4"
   },
   "releases": [
     {
       "release": "10.6.109",
       "artifact": "schemas/behavior.floor.json",
-      "sha256": "032d771895bf4e47b607c89905d65b7b8335d4f4da35953b6b260cd04da8113f",
+      "sha256": "c845b804c4d4185be92875a1ec70c1274c77f092e5d55ab1eb0b6e43f5755ebb",
       "behavior": {
         "controller_version": "10.6.109",
         "ownership": {
@@ -153,7 +153,10 @@
             "setting_preference": []
           },
           "SettingSuperMgmt": {
-            "data_retention_setting_preference": []
+            "data_retention_setting_preference": [
+              "data_retention_time_in_hours_for_5minutes_scale",
+              "data_retention_time_in_hours_for_hourly_scale"
+            ]
           },
           "SettingUsg": {
             "dns_verification.setting_preference": [],
@@ -1150,6 +1153,15 @@
               "destination_filter",
               "protocol",
               "source_filter"
+            ],
+            "ranges": {
+              "rule_index": {
+                "min": 0,
+                "max": 2147483647
+              }
+            },
+            "never_assigned": [
+              "rule_index"
             ]
           },
           "Network": {
@@ -1158,6 +1170,13 @@
             "update_verb": "PUT",
             "update_path": "api/s/{site}/rest/networkconf/{id}",
             "required_on_create_when": {
+              "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn": [
+                "ipsec_local_ip",
+                "ipsec_peer_ip",
+                "remote_vpn_subnets",
+                "vpn_type",
+                "x_ipsec_pre_shared_key"
+              ],
               "purpose=corporate": [
                 "vlan",
                 "vlan_enabled"
@@ -1282,6 +1301,20 @@
             "create_path": "",
             "update_verb": "PUT",
             "update_path": "api/s/{site}/set/setting/dashboard"
+          },
+          "SettingIgmpSnooping": {
+            "create_verb": "",
+            "create_path": "",
+            "update_verb": "",
+            "update_path": "",
+            "required_on_update_when": {
+              "enabled=true,querier_mode=PRIMARY_AND_FAILOVER": []
+            },
+            "factory_defaults": {
+              "failover_querier": "",
+              "primary_querier": "",
+              "querier_mode": "PRIMARY_AND_FAILOVER"
+            }
           },
           "SettingMgmt": {
             "create_verb": "",
@@ -2843,7 +2876,7 @@
     {
       "release": "11.0.104",
       "artifact": "schemas/behavior.json",
-      "sha256": "6673a31ee977e757bc472b9d740d8a5b6ce59c3a4a071bec56a4a04994266cae",
+      "sha256": "5d6730d22414e4b646eaf1e1beddf9cf80d6682edcd02d723495d88e973885c3",
       "behavior": {
         "controller_version": "11.0.104",
         "ownership": {
@@ -3719,6 +3752,15 @@
               "destination_filter",
               "protocol",
               "source_filter"
+            ],
+            "ranges": {
+              "rule_index": {
+                "min": 0,
+                "max": 2147483647
+              }
+            },
+            "never_assigned": [
+              "rule_index"
             ]
           },
           "Network": {
@@ -3727,6 +3769,13 @@
             "update_verb": "PUT",
             "update_path": "api/s/{site}/rest/networkconf/{id}",
             "required_on_create_when": {
+              "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn": [
+                "ipsec_local_ip",
+                "ipsec_peer_ip",
+                "remote_vpn_subnets",
+                "vpn_type",
+                "x_ipsec_pre_shared_key"
+              ],
               "purpose=corporate": [
                 "vlan",
                 "vlan_enabled"
@@ -3857,6 +3906,22 @@
             "create_path": "",
             "update_verb": "PUT",
             "update_path": "api/s/{site}/set/setting/dashboard"
+          },
+          "SettingIgmpSnooping": {
+            "create_verb": "",
+            "create_path": "",
+            "update_verb": "",
+            "update_path": "",
+            "required_on_update_when": {
+              "enabled=true,querier_mode=PRIMARY_AND_FAILOVER": [
+                "primary_querier"
+              ]
+            },
+            "factory_defaults": {
+              "failover_querier": "",
+              "primary_querier": "",
+              "querier_mode": "PRIMARY_AND_FAILOVER"
+            }
           },
           "SettingMgmt": {
             "create_verb": "",
