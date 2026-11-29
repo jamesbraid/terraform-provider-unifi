@@ -151,14 +151,3 @@ jobs:
           use_oidc: true
           flags: acceptance
 
-      # The harness removes what it starts unless the job is killed first.
-      # Each builder runs one job at a time, so these labels select only
-      # containers this lane's harness and herder created.
-      - name: Remove leftover test containers
-        if: always()
-        run: |
-          for label in org.testcontainers=true io.unifi-emu.herder=true; do
-            docker ps -aq --filter "label=$label" | xargs -r docker rm -fv
-            docker network ls -q --filter "label=$label" | xargs -r docker network rm
-            docker volume ls -q --filter "label=$label" | xargs -r docker volume rm
-          done
