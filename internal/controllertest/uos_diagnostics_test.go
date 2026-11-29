@@ -119,3 +119,40 @@ func TestWriteUOSBootDiagnosticsRedactsTheConsoleKeyAndHarnessSecrets(t *testing
 		t.Errorf("a short fixture password was redacted, garbling the journal:\n%s", text)
 	}
 }
+
+type fakeLoggingExecer struct {
+	fakeExecer
+	logs string
+}
+
+func (f *fakeLoggingExecer) Logs(context.Context) (io.ReadCloser, error) {
+	return io.NopCloser(strings.NewReader(f.logs)), nil
+}
+
+func TestWriteUOSBootDiagnosticsTailsAndRedactsTheContainerLog(t *testing.T) {
+	t.Setenv("UNIFI_API_KEY", "")
+	t.Setenv("UNIFI_PASSWORD", "")
+	const consoleKey = "loSIbuJQ5OsHvopXiQESakfCYW5NrsR-"
+	var logs strings.Builder
+	logs.WriteString("dropped first line\n")
+	for i := 0; i < uosLogTailLines; i++ {
+		logs.WriteString("readyz: refusing at stage v2-settle (HTTP 503)\n")
+	}
+	logs.WriteString("key " + consoleKey + "\n")
+	c := &fakeLoggingExecer{
+		fakeExecer: fakeExecer{outputs: map[string]string{"cat": consoleKey}, fail: map[string]error{}},
+		logs:       logs.String(),
+	}
+	var out bytes.Buffer
+	writeUOSBootDiagnostics(&out, c, "")
+	text := out.String()
+	if !strings.Contains(text, "---- docker logs (last 200 lines) ----\n") {
+		t.Fatalf("no container log section:\n%s", text)
+	}
+	if strings.Contains(text, "dropped first line") {
+		t.Error("the log is not cut to its last lines")
+	}
+	if !strings.Contains(text, "refusing at stage v2-settle") || !strings.Contains(text, "key [REDACTED]") {
+		t.Errorf("the log tail is missing or unredacted:\n%s", text)
+	}
+}

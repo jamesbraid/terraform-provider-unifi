@@ -30,6 +30,10 @@ var uosBootDiagnostics = [][]string{
 	},
 	{"systemctl", "list-jobs"},
 	{"ps", "-ef", "--forest"},
+	// The image's own readiness check, and the markers it leaves at each
+	// stage it passes.
+	{"python3", "-m", "unifi_runtime.healthcheck", "seeded"},
+	{"ls", "-la", "/tmp/unifi-ready", "/tmp/unifi-login-ready"},
 }
 
 // uosEarlyProcessDelay is when the process tree is snapshotted during boot,
@@ -81,7 +85,42 @@ func writeUOSBootDiagnostics(w io.Writer, c uosExecer, early string) {
 		fmt.Fprintf(w, "---- %s ----\n", strings.Join(cmd, " "))
 		fmt.Fprint(w, redact.Replace(uosExec(c, cmd)))
 	}
+	if l, ok := c.(uosLogger); ok {
+		fmt.Fprintf(w, "---- docker logs (last %d lines) ----\n", uosLogTailLines)
+		fmt.Fprint(w, redact.Replace(uosLogTail(l)))
+	}
 	fmt.Fprintf(w, "==== end of boot diagnostics ====\n")
+}
+
+// uosLogger is the container's log stream, where the image's readiness
+// probe reports why it is refusing.
+type uosLogger interface {
+	Logs(ctx context.Context) (io.ReadCloser, error)
+}
+
+const uosLogTailLines = 200
+
+func uosLogTail(l uosLogger) string {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	rc, err := l.Logs(ctx)
+	if err != nil {
+		return fmt.Sprintf("(logs failed: %v)\n", err)
+	}
+	defer rc.Close()
+	raw, err := io.ReadAll(rc)
+	if err != nil {
+		return fmt.Sprintf("(read failed: %v)\n", err)
+	}
+	lines := strings.SplitAfter(string(raw), "\n")
+	if len(lines) > uosLogTailLines {
+		lines = lines[len(lines)-uosLogTailLines:]
+	}
+	text := strings.Join(lines, "")
+	if !strings.HasSuffix(text, "\n") {
+		text += "\n"
+	}
+	return text
 }
 
 // uosRedacted replaces every secret value in the diagnostics. The capture
