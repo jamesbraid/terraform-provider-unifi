@@ -127,8 +127,10 @@ jobs:
           [ "$failures" = 0 ] && [ "$errors" = 0 ] && [ "${tests:-0}" -gt "$skipped" ] || { echo "::error::lane failed or tested nothing"; exit 1; }
           grep -qF "$MARKER" acctest.json || { echo "::error::acctest.json never logs: $MARKER"; exit 1; }
 
+      # upload-artifact v4 and later refuse a non-GitHub server as GHES, so
+      # the forge keeps the job log as its record.
       - name: Upload test results
-        if: always()
+        if: ${{ always() && github.server_url == 'https://github.com' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: acctest-${{ matrix.name }}
