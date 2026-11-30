@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v0.116.0] - 2026-11-30
+
+v0.115.0 and v0.114.1 were tagged but never published to the registry,
+so their changes reach the registry with this release. v0.115.0's entries
+are folded in below. v0.114.1 keeps its own section. Read it too if you
+are upgrading from v0.114.0 or earlier.
+
+The provider now supports UniFi Network 11. Network 11 (11.0.83 and later)
+moves the controller to PostgreSQL and gives every object a new UUID id.
+Upgrading a controller in place therefore changes the id of everything
+already in state. This release carries state across that change. It was
+tested on UniFi OS Server 6.0.21 by building state on Network 10.6.109,
+upgrading the console in place to 11.0.104, and checking each resource's
+new id against the migration's own old-to-new table.
+
 The provider is now built on a go-unifi that serves two controller
 releases, UniFi Network 10.6.109 and 11.0.104, and carries what each was
 measured to do. Where the releases disagree about what a create needs, the
@@ -12,6 +27,40 @@ both.
 
 ### ⚠️ Breaking Changes
 
+- **Removing an attribute from a configuration no longer resets it to the
+  schema default.** Defaults now apply only when a resource is created.
+  Previously they applied whenever an optional attribute was left out,
+  including on import and update. Importing an object whose stored value
+  differed from a default, or deleting an attribute's line, planned a write
+  back to the default. The provider now keeps the value the controller
+  holds. To change a value, set it explicitly instead of deleting the line.
+  New resources get exactly the values they got before. This covers 181
+  attributes across 30 resources. Provider-only flags (`allow_adoption`,
+  `forget_on_destroy`, `allow_existing`, `skip_forget_on_destroy`) keep
+  their defaults.
+- **`unifi_port_profile.dot1x_idle_timeout` no longer defaults to `5m0s`.**
+  When the configuration leaves it out, a new profile gets the
+  controller's own value, and an existing or imported profile keeps
+  whatever it holds. Previously, adopting a profile that had no idle
+  timeout wrote 300 seconds to it on the first apply.
+- **On Network 11, refresh stops with an error rather than dropping a
+  resource whose old id no longer resolves.** Previously a resource whose
+  id returned 404 was removed from state, and the next apply re-created
+  it, leaving two copies of an object that still existed under its new
+  id. The error's summary is `Stale Pre-Network-11 ID`. Its message names
+  the resource type, id and site, and gives both ways out: `state rm` and
+  re-import with the new id, or `state rm` alone if the object really was
+  deleted. Most resource types now re-home on their own (see below), so
+  this appears only for the ones that can't, chiefly firewall policies.
+- **A create the controller accepts but does not store is now an error.**
+  On Network 11, creating a classic firewall rule, DPI app or DPI group
+  succeeds with no id and stores nothing. These collections give way to
+  firewall policies on a zone-based site. The apply used to report
+  success for an object that did not exist.
+- **On Network 11, changing a network's purpose away from `guest` while it
+  sits in the hotspot zone is a plan-time error** asking for
+  `firewall_zone_id`. Network 11 decides a network's purpose by its zone,
+  so the change would never take effect and the plan would never settle.
 - **`unifi_port_profile.name` is now required.** Network 11.0.104 refuses
   to create a port profile without a name. A configuration that left it
   out could not create a profile on 11 before either. Now it fails at
@@ -32,6 +81,32 @@ both.
 
 ### ✨ Features
 
+- **State carries across a Network 11 upgrade.** On refresh each resource
+  moves to its new id at the same address. The id and the resource
+  identity both change, so `resource_drift` in `tofu show -json` maps
+  each old id to its new one. Run `apply -refresh-only` to record the
+  move. How each type finds its object:
+  - networks, WLANs, port profiles, client groups and WireGuard servers:
+    the controller still answers a read by the old id, under the new one.
+  - devices by MAC, firewall zones and AP groups by name, DNS records by
+    key and record type, power supervisors by client MAC, and sites by
+    their short name. If two objects match, refresh fails instead of
+    guessing.
+  - WireGuard peers by public key, within their re-homed server. The name
+    is used only when no key is stored.
+  - clients keep their network reference, which the migration rewrites.
+
+  Firewall policies are not re-homed. Their smallest unique key includes
+  zone ids that move in the same refresh, so they stop at the
+  `Stale Pre-Network-11 ID` error and need a re-import. Importing one
+  plans no changes.
+- **Imports accept a Network 11 UUID as an id.** Previously a UUID import
+  handle was taken as a name on the resources that also import by name
+  (zone, network, site, WAN and WLAN), and the lookup failed.
+- **A guest network on Network 11 is planned into the hotspot zone** when
+  `firewall_zone_id` is not set. Network 11 stores a guest network sent
+  with no zone as a corporate network in the Internal zone, so it never
+  matched its configuration.
 - **`unifi_setting.igmp_snooping` carries the querier and flood
   settings.** The section modelled only `enabled` and `network_ids`, so a
   controller with a querier set in UniFi Network, such as
@@ -102,6 +177,25 @@ does not define them and refuses them on apply.
 
 ### 🔒 Fixed
 
+- **`unifi_device` imports by MAC again.** Since 0.114.0 a MAC import id
+  failed with "Import ID must be in format 'site:id' or 'id'". The device
+  resource accepts a MAC, colon- or dash-separated or bare hex,
+  optionally prefixed `site:`, as 0.101.2 did. On Network 11 the MAC is a
+  device's only stable handle.
+- **Imported networks no longer warn about values that will not reach the
+  controller.** A configuration generated with `-generate-config-out`
+  raised eight "Value will not reach the controller" warnings for DHCP
+  attributes it left null.
+- **Updates to v2 objects no longer clear fields the provider does not
+  model.** A v2 write replaces the stored object, and go-unifi's masked
+  update used to send only the named fields. It now reads the stored
+  object, overlays the changes and writes the whole object back. This
+  covers firewall policies, zones, DNS records, AP groups, traffic routes,
+  NAT, content filtering and OSPF routers.
+- **`unifi_hotspot_package` creates on Network 11.** The controller
+  returns some numeric fields, such as `trial_reset`, as quoted strings,
+  so the create failed to decode the controller's own reply after the
+  package had already been created.
 - **An imported port profile with no `autoneg` stored no longer reads as
   `autoneg = false`** (#97). Port profiles stored on Network 10.6 can lack
   the key, and the provider recorded it as false in state and in
@@ -113,7 +207,7 @@ does not define them and refuses them on apply.
   Network 11.** Network 11 returns a client's network-members groups in
   its own order rather than the order written, so a client with two or
   more groups never reached an empty plan. When the controller reports the
-  same groups, the provider now keeps the order from configuration; a
+  same groups, the provider now keeps the order from configuration. A
   change in membership still shows up as drift.
 - **Updating an OpenVPN `unifi_vpn_server` no longer fails with
   "inconsistent values for sensitive attribute" on Network 11.** When
@@ -142,105 +236,12 @@ does not define them and refuses them on apply.
   the site owns, such as a static WAN's address. The test fixture can't
   provide a static WAN, because `unifi_wan` refuses `type = "static"`, so
   the dynamic-routing tests run only on 10.6.
-
-## [v0.115.0] - 2026-11-27
-
-This release supports UniFi Network 11. Network 11 (11.0.83 and later)
-moves the controller to PostgreSQL and gives every object a new UUID id.
-Upgrading a controller in place therefore changes the id of everything
-already in state. This release carries state across that change. It was
-tested on UniFi OS Server 6.0.21 by building state on Network 10.6.109,
-upgrading the console in place to 11.0.104, and checking each resource's
-new id against the migration's own old-to-new table.
-
-### ⚠️ Breaking Changes
-
-- **Removing an attribute from a configuration no longer resets it to the
-  schema default.** Defaults now apply only when a resource is created.
-  Previously they applied whenever an optional attribute was left out,
-  including on import and update. Importing an object whose stored value
-  differed from a default, or deleting an attribute's line, planned a write
-  back to the default. The provider now keeps the value the controller
-  holds. To change a value, set it explicitly instead of deleting the line.
-  New resources get exactly the values they got before. This covers 181
-  attributes across 30 resources. Provider-only flags (`allow_adoption`,
-  `forget_on_destroy`, `allow_existing`, `skip_forget_on_destroy`) keep
-  their defaults.
-- **`unifi_port_profile.dot1x_idle_timeout` no longer defaults to `5m0s`.**
-  When the configuration leaves it out, a new profile gets the
-  controller's own value, and an existing or imported profile keeps
-  whatever it holds. Previously, adopting a profile that had no idle
-  timeout wrote 300 seconds to it on the first apply.
-- **On Network 11, refresh stops with an error rather than dropping a
-  resource whose old id no longer resolves.** Previously a resource whose
-  id returned 404 was removed from state, and the next apply re-created
-  it, leaving two copies of an object that still existed under its new
-  id. The error's summary is `Stale Pre-Network-11 ID`. Its message names
-  the resource type, id and site, and gives both ways out: `state rm` and
-  re-import with the new id, or `state rm` alone if the object really was
-  deleted. Most resource types now re-home on their own (see below), so
-  this appears only for the ones that can't, chiefly firewall policies.
-- **A create the controller accepts but does not store is now an error.**
-  On Network 11, creating a classic firewall rule, DPI app or DPI group
-  succeeds with no id and stores nothing. These collections give way to
-  firewall policies on a zone-based site. The apply used to report
-  success for an object that did not exist.
-- **On Network 11, changing a network's purpose away from `guest` while it
-  sits in the hotspot zone is a plan-time error** asking for
-  `firewall_zone_id`. Network 11 decides a network's purpose by its zone,
-  so the change would never take effect and the plan would never settle.
-
-### ✨ Features
-
-- **State carries across a Network 11 upgrade.** On refresh each resource
-  moves to its new id at the same address. The id and the resource
-  identity both change, so `resource_drift` in `tofu show -json` maps
-  each old id to its new one. Run `apply -refresh-only` to record the
-  move. How each type finds its object:
-  - networks, WLANs, port profiles, client groups and WireGuard servers:
-    the controller still answers a read by the old id, under the new one.
-  - devices by MAC, firewall zones and AP groups by name, DNS records by
-    key and record type, power supervisors by client MAC, and sites by
-    their short name. If two objects match, refresh fails instead of
-    guessing.
-  - WireGuard peers by public key, within their re-homed server. The name
-    is used only when no key is stored.
-  - clients keep their network reference, which the migration rewrites.
-
-  Firewall policies are not re-homed. Their smallest unique key includes
-  zone ids that move in the same refresh, so they stop at the
-  `Stale Pre-Network-11 ID` error and need a re-import. Importing one
-  plans no changes.
-- **Imports accept a Network 11 UUID as an id.** Previously a UUID import
-  handle was taken as a name on the resources that also import by name
-  (zone, network, site, WAN and WLAN), and the lookup failed.
-- **A guest network on Network 11 is planned into the hotspot zone** when
-  `firewall_zone_id` is not set. Network 11 stores a guest network sent
-  with no zone as a corporate network in the Internal zone, so it never
-  matched its configuration.
-
-### 🔒 Fixed
-
-- **`unifi_device` imports by MAC again.** Since 0.114.0 a MAC import id
-  failed with "Import ID must be in format 'site:id' or 'id'". The device
-  resource accepts a MAC, colon- or dash-separated or bare hex,
-  optionally prefixed `site:`, as 0.101.2 did. On Network 11 the MAC is a
-  device's only stable handle.
-- **Imported networks no longer warn about values that will not reach the
-  controller.** A configuration generated with `-generate-config-out`
-  raised eight "Value will not reach the controller" warnings for DHCP
-  attributes it left null.
-- **Updates to v2 objects no longer clear fields the provider does not
-  model.** A v2 write replaces the stored object, and go-unifi's masked
-  update used to send only the named fields. It now reads the stored
-  object, overlays the changes and writes the whole object back. This
-  covers firewall policies, zones, DNS records, AP groups, traffic routes,
-  NAT, content filtering and OSPF routers.
-- **`unifi_hotspot_package` creates on Network 11.** The controller
-  returns some numeric fields, such as `trial_reset`, as quoted strings,
-  so the create failed to decode the controller's own reply after the
-  package had already been created.
-- go-unifi is resolved at ab22505.
+- **Six `unifi_setting` settings are not exercised by acceptance tests:**
+  `ipsec`, `global_network`, `doh.custom_servers`, the `ips` honeypot,
+  `auto_speedtest` and the `dashboard` widgets. The first five need a
+  real controller, UDM-class hardware for the honeypot and a WAN uplink
+  for the speed test. Dashboard widgets do not survive a second write on
+  the emulated controller the tests run against.
 
 ## [v0.114.1] - 2026-10-26
 
