@@ -124,24 +124,24 @@ func testAccSiteHasBGPGateway(t *testing.T) bool {
 // TestIntegrationSeededUOSBgpConfig): the BGP service throws
 // api.err.BgpUnsupportedDevice unless the site's gateway reports
 // supportsUdapiRoutesBgp, which is hasUdapiCapability(1<<22) against the
-// udapi_caps bitmap on the device document. The controller stores
-// udapi_caps only for a device that also reports udapi_version, so a gateway
-// clears the gate with both.
+// udapi_caps bitmap on the device document. The gate reads the stored
+// udapi_caps alone; udapi_version only decides whether newer firmware gets
+// its caps stored at all. Forge run 2659 confirmed it: the emulated UXGENT
+// reports udapi_caps without udapi_version, and the controller served BGP.
 const bgpUdapiCapability = 1 << 22
 
-// bgpCapableGatewayAdopted reports whether an adopted device reports a
-// non-empty udapi_version and udapi_caps with bgpUdapiCapability set. An
-// adopted device that reports only one of the two is an error naming the
-// device and the missing field: the gate cannot be judged from it, and
-// guessing either way would pick the wrong branch. A device that reports
-// neither takes no part in the gate.
+// bgpCapableGatewayAdopted reports whether an adopted device stores
+// udapi_caps with bgpUdapiCapability set. An adopted device that reports
+// udapi_version but no udapi_caps is an error naming the device: the gate
+// cannot be judged from it, and guessing either way would pick the wrong
+// branch. A device that reports neither takes no part in the gate.
 func bgpCapableGatewayAdopted(devices []map[string]any) (bool, error) {
 	capable := false
 	for _, d := range devices {
 		if adopted, _ := d["adopted"].(bool); !adopted {
 			continue
 		}
-		version, hasVersion := d["udapi_version"]
+		_, hasVersion := d["udapi_version"]
 		caps, hasCaps := d["udapi_caps"]
 		if !hasVersion && !hasCaps {
 			continue
@@ -149,10 +149,6 @@ func bgpCapableGatewayAdopted(devices []map[string]any) (bool, error) {
 		device := fmt.Sprintf("device %v (mac %v, model %v, type %v)", d["name"], d["mac"], d["model"], d["type"])
 		if !hasCaps {
 			return false, fmt.Errorf("adopted %s reports udapi_version but no udapi_caps, "+
-				"so the BGP capability gate cannot be judged", device)
-		}
-		if text, _ := version.(string); !hasVersion || text == "" {
-			return false, fmt.Errorf("adopted %s reports udapi_caps but no udapi_version, "+
 				"so the BGP capability gate cannot be judged", device)
 		}
 		bits, err := bgpUdapiCaps(caps)
@@ -236,16 +232,10 @@ func TestBGPCapableGatewayAdopted(t *testing.T) {
 			[]map[string]any{gateway(map[string]any{"udapi_version": "1.2.3"})},
 			false, "aa:bb:cc:00:00:01, model UXGENT, type uxg) reports udapi_version but no udapi_caps",
 		},
-		{
-			"udapi_version missing",
-			[]map[string]any{gateway(map[string]any{"udapi_caps": withBGP})},
-			false, "reports udapi_caps but no udapi_version",
-		},
-		{
-			"udapi_version empty",
-			[]map[string]any{gateway(map[string]any{"udapi_version": "", "udapi_caps": withBGP})},
-			false, "reports udapi_caps but no udapi_version",
-		},
+		// The fixture's emulated UXGENT in forge run 2659: caps, no version.
+		{"udapi_version missing, bit set", []map[string]any{gateway(map[string]any{"udapi_caps": withBGP})}, true, ""},
+		{"udapi_version missing, bit clear", []map[string]any{gateway(map[string]any{"udapi_caps": withoutBGP})}, false, ""},
+		{"udapi_version empty, bit set", []map[string]any{gateway(map[string]any{"udapi_version": "", "udapi_caps": withBGP})}, true, ""},
 		{"udapi_caps not a number", []map[string]any{gateway(map[string]any{
 			"udapi_version": "1.2.3", "udapi_caps": true,
 		})}, false, "udapi_caps is bool"},
