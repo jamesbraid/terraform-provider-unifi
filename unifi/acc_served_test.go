@@ -6,6 +6,7 @@ import (
 
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllertest"
+	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
 )
 
 // skipUnlessServed skips an acceptance test whose SDK type the running
@@ -30,6 +31,45 @@ func skipUnlessServed(t *testing.T, sdkType string) {
 	}
 	if observed, gone := ui.BehaviorFor(version).NotServed[sdkType]; gone {
 		t.Skipf("UniFi Network %s does not serve %s (%s)", version, sdkType, observed)
+	}
+}
+
+// skipOnNetwork11 skips an acceptance test on a Network 11 or later
+// controller, for a refusal the SDK does not record in a form the test could
+// work around. reason says what 11 refuses.
+func skipOnNetwork11(t *testing.T, reason string) {
+	t.Helper()
+	if os.Getenv("TF_ACC") == "" {
+		return // resource.Test skips on its own
+	}
+	version := os.Getenv(controllertest.ControllerVersionEnv)
+	if version == "" {
+		t.Fatalf("%s is unset: the acceptance harness did not export the controller's version",
+			controllertest.ControllerVersionEnv)
+	}
+	if resourcekit.ControllerMajor(version) >= 11 {
+		t.Skipf("UniFi Network %s: %s", version, reason)
+	}
+}
+
+func TestSkipOnNetwork11FollowsTheExportedRelease(t *testing.T) {
+	t.Setenv("TF_ACC", "1")
+	for _, testCase := range []struct {
+		version  string
+		wantSkip bool
+	}{
+		{ui.FloorVersion, false},
+		{ui.UnifiVersion, true},
+	} {
+		t.Setenv(controllertest.ControllerVersionEnv, testCase.version)
+		var inner *testing.T
+		t.Run(testCase.version, func(t *testing.T) {
+			inner = t
+			skipOnNetwork11(t, "test reason")
+		})
+		if inner.Skipped() != testCase.wantSkip {
+			t.Errorf("%s: skipped = %v, want %v", testCase.version, inner.Skipped(), testCase.wantSkip)
+		}
 	}
 }
 

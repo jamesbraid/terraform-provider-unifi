@@ -70,6 +70,14 @@ resource "unifi_site_to_site_vpn" "test" {
 `, name, peerIP, remoteSubnet)
 }
 
+// Network 11 refuses these dynamic-routing tunnels, which leave local_ip
+// unset. go-unifi records that a dynamic-routing create needs
+// ipsec_local_ip, but not which addresses 11 accepts, and unifi_wan cannot
+// create a static WAN whose address the test could use. So the tests skip on
+// 11 rather than guess an address.
+const s2sDynamicRoutingSkipOn11 = "a dynamic-routing tunnel needs a local_ip the controller " +
+	"accepts, such as a static WAN's address, and the test site has none"
+
 // TestAccSiteToSiteVPNFramework_pfsDisable is the live counterpart to
 // TestPFSAndDynamicRoutingAreEmittedUnconditionally (in
 // site_to_site_vpn_resource_test.go): proof that a PFS/dynamic-routing
@@ -81,6 +89,7 @@ resource "unifi_site_to_site_vpn" "test" {
 // independently of that overlay and would produce a nonempty plan if the
 // disable hadn't actually stuck.
 func TestAccSiteToSiteVPNFramework_pfsDisable(t *testing.T) {
+	skipOnNetwork11(t, s2sDynamicRoutingSkipOn11)
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
@@ -143,6 +152,7 @@ resource "unifi_site_to_site_vpn" "pfs" {
 // ip_aliases and ipv6_aliases already avoid it in marshalCorporate. This
 // test drives that fix through the provider end to end.
 func TestAccSiteToSiteVPNFramework_dynamicRoutingEmptySubnets(t *testing.T) {
+	skipOnNetwork11(t, s2sDynamicRoutingSkipOn11)
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
