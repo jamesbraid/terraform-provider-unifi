@@ -104,7 +104,9 @@ type UOSConsole struct {
 // container=docker: without it systemd sees no virtualisation and remounts /
 // read-only on shutdown, and the next boot dies with EROFS. Readiness is the
 // image's /readyz, not Docker's health log, which can carry a stale failing
-// probe across a restart.
+// probe across a restart. Polling it from container start is safe from
+// 6.0.21-6: before an owner exists a probe makes no login, so it cannot trip
+// the console's login rate limit.
 func StartUOSConsole(ctx context.Context, image string) (*UOSConsole, error) {
 	client, err := testcontainers.NewDockerClientWithOpts(ctx)
 	if err != nil {
@@ -201,7 +203,12 @@ func (u *UOSConsole) readFile(ctx context.Context, path string) (string, error) 
 }
 
 // Upgrade runs the image's offline in-place upgrade to the staged Network
-// release, waits for the console to be ready again, and re-reads its port.
+// release and re-reads the console's port and API key. The upgrade command
+// returns 0 only once the migrator has stamped the new release and the new
+// application is serving, so its exit status is the readiness signal.
+// /readyz is not: its markers latch for the container's life and survive an
+// in-place upgrade, so it answers 200 before, during and after the
+// migration.
 func (u *UOSConsole) Upgrade(ctx context.Context) error {
 	code, out, err := u.container.Exec(ctx, []string{"python3", "-m", "unifi_runtime.upgrade"})
 	if err != nil {
@@ -210,10 +217,6 @@ func (u *UOSConsole) Upgrade(ctx context.Context) error {
 	if code != 0 {
 		output, _ := io.ReadAll(out)
 		return fmt.Errorf("upgrade exited %d: %s", code, output)
-	}
-	ready := wait.ForHTTP("/readyz").WithPort(uosReadyPort).WithStartupTimeout(15 * time.Minute)
-	if err := ready.WaitUntilReady(ctx, u.container); err != nil {
-		return fmt.Errorf("console not ready after the upgrade: %w", err)
 	}
 	return u.refresh(ctx)
 }
