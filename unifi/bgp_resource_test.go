@@ -6,7 +6,7 @@ import (
 	"os"
 	"reflect"
 	"regexp"
-	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -95,37 +95,92 @@ func testAccBGPCase(
 	return tc
 }
 
-// testAccSiteHasBGPGateway reads the site's devices from the controller.
-// Without TF_ACC there is no controller, and resource.Test skips anyway.
+// testAccSiteHasBGPGateway reads the site's raw device documents from the
+// controller. The typed Device does not carry udapi_caps or udapi_version, so
+// it cannot answer this. Without TF_ACC there is no controller, and
+// resource.Test skips anyway.
 func testAccSiteHasBGPGateway(t *testing.T) bool {
 	t.Helper()
 	if os.Getenv("TF_ACC") == "" {
 		return false
 	}
-	devices, err := testAccRawDeviceClient(t).ListDevice(context.Background(), testAccDeviceSite())
-	if err != nil {
-		t.Fatalf("listing the site's devices to learn whether it has a BGP-capable gateway: %v", err)
+	base, client := rawWireSession(t)
+	path := "/api/s/" + testAccDeviceSite() + "/stat/device"
+	devices, ok := rawDocuments(t, base, client, path)
+	if !ok {
+		t.Fatalf("GET %s failed: cannot learn whether the site has a BGP-capable gateway", path)
 	}
-	has := bgpCapableGatewayAdopted(devices)
+	has, err := bgpCapableGatewayAdopted(devices)
+	if err != nil {
+		t.Fatal(err)
+	}
 	t.Logf("site %q has an adopted BGP-capable gateway: %t", testAccDeviceSite(), has)
 	return has
 }
 
-// bgpGatewayTypes are the device types that run the controller's BGP: UniFi
-// gateways ("uxg") and consoles with a built-in gateway ("udm"). The legacy
-// USG family ("ugw") does not. The device document carries no BGP capability
-// field, so its type is the signal.
-var bgpGatewayTypes = []string{"uxg", "udm"}
+// bgpUdapiCapability is the udapi_caps bit the controller requires before it
+// serves bgp/config. go-unifi measured the gate
+// (cmd/fields/gateway_seeded_uos_integration_test.go,
+// TestIntegrationSeededUOSBgpConfig): the BGP service throws
+// api.err.BgpUnsupportedDevice unless the site's gateway reports
+// supportsUdapiRoutesBgp, which is hasUdapiCapability(1<<22) against the
+// udapi_caps bitmap on the device document. The controller stores
+// udapi_caps only for a device that also reports udapi_version, so a gateway
+// clears the gate with both.
+const bgpUdapiCapability = 1 << 22
 
-// bgpCapableGatewayAdopted reports whether any adopted device has a
-// BGP-capable gateway type.
-func bgpCapableGatewayAdopted(devices []unifi.Device) bool {
+// bgpCapableGatewayAdopted reports whether an adopted device reports a
+// non-empty udapi_version and udapi_caps with bgpUdapiCapability set. An
+// adopted device that reports only one of the two is an error naming the
+// device and the missing field: the gate cannot be judged from it, and
+// guessing either way would pick the wrong branch. A device that reports
+// neither takes no part in the gate.
+func bgpCapableGatewayAdopted(devices []map[string]any) (bool, error) {
+	capable := false
 	for _, d := range devices {
-		if d.Adopted && slices.Contains(bgpGatewayTypes, d.Type) {
-			return true
+		if adopted, _ := d["adopted"].(bool); !adopted {
+			continue
+		}
+		version, hasVersion := d["udapi_version"]
+		caps, hasCaps := d["udapi_caps"]
+		if !hasVersion && !hasCaps {
+			continue
+		}
+		device := fmt.Sprintf("device %v (mac %v, model %v, type %v)", d["name"], d["mac"], d["model"], d["type"])
+		if !hasCaps {
+			return false, fmt.Errorf("adopted %s reports udapi_version but no udapi_caps, "+
+				"so the BGP capability gate cannot be judged", device)
+		}
+		if text, _ := version.(string); !hasVersion || text == "" {
+			return false, fmt.Errorf("adopted %s reports udapi_caps but no udapi_version, "+
+				"so the BGP capability gate cannot be judged", device)
+		}
+		bits, err := bgpUdapiCaps(caps)
+		if err != nil {
+			return false, fmt.Errorf("adopted %s: %w", device, err)
+		}
+		if bits&bgpUdapiCapability != 0 {
+			capable = true
 		}
 	}
-	return false
+	return capable, nil
+}
+
+// bgpUdapiCaps reads udapi_caps as JSON decodes it: a number, or a string
+// holding one.
+func bgpUdapiCaps(raw any) (int64, error) {
+	switch v := raw.(type) {
+	case float64:
+		return int64(v), nil
+	case string:
+		bits, err := strconv.ParseInt(v, 0, 64)
+		if err != nil {
+			return 0, fmt.Errorf("udapi_caps %q is not a number: %w", v, err)
+		}
+		return bits, nil
+	default:
+		return 0, fmt.Errorf("udapi_caps is %T, not a number", raw)
+	}
 }
 
 // testAccBGPCheckDestroy fails when the site still holds the config the test
@@ -151,21 +206,60 @@ func testAccBGPCheckDestroy(state *terraform.State) error {
 }
 
 func TestBGPCapableGatewayAdopted(t *testing.T) {
+	gateway := func(fields map[string]any) map[string]any {
+		doc := map[string]any{"name": "gw", "mac": "aa:bb:cc:00:00:01", "model": "UXGENT", "type": "uxg", "adopted": true}
+		for k, v := range fields {
+			doc[k] = v
+		}
+		return doc
+	}
+	const withBGP = float64(bgpUdapiCapability | 1<<3)
+	const withoutBGP = float64(1<<21 | 1<<23)
 	tests := []struct {
 		name    string
-		devices []unifi.Device
+		devices []map[string]any
 		want    bool
+		wantErr string // a substring of the error, "" for none
 	}{
-		{"no devices", nil, false},
-		{"switch and AP only", []unifi.Device{{Type: "usw", Adopted: true}, {Type: "uap", Adopted: true}}, false},
-		{"adopted UniFi gateway", []unifi.Device{{Type: "usw", Adopted: true}, {Type: "uxg", Adopted: true}}, true},
-		{"adopted console gateway", []unifi.Device{{Type: "udm", Adopted: true}}, true},
-		{"gateway not adopted", []unifi.Device{{Type: "uxg", Adopted: false}}, false},
-		{"legacy USG", []unifi.Device{{Type: "ugw", Adopted: true}}, false},
+		{"no devices", nil, false, ""},
+		{"bit set", []map[string]any{gateway(map[string]any{"udapi_version": "1.2.3", "udapi_caps": withBGP})}, true, ""},
+		{"bit set, caps as a string", []map[string]any{gateway(map[string]any{
+			"udapi_version": "1.2.3", "udapi_caps": "4194312",
+		})}, true, ""},
+		{"bit clear", []map[string]any{gateway(map[string]any{"udapi_version": "1.2.3", "udapi_caps": withoutBGP})}, false, ""},
+		{"not adopted", []map[string]any{gateway(map[string]any{
+			"adopted": false, "udapi_version": "1.2.3", "udapi_caps": withBGP,
+		})}, false, ""},
+		{"no udapi fields at all", []map[string]any{gateway(nil)}, false, ""},
+		{
+			"udapi_caps missing",
+			[]map[string]any{gateway(map[string]any{"udapi_version": "1.2.3"})},
+			false, "aa:bb:cc:00:00:01, model UXGENT, type uxg) reports udapi_version but no udapi_caps",
+		},
+		{
+			"udapi_version missing",
+			[]map[string]any{gateway(map[string]any{"udapi_caps": withBGP})},
+			false, "reports udapi_caps but no udapi_version",
+		},
+		{
+			"udapi_version empty",
+			[]map[string]any{gateway(map[string]any{"udapi_version": "", "udapi_caps": withBGP})},
+			false, "reports udapi_caps but no udapi_version",
+		},
+		{"udapi_caps not a number", []map[string]any{gateway(map[string]any{
+			"udapi_version": "1.2.3", "udapi_caps": true,
+		})}, false, "udapi_caps is bool"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if got := bgpCapableGatewayAdopted(tt.devices); got != tt.want {
+			got, err := bgpCapableGatewayAdopted(tt.devices)
+			switch {
+			case tt.wantErr == "" && err != nil:
+				t.Fatalf("unexpected error: %v", err)
+			case tt.wantErr != "" && (err == nil || !strings.Contains(err.Error(), tt.wantErr)):
+				t.Fatalf("error = %v, want one containing %q", err, tt.wantErr)
+			}
+			if got != tt.want {
 				t.Errorf("bgpCapableGatewayAdopted = %t, want %t", got, tt.want)
 			}
 		})
