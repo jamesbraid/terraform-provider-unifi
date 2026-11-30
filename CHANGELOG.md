@@ -134,6 +134,15 @@ does not define them and refuses them on apply.
   controller stores the write as before.
 - go-unifi is resolved at v1.116.0.
 
+### ⚠️ Known Issues
+
+- **`unifi_site_to_site_vpn` with `dynamic_routing = true` on Network 11
+  needs a site-owned `local_ip`, and acceptance tests don't exercise it
+  yet.** Network 11 refuses a dynamic-routing tunnel without a local IP
+  the site owns, such as a static WAN's address. The test fixture can't
+  provide a static WAN, because `unifi_wan` refuses `type = "static"`, so
+  the dynamic-routing tests run only on 10.6.
+
 ## [v0.115.0] - 2026-11-27
 
 This release supports UniFi Network 11. Network 11 (11.0.83 and later)

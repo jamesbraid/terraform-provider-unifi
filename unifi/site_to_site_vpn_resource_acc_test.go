@@ -70,13 +70,10 @@ resource "unifi_site_to_site_vpn" "test" {
 `, name, peerIP, remoteSubnet)
 }
 
-// Network 11 refuses these dynamic-routing tunnels, which leave local_ip
-// unset. go-unifi records that a dynamic-routing create needs
-// ipsec_local_ip, but not which addresses 11 accepts, and unifi_wan cannot
-// create a static WAN whose address the test could use. So the tests skip on
-// 11 rather than guess an address.
-const s2sDynamicRoutingSkipOn11 = "a dynamic-routing tunnel needs a local_ip the controller " +
-	"accepts, such as a static WAN's address, and the test site has none"
+// Network 11 refuses a dynamic-routing tunnel without a site-owned local_ip,
+// such as a static WAN's address. unifi_wan refuses type = "static", so the
+// fixture cannot provide one, and the tests skip on 11.
+const s2sDynamicRoutingSkipOn11 = "needs a static WAN, which the fixture can't provide"
 
 // TestAccSiteToSiteVPNFramework_pfsDisable is the live counterpart to
 // TestPFSAndDynamicRoutingAreEmittedUnconditionally (in
