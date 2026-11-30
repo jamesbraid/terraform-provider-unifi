@@ -126,6 +126,12 @@ does not define them and refuses them on apply.
   no longer fails to create or read.** The SDK decoded `code` only as a
   JSON string, so a reply carrying `"code": 100` failed with "cannot
   unmarshal number". It now accepts either form.
+- **A `unifi_setting.locale` write refused by a UniFi OS console now says
+  why.** Inside UniFi OS the console owns the timezone, and the
+  controller refuses the write with a bare `api.err.NoEdit` on 10.6 and
+  11 alike. The error now reads "this console manages locale; set it in
+  UniFi OS settings", followed by the controller's code. A standalone
+  controller stores the write as before.
 - go-unifi is resolved at v1.116.0.
 
 ## [v0.115.0] - 2026-11-27

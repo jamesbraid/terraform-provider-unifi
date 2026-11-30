@@ -160,7 +160,7 @@ var surfaces = []surface{
 	{name: "setting_global_network", section: "global_network", mirror: true, subject: "Global Network Setting"},
 	{name: "setting_guest_access", section: "guest_access"},
 	{name: "setting_lcm", section: "lcm", mirror: true, subject: "LCM Setting"},
-	{name: "setting_locale", section: "locale", mirror: true, subject: "Locale Setting"},
+	{name: "setting_locale", section: "locale"},
 	{name: "setting_magic_site_to_site_vpn", section: "magic_site_to_site_vpn", mirror: true, subject: "Magic Site-to-Site VPN Setting"},
 	{name: "setting_mgmt", section: "mgmt"},
 	{name: "setting_netflow", section: "netflow", mirror: true, subject: "NetFlow Setting"},

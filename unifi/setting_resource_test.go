@@ -18,6 +18,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/go-unifi/unifi/settings"
+	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllertest"
 )
 
 func TestAccSettingResource_mgmt(t *testing.T) {
@@ -1379,7 +1380,27 @@ resource "unifi_setting" "test" {
 `
 }
 
+// TestAccSettingResource_locale round-trips the timezone on a standalone
+// controller. Inside UniFi OS the console owns the locale and refuses the
+// write with api.err.NoEdit on 10.6 and 11 alike, so on that lane the test
+// expects the provider's explanation instead.
 func TestAccSettingResource_locale(t *testing.T) {
+	lane, err := controllertest.LaneFromEnv()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if lane == controllertest.LaneUOS {
+		resource.Test(t, resource.TestCase{
+			PreCheck:                 func() { preCheck(t) },
+			ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+			Steps: []resource.TestStep{{
+				Config: testAccSettingConfig_locale(),
+				ExpectError: regexp.MustCompile(
+					`this\s+console\s+manages\s+locale;\s+set\s+it\s+in\s+UniFi\s+OS\s+settings:\s+api\.err\.NoEdit`),
+			}},
+		})
+		return
+	}
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
