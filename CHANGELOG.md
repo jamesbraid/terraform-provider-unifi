@@ -122,6 +122,10 @@ does not define them and refuses them on apply.
   failed once the controller returned it. The plan now leaves such a
   member unknown, so the controller's value is accepted. A key already in
   state is kept as before.
+- **A `unifi_dhcp_option` whose code the controller returns as a number
+  no longer fails to create or read.** The SDK decoded `code` only as a
+  JSON string, so a reply carrying `"code": 100` failed with "cannot
+  unmarshal number". It now accepts either form.
 - go-unifi is resolved at v1.116.0.
 
 ## [v0.115.0] - 2026-11-27
