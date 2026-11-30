@@ -1266,8 +1266,11 @@ resource "unifi_setting" "test" {
 // TestAccSettingResource_igmpSnooping exercises the site-level
 // igmp_snooping setting through enabled, and network_ids pointed at a real
 // network so the round 1 finding (enabled read back false with no networks
-// named) gets a fair test. The querier and flood attributes are left to the
-// controller.
+// named) gets a fair test. querier_mode is OFF because Network 11 refuses to
+// enable snooping in its default mode, PRIMARY_AND_FAILOVER, without a primary
+// querier, and this test is about enabled and network_ids rather than the
+// querier. OFF is accepted on 10.6 too, so both releases run the same steps.
+// The flood attributes are left to the controller.
 func TestAccSettingResource_igmpSnooping(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
@@ -1289,6 +1292,9 @@ func TestAccSettingResource_igmpSnooping(t *testing.T) {
 					resource.TestCheckResourceAttrPair(
 						"unifi_setting.test", "igmp_snooping.network_ids.0",
 						"unifi_network.test", "id",
+					),
+					resource.TestCheckResourceAttr(
+						"unifi_setting.test", "igmp_snooping.querier_mode", "OFF",
 					),
 				),
 			},
@@ -1347,8 +1353,9 @@ resource "unifi_network" "test" {
 
 resource "unifi_setting" "test" {
   igmp_snooping = {
-    enabled     = true
-    network_ids = [unifi_network.test.id]
+    enabled      = true
+    network_ids  = [unifi_network.test.id]
+    querier_mode = "OFF"
   }
 }
 `
@@ -1364,8 +1371,9 @@ resource "unifi_network" "test" {
 
 resource "unifi_setting" "test" {
   igmp_snooping = {
-    enabled     = false
-    network_ids = [unifi_network.test.id]
+    enabled      = false
+    network_ids  = [unifi_network.test.id]
+    querier_mode = "OFF"
   }
 }
 `

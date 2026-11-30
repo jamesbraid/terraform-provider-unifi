@@ -43,10 +43,14 @@ both.
   `forward_unknown_mcast_router_ports` and
   `auto_unknown_traffic_handling`. An attribute left out of the
   configuration is read from the controller and never sent, so existing
-  configurations plan no change and keep what the UI set. A Network 11
-  controller can refuse to enable snooping while `querier_mode` is left
-  at its default, `PRIMARY_AND_FAILOVER`, with no primary querier; the
-  error now says to set `primary_querier` or `querier_mode = "OFF"`.
+  configurations plan no change and keep what the UI set. Network 11
+  refuses to enable snooping while `querier_mode` is
+  `PRIMARY_AND_FAILOVER`, its default, with no primary querier. On 11
+  that is now a plan-time error that says to set `primary_querier` or
+  `querier_mode = "OFF"`. An attribute left out of the configuration is
+  judged by the value the controller holds, or by the factory default
+  when there is no state yet. 10.6 accepts the write and plans as
+  before.
 
 These values come from the Network 11.0.104 definitions. Network 10.6.109
 does not define them and refuses them on apply.

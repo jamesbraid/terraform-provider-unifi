@@ -30,6 +30,8 @@ import (
 type igmpSnoopingController struct {
 	doc  map[string]any
 	puts []map[string]json.RawMessage
+	// version is the release the controller reports, 11.0.104 when empty.
+	version string
 }
 
 func (c *igmpSnoopingController) serve(t *testing.T) string {
@@ -45,7 +47,11 @@ func (c *igmpSnoopingController) serve(t *testing.T) string {
 		switch {
 		case req.URL.Path == "/proxy/network/status":
 			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"meta":{"server_version":"11.0.104"}}`))
+			version := c.version
+			if version == "" {
+				version = "11.0.104"
+			}
+			_, _ = w.Write([]byte(`{"meta":{"server_version":"` + version + `"}}`))
 		case req.Method == http.MethodGet && strings.HasSuffix(req.URL.Path, "/get/setting/igmp_snooping"):
 			reply(w)
 		case req.Method == http.MethodPut && strings.HasSuffix(req.URL.Path, "/set/setting/igmp_snooping"):
