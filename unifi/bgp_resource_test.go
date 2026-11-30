@@ -2,8 +2,11 @@ package unifi
 
 import (
 	"context"
+	"fmt"
+	"os"
 	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -12,32 +15,27 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/ubiquiti-community/go-unifi/unifi"
 )
 
-// TestAccBGPConfig_basic and TestAccBGPConfig_structured record that this
-// controller serves no BGP endpoint at all ("not found: type=*unifi.BGPConfig"),
-// via a specific ExpectError pattern rather than ".*" -- a pattern matching
-// everything can't tell an unsupported endpoint apart from a broken
-// provider or a down controller, and would stay green even once support
-// were added.
-//
-// The structured test proves nothing the basic one doesn't: both configs
-// fail before any BGP-specific encoding runs. It's kept because the config
-// is the one documented shape, ready for when the surface works.
+// TestAccBGPConfig_basic and TestAccBGPConfig_structured follow what the
+// controller under test can do. bgp/config answers 404 ("not found:
+// type=*unifi.BGPConfig") unless the site has an adopted BGP-capable gateway,
+// so each test reads the site's devices first: without one it expects that
+// exact error, and with one it creates, reads, imports and destroys the
+// config. The pattern is specific rather than ".*", so a broken provider or
+// a down controller cannot pass for an unsupported endpoint.
 //
 // Both write the site's single BGP config, so they run serially.
 func TestAccBGPConfig_basic(t *testing.T) {
-	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { preCheck(t) },
-		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
-		Steps: []resource.TestStep{
-			{
-				Config:      testAccBGPConfigConfig,
-				ExpectError: regexp.MustCompile(`not found: type=\*unifi\.BGPConfig`),
-			},
-		},
-	})
+	resource.Test(t, testAccBGPCase(t, testAccBGPConfigConfig,
+		resource.ComposeTestCheckFunc(
+			resource.TestCheckResourceAttr("unifi_bgp.test", "description", "Test BGP configuration"),
+			resource.TestCheckResourceAttr("unifi_bgp.test", "enabled", "true"),
+			resource.TestCheckResourceAttr("unifi_bgp.test", "config",
+				"router bgp 65001\n neighbor 192.168.1.1 remote-as 65002"),
+		), nil))
 }
 
 const testAccBGPConfigConfig = `
@@ -49,16 +47,129 @@ resource "unifi_bgp" "test" {
 `
 
 func TestAccBGPConfig_structured(t *testing.T) {
-	resource.Test(t, resource.TestCase{
+	resource.Test(t, testAccBGPCase(t, testAccBGPConfigStructured,
+		resource.ComposeTestCheckFunc(
+			resource.TestCheckResourceAttr("unifi_bgp.test", "description", "BGP"),
+			resource.TestCheckResourceAttr("unifi_bgp.test", "enabled", "true"),
+			resource.TestCheckResourceAttr("unifi_bgp.test", "asn", "65000"),
+			resource.TestCheckResourceAttr("unifi_bgp.test", "router_id", "10.0.0.1"),
+			resource.TestCheckResourceAttr("unifi_bgp.test", "peers.#", "1"),
+			resource.TestMatchResourceAttr("unifi_bgp.test", "config",
+				regexp.MustCompile(`(?m)^router bgp 65000$`)),
+			resource.TestMatchResourceAttr("unifi_bgp.test", "config",
+				regexp.MustCompile(`neighbor CILIUM remote-as 65001`)),
+		),
+		// The controller stores only the rendered FRR config, so an import
+		// cannot recover the structured attributes it was rendered from.
+		[]string{"asn", "router_id", "peers"}))
+}
+
+// testAccBGPCase is the test case for config: the expected 404 on a site
+// without a BGP-capable gateway, or the full round trip on one that has one.
+func testAccBGPCase(
+	t *testing.T, config string, check resource.TestCheckFunc, importIgnore []string,
+) resource.TestCase {
+	t.Helper()
+	tc := resource.TestCase{
 		PreCheck:                 func() { preCheck(t) },
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
-		Steps: []resource.TestStep{
-			{
-				Config:      testAccBGPConfigStructured,
-				ExpectError: regexp.MustCompile(`not found: type=\*unifi\.BGPConfig`),
-			},
+	}
+	if !testAccSiteHasBGPGateway(t) {
+		tc.Steps = []resource.TestStep{{
+			Config:      config,
+			ExpectError: regexp.MustCompile(`not found: type=\*unifi\.BGPConfig`),
+		}}
+		return tc
+	}
+	tc.CheckDestroy = testAccBGPCheckDestroy
+	tc.Steps = []resource.TestStep{
+		{Config: config, Check: check},
+		{Config: config, PlanOnly: true},
+		{
+			ResourceName:            "unifi_bgp.test",
+			ImportState:             true,
+			ImportStateVerify:       true,
+			ImportStateVerifyIgnore: importIgnore,
 		},
-	})
+	}
+	return tc
+}
+
+// testAccSiteHasBGPGateway reads the site's devices from the controller.
+// Without TF_ACC there is no controller, and resource.Test skips anyway.
+func testAccSiteHasBGPGateway(t *testing.T) bool {
+	t.Helper()
+	if os.Getenv("TF_ACC") == "" {
+		return false
+	}
+	devices, err := testAccRawDeviceClient(t).ListDevice(context.Background(), testAccDeviceSite())
+	if err != nil {
+		t.Fatalf("listing the site's devices to learn whether it has a BGP-capable gateway: %v", err)
+	}
+	has := bgpCapableGatewayAdopted(devices)
+	t.Logf("site %q has an adopted BGP-capable gateway: %t", testAccDeviceSite(), has)
+	return has
+}
+
+// bgpGatewayTypes are the device types that run the controller's BGP: UniFi
+// gateways ("uxg") and consoles with a built-in gateway ("udm"). The legacy
+// USG family ("ugw") does not. The device document carries no BGP capability
+// field, so its type is the signal.
+var bgpGatewayTypes = []string{"uxg", "udm"}
+
+// bgpCapableGatewayAdopted reports whether any adopted device has a
+// BGP-capable gateway type.
+func bgpCapableGatewayAdopted(devices []unifi.Device) bool {
+	for _, d := range devices {
+		if d.Adopted && slices.Contains(bgpGatewayTypes, d.Type) {
+			return true
+		}
+	}
+	return false
+}
+
+// testAccBGPCheckDestroy fails when the site still holds the config the test
+// created.
+func testAccBGPCheckDestroy(state *terraform.State) error {
+	client, err := testAccRawClient(context.Background())
+	if err != nil {
+		return nil //nolint:nilerr // The test framework already reports destroy failures.
+	}
+	for _, rs := range state.RootModule().Resources {
+		if rs.Type != "unifi_bgp" {
+			continue
+		}
+		stored, err := client.GetBGPConfig(context.Background(), testAccDeviceSite())
+		if err != nil {
+			continue // nothing stored is a destroyed config
+		}
+		if stored.ID == rs.Primary.ID {
+			return fmt.Errorf("unifi_bgp %s still exists on site %q", rs.Primary.ID, testAccDeviceSite())
+		}
+	}
+	return nil
+}
+
+func TestBGPCapableGatewayAdopted(t *testing.T) {
+	tests := []struct {
+		name    string
+		devices []unifi.Device
+		want    bool
+	}{
+		{"no devices", nil, false},
+		{"switch and AP only", []unifi.Device{{Type: "usw", Adopted: true}, {Type: "uap", Adopted: true}}, false},
+		{"adopted UniFi gateway", []unifi.Device{{Type: "usw", Adopted: true}, {Type: "uxg", Adopted: true}}, true},
+		{"adopted console gateway", []unifi.Device{{Type: "udm", Adopted: true}}, true},
+		{"gateway not adopted", []unifi.Device{{Type: "uxg", Adopted: false}}, false},
+		{"legacy USG", []unifi.Device{{Type: "ugw", Adopted: true}}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := bgpCapableGatewayAdopted(tt.devices); got != tt.want {
+				t.Errorf("bgpCapableGatewayAdopted = %t, want %t", got, tt.want)
+			}
+		})
+	}
 }
 
 const testAccBGPConfigStructured = `
