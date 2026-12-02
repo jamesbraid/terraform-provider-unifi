@@ -113,11 +113,14 @@ func createOnlyDefault(name, attributeType string, definition map[string]any) er
 	delete(definition, "default")
 	modifiers, _ := definition["plan_modifiers"].([]any)
 	kept := []any{}
-	useState := family + "planmodifier.UseStateForUnknown()"
+	subsumed := map[string]bool{
+		family + "planmodifier.UseStateForUnknown()":        true,
+		family + "planmodifier.UseNonNullStateForUnknown()": true,
+	}
 	for _, modifier := range modifiers {
 		custom, _ := modifier.(map[string]any)["custom"].(map[string]any)
-		if text, _ := custom["schema_definition"].(string); text == useState {
-			continue // subsumed: the create-only default keeps state the same way
+		if text, _ := custom["schema_definition"].(string); subsumed[text] {
+			continue // subsumed: the create-only default keeps a non-null state the same way
 		}
 		kept = append(kept, modifier)
 	}

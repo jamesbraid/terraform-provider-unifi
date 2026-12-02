@@ -57,12 +57,14 @@ func TestCreateOnlyDefaultReplacesEachStaticForm(t *testing.T) {
 }
 
 func TestCreateOnlyDefaultDropsTheUseStateForUnknownItSubsumes(t *testing.T) {
-	got := createOnly(t, "bool", `{"computed_optional_required":"computed_optional","default":{"static":false},
-		"plan_modifiers":[{"custom":{"schema_definition":"boolplanmodifier.UseStateForUnknown()"}},
-		                  {"custom":{"schema_definition":"boolplanmodifier.RequiresReplace()"}}]}`)
-	texts := modifierTexts(got)
-	if len(texts) != 2 || texts[0] != "boolplanmodifier.RequiresReplace()" || texts[1] != "createdefault.Bool(false)" {
-		t.Errorf("modifiers = %q", texts)
+	for _, keep := range []string{"UseStateForUnknown()", "UseNonNullStateForUnknown()"} {
+		got := createOnly(t, "bool", `{"computed_optional_required":"computed_optional","default":{"static":false},
+			"plan_modifiers":[{"custom":{"schema_definition":"boolplanmodifier.`+keep+`"}},
+			                  {"custom":{"schema_definition":"boolplanmodifier.RequiresReplace()"}}]}`)
+		texts := modifierTexts(got)
+		if len(texts) != 2 || texts[0] != "boolplanmodifier.RequiresReplace()" || texts[1] != "createdefault.Bool(false)" {
+			t.Errorf("%s: modifiers = %q", keep, texts)
+		}
 	}
 }
 
