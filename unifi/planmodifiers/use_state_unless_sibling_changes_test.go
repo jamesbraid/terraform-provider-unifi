@@ -96,6 +96,37 @@ func TestUseStateUnlessSiblingChanges(t *testing.T) {
 		}
 	})
 
+	// The controller recomputes the rates only when the preference changes:
+	// a null rate stays null across an unrelated edit on every release the
+	// acceptance lanes run (TestAccWLANFramework_unrelatedEditKeepsMinimumRates).
+	// Leaving it unknown showed both rates as "(known after apply)".
+	t.Run("null stored value stays null while the sibling holds", func(t *testing.T) {
+		s := testSchema()
+		nullRate := tftypes.NewValue(objType(), map[string]tftypes.Value{
+			rateAttr: tftypes.NewValue(tftypes.Number, nil),
+			prefAttr: tftypes.NewValue(tftypes.String, "manual"),
+		})
+		req := planmodifier.Int64Request{
+			Path:        pathToRate(),
+			ConfigValue: types.Int64Null(),
+			StateValue:  types.Int64Null(),
+			PlanValue:   types.Int64Unknown(),
+			State:       tfsdk.State{Schema: s, Raw: nullRate},
+			Plan:        tfsdk.Plan{Schema: s, Raw: rawValue(nil, "manual")},
+			Config:      tfsdk.Config{Schema: s, Raw: rawValue(nil, "manual")},
+		}
+		resp := &planmodifier.Int64Response{PlanValue: req.PlanValue}
+
+		mod.PlanModifyInt64(ctx, req, resp)
+
+		if resp.Diagnostics.HasError() {
+			t.Fatalf("unexpected diagnostics: %v", resp.Diagnostics)
+		}
+		if !resp.PlanValue.IsNull() {
+			t.Errorf("plan value = %v, want the stored null kept", resp.PlanValue)
+		}
+	})
+
 	t.Run("sibling unchanged keeps the state value", func(t *testing.T) {
 		req := request("manual", 6000)
 		resp := &planmodifier.Int64Response{PlanValue: req.PlanValue}
