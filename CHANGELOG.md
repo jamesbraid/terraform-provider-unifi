@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### 🔒 Fixed
+
+- **Updating a resource no longer fails when the controller fills a value
+  that state held empty.** An Optional and Computed attribute left out of
+  the configuration was planned as the stored value, including a stored
+  null. When the controller set that attribute on write, Terraform rejected
+  the apply as an inconsistent result. On Network 11.0.104, updating a
+  `unifi_wan` without `ipv6_setting_preference` failed with "was null, but
+  now cty.StringVal("manual")". Such an attribute now keeps only a non-null
+  stored value. A null one shows as known after apply and takes the
+  controller's value. This covers 314 attributes across 37 resources. A
+  resource with no configured change still plans no changes, including one
+  whose unset nested attribute, such as `unifi_network`'s
+  `dhcp_v6_server`, holds a value the controller filled.
+
 ## [v0.116.0] - 2026-11-30
 
 v0.115.0 and v0.114.1 were tagged but never published to the registry,
