@@ -36,7 +36,7 @@ func DnsRecordResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the DNS record.",
 				MarkdownDescription: "The ID of the DNS record.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"name": schema.StringAttribute{
@@ -81,7 +81,7 @@ func DnsRecordResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site to associate the DNS record with.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"ttl": schema.StringAttribute{

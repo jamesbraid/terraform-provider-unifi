@@ -22,7 +22,7 @@ func HotspotOpResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the hotspot operator.",
 				MarkdownDescription: "The ID of the hotspot operator.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"name": schema.StringAttribute{
@@ -54,7 +54,7 @@ func HotspotOpResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site the hotspot operator belongs to.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 		},

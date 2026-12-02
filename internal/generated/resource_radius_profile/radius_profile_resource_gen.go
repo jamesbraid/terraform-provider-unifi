@@ -38,7 +38,7 @@ func RadiusProfileResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the settings.",
 				MarkdownDescription: "The ID of the settings.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"interim_update_enabled": schema.BoolAttribute{
@@ -78,7 +78,7 @@ func RadiusProfileResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site to associate the settings with.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"use_usg_acct_server": schema.BoolAttribute{
@@ -96,7 +96,7 @@ func RadiusProfileResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Specifies whether to use usg as a RADIUS authentication server.",
 				MarkdownDescription: "Specifies whether to use usg as a RADIUS authentication server.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"vlan_enabled": schema.BoolAttribute{
@@ -114,7 +114,7 @@ func RadiusProfileResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Specifies whether to use vlan on wireless connections. Must be one of `disabled`, `optional`, or `required`.",
 				MarkdownDescription: "Specifies whether to use vlan on wireless connections. Must be one of `disabled`, `optional`, or `required`.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("disabled", "optional", "required"),

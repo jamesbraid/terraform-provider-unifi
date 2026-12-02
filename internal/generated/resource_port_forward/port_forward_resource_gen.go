@@ -85,7 +85,7 @@ func PortForwardResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the port forwarding rule.",
 				MarkdownDescription: "The ID of the port forwarding rule.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"logging": schema.BoolAttribute{
@@ -124,7 +124,7 @@ func PortForwardResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site to associate the port forwarding rule with.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"source_limiting": schema.SingleNestedAttribute{

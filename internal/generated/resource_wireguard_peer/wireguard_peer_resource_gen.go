@@ -39,7 +39,7 @@ func WireguardPeerResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the WireGuard peer.",
 				MarkdownDescription: "The ID of the WireGuard peer.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"interface_ip": schema.StringAttribute{
@@ -75,7 +75,7 @@ func WireguardPeerResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site the WireGuard server belongs to.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 		},

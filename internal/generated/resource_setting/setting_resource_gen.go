@@ -48,7 +48,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Periodic automated internet speed test settings.",
 				MarkdownDescription: "Periodic automated internet speed test settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"connectivity": schema.SingleNestedAttribute{
@@ -89,7 +89,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Uplink connectivity monitor and wireless uplink settings.",
 				MarkdownDescription: "Uplink connectivity monitor and wireless uplink settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"country": schema.SingleNestedAttribute{
@@ -105,7 +105,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Regulatory country settings.",
 				MarkdownDescription: "Regulatory country settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"dashboard": schema.SingleNestedAttribute{
@@ -148,7 +148,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Dashboard layout and widget visibility settings.",
 				MarkdownDescription: "Dashboard layout and widget visibility settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"device_supervision": schema.SingleNestedAttribute{
@@ -192,7 +192,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Device supervision settings.",
 				MarkdownDescription: "Device supervision settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"doh": schema.SingleNestedAttribute{
@@ -233,7 +233,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Predefined DNS provider names (e.g. \"cloudflare\", \"google\").",
 						MarkdownDescription: "Predefined DNS provider names (e.g. \"cloudflare\", \"google\").",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"state": schema.StringAttribute{
@@ -251,7 +251,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Encrypted DNS (DNS-over-HTTPS) settings.",
 				MarkdownDescription: "Encrypted DNS (DNS-over-HTTPS) settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"dpi": schema.SingleNestedAttribute{
@@ -280,7 +280,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Deep Packet Inspection (DPI) settings.",
 				MarkdownDescription: "Deep Packet Inspection (DPI) settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"ether_lighting": schema.SingleNestedAttribute{
@@ -340,7 +340,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Ethernet port lighting color settings.",
 				MarkdownDescription: "Ethernet port lighting color settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"global_ap": schema.SingleNestedAttribute{
@@ -352,7 +352,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "MAC addresses of access points excluded from these global settings.",
 						MarkdownDescription: "MAC addresses of access points excluded from these global settings.",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.List{
 							listvalidator.ValueStringsAre(controllerregex.Matches(`^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$`, "")),
@@ -418,7 +418,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Global access point (radio) settings.",
 				MarkdownDescription: "Global access point (radio) settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"global_nat": schema.SingleNestedAttribute{
@@ -430,7 +430,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "IDs of networks excluded from global NAT.",
 						MarkdownDescription: "IDs of networks excluded from global NAT.",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"mode": schema.StringAttribute{
@@ -448,7 +448,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Global NAT (network address translation) settings.",
 				MarkdownDescription: "Global NAT (network address translation) settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"global_network": schema.SingleNestedAttribute{
@@ -465,7 +465,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Global network settings for zone-based firewalling.",
 				MarkdownDescription: "Global network settings for zone-based firewalling.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"global_switch": schema.SingleNestedAttribute{
@@ -588,7 +588,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Global switch (wired network) settings.",
 				MarkdownDescription: "Global switch (wired network) settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"guest_access": schema.SingleNestedAttribute{
@@ -945,7 +945,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Languages offered on the guest portal, as language codes (e.g. `en`, `zh-CN`).",
 						MarkdownDescription: "Languages offered on the guest portal, as language codes (e.g. `en`, `zh-CN`).",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.List{
 							listvalidator.ValueStringsAre(controllerregex.Matches(`^[a-z]{2}([_-][a-zA-Z]{2,4})*$`, "")),
@@ -1177,7 +1177,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "DNS servers guest clients are restricted to when `restricted_dns_enabled` is set.",
 						MarkdownDescription: "DNS servers guest clients are restricted to when `restricted_dns_enabled` is set.",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.List{
 							listvalidator.ValueStringsAre(controllerregex.Matches(`^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$|^$`, "")),
@@ -1240,7 +1240,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Guest network portal, authentication and payment settings. The eighteen credential and identifier attributes below (payment gateway keys and identifiers, social-login secrets, and the portal password) are all marked Sensitive, and on this controller generation each one is echoed back verbatim on read -- not masked, hashed, or truncated.",
 				MarkdownDescription: "Guest network portal, authentication and payment settings. The eighteen credential and identifier attributes below (payment gateway keys and identifiers, social-login secrets, and the portal password) are all marked Sensitive, and on this controller generation each one is echoed back verbatim on read -- not masked, hashed, or truncated.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"id": schema.StringAttribute{
@@ -1248,7 +1248,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the settings.",
 				MarkdownDescription: "The ID of the settings.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"igmp_snooping": schema.SingleNestedAttribute{
@@ -1304,7 +1304,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "IDs of the networks IGMP snooping applies to.",
 						MarkdownDescription: "IDs of the networks IGMP snooping applies to.",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"primary_querier": schema.StringAttribute{
@@ -1421,7 +1421,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Emerging Threats ruleset categories to enable (e.g. \"emerging-malware\", \"tor\", \"phishing\").",
 						MarkdownDescription: "Emerging Threats ruleset categories to enable (e.g. \"emerging-malware\", \"tor\", \"phishing\").",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.List{
 							listvalidator.ValueStringsAre(stringvalidator.OneOf("emerging-activex", "emerging-attackresponse", "botcc", "emerging-chat", "ciarmy", "compromised", "emerging-dns", "emerging-dos", "dshield", "emerging-exploit", "emerging-ftp", "emerging-games", "emerging-icmp", "emerging-icmpinfo", "emerging-imap", "emerging-inappropriate", "emerging-info", "emerging-malware", "emerging-misc", "emerging-mobile", "emerging-netbios", "emerging-p2p", "emerging-policy", "emerging-pop3", "emerging-rpc", "emerging-scada", "emerging-scan", "emerging-shellcode", "emerging-smtp", "emerging-snmp", "emerging-sql", "emerging-telnet", "emerging-tftp", "tor", "emerging-useragent", "emerging-voip", "emerging-webapps", "emerging-webclient", "emerging-webserver", "emerging-worm", "exploit-kit", "adware-pup", "botcc-portgrouped", "phishing", "threatview-cs-c2", "3coresec", "chat", "coinminer", "current-events", "drop", "hunting", "icmp-info", "inappropriate", "info", "ja3", "policy", "scada", "dark-web-blocker-list", "malicious-hosts", "dyn_dns", "file_sharing", "remote_access", "ta_abused_services")),
@@ -1434,7 +1434,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Network IDs to apply IPS inspection to.",
 						MarkdownDescription: "Network IDs to apply IPS inspection to.",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"honeypot": schema.ListNestedAttribute{
@@ -1603,7 +1603,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Intrusion Prevention System (IPS/IDS) and threat management settings. Basic IDS/IPS uses the built-in Emerging Threats ruleset and is free. A UniFi CyberSecure subscription adds enhanced threat intelligence from Proofpoint and Cloudflare on top of the base ruleset.",
 				MarkdownDescription: "Intrusion Prevention System (IPS/IDS) and threat management settings. Basic IDS/IPS uses the built-in Emerging Threats ruleset and is free. A UniFi CyberSecure subscription adds enhanced threat intelligence from Proofpoint and Cloudflare on top of the base ruleset.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"ipsec": schema.SingleNestedAttribute{
@@ -1620,7 +1620,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "IPsec settings for site-to-site VPNs.",
 				MarkdownDescription: "IPsec settings for site-to-site VPNs.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"lcm": schema.SingleNestedAttribute{
@@ -1676,7 +1676,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "LCD/display (LCM) settings for devices with a screen.",
 				MarkdownDescription: "LCD/display (LCM) settings for devices with a screen.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"locale": schema.SingleNestedAttribute{
@@ -1693,7 +1693,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Site locale settings.",
 				MarkdownDescription: "Site locale settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"magic_site_to_site_vpn": schema.SingleNestedAttribute{
@@ -1710,7 +1710,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Magic site-to-site VPN settings.",
 				MarkdownDescription: "Magic site-to-site VPN settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"mdns": schema.SingleNestedAttribute{
@@ -1771,7 +1771,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "mDNS (multicast DNS / Bonjour) repeater settings.",
 				MarkdownDescription: "mDNS (multicast DNS / Bonjour) repeater settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"mgmt": schema.SingleNestedAttribute{
@@ -1889,7 +1889,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Management settings.",
 				MarkdownDescription: "Management settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"netflow": schema.SingleNestedAttribute{
@@ -1925,7 +1925,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Network IDs NetFlow export applies to.",
 						MarkdownDescription: "Network IDs NetFlow export applies to.",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"port": schema.Int64Attribute{
@@ -1985,7 +1985,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "NetFlow traffic export settings.",
 				MarkdownDescription: "NetFlow traffic export settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"network_optimization": schema.SingleNestedAttribute{
@@ -2005,7 +2005,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Automated network optimization settings.",
 				MarkdownDescription: "Automated network optimization settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"ntp": schema.SingleNestedAttribute{
@@ -2016,7 +2016,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Primary NTP server. An empty string clears it — the controller stores and returns the literal empty value.",
 						MarkdownDescription: "Primary NTP server. An empty string clears it — the controller stores and returns the literal empty value.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"ntp_server_2": schema.StringAttribute{
@@ -2025,7 +2025,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Second NTP server. An empty string clears it — the controller stores and returns the literal empty value.",
 						MarkdownDescription: "Second NTP server. An empty string clears it — the controller stores and returns the literal empty value.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"ntp_server_3": schema.StringAttribute{
@@ -2034,7 +2034,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Third NTP server. An empty string clears it — the controller stores and returns the literal empty value.",
 						MarkdownDescription: "Third NTP server. An empty string clears it — the controller stores and returns the literal empty value.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"ntp_server_4": schema.StringAttribute{
@@ -2043,7 +2043,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Fourth NTP server. An empty string clears it — the controller stores and returns the literal empty value.",
 						MarkdownDescription: "Fourth NTP server. An empty string clears it — the controller stores and returns the literal empty value.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"setting_preference": schema.StringAttribute{
@@ -2061,7 +2061,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "NTP (time server) settings.",
 				MarkdownDescription: "NTP (time server) settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"radio_ai": schema.SingleNestedAttribute{
@@ -2263,7 +2263,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "AI-driven radio channel and power optimization settings. The controller actively rewrites channel/power assignments while this feature runs, so a configured attribute's state can show drift against its own config after a refresh -- that is the controller's own optimization at work, not a bug. On this controller generation, enabling this section (`enabled = true`) alone -- with no channel or radio constraints also configured -- can make the controller rewrite a channel list such as `channels_na` within the same apply, which Terraform reports as an inconsistent-result error rather than a later drift.",
 				MarkdownDescription: "AI-driven radio channel and power optimization settings. The controller actively rewrites channel/power assignments while this feature runs, so a configured attribute's state can show drift against its own config after a refresh -- that is the controller's own optimization at work, not a bug. On this controller generation, enabling this section (`enabled = true`) alone -- with no channel or radio constraints also configured -- can make the controller rewrite a channel list such as `channels_na` within the same apply, which Terraform reports as an inconsistent-result error rather than a later drift.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"radius": schema.SingleNestedAttribute{
@@ -2328,7 +2328,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site to associate the settings with.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"snmp": schema.SingleNestedAttribute{
@@ -2380,7 +2380,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "SNMP (Simple Network Management Protocol) settings.",
 				MarkdownDescription: "SNMP (Simple Network Management Protocol) settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"ssl_inspection": schema.SingleNestedAttribute{
@@ -2400,7 +2400,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "SSL inspection settings.",
 				MarkdownDescription: "SSL inspection settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"syslog": schema.SingleNestedAttribute{
@@ -2412,7 +2412,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Logged facilities (e.g. `device`, `client`, `firewall_default_policy`, `triggers`, `updates`, `admin_activity`, `critical`, `security_detections`, `vpn`).",
 						MarkdownDescription: "Logged facilities (e.g. `device`, `client`, `firewall_default_policy`, `triggers`, `updates`, `admin_activity`, `critical`, `security_detections`, `vpn`).",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.List{
 							listvalidator.ValueStringsAre(stringvalidator.OneOf("device", "client", "firewall_default_policy", "triggers", "updates", "admin_activity", "critical", "security_detections", "vpn", "gateway", "access_points", "switches")),
@@ -2508,7 +2508,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Remote syslog (rsyslogd) settings.",
 				MarkdownDescription: "Remote syslog (rsyslogd) settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"teleport": schema.SingleNestedAttribute{
@@ -2534,7 +2534,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Teleport (self-hosted VPN gateway discovery) settings.",
 				MarkdownDescription: "Teleport (self-hosted VPN gateway discovery) settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"traffic_flow": schema.SingleNestedAttribute{
@@ -2569,7 +2569,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Traffic flow classification settings.",
 				MarkdownDescription: "Traffic flow classification settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"usg": schema.SingleNestedAttribute{
@@ -2875,7 +2875,7 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "USW (UniFi switch) settings.",
 				MarkdownDescription: "USW (UniFi switch) settings.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 		},

@@ -13,7 +13,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                 }
               ],
-              "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+              "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -272,7 +272,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                 }
               ],
-              "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+              "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]

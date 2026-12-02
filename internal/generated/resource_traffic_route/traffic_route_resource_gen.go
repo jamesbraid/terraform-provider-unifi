@@ -92,7 +92,7 @@ func TrafficRouteResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the traffic route.",
 				MarkdownDescription: "The ID of the traffic route.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"kill_switch_enabled": schema.BoolAttribute{
@@ -110,7 +110,7 @@ func TrafficRouteResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the network or VPN to route matching traffic through. Defaults to the primary WAN network.",
 				MarkdownDescription: "The ID of the network or VPN to route matching traffic through. Defaults to the primary WAN network.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"next_hop": schema.StringAttribute{
@@ -126,7 +126,7 @@ func TrafficRouteResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site to associate the traffic route with.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"source": schema.SingleNestedAttribute{

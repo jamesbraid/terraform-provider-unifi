@@ -23,7 +23,7 @@ func FirewallGroupResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the firewall group.",
 				MarkdownDescription: "The ID of the firewall group.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"members": schema.SetAttribute{
@@ -47,7 +47,7 @@ func FirewallGroupResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site to associate the firewall group with.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"type": schema.StringAttribute{

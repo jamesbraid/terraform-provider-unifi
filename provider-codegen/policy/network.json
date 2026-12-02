@@ -142,7 +142,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                 }
               ],
-              "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+              "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -175,7 +175,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                 }
               ],
-              "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+              "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -208,7 +208,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                 }
               ],
-              "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+              "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -229,7 +229,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                 }
               ],
-              "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+              "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -277,7 +277,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
                 }
               ],
-              "schema_definition": "listplanmodifier.UseStateForUnknown()"
+              "schema_definition": "listplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -318,7 +318,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
                 }
               ],
-              "schema_definition": "listplanmodifier.UseStateForUnknown()"
+              "schema_definition": "listplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -340,7 +340,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                 }
               ],
-              "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+              "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -361,7 +361,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                 }
               ],
-              "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+              "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -382,7 +382,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
                 }
               ],
-              "schema_definition": "boolplanmodifier.UseStateForUnknown()"
+              "schema_definition": "boolplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -412,7 +412,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                 }
               ],
-              "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+              "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -433,7 +433,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                 }
               ],
-              "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+              "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -454,7 +454,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                 }
               ],
-              "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+              "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -475,7 +475,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
                 }
               ],
-              "schema_definition": "boolplanmodifier.UseStateForUnknown()"
+              "schema_definition": "boolplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -503,7 +503,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                 }
               ],
-              "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+              "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ],
@@ -553,7 +553,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                 }
               ],
-              "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+              "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -581,7 +581,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                 }
               ],
-              "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+              "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ],
@@ -631,7 +631,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                 }
               ],
-              "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+              "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -652,7 +652,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
                 }
               ],
-              "schema_definition": "boolplanmodifier.UseStateForUnknown()"
+              "schema_definition": "boolplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -673,7 +673,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
                 }
               ],
-              "schema_definition": "boolplanmodifier.UseStateForUnknown()"
+              "schema_definition": "boolplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -703,7 +703,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
                 }
               ],
-              "schema_definition": "listplanmodifier.UseStateForUnknown()"
+              "schema_definition": "listplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -779,7 +779,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                 }
               ],
-              "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+              "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -824,7 +824,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                 }
               ],
-              "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+              "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ],
@@ -860,7 +860,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
                 }
               ],
-              "schema_definition": "boolplanmodifier.UseStateForUnknown()"
+              "schema_definition": "boolplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -1095,7 +1095,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
                 }
               ],
-              "schema_definition": "objectplanmodifier.UseStateForUnknown()"
+              "schema_definition": "objectplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -1153,7 +1153,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
                 }
               ],
-              "schema_definition": "objectplanmodifier.UseStateForUnknown()"
+              "schema_definition": "objectplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -1212,7 +1212,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
                 }
               ],
-              "schema_definition": "objectplanmodifier.UseStateForUnknown()"
+              "schema_definition": "objectplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -1242,7 +1242,7 @@
                       "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                     }
                   ],
-                  "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+                  "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
                 }
               }
             ],
@@ -1275,7 +1275,7 @@
                       "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                     }
                   ],
-                  "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+                  "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
                 }
               }
             ],
@@ -1375,7 +1375,7 @@
                       "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                     }
                   ],
-                  "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+                  "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
                 }
               }
             ]
@@ -1474,7 +1474,7 @@
                             "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                           }
                         ],
-                        "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+                        "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
                       }
                     }
                   ]
@@ -1493,7 +1493,7 @@
                             "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                           }
                         ],
-                        "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+                        "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
                       }
                     }
                   ]
@@ -1510,7 +1510,7 @@
                       "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
                     }
                   ],
-                  "schema_definition": "objectplanmodifier.UseStateForUnknown()"
+                  "schema_definition": "objectplanmodifier.UseNonNullStateForUnknown()"
                 }
               }
             ]
@@ -1618,7 +1618,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
                 }
               ],
-              "schema_definition": "objectplanmodifier.UseStateForUnknown()"
+              "schema_definition": "objectplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]
@@ -1648,7 +1648,7 @@
                       "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
                     }
                   ],
-                  "schema_definition": "boolplanmodifier.UseStateForUnknown()"
+                  "schema_definition": "boolplanmodifier.UseNonNullStateForUnknown()"
                 }
               }
             ]
@@ -1678,7 +1678,7 @@
                       "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                     }
                   ],
-                  "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+                  "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
                 }
               }
             ]
@@ -1699,7 +1699,7 @@
                       "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                     }
                   ],
-                  "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+                  "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
                 }
               }
             ]
@@ -1760,7 +1760,7 @@
                   "path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
                 }
               ],
-              "schema_definition": "stringplanmodifier.UseStateForUnknown()"
+              "schema_definition": "stringplanmodifier.UseNonNullStateForUnknown()"
             }
           }
         ]

@@ -27,7 +27,7 @@ func ApGroupResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The MAC addresses of the access points that are members of the group. May be empty — the controller accepts a group with no members. Omit it to leave the membership as the controller has it.",
 				PlanModifiers: []planmodifier.Set{
 					planmodifiers.KeepEquivalentMACs{},
-					setplanmodifier.UseStateForUnknown(),
+					setplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"id": schema.StringAttribute{
@@ -35,7 +35,7 @@ func ApGroupResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the AP group.",
 				MarkdownDescription: "The ID of the AP group.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"name": schema.StringAttribute{
@@ -53,7 +53,7 @@ func ApGroupResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site to associate the AP group with.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 		},

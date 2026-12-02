@@ -34,7 +34,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "DHCP Class of Service",
 						MarkdownDescription: "DHCP Class of Service",
 						PlanModifiers: []planmodifier.Int64{
-							int64planmodifier.UseStateForUnknown(),
+							int64planmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.Int64{
 							int64validator.Between(0, 7),
@@ -68,7 +68,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "DHCP configuration",
 				MarkdownDescription: "DHCP configuration",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"dhcpv6": schema.SingleNestedAttribute{
@@ -79,7 +79,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "DHCPv6 Class of Service",
 						MarkdownDescription: "DHCPv6 Class of Service",
 						PlanModifiers: []planmodifier.Int64{
-							int64planmodifier.UseStateForUnknown(),
+							int64planmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.Int64{
 							int64validator.Between(0, 7),
@@ -113,7 +113,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "DHCPv6 prefix delegation size",
 						MarkdownDescription: "DHCPv6 prefix delegation size",
 						PlanModifiers: []planmodifier.Int64{
-							int64planmodifier.UseStateForUnknown(),
+							int64planmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.Int64{
 							int64validator.Between(48, 64),
@@ -125,7 +125,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Whether DHCPv6 PD size is automatic",
 						MarkdownDescription: "Whether DHCPv6 PD size is automatic",
 						PlanModifiers: []planmodifier.Bool{
-							boolplanmodifier.UseStateForUnknown(),
+							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"wan_delegation_type": schema.StringAttribute{
@@ -134,7 +134,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "IPv6 WAN delegation type (pd, single_network, none)",
 						MarkdownDescription: "IPv6 WAN delegation type (pd, single_network, none)",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.String{
 							stringvalidator.OneOf("pd", "single_network", "none"),
@@ -146,7 +146,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "DHCPv6 configuration",
 				MarkdownDescription: "DHCPv6 configuration",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"dns": schema.SingleNestedAttribute{
@@ -157,7 +157,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "IPv6 DNS preference (auto, manual)",
 						MarkdownDescription: "IPv6 DNS preference (auto, manual)",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.String{
 							stringvalidator.OneOf("auto", "manual"),
@@ -185,7 +185,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "DNS preference (auto, manual)",
 						MarkdownDescription: "DNS preference (auto, manual)",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.String{
 							stringvalidator.OneOf("auto", "manual"),
@@ -215,7 +215,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "DNS configuration",
 				MarkdownDescription: "DNS configuration",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"egress_qos": schema.SingleNestedAttribute{
@@ -247,7 +247,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Egress QoS configuration",
 				MarkdownDescription: "Egress QoS configuration",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"enabled": schema.BoolAttribute{
@@ -264,7 +264,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the WAN network",
 				MarkdownDescription: "The ID of the WAN network",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"igmp_proxy": schema.SingleNestedAttribute{
@@ -275,7 +275,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "IGMP proxy downstream target (all, some, none)",
 						MarkdownDescription: "IGMP proxy downstream target (all, some, none)",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.String{
 							stringvalidator.OneOf("all", "some", "none"),
@@ -287,7 +287,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Whether IGMP proxy upstream is enabled",
 						MarkdownDescription: "Whether IGMP proxy upstream is enabled",
 						PlanModifiers: []planmodifier.Bool{
-							boolplanmodifier.UseStateForUnknown(),
+							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 				},
@@ -296,7 +296,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "IGMP proxy configuration",
 				MarkdownDescription: "IGMP proxy configuration",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"ip_aliases": schema.ListAttribute{
@@ -314,7 +314,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether WAN IPv6 settings are managed automatically by the controller or manually. Can be one of `auto` or `manual`.",
 				MarkdownDescription: "Whether WAN IPv6 settings are managed automatically by the controller or manually. Can be one of `auto` or `manual`.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("auto", "manual"),
@@ -328,7 +328,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Failover priority",
 						MarkdownDescription: "Failover priority",
 						PlanModifiers: []planmodifier.Int64{
-							int64planmodifier.UseStateForUnknown(),
+							int64planmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.Int64{
 							int64validator.Between(1, 9),
@@ -340,7 +340,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Load balance type (`failover-only`, `weighted`). On Network 11, a WAN created without `load_balance.type` is sent as `failover-only`, because 11 requires a type.",
 						MarkdownDescription: "Load balance type (`failover-only`, `weighted`). On Network 11, a WAN created without `load_balance.type` is sent as `failover-only`, because 11 requires a type.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.String{
 							stringvalidator.OneOf("failover-only", "weighted"),
@@ -352,7 +352,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Load balance weight",
 						MarkdownDescription: "Load balance weight",
 						PlanModifiers: []planmodifier.Int64{
-							int64planmodifier.UseStateForUnknown(),
+							int64planmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.Int64{
 							int64validator.Between(1, 99),
@@ -364,7 +364,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Load balance configuration",
 				MarkdownDescription: "Load balance configuration",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"mac_override_enabled": schema.BoolAttribute{
@@ -373,7 +373,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the WAN interface MAC address is overridden.",
 				MarkdownDescription: "Whether the WAN interface MAC address is overridden.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"name": schema.StringAttribute{
@@ -390,7 +390,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The WAN network group this interface belongs to (`WAN`, `WAN2`, …). The primary uplink is `WAN`; a secondary/SFP uplink is `WAN2`. Computed from the controller when unset (so an imported `WAN2` is preserved), defaulting to `WAN` on create. Required to manage multi-WAN (WAN2+) setups, where a hard-coded `WAN` collides with the primary (`api.err.WanConfigurationForNetworkGroupAlreadyExists`).",
 				MarkdownDescription: "The WAN network group this interface belongs to (`WAN`, `WAN2`, …). The primary uplink is `WAN`; a secondary/SFP uplink is `WAN2`. Computed from the controller when unset (so an imported `WAN2` is preserved), defaulting to `WAN` on create. Required to manage multi-WAN (WAN2+) setups, where a hard-coded `WAN` collides with the primary (`api.err.WanConfigurationForNetworkGroupAlreadyExists`).",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					controllerregex.Matches(`WAN[2-9]?|WAN_LTE_FAILOVER`, ""),
@@ -404,7 +404,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Download speed in kilobits per second",
 						MarkdownDescription: "Download speed in kilobits per second",
 						PlanModifiers: []planmodifier.Int64{
-							int64planmodifier.UseStateForUnknown(),
+							int64planmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"upload_kilobits_per_second": schema.Int64Attribute{
@@ -413,7 +413,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Upload speed in kilobits per second",
 						MarkdownDescription: "Upload speed in kilobits per second",
 						PlanModifiers: []planmodifier.Int64{
-							int64planmodifier.UseStateForUnknown(),
+							int64planmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 				},
@@ -422,7 +422,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "WAN provider capabilities (line rate). Detected/populated by the controller; preserved when not set in config.",
 				MarkdownDescription: "WAN provider capabilities (line rate). Detected/populated by the controller; preserved when not set in config.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"report_wan_event": schema.BoolAttribute{
@@ -431,7 +431,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether to report WAN events",
 				MarkdownDescription: "Whether to report WAN events",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"setting_preference": schema.StringAttribute{
@@ -440,7 +440,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether WAN settings are managed automatically by the controller or manually. Can be one of `auto` or `manual`.",
 				MarkdownDescription: "Whether WAN settings are managed automatically by the controller or manually. Can be one of `auto` or `manual`.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("auto", "manual"),
@@ -452,7 +452,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The LAN network used for IPv6 single-network prefix delegation (used when the IPv6 delegation type is `single_network`).",
 				MarkdownDescription: "The LAN network used for IPv6 single-network prefix delegation (used when the IPv6 delegation type is `single_network`).",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"site": schema.StringAttribute{
@@ -462,7 +462,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site to associate the WAN network with",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"smartq": schema.SingleNestedAttribute{
@@ -492,7 +492,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Smart Queue configuration",
 				MarkdownDescription: "Smart Queue configuration",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"type": schema.StringAttribute{
@@ -501,7 +501,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The WAN type (dhcp, static, pppoe)",
 				MarkdownDescription: "The WAN type (dhcp, static, pppoe)",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("disabled", "dhcp", "static", "pppoe", "dslite", "map-e,hubspoke", "map-e,jpix", "map-e,ntt", "dslite-over-pppoe", "ipip,asahi", "ipip,jpix", "ipip,multifeed", "ipip,ntt"),
@@ -513,7 +513,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The IPv6 WAN type. One of `dhcpv6`, `slaac`, `static`, or `disabled`. Note: the controller requires `slaac` when the IPv6 delegation type is `single_network` (`api.err.SingleNetworkMustBeSLAAC` otherwise) — common with ISPs that deliver IPv6 by Router Advertisement, e.g. Free/Freebox in bridge mode.",
 				MarkdownDescription: "The IPv6 WAN type. One of `dhcpv6`, `slaac`, `static`, or `disabled`. Note: the controller requires `slaac` when the IPv6 delegation type is `single_network` (`api.err.SingleNetworkMustBeSLAAC` otherwise) — common with ISPs that deliver IPv6 by Router Advertisement, e.g. Free/Freebox in bridge mode.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("disabled", "slaac", "dhcpv6", "static"),
@@ -527,7 +527,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Whether UPnP is enabled",
 						MarkdownDescription: "Whether UPnP is enabled",
 						PlanModifiers: []planmodifier.Bool{
-							boolplanmodifier.UseStateForUnknown(),
+							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"nat_pmp_enabled": schema.BoolAttribute{
@@ -536,7 +536,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Whether UPnP NAT-PMP is enabled",
 						MarkdownDescription: "Whether UPnP NAT-PMP is enabled",
 						PlanModifiers: []planmodifier.Bool{
-							boolplanmodifier.UseStateForUnknown(),
+							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"secure_mode": schema.BoolAttribute{
@@ -545,7 +545,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Whether UPnP secure mode is enabled",
 						MarkdownDescription: "Whether UPnP secure mode is enabled",
 						PlanModifiers: []planmodifier.Bool{
-							boolplanmodifier.UseStateForUnknown(),
+							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"wan_interface": schema.StringAttribute{
@@ -559,7 +559,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "UPnP configuration",
 				MarkdownDescription: "UPnP configuration",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"vlan": schema.SingleNestedAttribute{
@@ -591,7 +591,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "VLAN configuration",
 				MarkdownDescription: "VLAN configuration",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"wan_dslite_remote_host": schema.StringAttribute{
@@ -600,7 +600,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The DS-Lite AFTR remote host. Only used when `wan_dslite_remote_host_auto` is disabled.",
 				MarkdownDescription: "The DS-Lite AFTR remote host. Only used when `wan_dslite_remote_host_auto` is disabled.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"wan_dslite_remote_host_auto": schema.BoolAttribute{
@@ -609,7 +609,7 @@ func WanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the DS-Lite AFTR remote host is detected automatically.",
 				MarkdownDescription: "Whether the DS-Lite AFTR remote host is detected automatically.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 		},

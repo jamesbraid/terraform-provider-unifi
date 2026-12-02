@@ -2,6 +2,7 @@ package unifi
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"reflect"
 	"testing"
@@ -140,6 +141,40 @@ func TestAccWANFramework_minimal(t *testing.T) {
 			},
 		},
 	})
+}
+
+// TestAccWANFramework_updateWithoutPreference updates a WAN whose
+// configuration never sets ipv6_setting_preference. Network 11.0.104 fills
+// that field on the update's write, and the apply failed with "was null, but
+// now cty.StringVal(\"manual\")" while the plan promised the stored null. A
+// controller that leaves the field empty passes this test without exercising
+// that path.
+func TestAccWANFramework_updateWithoutPreference(t *testing.T) {
+	testAccRestoreDefaultWAN(t)
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { preCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccWANFrameworkConfig_enabled(true),
+				Check:  resource.TestCheckResourceAttr("unifi_wan.preference", "enabled", "true"),
+			},
+			{
+				Config: testAccWANFrameworkConfig_enabled(false),
+				Check:  resource.TestCheckResourceAttr("unifi_wan.preference", "enabled", "false"),
+			},
+		},
+	})
+}
+
+func testAccWANFrameworkConfig_enabled(enabled bool) string {
+	return fmt.Sprintf(`
+resource "unifi_wan" "preference" {
+	name    = "test-wan-preference"
+	type    = "dhcp"
+	enabled = %t
+}
+`, enabled)
 }
 
 // TestAccWANFramework_withNestedObjects verifies that explicitly configured nested

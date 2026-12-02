@@ -31,6 +31,9 @@ const (
 type wanController struct {
 	networks map[string]map[string]any
 	deleted  []string
+	// fillOnUpdate are fields the controller writes into a network on every
+	// PUT, as Network 11 fills ipv6_setting_preference.
+	fillOnUpdate map[string]any
 }
 
 func newWANController() *wanController {
@@ -97,6 +100,9 @@ func (c *wanController) serve(t *testing.T) string {
 				return
 			}
 			for k, v := range body {
+				n[k] = v
+			}
+			for k, v := range c.fillOnUpdate {
 				n[k] = v
 			}
 			reply(w, http.StatusOK, "ok", "", []any{n})

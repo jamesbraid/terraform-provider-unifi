@@ -65,7 +65,7 @@ func BgpResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the BGP configuration.",
 				MarkdownDescription: "The ID of the BGP configuration.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"peers": schema.ListNestedAttribute{
@@ -116,7 +116,7 @@ func BgpResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site to associate the BGP configuration with.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"upload_file_name": schema.StringAttribute{

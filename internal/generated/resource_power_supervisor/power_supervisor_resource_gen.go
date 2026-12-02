@@ -28,7 +28,7 @@ func PowerSupervisorResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Number of consecutive heartbeat failures observed by the controller (read-only).",
 				MarkdownDescription: "Number of consecutive heartbeat failures observed by the controller (read-only).",
 				PlanModifiers: []planmodifier.Int64{
-					int64planmodifier.UseStateForUnknown(),
+					int64planmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"device_mac": schema.StringAttribute{
@@ -70,7 +70,7 @@ func PowerSupervisorResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The controller-assigned ID of the power supervisor.",
 				MarkdownDescription: "The controller-assigned ID of the power supervisor.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"power_off_duration": schema.StringAttribute{
@@ -115,7 +115,7 @@ func PowerSupervisorResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The upstream power source(s) the controller resolved for the device and will cycle on recovery (read-only).",
 				MarkdownDescription: "The upstream power source(s) the controller resolved for the device and will cycle on recovery (read-only).",
 				PlanModifiers: []planmodifier.List{
-					listplanmodifier.UseStateForUnknown(),
+					listplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"silence_threshold": schema.StringAttribute{
@@ -138,7 +138,7 @@ func PowerSupervisorResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site the supervisor belongs to.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 		},

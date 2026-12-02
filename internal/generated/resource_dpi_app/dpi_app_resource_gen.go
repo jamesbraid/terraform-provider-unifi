@@ -54,7 +54,7 @@ func DpiAppResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the DPI application rule.",
 				MarkdownDescription: "The ID of the DPI application rule.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"log": schema.BoolAttribute{
@@ -91,7 +91,7 @@ func DpiAppResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site the DPI application rule belongs to.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 		},

@@ -26,7 +26,7 @@ func RadiusUserResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the account.",
 				MarkdownDescription: "The ID of the account.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"name": schema.StringAttribute{
@@ -55,7 +55,7 @@ func RadiusUserResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site to associate the account with.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"tunnel_config_type": schema.StringAttribute{
@@ -97,7 +97,7 @@ func RadiusUserResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "VLAN assigned to the account. If omitted but `network_id` is set, it is derived from that network's VLAN. If neither is set, the client falls back to the untagged VLAN.",
 				MarkdownDescription: "VLAN assigned to the account. If omitted but `network_id` is set, it is derived from that network's VLAN. If neither is set, the client falls back to the untagged VLAN.",
 				PlanModifiers: []planmodifier.Int64{
-					int64planmodifier.UseStateForUnknown(),
+					int64planmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.Int64{
 					int64validator.Between(2, 4009),

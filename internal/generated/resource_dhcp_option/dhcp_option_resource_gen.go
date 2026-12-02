@@ -33,7 +33,7 @@ func DhcpOptionResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the DHCP option.",
 				MarkdownDescription: "The ID of the DHCP option.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"name": schema.StringAttribute{
@@ -60,7 +60,7 @@ func DhcpOptionResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site the DHCP option belongs to.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"type": schema.StringAttribute{

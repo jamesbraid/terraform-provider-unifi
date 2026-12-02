@@ -45,7 +45,7 @@ func ScheduleTaskResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the scheduled task.",
 				MarkdownDescription: "The ID of the scheduled task.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"name": schema.StringAttribute{
@@ -60,7 +60,7 @@ func ScheduleTaskResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site the scheduled task belongs to.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"upgrade_targets": schema.ListNestedAttribute{

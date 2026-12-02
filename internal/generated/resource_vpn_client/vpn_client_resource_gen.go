@@ -47,7 +47,7 @@ func VpnClientResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the VPN client.",
 				MarkdownDescription: "The ID of the VPN client.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"name": schema.StringAttribute{
@@ -74,7 +74,7 @@ func VpnClientResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site to associate the VPN client with.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"subnet": schema.StringAttribute{

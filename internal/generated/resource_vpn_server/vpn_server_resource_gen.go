@@ -35,7 +35,7 @@ func VpnServerResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Specifies whether custom DNS servers are enabled for VPN clients. Defaults to `true` when `servers` is non-empty.",
 						MarkdownDescription: "Specifies whether custom DNS servers are enabled for VPN clients. Defaults to `true` when `servers` is non-empty.",
 						PlanModifiers: []planmodifier.Bool{
-							boolplanmodifier.UseStateForUnknown(),
+							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"servers": schema.ListAttribute{
@@ -53,7 +53,7 @@ func VpnServerResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "DNS configuration pushed to VPN clients.",
 				MarkdownDescription: "DNS configuration pushed to VPN clients.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"enabled": schema.BoolAttribute{
@@ -70,7 +70,7 @@ func VpnServerResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the VPN server.",
 				MarkdownDescription: "The ID of the VPN server.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"l2tp": schema.SingleNestedAttribute{
@@ -233,7 +233,7 @@ func VpnServerResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site to associate the VPN server with.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"subnet": schema.StringAttribute{
@@ -274,7 +274,7 @@ func VpnServerResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "WAN binding configuration for the VPN server.",
 				MarkdownDescription: "WAN binding configuration for the VPN server.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"wireguard": schema.SingleNestedAttribute{
@@ -298,7 +298,7 @@ func VpnServerResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "WireGuard private key for this server (base64). If not specified, the provider generates one at create time (the controller does not generate it and rejects a server without a key).",
 						MarkdownDescription: "WireGuard private key for this server (base64). If not specified, the provider generates one at create time (the controller does not generate it and rejects a server without a key).",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"public_key": schema.StringAttribute{
@@ -306,7 +306,7 @@ func VpnServerResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "WireGuard public key for this server. Computed from the private key.",
 						MarkdownDescription: "WireGuard public key for this server. Computed from the private key.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 				},

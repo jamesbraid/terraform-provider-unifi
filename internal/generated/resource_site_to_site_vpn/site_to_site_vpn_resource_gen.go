@@ -34,7 +34,7 @@ func SiteToSiteVpnResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether IPsec dynamic routing is enabled.",
 				MarkdownDescription: "Whether IPsec dynamic routing is enabled.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"enabled": schema.BoolAttribute{
@@ -52,7 +52,7 @@ func SiteToSiteVpnResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "ESP (phase 2) Diffie-Hellman group (PFS). Only used when `profile = customized`.",
 				MarkdownDescription: "ESP (phase 2) Diffie-Hellman group (PFS). Only used when `profile = customized`.",
 				PlanModifiers: []planmodifier.Int64{
-					int64planmodifier.UseStateForUnknown(),
+					int64planmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.Int64{
 					int64validator.OneOf(1, 2, 5, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32),
@@ -64,7 +64,7 @@ func SiteToSiteVpnResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "ESP (phase 2) encryption. Only used when `profile = customized`.",
 				MarkdownDescription: "ESP (phase 2) encryption. Only used when `profile = customized`.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("aes128", "aes192", "aes256", "3des"),
@@ -76,7 +76,7 @@ func SiteToSiteVpnResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "ESP (phase 2) hash. Only used when `profile = customized`.",
 				MarkdownDescription: "ESP (phase 2) hash. Only used when `profile = customized`.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("sha1", "md5", "sha256", "sha384", "sha512"),
@@ -89,7 +89,7 @@ func SiteToSiteVpnResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "ESP (phase 2) security-association lifetime, as a Go duration string (e.g. `1h`, `3600s`). Must be a whole number of seconds between `30s` and `86400s` (24h).",
 				MarkdownDescription: "ESP (phase 2) security-association lifetime, as a Go duration string (e.g. `1h`, `3600s`). Must be a whole number of seconds between `30s` and `86400s` (24h).",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					validators.GoDurationBetween(30*time.Second, 86400*time.Second),
@@ -101,7 +101,7 @@ func SiteToSiteVpnResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the site-to-site VPN network.",
 				MarkdownDescription: "The ID of the site-to-site VPN network.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"ike_dh_group": schema.Int64Attribute{
@@ -110,7 +110,7 @@ func SiteToSiteVpnResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "IKE (phase 1) Diffie-Hellman group. Only used when `profile = customized`.",
 				MarkdownDescription: "IKE (phase 1) Diffie-Hellman group. Only used when `profile = customized`.",
 				PlanModifiers: []planmodifier.Int64{
-					int64planmodifier.UseStateForUnknown(),
+					int64planmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.Int64{
 					int64validator.OneOf(2, 5, 14, 15, 16, 19, 20, 21, 25, 26),
@@ -122,7 +122,7 @@ func SiteToSiteVpnResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "IKE (phase 1) encryption. Only used when `profile = customized`.",
 				MarkdownDescription: "IKE (phase 1) encryption. Only used when `profile = customized`.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("aes128", "aes192", "aes256", "3des"),
@@ -134,7 +134,7 @@ func SiteToSiteVpnResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "IKE (phase 1) hash. Only used when `profile = customized`.",
 				MarkdownDescription: "IKE (phase 1) hash. Only used when `profile = customized`.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("sha1", "md5", "sha256", "sha384", "sha512"),
@@ -147,7 +147,7 @@ func SiteToSiteVpnResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "IKE (phase 1) security-association lifetime, as a Go duration string (e.g. `8h`, `28800s`). Must be a whole number of seconds between `30s` and `86400s` (24h).",
 				MarkdownDescription: "IKE (phase 1) security-association lifetime, as a Go duration string (e.g. `8h`, `28800s`). Must be a whole number of seconds between `30s` and `86400s` (24h).",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					validators.GoDurationBetween(30*time.Second, 86400*time.Second),
@@ -186,7 +186,7 @@ func SiteToSiteVpnResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The local IP used for the tunnel. Defaults to the WAN address when omitted.",
 				MarkdownDescription: "The local IP used for the tunnel. Defaults to the WAN address when omitted.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					controllerregex.Matches(`^any$|^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$`, ""),
@@ -215,7 +215,7 @@ func SiteToSiteVpnResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether Perfect Forward Secrecy is enabled.",
 				MarkdownDescription: "Whether Perfect Forward Secrecy is enabled.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"pre_shared_key": schema.StringAttribute{
@@ -233,7 +233,7 @@ func SiteToSiteVpnResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "IPsec profile. One of `customized`, `azure_dynamic`, or `azure_static`. Set to `customized` to tune the IKE/ESP attributes below; the controller may derive the ESP values from the IKE ones.",
 				MarkdownDescription: "IPsec profile. One of `customized`, `azure_dynamic`, or `azure_static`. Set to `customized` to tune the IKE/ESP attributes below; the controller may derive the ESP values from the IKE ones.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("customized", "azure_dynamic", "azure_static"),
@@ -255,7 +255,7 @@ func SiteToSiteVpnResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The route distance (administrative metric) for tunnel routes (1-255).",
 				MarkdownDescription: "The route distance (administrative metric) for tunnel routes (1-255).",
 				PlanModifiers: []planmodifier.Int64{
-					int64planmodifier.UseStateForUnknown(),
+					int64planmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.Int64{
 					int64validator.Between(1, 255),
@@ -268,7 +268,7 @@ func SiteToSiteVpnResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site to associate the VPN with.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 		},

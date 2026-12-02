@@ -32,7 +32,7 @@ func ClientResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Specifies whether this resource should just take over control of an existing client.",
 				MarkdownDescription: "Specifies whether this resource should just take over control of an existing client.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Default: booldefault.StaticBool(true),
 			},
@@ -51,7 +51,7 @@ func ClientResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The display name of the client.",
 				MarkdownDescription: "The display name of the client.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"fixed_ap_mac": schema.StringAttribute{
@@ -61,7 +61,7 @@ func ClientResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The MAC address of the access point to which this client should be fixed.",
 				MarkdownDescription: "The MAC address of the access point to which this client should be fixed.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					controllerregex.Matches(`^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$`, ""),
@@ -73,7 +73,7 @@ func ClientResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "A fixed IPv4 address for this client. Set to an empty string to clear a previously assigned fixed IP.",
 				MarkdownDescription: "A fixed IPv4 address for this client. Set to an empty string to clear a previously assigned fixed IP.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.Any(stringvalidator.OneOf(""), validators.IPv4Validator()),
@@ -86,7 +86,7 @@ func ClientResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "List of network members group names for this client.",
 				MarkdownDescription: "List of network members group names for this client.",
 				PlanModifiers: []planmodifier.List{
-					listplanmodifier.UseStateForUnknown(),
+					listplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"hostname": schema.StringAttribute{
@@ -94,7 +94,7 @@ func ClientResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The hostname of the client.",
 				MarkdownDescription: "The hostname of the client.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"id": schema.StringAttribute{
@@ -102,7 +102,7 @@ func ClientResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the client.",
 				MarkdownDescription: "The ID of the client.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"last_ip": schema.StringAttribute{
@@ -110,7 +110,7 @@ func ClientResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The most recent IP address the controller has seen for this client (read-only).",
 				MarkdownDescription: "The most recent IP address the controller has seen for this client (read-only).",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"local_dns_record": schema.StringAttribute{
@@ -119,7 +119,7 @@ func ClientResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Specifies the local DNS record for this client.",
 				MarkdownDescription: "Specifies the local DNS record for this client.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"mac": schema.StringAttribute{
@@ -140,7 +140,7 @@ func ClientResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The name of the client.",
 				MarkdownDescription: "The name of the client.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"network_id": schema.StringAttribute{
@@ -149,7 +149,7 @@ func ClientResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The network ID for this client.",
 				MarkdownDescription: "The network ID for this client.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"note": schema.StringAttribute{
@@ -158,7 +158,7 @@ func ClientResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "A note with additional information for the client.",
 				MarkdownDescription: "A note with additional information for the client.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"qos_rate": schema.SingleNestedAttribute{
@@ -193,7 +193,7 @@ func ClientResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "QoS rate limiting configuration. Controls the client group (usergroup) used for bandwidth limits.",
 				MarkdownDescription: "QoS rate limiting configuration. Controls the client group (usergroup) used for bandwidth limits.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"site": schema.StringAttribute{
@@ -203,7 +203,7 @@ func ClientResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site to associate the client with.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"skip_forget_on_destroy": schema.BoolAttribute{
@@ -212,7 +212,7 @@ func ClientResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Specifies whether this resource should tell the controller to \"forget\" the client on destroy.",
 				MarkdownDescription: "Specifies whether this resource should tell the controller to \"forget\" the client on destroy.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Default: booldefault.StaticBool(false),
 			},

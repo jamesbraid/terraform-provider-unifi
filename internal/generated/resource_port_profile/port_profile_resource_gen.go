@@ -55,7 +55,7 @@ func PortProfileResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The idle timeout to use when using MAC Based 802.1X control, as a Go duration string (e.g. `5m`, `300s`). Left unset, the controller manages it.",
 				MarkdownDescription: "The idle timeout to use when using MAC Based 802.1X control, as a Go duration string (e.g. `5m`, `300s`). Left unset, the controller manages it.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					validators.GoDurationBetween(0, 65535*time.Second),
@@ -117,7 +117,7 @@ func PortProfileResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the port profile.",
 				MarkdownDescription: "The ID of the port profile.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"isolation": schema.BoolAttribute{
@@ -160,7 +160,7 @@ func PortProfileResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of network to use as the main (native/untagged) network on the port profile. Assigned by the controller if not set.",
 				MarkdownDescription: "The ID of network to use as the main (native/untagged) network on the port profile. Assigned by the controller if not set.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"op_mode": schema.StringAttribute{
@@ -259,7 +259,7 @@ func PortProfileResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site to associate the port profile with.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"speed": schema.Int64Attribute{
@@ -365,7 +365,7 @@ func PortProfileResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Enable Spanning Tree Protocol (STP) for the port profile. Computed from the controller when not set.",
 				MarkdownDescription: "Enable Spanning Tree Protocol (STP) for the port profile. Computed from the controller when not set.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"tagged_networkconf_ids": schema.SetAttribute{

@@ -62,7 +62,7 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "IDs of the `unifi_firewall_group`s to match when `filter_type` is `FIREWALL_GROUPS`.",
 						MarkdownDescription: "IDs of the `unifi_firewall_group`s to match when `filter_type` is `FIREWALL_GROUPS`.",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"invert_address": schema.BoolAttribute{
@@ -119,7 +119,7 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the rule excludes rather than includes the matched traffic. Controller-managed.",
 				MarkdownDescription: "Whether the rule excludes rather than includes the matched traffic. Controller-managed.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"id": schema.StringAttribute{
@@ -127,7 +127,7 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the NAT rule.",
 				MarkdownDescription: "The ID of the NAT rule.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"in_interface": schema.StringAttribute{
@@ -165,7 +165,7 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the rule is one the controller ships. Controller-managed.",
 				MarkdownDescription: "Whether the rule is one the controller ships. Controller-managed.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"logging": schema.BoolAttribute{
@@ -195,7 +195,7 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether a PPPoE outbound interface masquerades on its base interface. Controller-managed.",
 				MarkdownDescription: "Whether a PPPoE outbound interface masquerades on its base interface. Controller-managed.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"protocol": schema.StringAttribute{
@@ -212,7 +212,7 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The rule's position in the controller's evaluation order. No two NAT rules on a site may share one, and the controller counts a missing index as a value. Left unset, the provider picks the lowest free index on the site, so a rule without an index already on the site, such as one migrated to Network 11, does not block the create. An index the provider picks can still collide with a `rule_index` set on another rule in the same plan that has not been created yet, so set it on every rule to avoid that.",
 				MarkdownDescription: "The rule's position in the controller's evaluation order. No two NAT rules on a site may share one, and the controller counts a missing index as a value. Left unset, the provider picks the lowest free index on the site, so a rule without an index already on the site, such as one migrated to Network 11, does not block the create. An index the provider picks can still collide with a `rule_index` set on another rule in the same plan that has not been created yet, so set it on every rule to avoid that.",
 				PlanModifiers: []planmodifier.Int64{
-					int64planmodifier.UseStateForUnknown(),
+					int64planmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"setting_preference": schema.StringAttribute{
@@ -234,7 +234,7 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site the NAT rule belongs to.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"source_filter": schema.SingleNestedAttribute{
@@ -267,7 +267,7 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "IDs of the `unifi_firewall_group`s to match when `filter_type` is `FIREWALL_GROUPS`.",
 						MarkdownDescription: "IDs of the `unifi_firewall_group`s to match when `filter_type` is `FIREWALL_GROUPS`.",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"invert_address": schema.BoolAttribute{

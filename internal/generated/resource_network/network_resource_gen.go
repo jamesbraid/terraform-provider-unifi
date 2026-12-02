@@ -66,7 +66,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "DHCP guarding configuration. Specifies allowed DHCP server IPs to prevent rogue DHCP servers on the network.",
 				MarkdownDescription: "DHCP guarding configuration. Specifies allowed DHCP server IPs to prevent rogue DHCP servers on the network.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"dhcp_relay": schema.SingleNestedAttribute{
@@ -96,7 +96,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "DHCP relay configuration.",
 				MarkdownDescription: "DHCP relay configuration.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"dhcp_server": schema.SingleNestedAttribute{
@@ -118,7 +118,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "Boot filename.",
 								MarkdownDescription: "Boot filename.",
 								PlanModifiers: []planmodifier.String{
-									stringplanmodifier.UseStateForUnknown(),
+									stringplanmodifier.UseNonNullStateForUnknown(),
 								},
 							},
 							"server": schema.StringAttribute{
@@ -127,7 +127,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 								Description:         "TFTP server for boot options.",
 								MarkdownDescription: "TFTP server for boot options.",
 								PlanModifiers: []planmodifier.String{
-									stringplanmodifier.UseStateForUnknown(),
+									stringplanmodifier.UseNonNullStateForUnknown(),
 								},
 							},
 						},
@@ -136,7 +136,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "DHCP boot settings.",
 						MarkdownDescription: "DHCP boot settings.",
 						PlanModifiers: []planmodifier.Object{
-							objectplanmodifier.UseStateForUnknown(),
+							objectplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"conflict_checking": schema.BoolAttribute{
@@ -191,7 +191,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Specifies the DHCP lease time, as a Go duration string (e.g. `24h`, `86400s`). Left unset, the controller applies its own default of `24h`.",
 						MarkdownDescription: "Specifies the DHCP lease time, as a Go duration string (e.g. `24h`, `86400s`). Left unset, the controller applies its own default of `24h`.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"ntp_enabled": schema.BoolAttribute{
@@ -218,7 +218,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "The IPv4 address where the DHCP range starts.",
 						MarkdownDescription: "The IPv4 address where the DHCP range starts.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.String{
 							validators.IPv4Validator(),
@@ -231,7 +231,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "The IPv4 address where the DHCP range stops.",
 						MarkdownDescription: "The IPv4 address where the DHCP range stops.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.String{
 							validators.IPv4Validator(),
@@ -301,7 +301,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "DHCP server configuration.",
 				MarkdownDescription: "DHCP server configuration.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"dhcp_v6_server": schema.SingleNestedAttribute{
@@ -312,7 +312,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Specifies whether DNS auto-discovery is enabled for DHCPv6.",
 						MarkdownDescription: "Specifies whether DNS auto-discovery is enabled for DHCPv6.",
 						PlanModifiers: []planmodifier.Bool{
-							boolplanmodifier.UseStateForUnknown(),
+							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"dns_servers": schema.ListAttribute{
@@ -344,7 +344,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "The start of the DHCPv6 address range.",
 						MarkdownDescription: "The start of the DHCPv6 address range.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"stop": schema.StringAttribute{
@@ -353,7 +353,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "The end of the DHCPv6 address range.",
 						MarkdownDescription: "The end of the DHCPv6 address range.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 				},
@@ -362,7 +362,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "DHCPv6 server configuration.",
 				MarkdownDescription: "DHCPv6 server configuration.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"domain_name": schema.StringAttribute{
@@ -371,7 +371,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The domain name for the network.",
 				MarkdownDescription: "The domain name for the network.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					controllerregex.Matches(`(?=^.{3,253}$)(^((?!-)[a-zA-Z0-9-]{1,63}(?<!-)\.)+[a-zA-Z]{2,63}$)|^$|[a-zA-Z0-9-]{1,63}`, ""),
@@ -392,7 +392,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the firewall zone (`unifi_firewall_zone`) this network belongs to.",
 				MarkdownDescription: "The ID of the firewall zone (`unifi_firewall_zone`) this network belongs to.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"gateway_type": schema.StringAttribute{
@@ -401,7 +401,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The gateway type. Must be one of `default` or `switch`. Left unset, the controller manages it.",
 				MarkdownDescription: "The gateway type. Must be one of `default` or `switch`. Left unset, the controller manages it.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("default", "switch"),
@@ -412,7 +412,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the network.",
 				MarkdownDescription: "The ID of the network.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"igmp_snooping": schema.BoolAttribute{
@@ -440,7 +440,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "List of IP aliases for the network.",
 				MarkdownDescription: "List of IP aliases for the network.",
 				PlanModifiers: []planmodifier.List{
-					listplanmodifier.UseStateForUnknown(),
+					listplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.List{
 					listvalidator.ValueStringsAre(controllerregex.Matches(`^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\/([8-9]|[1-2][0-9]|3[0-2])$|^$`, "")),
@@ -453,7 +453,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "List of IPv6 aliases for the network.",
 				MarkdownDescription: "List of IPv6 aliases for the network.",
 				PlanModifiers: []planmodifier.List{
-					listplanmodifier.UseStateForUnknown(),
+					listplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"ipv6_client_address_assignment": schema.StringAttribute{
@@ -462,7 +462,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "How clients on this network obtain an IPv6 address (UI: Networks → IPv6 → Client Address Assignment). One of `slaac` (SLAAC only) or `dhcpv6` (DHCPv6 only) -- the controller dropped the combined `slaac-dhcpv6` mode between 10.4.57 and 10.6.101. Computed from the controller when not set.",
 				MarkdownDescription: "How clients on this network obtain an IPv6 address (UI: Networks → IPv6 → Client Address Assignment). One of `slaac` (SLAAC only) or `dhcpv6` (DHCPv6 only) -- the controller dropped the combined `slaac-dhcpv6` mode between 10.4.57 and 10.6.101. Computed from the controller when not set.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("slaac", "dhcpv6"),
@@ -474,7 +474,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Specifies which type of IPv6 connection to use. Must be one of `none`, `pd`, or `static`.",
 				MarkdownDescription: "Specifies which type of IPv6 connection to use. Must be one of `none`, `pd`, or `static`.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("static", "pd", "single_network", "none"),
@@ -486,7 +486,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Specifies whether automatic prefix ID assignment is enabled for IPv6 Prefix Delegation.",
 				MarkdownDescription: "Specifies whether automatic prefix ID assignment is enabled for IPv6 Prefix Delegation.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"ipv6_pd_interface": schema.StringAttribute{
@@ -503,7 +503,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The IPv6 Prefix Delegation prefix ID (hex string, e.g., `0`, `1a`).",
 				MarkdownDescription: "The IPv6 Prefix Delegation prefix ID (hex string, e.g., `0`, `1a`).",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					controllerregex.Matches(`^$|[a-fA-F0-9]{1,4}`, ""),
@@ -515,7 +515,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The start of the IPv6 Prefix Delegation range (e.g. `::2`). Required together with `ipv6_pd_stop` when `ipv6_interface_type` is `pd`, otherwise the controller rejects the network with `api.err.InvalidIpv6Addr`.",
 				MarkdownDescription: "The start of the IPv6 Prefix Delegation range (e.g. `::2`). Required together with `ipv6_pd_stop` when `ipv6_interface_type` is `pd`, otherwise the controller rejects the network with `api.err.InvalidIpv6Addr`.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"ipv6_pd_stop": schema.StringAttribute{
@@ -524,7 +524,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The end of the IPv6 Prefix Delegation range (e.g. `::7d1`). Required together with `ipv6_pd_start` when `ipv6_interface_type` is `pd`.",
 				MarkdownDescription: "The end of the IPv6 Prefix Delegation range (e.g. `::7d1`). Required together with `ipv6_pd_start` when `ipv6_interface_type` is `pd`.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"ipv6_ra": schema.BoolAttribute{
@@ -533,7 +533,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Specifies whether IPv6 Router Advertisement (RA) is enabled.",
 				MarkdownDescription: "Specifies whether IPv6 Router Advertisement (RA) is enabled.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"ipv6_ra_preferred_lifetime": schema.StringAttribute{
@@ -543,7 +543,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The IPv6 Router Advertisement preferred lifetime, as a Go duration string (e.g. `14400s`, `4h`). Must be a whole number of seconds between `0s` and `31536000s` (1 year).",
 				MarkdownDescription: "The IPv6 Router Advertisement preferred lifetime, as a Go duration string (e.g. `14400s`, `4h`). Must be a whole number of seconds between `0s` and `31536000s` (1 year).",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					validators.GoDurationBetween(0, 31536000*time.Second),
@@ -556,7 +556,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The IPv6 Router Advertisement priority. Must be one of `high`, `medium`, or `low`.",
 				MarkdownDescription: "The IPv6 Router Advertisement priority. Must be one of `high`, `medium`, or `low`.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("high", "medium", "low"),
@@ -569,7 +569,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The IPv6 Router Advertisement valid lifetime, as a Go duration string (e.g. `86400s`, `24h`). Must be a whole number of seconds between `0s` and `31536000s` (1 year).",
 				MarkdownDescription: "The IPv6 Router Advertisement valid lifetime, as a Go duration string (e.g. `86400s`, `24h`). Must be a whole number of seconds between `0s` and `31536000s` (1 year).",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					validators.GoDurationBetween(0, 31536000*time.Second),
@@ -582,7 +582,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The IPv6 static subnet of the network. Only used when `ipv6_interface_type` is `static`.",
 				MarkdownDescription: "The IPv6 static subnet of the network. Only used when `ipv6_interface_type` is `static`.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"lte_lan": schema.BoolAttribute{
@@ -591,7 +591,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether this network/VLAN stays active when the gateway fails over to a UniFi LTE (cellular) backup WAN. Maps to the controller's `lte_lan_enabled` flag and only matters when a UniFi LTE failover device is in use; otherwise it is cosmetic. Set `false` to take the network off the LTE backup link. This is read back from the controller rather than defaulted: the controller sets it automatically, and a static `true` default stamped a network the controller held as `false` back to `true` on any plan that omitted the attribute.",
 				MarkdownDescription: "Whether this network/VLAN stays active when the gateway fails over to a UniFi LTE (cellular) backup WAN. Maps to the controller's `lte_lan_enabled` flag and only matters when a UniFi LTE failover device is in use; otherwise it is cosmetic. Set `false` to take the network off the LTE backup link. This is read back from the controller rather than defaulted: the controller sets it automatically, and a static `true` default stamped a network the controller held as `false` back to `true` on any plan that omitted the attribute.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"multicast_dns": schema.BoolAttribute{
@@ -600,7 +600,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Specifies whether mDNS is enabled. This is read back from the controller rather than defaulted: some controllers (notably UniFi OS gateways) ignore `mdns_enabled` at create/update time and always store `false`, so forcing a `true` default produced a \"provider produced inconsistent result after apply\" error.",
 				MarkdownDescription: "Specifies whether mDNS is enabled. This is read back from the controller rather than defaulted: some controllers (notably UniFi OS gateways) ignore `mdns_enabled` at create/update time and always store `false`, so forcing a `true` default produced a \"provider produced inconsistent result after apply\" error.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"name": schema.StringAttribute{
@@ -654,7 +654,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "List of NAT outbound IP addresses.",
 				MarkdownDescription: "List of NAT outbound IP addresses.",
 				PlanModifiers: []planmodifier.List{
-					listplanmodifier.UseStateForUnknown(),
+					listplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"network_isolation": schema.BoolAttribute{
@@ -672,7 +672,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The network purpose: `corporate` (default), `guest`, or `vlan-only`. Leave unset to let the controller manage it (a `third_party_gateway` network is always `vlan-only`). **Note:** on Zone-Based-Firewall controllers the purpose is coupled to the firewall zone — a `guest` network only keeps `purpose = \"guest\"` while it belongs to the guest/Hotspot zone (assign it there via `unifi_firewall_zone`), otherwise the controller rewrites it back to `corporate` and the apply fails with an inconsistent-result error.",
 				MarkdownDescription: "The network purpose: `corporate` (default), `guest`, or `vlan-only`. Leave unset to let the controller manage it (a `third_party_gateway` network is always `vlan-only`). **Note:** on Zone-Based-Firewall controllers the purpose is coupled to the firewall zone — a `guest` network only keeps `purpose = \"guest\"` while it belongs to the guest/Hotspot zone (assign it there via `unifi_firewall_zone`), otherwise the controller rewrites it back to `corporate` and the apply fails with an inconsistent-result error.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf(unifi.PurposeCorporate, unifi.PurposeGuest, unifi.PurposeVLANOnly),
@@ -684,7 +684,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Setting preference. Must be one of `auto` or `manual`.",
 				MarkdownDescription: "Setting preference. Must be one of `auto` or `manual`.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("auto", "manual"),
@@ -697,7 +697,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site to associate the network with.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"subnet": schema.StringAttribute{
@@ -715,7 +715,7 @@ func NetworkResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Specifies whether this network uses a third-party gateway. When enabled, the network purpose is set to `vlan-only` and only VLAN ID, DHCP guarding, and basic network settings are configured.",
 				MarkdownDescription: "Specifies whether this network uses a third-party gateway. When enabled, the network purpose is set to `vlan-only` and only VLAN ID, DHCP guarding, and basic network settings are configured.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"vlan": schema.Int64Attribute{

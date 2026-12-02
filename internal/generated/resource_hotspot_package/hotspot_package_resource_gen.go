@@ -42,7 +42,7 @@ func HotspotPackageResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the guest-portal payment form collects the fields below rather than the controller's own default set.",
 				MarkdownDescription: "Whether the guest-portal payment form collects the fields below rather than the controller's own default set.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"hours": schema.Int64Attribute{
@@ -55,7 +55,7 @@ func HotspotPackageResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the hotspot package.",
 				MarkdownDescription: "The ID of the hotspot package.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"index": schema.Int64Attribute{
@@ -74,7 +74,7 @@ func HotspotPackageResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether this package overrides the site's default rate and quota limits with `limit_down`, `limit_up` and `limit_quota`.",
 				MarkdownDescription: "Whether this package overrides the site's default rate and quota limits with `limit_down`, `limit_up` and `limit_quota`.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"limit_quota": schema.Int64Attribute{
@@ -98,7 +98,7 @@ func HotspotPackageResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the guest-portal payment form collects an address.",
 				MarkdownDescription: "Whether the guest-portal payment form collects an address.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"payment_fields_address_required": schema.BoolAttribute{
@@ -107,7 +107,7 @@ func HotspotPackageResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the address the payment form collects is required rather than optional.",
 				MarkdownDescription: "Whether the address the payment form collects is required rather than optional.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"payment_fields_city_enabled": schema.BoolAttribute{
@@ -116,7 +116,7 @@ func HotspotPackageResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the guest-portal payment form collects a city.",
 				MarkdownDescription: "Whether the guest-portal payment form collects a city.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"payment_fields_city_required": schema.BoolAttribute{
@@ -125,7 +125,7 @@ func HotspotPackageResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the city the payment form collects is required rather than optional.",
 				MarkdownDescription: "Whether the city the payment form collects is required rather than optional.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"payment_fields_country_enabled": schema.BoolAttribute{
@@ -134,7 +134,7 @@ func HotspotPackageResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the guest-portal payment form collects a country.",
 				MarkdownDescription: "Whether the guest-portal payment form collects a country.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"payment_fields_country_required": schema.BoolAttribute{
@@ -143,7 +143,7 @@ func HotspotPackageResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the country the payment form collects is required rather than optional.",
 				MarkdownDescription: "Whether the country the payment form collects is required rather than optional.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"payment_fields_email_enabled": schema.BoolAttribute{
@@ -152,7 +152,7 @@ func HotspotPackageResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the guest-portal payment form collects an email address.",
 				MarkdownDescription: "Whether the guest-portal payment form collects an email address.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"payment_fields_email_required": schema.BoolAttribute{
@@ -161,7 +161,7 @@ func HotspotPackageResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the email address the payment form collects is required rather than optional.",
 				MarkdownDescription: "Whether the email address the payment form collects is required rather than optional.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"payment_fields_first_name_enabled": schema.BoolAttribute{
@@ -170,7 +170,7 @@ func HotspotPackageResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the guest-portal payment form collects a first name.",
 				MarkdownDescription: "Whether the guest-portal payment form collects a first name.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"payment_fields_first_name_required": schema.BoolAttribute{
@@ -179,7 +179,7 @@ func HotspotPackageResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the first name the payment form collects is required rather than optional.",
 				MarkdownDescription: "Whether the first name the payment form collects is required rather than optional.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"payment_fields_last_name_enabled": schema.BoolAttribute{
@@ -188,7 +188,7 @@ func HotspotPackageResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the guest-portal payment form collects a last name.",
 				MarkdownDescription: "Whether the guest-portal payment form collects a last name.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"payment_fields_last_name_required": schema.BoolAttribute{
@@ -197,7 +197,7 @@ func HotspotPackageResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the last name the payment form collects is required rather than optional.",
 				MarkdownDescription: "Whether the last name the payment form collects is required rather than optional.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"payment_fields_state_enabled": schema.BoolAttribute{
@@ -206,7 +206,7 @@ func HotspotPackageResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the guest-portal payment form collects a state or province.",
 				MarkdownDescription: "Whether the guest-portal payment form collects a state or province.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"payment_fields_state_required": schema.BoolAttribute{
@@ -215,7 +215,7 @@ func HotspotPackageResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the state or province the payment form collects is required rather than optional.",
 				MarkdownDescription: "Whether the state or province the payment form collects is required rather than optional.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"payment_fields_zip_enabled": schema.BoolAttribute{
@@ -224,7 +224,7 @@ func HotspotPackageResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the guest-portal payment form collects a ZIP or postal code.",
 				MarkdownDescription: "Whether the guest-portal payment form collects a ZIP or postal code.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"payment_fields_zip_required": schema.BoolAttribute{
@@ -233,7 +233,7 @@ func HotspotPackageResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Whether the ZIP or postal code the payment form collects is required rather than optional.",
 				MarkdownDescription: "Whether the ZIP or postal code the payment form collects is required rather than optional.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"site": schema.StringAttribute{
@@ -243,7 +243,7 @@ func HotspotPackageResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site the hotspot package belongs to.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"trial_duration_minutes": schema.Int64Attribute{

@@ -79,7 +79,7 @@ func OspfRouterResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the OSPF router.",
 				MarkdownDescription: "The ID of the OSPF router.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"interfaces": schema.ListNestedAttribute{
@@ -179,7 +179,7 @@ func OspfRouterResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site to associate the OSPF router with.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 		},

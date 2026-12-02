@@ -65,7 +65,7 @@ func StaticRouteResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the static route.",
 				MarkdownDescription: "The ID of the static route.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"interface": schema.StringAttribute{
@@ -110,7 +110,7 @@ func StaticRouteResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site to associate the static route with.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"type": schema.StringAttribute{

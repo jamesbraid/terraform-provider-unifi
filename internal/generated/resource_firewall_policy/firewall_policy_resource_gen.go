@@ -40,7 +40,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Connection-state matching mode: `ALL` (any state), `RESPOND_ONLY` (established/related returns), or `CUSTOM` (match the states listed in `connection_states`). Optional: if omitted the controller assigns it (defaults to `ALL`) and the provider round-trips the value so updates are accepted.",
 				MarkdownDescription: "Connection-state matching mode: `ALL` (any state), `RESPOND_ONLY` (established/related returns), or `CUSTOM` (match the states listed in `connection_states`). Optional: if omitted the controller assigns it (defaults to `ALL`) and the provider round-trips the value so updates are accepted.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("ALL", "RESPOND_ONLY", "CUSTOM"),
@@ -53,7 +53,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Connection states matched when `connection_state_type` is `CUSTOM` (`NEW`, `ESTABLISHED`, `RELATED`, `INVALID`). Optional: leave unset for `ALL`/`RESPOND_ONLY` and the controller manages it; the provider round-trips the value so a `CUSTOM` policy's states are not dropped on update (which the firmware rejects with HTTP 400).",
 				MarkdownDescription: "Connection states matched when `connection_state_type` is `CUSTOM` (`NEW`, `ESTABLISHED`, `RELATED`, `INVALID`). Optional: leave unset for `ALL`/`RESPOND_ONLY` and the controller manages it; the provider round-trips the value so a `CUSTOM` policy's states are not dropped on update (which the firmware rejects with HTTP 400).",
 				PlanModifiers: []planmodifier.List{
-					listplanmodifier.UseStateForUnknown(),
+					listplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.List{
 					listvalidator.ValueStringsAre(stringvalidator.OneOf("NEW", "INVALID", "ESTABLISHED", "RELATED")),
@@ -86,7 +86,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "List of client MAC addresses to match. Used when `matching_target` is `CLIENT`.",
 						MarkdownDescription: "List of client MAC addresses to match. Used when `matching_target` is `CLIENT`.",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"ip_group_id": schema.StringAttribute{
@@ -105,7 +105,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "List of IP addresses or CIDR ranges to match. Used when `matching_target` is `IP`.",
 						MarkdownDescription: "List of IP addresses or CIDR ranges to match. Used when `matching_target` is `IP`.",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"match_mac": schema.BoolAttribute{
@@ -114,7 +114,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Match on the endpoint's MAC address rather than its network identity. Meaningful only when `matching_target` selects a client; an inversion or match flag with nothing to act on is reported as false by the controller.",
 						MarkdownDescription: "Match on the endpoint's MAC address rather than its network identity. Meaningful only when `matching_target` selects a client; an inversion or match flag with nothing to act on is reported as false by the controller.",
 						PlanModifiers: []planmodifier.Bool{
-							boolplanmodifier.UseStateForUnknown(),
+							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"match_opposite_ips": schema.BoolAttribute{
@@ -123,7 +123,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "INVERT the IP match: the policy matches every address EXCEPT those in `ips` or `ip_group_id`. Meaningful only when `matching_target` is `IP`. Leave unset to keep whatever the controller holds -- setting it wrong reverses the rule rather than disabling it.",
 						MarkdownDescription: "INVERT the IP match: the policy matches every address EXCEPT those in `ips` or `ip_group_id`. Meaningful only when `matching_target` is `IP`. Leave unset to keep whatever the controller holds -- setting it wrong reverses the rule rather than disabling it.",
 						PlanModifiers: []planmodifier.Bool{
-							boolplanmodifier.UseStateForUnknown(),
+							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"match_opposite_networks": schema.BoolAttribute{
@@ -132,7 +132,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "INVERT the network match: the policy matches every network EXCEPT those in `network_ids`. Meaningful only when `matching_target` selects networks.",
 						MarkdownDescription: "INVERT the network match: the policy matches every network EXCEPT those in `network_ids`. Meaningful only when `matching_target` selects networks.",
 						PlanModifiers: []planmodifier.Bool{
-							boolplanmodifier.UseStateForUnknown(),
+							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"match_opposite_ports": schema.BoolAttribute{
@@ -141,7 +141,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "INVERT the port match: the policy matches every port EXCEPT those in `port` or `port_group_id`. Meaningful only when `port_matching_type` selects specific ports.",
 						MarkdownDescription: "INVERT the port match: the policy matches every port EXCEPT those in `port` or `port_group_id`. Meaningful only when `port_matching_type` selects specific ports.",
 						PlanModifiers: []planmodifier.Bool{
-							boolplanmodifier.UseStateForUnknown(),
+							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"matching_target": schema.StringAttribute{
@@ -157,7 +157,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "How the matching target is specified (`ANY`, `SPECIFIC`, `LIST`, `OBJECT`). Managed by the UniFi controller; the provider round-trips it so updates are accepted.",
 						MarkdownDescription: "How the matching target is specified (`ANY`, `SPECIFIC`, `LIST`, `OBJECT`). Managed by the UniFi controller; the provider round-trips it so updates are accepted.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.String{
 							stringvalidator.OneOf("SPECIFIC", "OBJECT"),
@@ -170,7 +170,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "List of UniFi network IDs to match. Used when `matching_target` is `NETWORK`.",
 						MarkdownDescription: "List of UniFi network IDs to match. Used when `matching_target` is `NETWORK`.",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"port": schema.StringAttribute{
@@ -179,7 +179,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Port(s) to match when `port_matching_type` is `SPECIFIC`. A single port (`161`) or a comma-separated list of ports/ranges (`80,443`, `8000-8100`). Leave unset for no port match.",
 						MarkdownDescription: "Port(s) to match when `port_matching_type` is `SPECIFIC`. A single port (`161`) or a comma-separated list of ports/ranges (`80,443`, `8000-8100`). Leave unset for no port match.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.String{
 							stringvalidator.RegexMatches(regexp.MustCompile(`^[0-9]{1,5}(-[0-9]{1,5})?(,[0-9]{1,5}(-[0-9]{1,5})?)*$`), "must be a port number or a comma-separated list of ports/ranges (e.g. \"80,443\" or \"8000-8100\")"),
@@ -213,7 +213,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "List of domains/FQDNs to match. Used when `matching_target` is `WEB`.",
 						MarkdownDescription: "List of domains/FQDNs to match. Used when `matching_target` is `WEB`.",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"zone_id": schema.StringAttribute{
@@ -240,7 +240,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "ICMP type matching mode. Managed by the UniFi controller; the provider round-trips it so updates are accepted.",
 				MarkdownDescription: "ICMP type matching mode. Managed by the UniFi controller; the provider round-trips it so updates are accepted.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("ADDRESS_MASK_REPLY", "ADDRESS_MASK_REQUEST", "COMMUNICATION_PROHIBITED", "DESTINATION_UNREACHABLE", "ECHO_REPLY", "ECHO_REQUEST", "FRAGMENTATION_NEEDED", "HOST_PRECEDENCE_VIOLATION", "HOST_PROHIBITED", "HOST_REDIRECT", "HOST_UNKNOWN", "HOST_UNREACHABLE", "IP_HEADER_BAD", "NETWORK_PROHIBITED", "NETWORK_REDIRECT", "NETWORK_UNKNOWN", "NETWORK_UNREACHABLE", "PARAMETER_PROBLEM", "PORT_UNREACHABLE", "PRECEDENCE_CUTOFF", "PROTOCOL_UNREACHABLE", "REDIRECT", "REQUIRED_OPTION_MISSING", "ROUTER_ADVERTISEMENT", "ROUTER_SOLICITATION", "SOURCE_QUENCH", "SOURCE_ROUTE_FAILED", "TIME_EXCEEDED", "TIMESTAMP_REPLY", "TIMESTAMP_REQUEST", "TOS_HOST_REDIRECT", "TOS_HOST_UNREACHABLE", "TOS_NETWORK_REDIRECT", "TOS_NETWORK_UNREACHABLE", "TTL_ZERO_DURING_REASSEMBLY", "TTL_ZERO_DURING_TRANSIT", "ANY"),
@@ -251,7 +251,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "ICMPv6 type matching mode. Managed by the UniFi controller; the provider round-trips it so updates are accepted.",
 				MarkdownDescription: "ICMPv6 type matching mode. Managed by the UniFi controller; the provider round-trips it so updates are accepted.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("ADDRESS_UNREACHABLE", "BAD_HEADER", "BEYOND_SCOPE", "COMMUNICATION_PROHIBITED", "DESTINATION_UNREACHABLE", "ECHO_REPLY", "ECHO_REQUEST", "FAILED_POLICY", "NEIGHBOR_ADVERTISEMENT", "NEIGHBOR_SOLICITATION", "NO_ROUTE", "PACKET_TOO_BIG", "PARAMETER_PROBLEM", "PORT_UNREACHABLE", "REDIRECT", "REJECT_ROUTE", "ROUTER_ADVERTISEMENT", "ROUTER_SOLICITATION", "TIME_EXCEEDED", "TTL_ZERO_DURING_REASSEMBLY", "TTL_ZERO_DURING_TRANSIT", "UNKNOWN_HEADER_TYPE", "UNKNOWN_OPTION", "ANY"),
@@ -262,7 +262,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the firewall policy.",
 				MarkdownDescription: "The ID of the firewall policy.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"index": schema.Int64Attribute{
@@ -270,7 +270,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ordering index of the policy within its zone-pair, assigned by the controller. **Read-only:** UniFi does not accept a client-supplied index on create or update (the policy is always appended to the end of its source/destination zone-pair), and the supported API exposes no reorder operation, so policy ordering cannot be managed through this provider. Reorder policies in the UniFi UI if needed.",
 				MarkdownDescription: "The ordering index of the policy within its zone-pair, assigned by the controller. **Read-only:** UniFi does not accept a client-supplied index on create or update (the policy is always appended to the end of its source/destination zone-pair), and the supported API exposes no reorder operation, so policy ordering cannot be managed through this provider. Reorder policies in the UniFi UI if needed.",
 				PlanModifiers: []planmodifier.Int64{
-					int64planmodifier.UseStateForUnknown(),
+					int64planmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"ip_version": schema.StringAttribute{
@@ -319,7 +319,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "The single date a `ONE_TIME_ONLY` schedule runs on.",
 						MarkdownDescription: "The single date a `ONE_TIME_ONLY` schedule runs on.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"date_end": schema.StringAttribute{
@@ -328,7 +328,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Last date an `EVERY_DAY` or `EVERY_WEEK` schedule is in force.",
 						MarkdownDescription: "Last date an `EVERY_DAY` or `EVERY_WEEK` schedule is in force.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"date_start": schema.StringAttribute{
@@ -337,7 +337,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "First date an `EVERY_DAY` or `EVERY_WEEK` schedule is in force.",
 						MarkdownDescription: "First date an `EVERY_DAY` or `EVERY_WEEK` schedule is in force.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"mode": schema.StringAttribute{
@@ -346,7 +346,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "How the schedule repeats. `ALWAYS` is always in force. `CUSTOM` appears in the SDK's own enumeration and is not measured against a controller.",
 						MarkdownDescription: "How the schedule repeats. `ALWAYS` is always in force. `CUSTOM` appears in the SDK's own enumeration and is not measured against a controller.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.String{
 							stringvalidator.OneOf("ALWAYS", "EVERY_DAY", "EVERY_WEEK", "ONE_TIME_ONLY", "CUSTOM"),
@@ -359,7 +359,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Days an `EVERY_WEEK` schedule runs on, as `mon` through `sun`.",
 						MarkdownDescription: "Days an `EVERY_WEEK` schedule runs on, as `mon` through `sun`.",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.List{
 							listvalidator.ValueStringsAre(stringvalidator.OneOf("mon", "tue", "wed", "thu", "fri", "sat", "sun")),
@@ -371,7 +371,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Whether the schedule covers the whole day rather than a time range.",
 						MarkdownDescription: "Whether the schedule covers the whole day rather than a time range.",
 						PlanModifiers: []planmodifier.Bool{
-							boolplanmodifier.UseStateForUnknown(),
+							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"time_range_end": schema.StringAttribute{
@@ -380,7 +380,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "End of the daily time range, as `HH:MM`.",
 						MarkdownDescription: "End of the daily time range, as `HH:MM`.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"time_range_start": schema.StringAttribute{
@@ -389,7 +389,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Start of the daily time range, as `HH:MM`.",
 						MarkdownDescription: "Start of the daily time range, as `HH:MM`.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 				},
@@ -398,7 +398,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "When the policy is in force. Omit it to leave the controller's schedule alone; a policy created without one is always in force.",
 				MarkdownDescription: "When the policy is in force. Omit it to leave the controller's schedule alone; a policy created without one is always in force.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"site": schema.StringAttribute{
@@ -407,7 +407,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The name of the UniFi site. Defaults to the site configured in the provider.",
 				MarkdownDescription: "The name of the UniFi site. Defaults to the site configured in the provider.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"source": schema.SingleNestedAttribute{
@@ -419,7 +419,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "List of client MAC addresses to match. Used when `matching_target` is `CLIENT`.",
 						MarkdownDescription: "List of client MAC addresses to match. Used when `matching_target` is `CLIENT`.",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"ip_group_id": schema.StringAttribute{
@@ -438,7 +438,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "List of IP addresses or CIDR ranges to match. Used when `matching_target` is `IP`.",
 						MarkdownDescription: "List of IP addresses or CIDR ranges to match. Used when `matching_target` is `IP`.",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"match_mac": schema.BoolAttribute{
@@ -447,7 +447,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Match on the endpoint's MAC address rather than its network identity. Meaningful only when `matching_target` selects a client; an inversion or match flag with nothing to act on is reported as false by the controller.",
 						MarkdownDescription: "Match on the endpoint's MAC address rather than its network identity. Meaningful only when `matching_target` selects a client; an inversion or match flag with nothing to act on is reported as false by the controller.",
 						PlanModifiers: []planmodifier.Bool{
-							boolplanmodifier.UseStateForUnknown(),
+							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"match_opposite_ips": schema.BoolAttribute{
@@ -456,7 +456,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "INVERT the IP match: the policy matches every address EXCEPT those in `ips` or `ip_group_id`. Meaningful only when `matching_target` is `IP`. Leave unset to keep whatever the controller holds -- setting it wrong reverses the rule rather than disabling it.",
 						MarkdownDescription: "INVERT the IP match: the policy matches every address EXCEPT those in `ips` or `ip_group_id`. Meaningful only when `matching_target` is `IP`. Leave unset to keep whatever the controller holds -- setting it wrong reverses the rule rather than disabling it.",
 						PlanModifiers: []planmodifier.Bool{
-							boolplanmodifier.UseStateForUnknown(),
+							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"match_opposite_networks": schema.BoolAttribute{
@@ -465,7 +465,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "INVERT the network match: the policy matches every network EXCEPT those in `network_ids`. Meaningful only when `matching_target` selects networks.",
 						MarkdownDescription: "INVERT the network match: the policy matches every network EXCEPT those in `network_ids`. Meaningful only when `matching_target` selects networks.",
 						PlanModifiers: []planmodifier.Bool{
-							boolplanmodifier.UseStateForUnknown(),
+							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"match_opposite_ports": schema.BoolAttribute{
@@ -474,7 +474,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "INVERT the port match: the policy matches every port EXCEPT those in `port` or `port_group_id`. Meaningful only when `port_matching_type` selects specific ports.",
 						MarkdownDescription: "INVERT the port match: the policy matches every port EXCEPT those in `port` or `port_group_id`. Meaningful only when `port_matching_type` selects specific ports.",
 						PlanModifiers: []planmodifier.Bool{
-							boolplanmodifier.UseStateForUnknown(),
+							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"matching_target": schema.StringAttribute{
@@ -490,7 +490,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "How the matching target is specified (`ANY`, `SPECIFIC`, `LIST`, `OBJECT`). Managed by the UniFi controller; the provider round-trips it so updates are accepted.",
 						MarkdownDescription: "How the matching target is specified (`ANY`, `SPECIFIC`, `LIST`, `OBJECT`). Managed by the UniFi controller; the provider round-trips it so updates are accepted.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.String{
 							stringvalidator.OneOf("SPECIFIC", "OBJECT"),
@@ -503,7 +503,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "List of UniFi network IDs to match. Used when `matching_target` is `NETWORK`.",
 						MarkdownDescription: "List of UniFi network IDs to match. Used when `matching_target` is `NETWORK`.",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"port": schema.StringAttribute{
@@ -512,7 +512,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "Port(s) to match when `port_matching_type` is `SPECIFIC`. A single port (`161`) or a comma-separated list of ports/ranges (`80,443`, `8000-8100`). Leave unset for no port match.",
 						MarkdownDescription: "Port(s) to match when `port_matching_type` is `SPECIFIC`. A single port (`161`) or a comma-separated list of ports/ranges (`80,443`, `8000-8100`). Leave unset for no port match.",
 						PlanModifiers: []planmodifier.String{
-							stringplanmodifier.UseStateForUnknown(),
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.String{
 							stringvalidator.RegexMatches(regexp.MustCompile(`^[0-9]{1,5}(-[0-9]{1,5})?(,[0-9]{1,5}(-[0-9]{1,5})?)*$`), "must be a port number or a comma-separated list of ports/ranges (e.g. \"80,443\" or \"8000-8100\")"),
@@ -546,7 +546,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "List of domains/FQDNs to match. Used when `matching_target` is `WEB`.",
 						MarkdownDescription: "List of domains/FQDNs to match. Used when `matching_target` is `WEB`.",
 						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseStateForUnknown(),
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"zone_id": schema.StringAttribute{

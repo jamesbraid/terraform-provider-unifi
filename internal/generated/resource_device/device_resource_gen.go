@@ -41,7 +41,7 @@ func DeviceResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Specifies whether this resource should tell the controller to adopt the device on create.",
 				MarkdownDescription: "Specifies whether this resource should tell the controller to adopt the device on create.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Default: booldefault.StaticBool(true),
 			},
@@ -146,7 +146,7 @@ func DeviceResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Specifies whether this resource should tell the controller to forget the device on destroy.",
 				MarkdownDescription: "Specifies whether this resource should tell the controller to forget the device on destroy.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Default: booldefault.StaticBool(true),
 			},
@@ -155,7 +155,7 @@ func DeviceResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the device.",
 				MarkdownDescription: "The ID of the device.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"jumboframe_enabled": schema.BoolAttribute{
@@ -220,7 +220,7 @@ func DeviceResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "LED override setting; valid values are `default`, `on`, and `off`.",
 				MarkdownDescription: "LED override setting; valid values are `default`, `on`, and `off`.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("default", "on", "off"),
@@ -232,7 +232,7 @@ func DeviceResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "LED color override (hex color code).",
 				MarkdownDescription: "LED color override (hex color code).",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					controllerregex.Matches(`^#(?:[0-9a-fA-F]{3}){1,2}$`, ""),
@@ -244,7 +244,7 @@ func DeviceResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "LED brightness (0-100).",
 				MarkdownDescription: "LED brightness (0-100).",
 				PlanModifiers: []planmodifier.Int64{
-					int64planmodifier.UseStateForUnknown(),
+					int64planmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.Int64{
 					int64validator.Between(0, 100),
@@ -264,7 +264,7 @@ func DeviceResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The MAC address of the device. This can be specified so that the provider can take control of a device (since devices are created through adoption).",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"mesh_sta_vap_enabled": schema.BoolAttribute{
@@ -273,7 +273,7 @@ func DeviceResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Enable the mesh station VAP (the UI \"Mesh Connect\" toggle), letting this AP uplink wirelessly to a mesh parent.",
 				MarkdownDescription: "Enable the mesh station VAP (the UI \"Mesh Connect\" toggle), letting this AP uplink wirelessly to a mesh parent.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"mgmt_network_id": schema.StringAttribute{
@@ -350,7 +350,7 @@ func DeviceResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Outlet configuration overrides.",
 				MarkdownDescription: "Outlet configuration overrides.",
 				PlanModifiers: []planmodifier.List{
-					listplanmodifier.UseStateForUnknown(),
+					listplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"poe_mode": schema.StringAttribute{
@@ -504,7 +504,7 @@ func DeviceResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Radio configuration table.",
 				MarkdownDescription: "Radio configuration table.",
 				PlanModifiers: []planmodifier.List{
-					listplanmodifier.UseStateForUnknown(),
+					listplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"site": schema.StringAttribute{
@@ -514,7 +514,7 @@ func DeviceResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site to associate the device with.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"state": schema.Int64Attribute{
@@ -546,7 +546,7 @@ func DeviceResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Enable VLAN support on the switch.",
 				MarkdownDescription: "Enable VLAN support on the switch.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"type": schema.StringAttribute{

@@ -22,7 +22,7 @@ func WlanGroupResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the WLAN group.",
 				MarkdownDescription: "The ID of the WLAN group.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"name": schema.StringAttribute{
@@ -40,7 +40,7 @@ func WlanGroupResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site the WLAN group belongs to.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 		},

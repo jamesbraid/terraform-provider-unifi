@@ -32,7 +32,7 @@ func DynamicDnsResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the dynamic DNS.",
 				MarkdownDescription: "The ID of the dynamic DNS.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"interface": schema.StringAttribute{

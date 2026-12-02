@@ -26,7 +26,7 @@ func FirewallZoneResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the firewall zone.",
 				MarkdownDescription: "The ID of the firewall zone.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"name": schema.StringAttribute{
@@ -48,7 +48,7 @@ func FirewallZoneResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site the zone belongs to.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"zone_key": schema.StringAttribute{
@@ -56,7 +56,7 @@ func FirewallZoneResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The controller-assigned key of the zone.",
 				MarkdownDescription: "The controller-assigned key of the zone.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 		},

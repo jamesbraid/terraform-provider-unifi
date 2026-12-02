@@ -44,7 +44,7 @@ func DpiGroupResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the DPI group.",
 				MarkdownDescription: "The ID of the DPI group.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"name": schema.StringAttribute{
@@ -62,7 +62,7 @@ func DpiGroupResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site the DPI group belongs to.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 		},

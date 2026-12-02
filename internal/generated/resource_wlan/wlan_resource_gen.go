@@ -38,7 +38,7 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "List of AP group IDs to apply this WLAN to.",
 				MarkdownDescription: "List of AP group IDs to apply this WLAN to.",
 				PlanModifiers: []planmodifier.Set{
-					setplanmodifier.UseStateForUnknown(),
+					setplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.Set{
 					setvalidator.SizeAtLeast(1),
@@ -63,7 +63,7 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "List of MAC addresses for the broadcast filter. The controller may populate this on its own, so it is computed when unset.",
 				MarkdownDescription: "List of MAC addresses for the broadcast filter. The controller may populate this on its own, so it is computed when unset.",
 				PlanModifiers: []planmodifier.Set{
-					setplanmodifier.UseStateForUnknown(),
+					setplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.Set{
 					setvalidator.ValueStringsAre(validators.MACAddressValidator()),
@@ -85,7 +85,7 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "DTIM period for the 6 GHz band (1-255). Only used when `dtim_mode` is `custom`. Computed from the controller when not set.",
 				MarkdownDescription: "DTIM period for the 6 GHz band (1-255). Only used when `dtim_mode` is `custom`. Computed from the controller when not set.",
 				PlanModifiers: []planmodifier.Int64{
-					int64planmodifier.UseStateForUnknown(),
+					int64planmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.Int64{
 					int64validator.Between(1, 255),
@@ -109,7 +109,7 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "DTIM period for the 5 GHz band (1-255). Only used when `dtim_mode` is `custom`. Computed from the controller when not set.",
 				MarkdownDescription: "DTIM period for the 5 GHz band (1-255). Only used when `dtim_mode` is `custom`. Computed from the controller when not set.",
 				PlanModifiers: []planmodifier.Int64{
-					int64planmodifier.UseStateForUnknown(),
+					int64planmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.Int64{
 					int64validator.Between(1, 255),
@@ -121,7 +121,7 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "DTIM period for the 2.4 GHz band (1-255). Only used when `dtim_mode` is `custom`. Computed from the controller when not set.",
 				MarkdownDescription: "DTIM period for the 2.4 GHz band (1-255). Only used when `dtim_mode` is `custom`. Computed from the controller when not set.",
 				PlanModifiers: []planmodifier.Int64{
-					int64planmodifier.UseStateForUnknown(),
+					int64planmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.Int64{
 					int64validator.Between(1, 255),
@@ -187,7 +187,7 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Enable Inter-Access Point Protocol (802.11f) for faster roaming. Computed from the controller when not set.",
 				MarkdownDescription: "Enable Inter-Access Point Protocol (802.11f) for faster roaming. Computed from the controller when not set.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"id": schema.StringAttribute{
@@ -195,7 +195,7 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the WLAN.",
 				MarkdownDescription: "The ID of the WLAN.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"is_guest": schema.BoolAttribute{
@@ -254,7 +254,7 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "MAC address filtering configuration.",
 				MarkdownDescription: "MAC address filtering configuration.",
 				PlanModifiers: []planmodifier.Object{
-					objectplanmodifier.UseStateForUnknown(),
+					objectplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"minimum_data_rate_2g_kbps": schema.Int64Attribute{
@@ -287,7 +287,7 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Minimum rate setting preference.",
 				MarkdownDescription: "Minimum rate setting preference.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
 					stringvalidator.OneOf("auto", "manual"),
@@ -337,7 +337,7 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "ID of the network for this WLAN.",
 				MarkdownDescription: "ID of the network for this WLAN.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"no2ghz_oui": schema.BoolAttribute{
@@ -430,7 +430,7 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "ID of the RADIUS profile to use when security `wpaeap`. The controller may assign a default profile, so this is computed when unset.",
 				MarkdownDescription: "ID of the RADIUS profile to use when security `wpaeap`. The controller may assign a default profile, so this is computed when unset.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"roaming_assistant_6e_enabled": schema.BoolAttribute{
@@ -439,7 +439,7 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Enable the roaming assistant on 6GHz. See `roaming_assistant_na_enabled`.",
 				MarkdownDescription: "Enable the roaming assistant on 6GHz. See `roaming_assistant_na_enabled`.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"roaming_assistant_6e_rssi": schema.Int64Attribute{
@@ -448,7 +448,7 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Signal threshold in dBm at which the 6GHz roaming assistant disconnects a client. Between `-90` and `-70` — note the range differs from the 5GHz one.",
 				MarkdownDescription: "Signal threshold in dBm at which the 6GHz roaming assistant disconnects a client. Between `-90` and `-70` — note the range differs from the 5GHz one.",
 				PlanModifiers: []planmodifier.Int64{
-					int64planmodifier.UseStateForUnknown(),
+					int64planmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.Int64{
 					int64validator.Between(-90, -70),
@@ -460,7 +460,7 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Enable the roaming assistant on 5GHz, which disconnects clients whose signal drops below `roaming_assistant_na_rssi` so they reassociate with a closer AP. UniFi Network 10.x replaced the per-radio `unifi_device.radio_table.assisted_roaming_enabled` with this per-WLAN setting.",
 				MarkdownDescription: "Enable the roaming assistant on 5GHz, which disconnects clients whose signal drops below `roaming_assistant_na_rssi` so they reassociate with a closer AP. UniFi Network 10.x replaced the per-radio `unifi_device.radio_table.assisted_roaming_enabled` with this per-WLAN setting.",
 				PlanModifiers: []planmodifier.Bool{
-					boolplanmodifier.UseStateForUnknown(),
+					boolplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"roaming_assistant_na_rssi": schema.Int64Attribute{
@@ -469,7 +469,7 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "Signal threshold in dBm at which the 5GHz roaming assistant disconnects a client. Between `-80` and `-60`.",
 				MarkdownDescription: "Signal threshold in dBm at which the 5GHz roaming assistant disconnects a client. Between `-80` and `-60`.",
 				PlanModifiers: []planmodifier.Int64{
-					int64planmodifier.UseStateForUnknown(),
+					int64planmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.Int64{
 					int64validator.Between(-80, -60),
@@ -490,7 +490,7 @@ func WlanResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the site to associate the WLAN with.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"uapsd": schema.BoolAttribute{

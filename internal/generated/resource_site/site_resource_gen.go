@@ -25,7 +25,7 @@ func SiteResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The ID of the site.",
 				MarkdownDescription: "The ID of the site.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"name": schema.StringAttribute{
@@ -33,7 +33,7 @@ func SiteResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The name of the site.",
 				MarkdownDescription: "The name of the site.",
 				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseStateForUnknown(),
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 		},
