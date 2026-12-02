@@ -182,6 +182,7 @@ func (r *wlanFrameworkResource) ModifyPlan(
 	req resource.ModifyPlanRequest,
 	resp *resource.ModifyPlanResponse,
 ) {
+	defer resourcekit.KeepPriorWhenUnchanged(req, resp)
 	// No plan on destroy.
 	if req.Plan.Raw.IsNull() {
 		return

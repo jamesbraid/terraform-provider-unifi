@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
+	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
 )
 
 var _ resource.ResourceWithModifyPlan = &settingResource{}
@@ -24,6 +25,7 @@ func (r *settingResource) ModifyPlan(
 	req resource.ModifyPlanRequest,
 	resp *resource.ModifyPlanResponse,
 ) {
+	defer resourcekit.KeepPriorWhenUnchanged(req, resp)
 	if req.Plan.Raw.IsNull() || r.client == nil {
 		return
 	}

@@ -74,6 +74,7 @@ func (r *Resource[M, S]) ModifyPlan(
 	req resource.ModifyPlanRequest,
 	resp *resource.ModifyPlanResponse,
 ) {
+	defer KeepPriorWhenUnchanged(req, resp)
 	if req.Plan.Raw.IsNull() {
 		return
 	}
