@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v0.116.1] - 2026-12-02
+
 ### 🔒 Fixed
 
 - **Updating a resource no longer fails when the controller fills a value
@@ -13,7 +15,7 @@ All notable changes to this project will be documented in this file.
   the apply as an inconsistent result. On Network 11.0.104, updating a
   `unifi_wan` without `ipv6_setting_preference` failed with "was null, but
   now cty.StringVal("manual")". Such an attribute now keeps only a non-null
-  stored value. A null one shows as known after apply and takes the
+  stored value. A null one plans as "(known after apply)" and takes the
   controller's value. This covers 314 attributes across 37 resources. A
   resource with no configured change still plans no changes, including one
   whose unset nested attribute, such as `unifi_network`'s
