@@ -1,0 +1,97 @@
+# Where the provider's schema comes from
+
+The provider's schema and wire mapping come from the controller, not from
+people. A Terraform attribute exists because the pinned UniFi Network
+release defines the field it maps to. Everything the provider says about that
+field comes from the same place: its type, whether it is required, what
+values it accepts, whether it is secret, and what the controller does when a
+write sets it, empties it or leaves it out. Nothing new is decided by hand.
+What is still hand-written is listed below as debt to remove, not a layer to
+extend.
+
+## What go-unifi publishes
+
+Every fact comes through go-unifi, the SDK pinned in `go.mod`. go-unifi
+takes field definitions from the controller build's own files, measures
+the controller's behaviour against real builds, and publishes both. go-unifi's
+documentation explains where those facts come from; this document covers how
+the provider reads them. The provider reads only what go-unifi publishes.
+
+| Fact | Published by go-unifi as | Read by the provider through |
+| --- | --- | --- |
+| Which fields an object has, their wire names, Go types and pointer-ness | the SDK structs | `cmd/sdk-bootstrap`, which walks them with the Go type checker and writes `provider-codegen/bootstrap/<surface>.json` |
+| Accepted values (enums, patterns, ranges) | `unifi.FieldConstraints`, built from the controller's field definitions | the bootstrap; the compiler turns them into validators |
+| Which fields are secrets | `unifi.SensitiveFieldsByCollection`, go-unifi's secret list | the bootstrap; the attribute is marked `Sensitive` |
+| What the controller does with a write: required on create, minimum list sizes, what `""` and a left-out field do, per discriminator (for example NAT type) where that varies | `schemas/behavior.json` and `behavior.floor.json`, one per served release | `provider-codegen/bootstrap/behavior.json`, read by the compiler |
+
+go-unifi already publishes more than the provider reads: which fields exist on
+which release (`unifi.FieldLifecycle`), measured integer ranges
+(`FieldRanges` through `BehaviorFor`), the wire contract
+(`wirecontract/wire_contract.json`), and further behaviour (fields owned by a
+preference setting, fields the controller discards, coercions). Those are
+the next things to generate from, not facts to copy by hand.
+
+When two served releases disagree, the schema takes the stricter answer, so
+one configuration works against both. If go-unifi doesn't publish a fact,
+don't fill it in here by hand: measure it in go-unifi, publish it, then use it.
+
+## What the generator already handles
+
+- Required-on-create, from measured create refusals. A field the provider
+  fills itself on create stays optional to the user.
+- Minimum list sizes, from measured refusals.
+- `Sensitive`, from go-unifi's secret list. A hand-set flag on such a
+  field is refused as duplication.
+- Validators, from the SDK's constraint tables: a fixed value set, a numeric
+  range, a length bound, or a pattern.
+- Empty-value guards, from measured behaviour: where the controller refuses
+  `""` but clears a field that is left out, the provider leaves it out, per
+  discriminator (for example NAT type) where that varies.
+- Defaults apply only when a resource is created and never rewrite an
+  imported or stored value. The default values themselves are still written
+  in policy, as listed below.
+
+## What is still written by hand
+
+Counted on main at the time of writing. Each item is debt to remove.
+
+- Omitted fields. The policy files list 4,264 fields the provider does not
+  expose, as bare names with no reason. That hides real gaps: a writable
+  field of the resource's own network type looks the same as a field of
+  another type. go-unifi is working on measuring, per field and release,
+  which network types store each field, which fields are read-only, and
+  which secrets a read returns in clear. Once that ships, the generator will
+  give every omitted field a reason taken from those measurements: envelope
+  field, absent on a release, another network type's field, read-only,
+  discarded, owned by a preference setting, or not measured yet. It will
+  fail on a field that belongs to the resource's network type, is writable,
+  and has no attribute.
+- Invented attributes (64). No wire field carries these, for example a
+  file-upload alternative to a set of fields. Each one's policy entry states
+  why it exists.
+- Schema behaviour: 80 validator blocks, 331 plan-modifier blocks and 187
+  default values in policy, none of them backed by a published fact yet.
+- Claims (27). Each spreads one Terraform attribute over several wire
+  fields, through its own pair of mapping functions.
+- Descriptions (1,660). Attribute documentation text.
+- Descriptor entries. 62 hand descriptor files lay entries over the
+  generated ones; 16 carry `BeforeSend`, `AfterRead` or `Prefetch` hooks.
+
+## Rules
+
+- Never add a field, default, validator, enum value or behaviour rule because
+  you saw a controller do something. Get the fact into go-unifi and
+  generate from it.
+- Never probe a controller by hand to settle a schema question. Facts come
+  from go-unifi's captures and measurements, or from the provider's own
+  acceptance tests running through the provider.
+- A policy change must follow from a go-unifi change you can name. If you
+  can't name it, the policy change doesn't belong.
+- Guard tests enforce parts of this: the schema-fact coverage tests in
+  `unifi/`, the compiler's own tests, and checks such as
+  `TestNoSchemaPlansANullStateAsNull`. When you remove a hand-written piece,
+  extend them so it can't come back.
+
+go-unifi documents how it captures and measures these facts.
+[architecture.md](architecture.md) covers the generation pipeline and the
+resource engine the generated code plugs into.
