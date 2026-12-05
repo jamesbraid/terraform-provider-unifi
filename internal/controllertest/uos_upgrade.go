@@ -100,6 +100,14 @@ type UOSConsole struct {
 	APIKey string
 }
 
+// UOSStartupBudget is how long Docker takes to give its verdict on image's
+// health (see healthBudget). A test that boots a console sizes its context as
+// this plus its own work, so the boot never eats the work's time. The image
+// must already be pulled.
+func UOSStartupBudget(ctx context.Context, image string) (time.Duration, error) {
+	return imageHealthBudget(ctx, image)
+}
+
 // StartUOSConsole boots image with the runtime contract from its label, plus
 // container=docker: without it systemd sees no virtualisation and remounts /
 // read-only on shutdown, and the next boot dies with EROFS. Readiness is the
@@ -121,6 +129,10 @@ func StartUOSConsole(ctx context.Context, image string) (*UOSConsole, error) {
 	if err != nil {
 		return nil, err
 	}
+	startup, err := healthBudget(image, inspect.Config)
+	if err != nil {
+		return nil, err
+	}
 	stopSignal := runtime.StopSignal
 	early := &uosBootSnapshot{}
 	booted := make(chan struct{})
@@ -135,7 +147,7 @@ func StartUOSConsole(ctx context.Context, image string) (*UOSConsole, error) {
 		Image:        image,
 		ExposedPorts: []string{uosConsolePort, uosReadyPort},
 		Env:          map[string]string{"container": "docker"},
-		WaitingFor:   wait.ForHTTP("/readyz").WithPort(uosReadyPort).WithStartupTimeout(15 * time.Minute),
+		WaitingFor:   wait.ForHTTP("/readyz").WithPort(uosReadyPort).WithStartupTimeout(startup),
 		HostConfigModifier: func(hc *container.HostConfig) {
 			runtime.apply(hc)
 		},

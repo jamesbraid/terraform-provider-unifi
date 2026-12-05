@@ -171,11 +171,10 @@ func Start(ctx context.Context, logger Logger, composePath string) (*Controller,
 	// produced the results, whatever actually ran.
 	logger.Printf("UniFi controller image: %s", effectiveControllerImage())
 
-	// Compose's own wait is not used: the image's healthcheck has a fixed
-	// retry budget a slow JVM can exhaust, and the failure would then be an
-	// opaque "container is unhealthy". waitForHealthy polls the same check
-	// without that budget and reports what it saw; waitForAPI then proves the
-	// API the tests drive.
+	// Compose's own wait is not used: its failure is an opaque "container is
+	// unhealthy". waitForHealthy follows the same check, stops at Docker's
+	// verdict and reports what it saw; waitForAPI then proves the API the
+	// tests drive.
 	if err := stack.WithOsEnv().
 		WithEnv(composeEnv()).
 		Up(ctx, compose.WithRecreate(api.RecreateDiverged)); err != nil {
@@ -183,7 +182,11 @@ func Start(ctx context.Context, logger Logger, composePath string) (*Controller,
 		return c, fmt.Errorf("compose up: %w", err)
 	}
 
-	if err := waitForHealthy(ctx, logger, stack, 15*time.Minute); err != nil {
+	budget, err := imageHealthBudget(ctx, effectiveControllerImage())
+	if err != nil {
+		return c, err
+	}
+	if err := waitForHealthy(ctx, logger, stack, budget); err != nil {
 		logControllerStartupFailure(ctx, logger, stack)
 		return c, err
 	}

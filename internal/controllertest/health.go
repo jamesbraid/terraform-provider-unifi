@@ -5,13 +5,62 @@ import (
 	"fmt"
 	"time"
 
+	dockerspec "github.com/moby/docker-image-spec/specs-go/v1"
 	"github.com/moby/moby/api/types/container"
+	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/compose"
 )
 
+// Docker's values for a healthcheck field an image leaves at zero.
+const (
+	dockerDefaultHealthInterval = 30 * time.Second
+	dockerDefaultHealthTimeout  = 30 * time.Second
+	dockerDefaultHealthRetries  = 3
+)
+
+// healthBudget is the longest Docker takes to call a container built from
+// image unhealthy: its start period, then retries failing probes, each an
+// interval plus a timeout. Under load a console has been seen still booting
+// legitimately past a fixed 15-minute wait, so the harness waits as long as
+// the image itself allows. An image with no healthcheck, or a disabled one,
+// is refused: guessing a budget is what failed before.
+func healthBudget(image string, config *dockerspec.DockerOCIImageConfig) (time.Duration, error) {
+	if config == nil || config.Healthcheck == nil || len(config.Healthcheck.Test) == 0 ||
+		config.Healthcheck.Test[0] == "NONE" {
+		return 0, fmt.Errorf("%s declares no HEALTHCHECK; the harness takes its boot wait from it", image)
+	}
+	hc := config.Healthcheck
+	interval, timeout, retries := hc.Interval, hc.Timeout, hc.Retries
+	if interval <= 0 {
+		interval = dockerDefaultHealthInterval
+	}
+	if timeout <= 0 {
+		timeout = dockerDefaultHealthTimeout
+	}
+	if retries <= 0 {
+		retries = dockerDefaultHealthRetries
+	}
+	return hc.StartPeriod + time.Duration(retries)*(interval+timeout), nil
+}
+
+// imageHealthBudget is healthBudget for a local image, read through Docker.
+func imageHealthBudget(ctx context.Context, image string) (time.Duration, error) {
+	client, err := testcontainers.NewDockerClientWithOpts(ctx)
+	if err != nil {
+		return 0, fmt.Errorf("docker client: %w", err)
+	}
+	defer client.Close()
+	inspect, err := client.ImageInspect(ctx, image)
+	if err != nil {
+		return 0, fmt.Errorf("inspect %s (pull it first): %w", image, err)
+	}
+	return healthBudget(image, inspect.Config)
+}
+
 // healthVerdict reads one container state: ready, keep waiting, or give up.
-// An image with no healthcheck is ready as soon as it runs; the API probe
-// that follows is the real gate for those.
+// Start refuses an image with no healthcheck before this runs; a state with
+// no health record still counts as ready, and the API probe that follows is
+// the gate then.
 func healthVerdict(state *container.State) (bool, error) {
 	if state.Status == "exited" || state.Status == "dead" {
 		return false, fmt.Errorf("controller container %s (exit %d)", state.Status, state.ExitCode)

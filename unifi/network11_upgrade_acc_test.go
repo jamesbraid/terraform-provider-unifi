@@ -92,12 +92,17 @@ func TestAccNetwork11UpgradeRehomesEveryObject(t *testing.T) {
 	if os.Getenv("UNIFI_TEST_UOS_UPGRADE") != "1" {
 		t.Skip("set UNIFI_TEST_UOS_UPGRADE=1 to run the Network 11 upgrade test")
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Minute)
-	defer cancel()
 	image := os.Getenv("UNIFI_TEST_UOS_UPGRADE_IMAGE")
 	if image == "" {
 		image = controllertest.DefaultUOSUpgradeImage
 	}
+	boot, err := controllertest.UOSStartupBudget(context.Background(), image)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The boot, then the upgrade and both applies.
+	ctx, cancel := context.WithTimeout(context.Background(), boot+30*time.Minute)
+	defer cancel()
 	console, err := controllertest.StartUOSConsole(ctx, image)
 	t.Cleanup(func() {
 		if err := console.Stop(context.Background()); err != nil {
