@@ -13,6 +13,7 @@ import (
 )
 
 //go:generate go tool tfplugindocs generate -provider-name unifi
+//go:generate go run ./cmd/readme-versions -readme README.md
 func main() {
 	var debug bool
 

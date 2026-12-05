@@ -103,6 +103,7 @@ __debug_bin*
 /nested-custom-type-strip
 /nested-type-dedup
 /provider-spec-compiler
+/readme-versions
 /sdk-bootstrap
 # cmd binaries end
 
