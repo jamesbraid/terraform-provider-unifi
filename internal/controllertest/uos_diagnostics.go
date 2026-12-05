@@ -20,7 +20,7 @@ type uosExecer interface {
 
 // uosBootDiagnostics are run inside a console that never became ready,
 // before it is removed. The seeded console's unifi-core start-pre has timed
-// out on the forge with nothing recorded about which step blocked.
+// out in CI with nothing recorded about which step blocked.
 var uosBootDiagnostics = [][]string{
 	{
 		"journalctl", "-o", "short-precise",
