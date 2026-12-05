@@ -126,7 +126,7 @@ func testAccSiteHasBGPGateway(t *testing.T) bool {
 // supportsUdapiRoutesBgp, which is hasUdapiCapability(1<<22) against the
 // udapi_caps bitmap on the device document. The gate reads the stored
 // udapi_caps alone; udapi_version only decides whether newer firmware gets
-// its caps stored at all. Forge run 2659 confirmed it: the emulated UXGENT
+// its caps stored at all. An acceptance run confirmed it: the emulated UXGENT
 // reports udapi_caps without udapi_version, and the controller served BGP.
 const bgpUdapiCapability = 1 << 22
 
@@ -232,7 +232,7 @@ func TestBGPCapableGatewayAdopted(t *testing.T) {
 			[]map[string]any{gateway(map[string]any{"udapi_version": "1.2.3"})},
 			false, "aa:bb:cc:00:00:01, model UXGENT, type uxg) reports udapi_version but no udapi_caps",
 		},
-		// The fixture's emulated UXGENT in forge run 2659: caps, no version.
+		// The fixture's emulated UXGENT: caps, no version.
 		{"udapi_version missing, bit set", []map[string]any{gateway(map[string]any{"udapi_caps": withBGP})}, true, ""},
 		{"udapi_version missing, bit clear", []map[string]any{gateway(map[string]any{"udapi_caps": withoutBGP})}, false, ""},
 		{"udapi_version empty, bit set", []map[string]any{gateway(map[string]any{"udapi_version": "", "udapi_caps": withBGP})}, true, ""},
