@@ -3,11 +3,6 @@
   "extends": [
     "local>infra/renovate-config"
   ],
-  "enabledManagers": [
-    "gomod",
-    "github-actions",
-    "custom.regex"
-  ],
   "gomod": {
     "postUpdateOptions": [
       "gomodTidy"
