@@ -10,11 +10,14 @@
   },
   "packageRules": [
     {
-      "description": "The go-unifi pin is program-managed: shas are chosen deliberately (capture-stage commits, post-merge batches) in coordination with the SDK lane and taken through the full acceptance gate. Renovate must not propose or move it.",
-      "matchPackageNames": [
-        "github.com/jamesbraid/go-unifi",
-        "github.com/ubiquiti-community/go-unifi"
-      ],
+      "description": "The fork's own SDK: propose each go-unifi release in its own pull request, never automerged, so it goes through controllertest before it ships in a provider release.",
+      "matchPackageNames": ["github.com/jamesbraid/go-unifi"],
+      "groupName": "go-unifi",
+      "automerge": false
+    },
+    {
+      "description": "The upstream require line is shadowed by the replace directive to the fork, so bumping it changes nothing that builds.",
+      "matchPackageNames": ["github.com/ubiquiti-community/go-unifi"],
       "enabled": false
     }
   ]
