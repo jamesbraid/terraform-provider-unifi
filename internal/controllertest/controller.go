@@ -55,8 +55,8 @@ type Controller struct {
 	// Client is a logged-in API client.
 	Client *unifi.ApiClient
 
-	stack  compose.ComposeStack
-	herder *herder
+	stack compose.ComposeStack
+	fleet *deviceFleet
 }
 
 // DefaultControllerImage is the emulated controller the standalone lane runs
@@ -228,14 +228,14 @@ func Start(ctx context.Context, logger Logger, composePath string) (*Controller,
 	// Every device the suite drives comes from the herder, which owns device
 	// planning and device-container lifecycle only: the network, the
 	// controller, adoption and the assertions stay this fixture's job.
-	h, err := StartDevices(ctx, logger, container)
+	fleet, err := StartDevices(ctx, logger, container)
 	if err != nil {
 		return c, err
 	}
-	c.herder = h
+	c.fleet = fleet
 
 	for _, member := range herderFleet {
-		device := h.devices[member.Env]
+		device := fleet.devices[member.Env]
 		if err := waitForHerderDevice(ctx, logger, client, device.MAC); err != nil {
 			return c, err
 		}
@@ -255,16 +255,20 @@ func Start(ctx context.Context, logger Logger, composePath string) (*Controller,
 }
 
 // Stop tears the fixture down in the only order that works: the herder first,
-// then Compose.
+// then Compose. A herder that failed, even after the tests ran, fails Stop:
+// a fleet that went away mid-run means some tests ran without devices.
 func (c *Controller) Stop(logger Logger) error {
 	if c == nil {
 		return nil
 	}
-	if c.herder != nil {
-		c.herder.stop(logger)
+	var herderErr error
+	if c.fleet != nil {
+		if err := c.fleet.stop(logger); err != nil {
+			herderErr = fmt.Errorf("stop the herder: %w", err)
+		}
 	}
 	if c.stack == nil {
-		return nil
+		return herderErr
 	}
 	logger.Printf("RUNNING TEAR DOWN")
 	// Not the caller's context: teardown has to run even when the context
@@ -275,7 +279,7 @@ func (c *Controller) Stop(logger Logger) error {
 	if removeControllerImages() {
 		options = append(options, compose.RemoveImagesLocal)
 	}
-	return c.stack.Down(context.Background(), options...)
+	return errors.Join(herderErr, c.stack.Down(context.Background(), options...))
 }
 
 func removeControllerImages() bool {

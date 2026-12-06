@@ -46,8 +46,11 @@ func runAcceptanceTests(m *testing.M) int {
 	}
 
 	code := m.Run()
+	// A failed teardown fails the run, but the leak check still runs: a
+	// herder that had to be killed is exactly when containers remain.
 	if err := stop(); err != nil {
-		panic(err)
+		logger.Printf("FAIL: teardown: %v", err)
+		code = 1
 	}
 	// After teardown, so anything found is something teardown missed.
 	if err := controllertest.CheckLeaks(ctx); err != nil {

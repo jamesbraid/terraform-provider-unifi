@@ -73,7 +73,7 @@ jobs:
       # it, not from this ref, so pinning by digest alone doesn't fix which image version installs.
       - name: Install unifi-emu-herder
         id: herder
-        uses: jamesbraid/unifi-emu/.github/actions/install-herder@7d944ad9f09b4633fe7ee0f8a30f15ec3f91fc96 # v0.6.0
+        uses: jamesbraid/unifi-emu/.github/actions/install-herder@6802a370e046feae81b42dad8a2c889dffe9c157 # v0.6.1
 
       # The forge job image has no docker client; the socket is the builder's.
       - name: Install the docker client
