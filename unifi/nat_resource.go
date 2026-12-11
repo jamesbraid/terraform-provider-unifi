@@ -75,6 +75,9 @@ func (r *natKitResource) Schema(
 	resp *resource.SchemaResponse,
 ) {
 	resp.Schema = resource_nat.NatResourceSchema(ctx)
+	// v1: port, source_filter.port and destination_filter.port changed from
+	// Int64 to String. See the SchemaSpec's Upgraders.
+	resp.Schema.Version = 1
 	resp.Schema.Attributes["timeouts"] = timeouts.Attributes(
 		ctx, timeouts.Opts{Create: true, Read: true, Update: true, Delete: true})
 }

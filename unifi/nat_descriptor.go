@@ -2,9 +2,13 @@ package unifi
 
 import (
 	"context"
+	"encoding/json"
+	"strconv"
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
@@ -214,8 +218,58 @@ func natKitSpec() resourcekit.Spec[natKitModel, ui.Nat] {
 func natKitSchema() resourcekit.SchemaSpec {
 	return resourcekit.SchemaSpec{
 		Resource: resource_nat.NatResourceSchema,
+		// v1: port, source_filter.port and destination_filter.port changed
+		// from Int64 to String, following go-unifi v1.117: the controller
+		// stores and sends the port as a string.
+		Version:  1,
 		Timeouts: timeouts.Opts{Create: true, Read: true, Update: true, Delete: true},
+		Upgraders: func(_ context.Context, built schema.Schema) map[int64]resource.StateUpgrader {
+			return map[int64]resource.StateUpgrader{
+				0: {StateUpgrader: func(
+					ctx context.Context,
+					req resource.UpgradeStateRequest,
+					resp *resource.UpgradeStateResponse,
+				) {
+					if req.RawState == nil {
+						return
+					}
+					dv, err := util.UpgradeDurationRawState(
+						built.Type().TerraformType(ctx),
+						req.RawState.JSON,
+						natUpgradePortsV0,
+					)
+					if err != nil {
+						resp.Diagnostics.AddError("Failed to upgrade NAT rule state", resourcekit.DiagErrorText(err))
+						return
+					}
+					resp.DynamicValue = dv
+				}},
+			}
+		},
 	}
+}
+
+// natUpgradePortsV0 rewrites each v0 port, stored as a number, to its decimal
+// string. A null or absent port stays null.
+func natUpgradePortsV0(state map[string]any) {
+	natNumberToString(state, "port")
+	for _, filter := range []string{"source_filter", "destination_filter"} {
+		if object, ok := state[filter].(map[string]any); ok {
+			natNumberToString(object, "port")
+		}
+	}
+}
+
+func natNumberToString(object map[string]any, key string) {
+	number, ok := object[key].(json.Number)
+	if !ok {
+		return
+	}
+	if n, err := number.Int64(); err == nil {
+		object[key] = strconv.FormatInt(n, 10)
+		return
+	}
+	object[key] = number.String()
 }
 
 func natKitBackend(client *ui.ApiClient) resourcekit.Backend[ui.Nat] {

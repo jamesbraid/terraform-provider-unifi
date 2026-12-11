@@ -4469,7 +4469,7 @@
       }
     },
     "unifi_nat": {
-      "version": 0,
+      "version": 1,
       "description": "Manages a source NAT rule: the controller rewrites the address of traffic leaving a WAN interface, most commonly masquerading a network behind the WAN's own address.",
       "description_kind": "markdown",
       "attributes": {
