@@ -19,8 +19,8 @@ permissions:
 jobs:
   test:
     name: Acceptance Test (${{ matrix.name }})
-    # A label GitHub-hosted runners also carry, so one value works on both.
-    runs-on: ubuntu-24.04
+    # Use a Docker-capable runner on Forgejo; fall back to ubuntu-24.04 on GitHub.
+    runs-on: ${{ vars.CI_DOCKER_RUNNER || 'ubuntu-24.04' }}
     # The builders kill any job at 180 minutes.
     timeout-minutes: 175
     strategy:
