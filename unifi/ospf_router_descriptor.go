@@ -2,15 +2,20 @@ package unifi
 
 import (
 	"context"
+	"encoding/json"
+	"strconv"
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
 	resource_ospf_router "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_ospf_router"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/util"
 )
 
 // The unifi_ospf_router descriptor is derived from the controller's OSPFRouter
@@ -159,7 +164,64 @@ func ospfRouterKitSpec() resourcekit.Spec[ospfRouterKitModel, ui.OSPFRouter] {
 func ospfRouterKitSchema() resourcekit.SchemaSpec {
 	return resourcekit.SchemaSpec{
 		Resource: resource_ospf_router.OspfRouterResourceSchema,
+		// v1: interfaces[].cost, dead_interval, hello_interval and priority
+		// changed from String to Int64, following go-unifi v1.117: the
+		// controller stores and sends them as numbers.
+		Version:  1,
 		Timeouts: timeouts.Opts{Create: true, Read: true, Update: true, Delete: true},
+		Upgraders: func(_ context.Context, built schema.Schema) map[int64]resource.StateUpgrader {
+			return map[int64]resource.StateUpgrader{
+				0: {StateUpgrader: func(
+					ctx context.Context,
+					req resource.UpgradeStateRequest,
+					resp *resource.UpgradeStateResponse,
+				) {
+					if req.RawState == nil {
+						return
+					}
+					dv, err := util.UpgradeDurationRawState(
+						built.Type().TerraformType(ctx),
+						req.RawState.JSON,
+						ospfUpgradeInterfaceNumbersV0,
+					)
+					if err != nil {
+						resp.Diagnostics.AddError("Failed to upgrade OSPF router state", resourcekit.DiagErrorText(err))
+						return
+					}
+					resp.DynamicValue = dv
+				}},
+			}
+		},
+	}
+}
+
+// ospfUpgradeInterfaceNumbersV0 parses each interface's v0 string-typed
+// numbers. A value that isn't a base-10 integer -- including "" and null --
+// becomes null: v1 can't hold it, and the next plan shows the configured
+// value against null rather than failing the upgrade.
+func ospfUpgradeInterfaceNumbersV0(state map[string]any) {
+	interfaces, ok := state["interfaces"].([]any)
+	if !ok {
+		return
+	}
+	for _, element := range interfaces {
+		object, ok := element.(map[string]any)
+		if !ok {
+			continue
+		}
+		for _, key := range []string{"cost", "dead_interval", "hello_interval", "priority"} {
+			value, present := object[key]
+			if !present {
+				continue
+			}
+			text, _ := value.(string)
+			n, err := strconv.ParseInt(text, 10, 64)
+			if err != nil {
+				object[key] = nil
+				continue
+			}
+			object[key] = json.Number(strconv.FormatInt(n, 10))
+		}
 	}
 }
 

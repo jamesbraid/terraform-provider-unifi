@@ -5731,7 +5731,7 @@
       }
     },
     "unifi_ospf_router": {
-      "version": 0,
+      "version": 1,
       "description": "Manages an OSPF router in the UniFi controller. An OSPF router announces the networks assigned to its areas to neighbouring routers and can redistribute BGP, connected and static routes.",
       "description_kind": "markdown",
       "attributes": {

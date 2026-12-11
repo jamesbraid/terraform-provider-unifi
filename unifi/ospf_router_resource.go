@@ -48,6 +48,9 @@ func (r *ospfRouterKitResource) Schema(
 	resp *resource.SchemaResponse,
 ) {
 	resp.Schema = resource_ospf_router.OspfRouterResourceSchema(ctx)
+	// v1: interfaces[].cost, dead_interval, hello_interval and priority changed
+	// from String to Int64. See the SchemaSpec's Upgraders.
+	resp.Schema.Version = 1
 	resp.Schema.Attributes["timeouts"] = timeouts.Attributes(
 		ctx, timeouts.Opts{Create: true, Read: true, Update: true, Delete: true})
 }
