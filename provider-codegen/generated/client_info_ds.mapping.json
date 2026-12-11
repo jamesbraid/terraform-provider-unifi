@@ -312,5 +312,186 @@
       "disposition": "managed",
       "generated": false
     }
+  ],
+  "omitted_reasons": {
+    "unmeasured": 44
+  },
+  "omitted": [
+    {
+      "structural_name": "anomalies",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "assoc_time",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ccq",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "channel_width",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "detailed_states",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "dhcpend_time",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "fingerprint",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "fixed_ap_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "gw_mac",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "idletime",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ipv4_lease_expiration_timestamp_seconds",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ipv6_address",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "is_allowed_in_visual_programming",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "is_mlo",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "last_ip",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "last_ipv6",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "last_radio",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "latest_assoc_time",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "mimo",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "model_name",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "network_members_group_ids",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "noted",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "powersave_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "radio_proto",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "rate_imbalance",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "rx_bytes-r",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "rx_packets",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "site_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "tags",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "tx_bytes-r",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "tx_mcs_index",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "tx_packets",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "type",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "unifi_device",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "unifi_device_info",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "uplink_mac",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "user_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "virtual_network_override_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "virtual_network_override_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "wifi_experience_average",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "wifi_experience_score",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "wifi_tx_attempts",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "wifi_tx_retries_percentage",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "wlanconf_id",
+      "reason": "unmeasured"
+    }
   ]
 }

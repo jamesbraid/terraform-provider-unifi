@@ -10,6 +10,7 @@
     "name": "unifi_vpn_server",
     "struct": "Network",
     "collection": "networkconf",
+    "schema_resource": "Network",
     "fields": [
       {
         "name": "_id",
@@ -2047,6 +2048,9 @@
         "pointer": true,
         "constraint": {
           "pattern": "^[A-Za-z0-9:._-]{0,253}$"
+        },
+        "lifecycle": {
+          "since": "11.0.104"
         }
       },
       {
@@ -2056,6 +2060,9 @@
         "pointer": true,
         "constraint": {
           "pattern": "^[A-Fa-f0-9:]{0,45}$"
+        },
+        "lifecycle": {
+          "since": "11.0.104"
         }
       },
       {
@@ -2065,6 +2072,9 @@
         "pointer": true,
         "constraint": {
           "pattern": "^[^\"' ]{0,64}$"
+        },
+        "lifecycle": {
+          "since": "11.0.104"
         }
       },
       {
@@ -2511,6 +2521,9 @@
           "pattern": "^.{0,64}$",
           "max_length": 64,
           "has_length": true
+        },
+        "lifecycle": {
+          "since": "11.0.104"
         }
       },
       {

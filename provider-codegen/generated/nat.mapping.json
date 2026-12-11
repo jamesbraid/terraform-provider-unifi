@@ -151,5 +151,38 @@
       "disposition": "managed",
       "generated": false
     }
+  ],
+  "omitted_reasons": {
+    "unmeasured": 7
+  },
+  "omitted": [
+    {
+      "structural_name": "attr_hidden",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_hidden_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_no_delete",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_no_edit",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "destination_filter.iid",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "site_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "source_filter.iid",
+      "reason": "unmeasured"
+    }
   ]
 }

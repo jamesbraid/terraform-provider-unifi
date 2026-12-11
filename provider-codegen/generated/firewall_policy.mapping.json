@@ -136,5 +136,70 @@
       "disposition": "managed",
       "generated": false
     }
+  ],
+  "omitted_reasons": {
+    "unmeasured": 15
+  },
+  "omitted": [
+    {
+      "structural_name": "_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_hidden",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_hidden_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_no_delete",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_no_edit",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "destination.app_category_ids",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "destination.app_ids",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "match_ip_sec",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "match_opposite_protocol",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "predefined",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "report_flow",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "report_flow_supported",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "site_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "source.app_category_ids",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "source.app_ids",
+      "reason": "unmeasured"
+    }
   ]
 }

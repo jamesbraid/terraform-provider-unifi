@@ -588,6 +588,18 @@ func Compile(input CompileInput) (Result, error) {
 	if err := mappingCoversEveryObservedField(mapping, sourceFields, flattened, rules.Flattenings); err != nil {
 		return Result{}, err
 	}
+	// Every omitted field gets the reason go-unifi's facts give it, and an
+	// omitted row leaves fields only once its reason is recorded. A list
+	// resource omits its whole lead struct by design, so a per-field reason
+	// would describe the surface kind, not the controller; it gets none.
+	if rules.SurfaceKind != ListResource {
+		releases, err := decodeBehaviorReleases(input.Behavior)
+		if err != nil {
+			return Result{}, err
+		}
+		mapping.Omitted = deriveOmissionReasons(omittedStructuralNames(mapping.Fields, rules), source, releases)
+		mapping.OmittedReasons = omissionReasonCounts(mapping.Omitted)
+	}
 	// The completeness check above runs against every row, omitted included;
 	// only the artifact a reviewer reads is slimmed, once that's settled.
 	mapping.Fields = withoutOmittedRows(mapping.Fields)

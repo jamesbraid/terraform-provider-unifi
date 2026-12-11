@@ -39,8 +39,11 @@ type bootstrapCompanion struct {
 	// Collection is the companion's own controller collection, which need not
 	// be the lead's: unifi_client projects Client (user) and ClientGroup
 	// (usergroup) together. See bootstrapResource.Collection.
-	Collection string  `json:"collection,omitempty"`
-	Fields     []field `json:"fields"`
+	Collection string `json:"collection,omitempty"`
+	// SchemaResource and Lifecycle: see bootstrapResource.
+	SchemaResource string     `json:"schema_resource,omitempty"`
+	Lifecycle      *lifecycle `json:"lifecycle,omitempty"`
+	Fields         []field    `json:"fields"`
 }
 
 type bootstrapSource struct {
@@ -59,8 +62,17 @@ type bootstrapResource struct {
 	// Collection is the controller collection the struct's records live in,
 	// derived by structCollection -- the key unifi.SensitiveFieldsByCollection
 	// uses. Empty for a struct served outside the rest API.
-	Collection string  `json:"collection,omitempty"`
-	Fields     []field `json:"fields"`
+	Collection string `json:"collection,omitempty"`
+	// SchemaResource is the SDK's own name for the type, from its published
+	// wire contract: the key unifi.FieldLifecycle and the behaviour artifact
+	// use, which for a settings section is not the Go type name
+	// (settings.Usg is SettingUsg). Empty for a type the contract does not
+	// describe.
+	SchemaResource string `json:"schema_resource,omitempty"`
+	// Lifecycle is unifi.FieldLifecycle's entry for the type itself, when
+	// some release the SDK serves lacks it entirely.
+	Lifecycle *lifecycle `json:"lifecycle,omitempty"`
+	Fields    []field    `json:"fields"`
 }
 
 type field struct {
@@ -89,6 +101,15 @@ type field struct {
 	// Constraint carries the controller's own validation facts for this
 	// field, copied verbatim from unifi.FieldConstraints / settings.FieldConstraints.
 	Constraint *fieldConstraint `json:"constraint,omitempty"`
+
+	// Lifecycle is unifi.FieldLifecycle's entry for this field's dotted wire
+	// path, copied verbatim: present only when some release the SDK serves
+	// does not define the field.
+	Lifecycle *lifecycle `json:"lifecycle,omitempty"`
+	// EmbeddedFrom names the embedded struct the SDK promotes this field
+	// from, such as the BaseSetting every settings section embeds: the
+	// shared envelope, not the type's own content.
+	EmbeddedFrom string `json:"embedded_from,omitempty"`
 }
 
 // stringList collects a flag given more than once, in the order given, because
@@ -202,8 +223,6 @@ func run(args []string, stderr io.Writer) int {
 		structures = append(structures, structure)
 		collections = append(collections, collection)
 	}
-	structure := structures[0]
-
 	// A single struct digests exactly as before, keeping every existing
 	// bootstrap's digest bound; several digest names and files together, so reordering moves it.
 	sum := sha256.Sum256(declared[0])
@@ -227,21 +246,37 @@ func run(args []string, stderr io.Writer) int {
 	// ungated settings.FieldConstraints fallback would be ambiguous for a
 	// non-settings invocation.
 	lookup := newSDKConstraints(*pkgPath)
+	names, err := loadSchemaResources()
+	if err != nil {
+		fmt.Fprintf(stderr, "read the SDK's wire contract: %v\n", err)
+		return 1
+	}
+	walkStruct := func(index int) (string, *lifecycle, []field) {
+		schemaResource, lifecycles, own := structFacts(names, *pkgPath, structNames[index])
+		w := walker{lookup: lookup, sensitive: sensitiveLeaves(collections[index]), lifecycles: lifecycles}
+		return schemaResource, own, w.walk(structures[index], structNames[index], "")
+	}
+	leadSchema, leadLifecycle, leadFields := walkStruct(0)
 	document := bootstrapDocument{
 		FormatVersion: 1,
 		Source:        source,
 		Resource: bootstrapResource{
-			Name:       *resource,
-			Struct:     structNames[0],
-			Collection: collections[0],
-			Fields:     walk(structure, structNames[0], lookup, sensitiveLeaves(collections[0])),
+			Name:           *resource,
+			Struct:         structNames[0],
+			Collection:     collections[0],
+			SchemaResource: leadSchema,
+			Lifecycle:      leadLifecycle,
+			Fields:         leadFields,
 		},
 	}
-	for index, companion := range structures[1:] {
+	for index := range structures[1:] {
+		schemaResource, own, fields := walkStruct(index + 1)
 		document.Companions = append(document.Companions, bootstrapCompanion{
-			Struct:     structNames[index+1],
-			Collection: collections[index+1],
-			Fields:     walk(companion, structNames[index+1], lookup, sensitiveLeaves(collections[index+1])),
+			Struct:         structNames[index+1],
+			Collection:     collections[index+1],
+			SchemaResource: schemaResource,
+			Lifecycle:      own,
+			Fields:         fields,
 		})
 	}
 
@@ -260,14 +295,25 @@ func run(args []string, stderr io.Writer) int {
 	return 0
 }
 
+// walker carries what one struct's walk looks facts up in. lookup may be
+// nil, which means no constraint is ever found (the structural tests use
+// this). sensitive is the struct's collection's declared secret leaves (see
+// sensitiveLeaves); it applies at every depth, since the SDK records a nested
+// declaration by its leaf name. Nil means none. lifecycles is keyed by the
+// dotted wire path from the walked type's root, which is why walk passes
+// prefix down rather than each nested struct starting afresh.
+type walker struct {
+	lookup     constraintLookup
+	sensitive  map[string]bool
+	lifecycles fieldLifecycles
+}
+
 // walk records each field's wire name and shape, sorted so the output does
 // not depend on declaration order. goType is s's own Go type name, used as
-// the constraint lookup key for s's direct fields; lookup may be nil, which
-// means no constraint is ever found (existing structural tests use this).
-// sensitive is the struct's collection's declared secret leaves (see
-// sensitiveLeaves); it applies at every depth, since the SDK records a
-// nested declaration by its leaf name. Nil means none.
-func walk(s *types.Struct, goType string, lookup constraintLookup, sensitive map[string]bool) []field {
+// the constraint lookup key for s's direct fields; prefix is s's dotted path
+// from the root, empty at the root.
+func (w walker) walk(s *types.Struct, goType, prefix string) []field {
+	lookup, sensitive := w.lookup, w.sensitive
 	out := []field{}
 	for index := range s.NumFields() {
 		member := s.Field(index)
@@ -281,7 +327,12 @@ func walk(s *types.Struct, goType string, lookup constraintLookup, sensitive map
 			// promotion, and takes the ordinary path below.
 			if member.Embedded() {
 				if _, nested, nestedType := describe(member.Type()); nested != nil {
-					out = append(out, walk(nested, nestedType, lookup, sensitive)...)
+					for _, promoted := range w.walk(nested, nestedType, prefix) {
+						if promoted.EmbeddedFrom == "" {
+							promoted.EmbeddedFrom = nestedType
+						}
+						out = append(out, promoted)
+					}
 				}
 			}
 			continue
@@ -297,6 +348,7 @@ func walk(s *types.Struct, goType string, lookup constraintLookup, sensitive map
 			Sensitive:       sensitive[name],
 			GoName:          member.Name(),
 			Pointer:         isPointer,
+			Lifecycle:       w.lifecycles.at(prefix + name),
 		}
 		if lookup != nil {
 			if constraint, ok := lookup(goType, name); ok {
@@ -306,7 +358,7 @@ func walk(s *types.Struct, goType string, lookup constraintLookup, sensitive map
 		if nested != nil {
 			// A nested struct's own fields are looked up under ITS type
 			// name, not s's -- FieldConstraints is keyed per declaring struct.
-			entry.Fields = walk(nested, nestedType, lookup, sensitive)
+			entry.Fields = w.walk(nested, nestedType, prefix+name+".")
 		}
 		out = append(out, entry)
 	}

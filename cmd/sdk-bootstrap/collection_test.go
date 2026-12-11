@@ -114,7 +114,7 @@ func Test_walkMarksDeclaredSensitiveLeavesAtEveryDepth(t *testing.T) {
 		[]string{`json:"name"`, `json:"x_secret"`, `json:"auth_servers"`},
 	)
 
-	got := walk(outer, "Outer", nil, map[string]bool{"x_secret": true})
+	got := walker{sensitive: map[string]bool{"x_secret": true}}.walk(outer, "Outer", "")
 
 	byName := map[string]field{}
 	for _, f := range got {

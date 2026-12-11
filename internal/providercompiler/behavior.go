@@ -118,8 +118,7 @@ func agreedWriteRule[T any](
 
 // behaviorFacts is the slice of the artifact this compiler consumes. Decoded
 // loosely on purpose: the artifact carries families nothing here reads yet
-// (ownership, discarded, coercions), and the SDK growing it must not refuse
-// every compile.
+// (coercions, replays), and the SDK growing it must not refuse every compile.
 type behaviorFacts struct {
 	Writes map[string]behaviorWrites `json:"writes"`
 	// Empty is the empty-write family, keyed by controller collection: for
@@ -135,6 +134,15 @@ type behaviorFacts struct {
 	// flat value would be false for at least one branch. Consumed into a
 	// discriminator-conditional write guard.
 	EmptyWhen map[string]map[string]map[string]behaviorEmptyDisposition `json:"empty_when"`
+	// Discarded lists, per SDK type, the wires the controller accepts on
+	// create and does not store. Read only to give an omitted field its
+	// reason.
+	Discarded map[string][]string `json:"discarded"`
+	// Ownership lists, per SDK type and per preference field, the wires the
+	// controller manages itself while that preference is set. A nested
+	// preference is keyed by its dotted path (dns_verification.setting_preference)
+	// and owns its siblings. Read only to give an omitted field its reason.
+	Ownership map[string]map[string][]string `json:"ownership"`
 }
 
 // behaviorWrites is one SDK type's measured write behaviour. required_on_create,
@@ -155,6 +163,22 @@ type behaviorWrites struct {
 	// required_on_create uses (areas[].network_ids). Derived into a plan-time
 	// size validator.
 	MinItems map[string]int `json:"min_items,omitempty"`
+
+	// The applicability family, measured per branch of a polymorphic object
+	// (each networkconf purpose, keyed "purpose=wan"). An SDK that predates it
+	// leaves every member empty and no reason is drawn from it. Read only to
+	// give an omitted field its reason.
+	//
+	// Branches is every branch the sweep measured. AppliesWhen maps a wire to
+	// the branches that store it; an empty list means tried and stored
+	// nowhere, and a wire every branch refused or could not measure is
+	// absent. FieldOutcomes is the per-branch, per-wire record AppliesWhen is
+	// drawn from. ControllerPopulates lists, per branch, the wires the
+	// controller fills in itself on a fresh object.
+	Branches            []string                     `json:"branches,omitempty"`
+	AppliesWhen         map[string][]string          `json:"applies_when,omitempty"`
+	FieldOutcomes       map[string]map[string]string `json:"field_outcomes,omitempty"`
+	ControllerPopulates map[string][]string          `json:"controller_populates,omitempty"`
 }
 
 // behaviorEmptyDisposition is one field's measured empty-write behaviour: what

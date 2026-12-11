@@ -60,5 +60,42 @@
       "disposition": "managed",
       "generated": false
     }
+  ],
+  "omitted_reasons": {
+    "unmeasured": 8
+  },
+  "omitted": [
+    {
+      "structural_name": "attr_hidden",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_hidden_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_no_delete",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_no_edit",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "port",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "priority",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "site_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "weight",
+      "reason": "unmeasured"
+    }
   ]
 }

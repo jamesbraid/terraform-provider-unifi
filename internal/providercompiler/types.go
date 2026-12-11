@@ -67,8 +67,11 @@ type bootstrapCompanion struct {
 	Struct string `json:"struct"`
 	// Collection is the companion's own controller collection; see
 	// bootstrapSchema.Collection. It need not be the lead's.
-	Collection string           `json:"collection,omitempty"`
-	Fields     []bootstrapField `json:"fields"`
+	Collection string `json:"collection,omitempty"`
+	// SchemaResource and Lifecycle: see bootstrapSchema.
+	SchemaResource string              `json:"schema_resource,omitempty"`
+	Lifecycle      *bootstrapLifecycle `json:"lifecycle,omitempty"`
+	Fields         []bootstrapField    `json:"fields"`
 }
 
 type bootstrapSource struct {
@@ -89,8 +92,25 @@ type bootstrapSchema struct {
 	// derived by cmd/sdk-bootstrap from the SDK's own client -- the key
 	// unifi.SensitiveFieldsByCollection is indexed by. Empty for a struct
 	// served outside the rest API, and on old bootstraps.
-	Collection string           `json:"collection,omitempty"`
-	Fields     []bootstrapField `json:"fields"`
+	Collection string `json:"collection,omitempty"`
+	// SchemaResource is the SDK's own name for the struct, from its wire
+	// contract: the key unifi.FieldLifecycle and the behaviour artifact use.
+	// It differs from Struct for a settings section (Usg is SettingUsg).
+	// Empty for a type the contract does not describe; behaviourKey then
+	// falls back to Struct.
+	SchemaResource string `json:"schema_resource,omitempty"`
+	// Lifecycle is the SDK's FieldLifecycle entry for the type itself, set
+	// when a release the SDK serves lacks the type entirely.
+	Lifecycle *bootstrapLifecycle `json:"lifecycle,omitempty"`
+	Fields    []bootstrapField    `json:"fields"`
+}
+
+// bootstrapLifecycle mirrors unifi.Lifecycle as cmd/sdk-bootstrap copies it:
+// Since is the first release that defines the field, Until the first that no
+// longer does, and an empty end reaches that end of the served range.
+type bootstrapLifecycle struct {
+	Since string `json:"since,omitempty"`
+	Until string `json:"until,omitempty"`
 }
 
 type bootstrapField struct {
@@ -117,6 +137,12 @@ type bootstrapField struct {
 	// but not yet consumed -- the compiler ignores it until it derives OneOf
 	// validators from it.
 	Constraint *bootstrapFieldConstraint `json:"constraint,omitempty"`
+	// Lifecycle is set when some release the SDK serves does not define the
+	// field; see bootstrapLifecycle.
+	Lifecycle *bootstrapLifecycle `json:"lifecycle,omitempty"`
+	// EmbeddedFrom names the embedded SDK struct the field is promoted from
+	// (BaseSetting, for every settings section): the shared envelope.
+	EmbeddedFrom string `json:"embedded_from,omitempty"`
 }
 
 // bootstrapFieldConstraint mirrors cmd/sdk-bootstrap's own wire shape for
@@ -426,6 +452,15 @@ type mappingReport struct {
 	SDKStruct     string                 `json:"sdk_struct,omitempty"`
 	Fields        []mappingField         `json:"fields"`
 	ProviderOwned []providerOwnedMapping `json:"provider_owned"`
+	// OmittedReasons counts Omitted by reason, so a reviewer sees at the top
+	// of the report how much of the omission is explained and how much is
+	// still unmeasured.
+	OmittedReasons map[string]int `json:"omitted_reasons,omitempty"`
+	// Omitted lists every observed field the surface does not expose, each
+	// with the reason the compiler derived from what go-unifi publishes (see
+	// deriveOmissionReason). The policy only lists what is omitted; the
+	// reason is never typed by hand.
+	Omitted []omittedMapping `json:"omitted,omitempty"`
 }
 
 type mappingField struct {

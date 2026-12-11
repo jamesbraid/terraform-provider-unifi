@@ -82,5 +82,66 @@
       "disposition": "managed",
       "generated": false
     }
+  ],
+  "omitted_reasons": {
+    "unmeasured": 14
+  },
+  "omitted": [
+    {
+      "structural_name": "acct_servers",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_hidden",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_hidden_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_no_delete",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_no_edit",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "auth_servers",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "site_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "tls_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "x_ca_crts",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "x_client_crt",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "x_client_crt_filename",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "x_client_private_key",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "x_client_private_key_filename",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "x_client_private_key_password",
+      "reason": "unmeasured"
+    }
   ]
 }

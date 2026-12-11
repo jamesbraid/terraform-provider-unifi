@@ -410,5 +410,233 @@
       "disposition": "managed",
       "generated": false
     }
+  ],
+  "omitted_reasons": {
+    "owned_by_preference": 2,
+    "unmeasured": 53
+  },
+  "omitted": [
+    {
+      "structural_name": "advertise_device_name_in_beacon",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_hidden",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_hidden_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_no_delete",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_no_edit",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "auth_cache",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "b_supported",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "bc_filter_enabled",
+      "reason": "owned_by_preference",
+      "detail": "setting_preference"
+    },
+    {
+      "structural_name": "country_beacon",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "dns_assistance_mode",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "dns_assistance_servers",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "dpi_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "dpigroup_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "element_adopt",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "hotspot2",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "iot_channel_lock",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "iot_dtim_lock",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "log_level",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "mdns_proxy_custom",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "mdns_proxy_mode",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "minrate_na_advertising_rates",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "minrate_na_enabled",
+      "reason": "owned_by_preference",
+      "detail": "minrate_setting_preference"
+    },
+    {
+      "structural_name": "minrate_ng_advertising_rates",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "minrate_ng_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "multicast_suppressor_mode",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "name_combine_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "name_combine_suffix",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "nas_identifier",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "optimize_iot_wifi_connectivity",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "p2p",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "p2p_cross_connect",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "pmf_cipher",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "priority",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "radius_das_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "radius_macacl_empty_password",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "radius_macacl_format",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "roam_cluster_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "rrm_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "sae_anti_clogging",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "sae_groups",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "sae_psk",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "sae_psk_vlan_required",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "sae_sync",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "schedule",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "schedule_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "schedule_reversed",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "schedule_with_duration.start_days_of_week",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "setting_preference",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "site_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "tdls_prohibit",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "uid_workspace_url",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "wep_idx",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "wpa_psk_radius",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "x_iapp_key",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "x_wep",
+      "reason": "unmeasured"
+    }
   ]
 }

@@ -305,5 +305,78 @@
       "disposition": "managed",
       "generated": false
     }
+  ],
+  "omitted_reasons": {
+    "unmeasured": 17
+  },
+  "omitted": [
+    {
+      "structural_name": "attr_hidden",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_hidden_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_no_delete",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_no_edit",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "eee_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "flow_control_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ld_status",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "link_debounce",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "link_debounce_auto",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "multicast_router_mode",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "precision_time_protocol_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "qos_profile",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "site_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "stable_port_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "stp_bpdu_guard_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "stp_edge_state",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "stp_uplink",
+      "reason": "unmeasured"
+    }
   ]
 }

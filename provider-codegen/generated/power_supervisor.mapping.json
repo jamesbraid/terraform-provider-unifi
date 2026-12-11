@@ -74,5 +74,14 @@
       "disposition": "managed",
       "generated": false
     }
+  ],
+  "omitted_reasons": {
+    "unmeasured": 1
+  },
+  "omitted": [
+    {
+      "structural_name": "site_id",
+      "reason": "unmeasured"
+    }
   ]
 }

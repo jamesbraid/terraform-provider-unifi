@@ -344,5 +344,282 @@
       "disposition": "managed",
       "generated": true
     }
+  ],
+  "omitted_reasons": {
+    "unmeasured": 68
+  },
+  "omitted": [
+    {
+      "structural_name": "ClientInfo.anomalies",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.assoc_time",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.blocked",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.ccq",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.channel_width",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.detailed_states",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.dhcpend_time",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.display_name",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.fingerprint",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.fixed_ap_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.fixed_ip",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.gw_mac",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.hostname",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.idletime",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.ipv4_lease_expiration_timestamp_seconds",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.ipv6_address",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.is_allowed_in_visual_programming",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.is_mlo",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.last_ip",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.last_ipv6",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.last_radio",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.last_uplink_remote_port",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.latest_assoc_time",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.local_dns_record",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.local_dns_record_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.mac",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.mimo",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.model_name",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.name",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.network_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.network_members_group_ids",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.noted",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.powersave_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.radio_proto",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.rate_imbalance",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.rx_bytes-r",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.rx_packets",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.site_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.tags",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.tx_bytes-r",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.tx_mcs_index",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.tx_packets",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.type",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.unifi_device",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.unifi_device_info",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.uplink_mac",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.use_fixedip",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.user_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.usergroup_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.virtual_network_override_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.virtual_network_override_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.wifi_experience_average",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.wifi_experience_score",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.wifi_tx_attempts",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.wifi_tx_retries_percentage",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.wlanconf_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_hidden",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_hidden_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_no_delete",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_no_edit",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "fixed_ap_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "last_ip",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "last_seen",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "local_dns_record_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "site_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "use_fixedip",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "virtual_network_override_enabled",
+      "reason": "unmeasured"
+    }
   ]
 }

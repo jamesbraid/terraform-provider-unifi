@@ -9,6 +9,7 @@
   "resource": {
     "name": "unifi_firewall_zone",
     "struct": "FirewallZone",
+    "schema_resource": "FirewallZone",
     "fields": [
       {
         "name": "_id",

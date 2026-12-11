@@ -49,7 +49,7 @@ func Test_walkPromotesEmbeddedStructFields(t *testing.T) {
 		[]string{"", `json:"code,omitempty"`},
 	)
 
-	got := fieldNames(walk(outer, "Outer", nil, nil))
+	got := fieldNames(walker{}.walk(outer, "Outer", ""))
 
 	want := []string{"_id", "code", "key"}
 	if len(got) != len(want) {
@@ -77,7 +77,7 @@ func Test_walkKeepsATaggedEmbeddedFieldAsAMember(t *testing.T) {
 		[]string{`json:"inner"`, `json:"code,omitempty"`},
 	)
 
-	got := walk(outer, "Outer", nil, nil)
+	got := walker{}.walk(outer, "Outer", "")
 
 	if names := fieldNames(got); len(names) != 2 || names[0] != "code" || names[1] != "inner" {
 		t.Fatalf("walk() = %v, want [code inner]: a tagged embedded field is a member, not a promotion", names)
@@ -93,5 +93,50 @@ func Test_walkKeepsATaggedEmbeddedFieldAsAMember(t *testing.T) {
 	}
 	if names := fieldNames(innerField.Fields); len(names) != 1 || names[0] != "enabled" {
 		t.Errorf("inner.Fields = %v, want [enabled]", names)
+	}
+}
+
+// Test_walkRecordsLifecycleAndEnvelope pins the two per-field facts the
+// compiler gives omitted fields their reasons from: FieldLifecycle keyed by
+// the dotted path from the walked type's root, and the embedded struct a
+// field is promoted from.
+func Test_walkRecordsLifecycleAndEnvelope(t *testing.T) {
+	base := types.NewStruct([]*types.Var{tagged("ID", types.String)}, []string{`json:"_id,omitempty"`})
+	inner := types.NewStruct([]*types.Var{tagged("Voltage", types.Int64)}, []string{`json:"rated_voltage"`})
+	outer := types.NewStruct(
+		[]*types.Var{
+			embedded(named("BaseSetting", base)),
+			types.NewField(token.NoPos, nil, "Override", named("Override", inner), false),
+			tagged("Relay", types.String),
+		},
+		[]string{"", `json:"vbms_override"`, `json:"alarm_relay_config"`},
+	)
+	w := walker{lifecycles: fieldLifecycles{
+		"alarm_relay_config":          {Since: "11.0.104"},
+		"vbms_override.rated_voltage": {Since: "11.0.104"},
+		// Keyed by the nested field's own name, not its path: must not match.
+		"rated_voltage": {Until: "1.0.0"},
+	}}
+
+	got := map[string]field{}
+	for _, f := range w.walk(outer, "Outer", "") {
+		got[f.Name] = f
+	}
+
+	if got["_id"].EmbeddedFrom != "BaseSetting" {
+		t.Errorf("_id.EmbeddedFrom = %q, want BaseSetting", got["_id"].EmbeddedFrom)
+	}
+	if got["alarm_relay_config"].EmbeddedFrom != "" {
+		t.Errorf("alarm_relay_config.EmbeddedFrom = %q, want empty: it is the type's own field", got["alarm_relay_config"].EmbeddedFrom)
+	}
+	if lc := got["alarm_relay_config"].Lifecycle; lc == nil || lc.Since != "11.0.104" {
+		t.Errorf("alarm_relay_config.Lifecycle = %+v, want since 11.0.104", lc)
+	}
+	if got["vbms_override"].Lifecycle != nil {
+		t.Errorf("vbms_override.Lifecycle = %+v, want none", got["vbms_override"].Lifecycle)
+	}
+	nested := got["vbms_override"].Fields
+	if len(nested) != 1 || nested[0].Lifecycle == nil || nested[0].Lifecycle.Since != "11.0.104" {
+		t.Errorf("vbms_override.rated_voltage = %+v, want since 11.0.104 from its dotted path", nested)
 	}
 }

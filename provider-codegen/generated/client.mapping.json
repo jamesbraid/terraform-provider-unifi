@@ -150,5 +150,78 @@
       "disposition": "managed",
       "generated": false
     }
+  ],
+  "omitted_reasons": {
+    "unmeasured": 17
+  },
+  "omitted": [
+    {
+      "structural_name": "ClientGroup._id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientGroup.attr_hidden",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientGroup.attr_hidden_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientGroup.attr_no_delete",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientGroup.attr_no_edit",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientGroup.site_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_hidden",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_hidden_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_no_delete",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_no_edit",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "fixed_ap_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "last_seen",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "local_dns_record_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "network_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "site_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "use_fixedip",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "virtual_network_override_enabled",
+      "reason": "unmeasured"
+    }
   ]
 }

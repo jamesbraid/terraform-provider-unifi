@@ -2013,5 +2013,1345 @@
       "disposition": "managed",
       "generated": false
     }
+  ],
+  "omitted_reasons": {
+    "envelope": 238,
+    "unmeasured": 36
+  },
+  "omitted": [
+    {
+      "structural_name": "AutoSpeedtest._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "AutoSpeedtest.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "AutoSpeedtest.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "AutoSpeedtest.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "AutoSpeedtest.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "AutoSpeedtest.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "AutoSpeedtest.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "AutoSpeedtest.speed_test_mode",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "AutoSpeedtest.wan_list",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "Connectivity._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Connectivity.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Connectivity.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Connectivity.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Connectivity.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Connectivity.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Connectivity.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Connectivity.x_mesh_essid",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "Connectivity.x_mesh_psk",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "Country._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Country.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Country.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Country.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Country.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Country.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Country.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Dashboard._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Dashboard.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Dashboard.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Dashboard.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Dashboard.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Dashboard.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Dashboard.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "DeviceSupervision._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "DeviceSupervision.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "DeviceSupervision.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "DeviceSupervision.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "DeviceSupervision.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "DeviceSupervision.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "DeviceSupervision.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Doh._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Doh.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Doh.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Doh.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Doh.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Doh.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Doh.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Dpi._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Dpi.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Dpi.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Dpi.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Dpi.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Dpi.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Dpi.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "EtherLighting._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "EtherLighting.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "EtherLighting.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "EtherLighting.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "EtherLighting.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "EtherLighting.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "EtherLighting.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalAp.6e_channel_size",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "GlobalAp.6e_tx_power",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "GlobalAp.6e_tx_power_mode",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "GlobalAp._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalAp.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalAp.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalAp.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalAp.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalAp.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalAp.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalNat._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalNat.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalNat.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalNat.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalNat.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalNat.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalNat.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalNetwork._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalNetwork.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalNetwork.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalNetwork.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalNetwork.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalNetwork.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalNetwork.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalSwitch._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalSwitch.acl_device_isolation",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "GlobalSwitch.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalSwitch.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalSwitch.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalSwitch.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalSwitch.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GlobalSwitch.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GuestAccess._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GuestAccess.allowed_subnet_",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "GuestAccess.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GuestAccess.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GuestAccess.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GuestAccess.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GuestAccess.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GuestAccess.restricted_subnet_",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "GuestAccess.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "IgmpSnooping._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "IgmpSnooping.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "IgmpSnooping.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "IgmpSnooping.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "IgmpSnooping.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "IgmpSnooping.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "IgmpSnooping.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ips._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ips.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ips.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ips.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ips.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ips.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ips.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "IpsSuppression._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "IpsSuppression.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "IpsSuppression.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "IpsSuppression.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "IpsSuppression.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "IpsSuppression.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "IpsSuppression.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ipsec._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ipsec.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ipsec.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ipsec.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ipsec.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ipsec.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ipsec.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Lcm._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Lcm.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Lcm.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Lcm.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Lcm.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Lcm.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Lcm.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Locale._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Locale.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Locale.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Locale.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Locale.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Locale.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Locale.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "MagicSiteToSiteVpn._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "MagicSiteToSiteVpn.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "MagicSiteToSiteVpn.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "MagicSiteToSiteVpn.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "MagicSiteToSiteVpn.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "MagicSiteToSiteVpn.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "MagicSiteToSiteVpn.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Mdns._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Mdns.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Mdns.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Mdns.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Mdns.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Mdns.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Mdns.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Mgmt._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Mgmt.alert_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "Mgmt.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Mgmt.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Mgmt.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Mgmt.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Mgmt.boot_sound",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "Mgmt.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Mgmt.led_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "Mgmt.outdoor_mode_enabled",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "Mgmt.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Mgmt.x_mgmt_key",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "Mgmt.x_ssh_bind_wildcard",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "Mgmt.x_ssh_keys.date",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "Mgmt.x_ssh_keys.fingerprint",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "Mgmt.x_ssh_md5passwd",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "Mgmt.x_ssh_sha512passwd",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "Netflow._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Netflow.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Netflow.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Netflow.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Netflow.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Netflow.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Netflow.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "NetworkOptimization._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "NetworkOptimization.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "NetworkOptimization.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "NetworkOptimization.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "NetworkOptimization.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "NetworkOptimization.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "NetworkOptimization.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ntp._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ntp.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ntp.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ntp.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ntp.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ntp.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Ntp.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "RadioAi._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "RadioAi.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "RadioAi.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "RadioAi.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "RadioAi.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "RadioAi.default",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "RadioAi.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "RadioAi.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "RadioAi.useXY",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "Radius._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Radius.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Radius.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Radius.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Radius.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Radius.configure_whole_network",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "Radius.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Radius.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Radius.tunneled_reply",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "Rsyslogd._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Rsyslogd.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Rsyslogd.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Rsyslogd.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Rsyslogd.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Rsyslogd.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Rsyslogd.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Snmp._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Snmp.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Snmp.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Snmp.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Snmp.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Snmp.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Snmp.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "SslInspection._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "SslInspection.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "SslInspection.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "SslInspection.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "SslInspection.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "SslInspection.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "SslInspection.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Teleport._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Teleport.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Teleport.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Teleport.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Teleport.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Teleport.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Teleport.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "TrafficFlow._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "TrafficFlow.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "TrafficFlow.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "TrafficFlow.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "TrafficFlow.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "TrafficFlow.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "TrafficFlow.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Usw._id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Usw.attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Usw.attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Usw.attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Usw.attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Usw.key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "Usw.site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "arp_cache_base_reachable",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "arp_cache_timeout",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "attr_hidden",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "attr_hidden_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "attr_no_delete",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "attr_no_edit",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "dhcp_relay_agents_packets",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "dhcp_relay_hop_count",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "dhcp_relay_max_size",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "dhcp_relay_port",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "dhcpd_hostfile_update",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "dhcpd_use_dnsmasq",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "dnsmasq_all_servers",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "echo_server",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "key",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "lldp_enable_all",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "mss_clamp_mss",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "site_id",
+      "reason": "envelope",
+      "detail": "BaseSetting"
+    }
   ]
 }

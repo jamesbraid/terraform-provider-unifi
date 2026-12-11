@@ -24,12 +24,14 @@ the provider reads them. The provider reads only what go-unifi publishes.
 | Which fields are secrets | `unifi.SensitiveFieldsByCollection`, go-unifi's secret list | the bootstrap; the attribute is marked `Sensitive` |
 | What the controller does with a write: required on create, minimum list sizes, what `""` and a left-out field do, per discriminator (for example NAT type) where that varies | `schemas/behavior.json` and `behavior.floor.json`, one per served release | `provider-codegen/bootstrap/behavior.json`, read by the compiler |
 
-go-unifi already publishes more than the provider reads: which fields exist on
-which release (`unifi.FieldLifecycle`), measured integer ranges
-(`FieldRanges` through `BehaviorFor`), the wire contract
-(`wirecontract/wire_contract.json`), and further behaviour (fields owned by a
-preference setting, fields the controller discards, coercions). Those are
-the next things to generate from, not facts to copy by hand.
+go-unifi already publishes more than the provider builds the schema from:
+measured integer ranges (`FieldRanges` through `BehaviorFor`), the rest of the
+wire contract (`wirecontract/wire_contract.json`), and further behaviour
+(coercions). Those are the next things to generate from, not facts to copy by
+hand. Which fields exist on which release (`unifi.FieldLifecycle`), fields
+owned by a preference setting, fields the controller discards and the
+per-branch applicability of an object's fields are read today only to explain
+omitted fields, as described below.
 
 When two served releases disagree, the schema takes the stricter answer, so
 one configuration works against both. If go-unifi doesn't publish a fact,
@@ -56,16 +58,25 @@ don't fill it in here by hand: measure it in go-unifi, publish it, then use it.
 Counted on main at the time of writing. Each item is debt to remove.
 
 - Omitted fields. The policy files list 4,264 fields the provider does not
-  expose, as bare names with no reason. That hides real gaps: a writable
-  field of the resource's own network type looks the same as a field of
-  another type. go-unifi is working on measuring, per field and release,
-  which network types store each field, which fields are read-only, and
-  which secrets a read returns in clear. Once that ships, the generator will
-  give every omitted field a reason taken from those measurements: envelope
-  field, absent on a release, another network type's field, read-only,
-  discarded, owned by a preference setting, or not measured yet. It will
-  fail on a field that belongs to the resource's network type, is writable,
-  and has no attribute.
+  expose. 1,998 of them belong to list resources, which omit their whole
+  lead struct by design: a list resource's schema is list configuration,
+  not the object, so those entries carry no per-field reason and list
+  resources write no mapping report. For every other surface the list of
+  what is omitted is still a hand decision, but why each field is omitted
+  is not typed anywhere. The compiler derives a reason for each of those
+  2,408 omitted fields (the policy lists plus members omitted inside
+  groupings and objects) from what go-unifi publishes and writes it to the
+  surface's mapping report (`omitted` and the `omitted_reasons` counts): a
+  field promoted from an embedded envelope struct, absent on a served
+  release, discarded by the controller, owned by a preference setting, or,
+  for an object measured per branch (each network purpose), stored on no
+  branch, refused on every branch, stored only on some branches, or filled
+  in by the controller. A reason holds on every release that serves the
+  type, or names the releases it holds on. A field no published fact
+  explains is reported as `unmeasured`: that is the remaining gap, 2,066
+  of the 2,408 at the time of writing. The envelope of a non-settings type
+  (`attr_hidden`, `site_id` and the rest) is among it, because go-unifi
+  keeps that key list inside its generator rather than publishing it.
 - Invented attributes (64). No wire field carries these, for example a
   file-upload alternative to a set of fields. Each one's policy entry states
   why it exists.
