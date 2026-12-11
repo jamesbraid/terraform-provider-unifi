@@ -31,6 +31,7 @@ import (
 // be served by no surface, so an entry cannot outlive what it describes.
 var unservedSensitiveCollections = map[string]string{
 	"teleport_token": "no provider surface serves teleport tokens",
+	"wireguardpeer":  "the peer's preshared_key is the collection's secret, and the provider omits it",
 }
 
 // providerOpinionSensitive is the ledger of Sensitive attributes the

@@ -22,7 +22,7 @@ type natKitModel struct {
 	IsPredefined          types.Bool     `tfsdk:"is_predefined"`
 	Logging               types.Bool     `tfsdk:"logging"`
 	OutInterface          types.String   `tfsdk:"out_interface"`
-	Port                  types.Int64    `tfsdk:"port"`
+	Port                  types.String   `tfsdk:"port"`
 	PppoeUseBaseInterface types.Bool     `tfsdk:"pppoe_use_base_interface"`
 	Protocol              types.String   `tfsdk:"protocol"`
 	RuleIndex             types.Int64    `tfsdk:"rule_index"`
@@ -86,12 +86,11 @@ func natGenFields() []resourcekit.Field[natKitModel, ui.Nat] {
 			SDK:   func(s *ui.Nat) *string { return &s.OutInterface },
 			Elide: resourcekit.NullZero,
 		},
-		resourcekit.Int64PtrField[natKitModel, ui.Nat]{
-			Wire:     "port",
-			Model:    func(m *natKitModel) *types.Int64 { return &m.Port },
-			SDK:      func(s *ui.Nat) **int64 { return &s.Port },
-			Elide:    resourcekit.NullZero,
-			OmitZero: true,
+		resourcekit.StringField[natKitModel, ui.Nat]{
+			Wire:  "port",
+			Model: func(m *natKitModel) *types.String { return &m.Port },
+			SDK:   func(s *ui.Nat) *string { return &s.Port },
+			Elide: resourcekit.NullZero,
 		},
 		resourcekit.StringField[natKitModel, ui.Nat]{
 			Wire:  "protocol",
@@ -103,7 +102,7 @@ func natGenFields() []resourcekit.Field[natKitModel, ui.Nat] {
 			Wire:  "setting_preference",
 			Model: func(m *natKitModel) *types.String { return &m.SettingPreference },
 			SDK:   func(s *ui.Nat) *string { return &s.SettingPreference },
-			Elide: resourcekit.NullZero,
+			Elide: resourcekit.KeepZero,
 		},
 		resourcekit.StringField[natKitModel, ui.Nat]{
 			Wire:  "type",

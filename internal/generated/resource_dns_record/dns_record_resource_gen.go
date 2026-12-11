@@ -46,17 +46,11 @@ func DnsRecordResourceSchema(ctx context.Context) schema.Schema {
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
 				},
-				Validators: []validator.String{
-					stringvalidator.LengthBetween(1, 128),
-				},
 			},
 			"port": schema.Int64Attribute{
 				Optional:            true,
 				Description:         "The port of the DNS record.",
 				MarkdownDescription: "The port of the DNS record.",
-				Validators: []validator.Int64{
-					int64validator.Between(1, 99999),
-				},
 			},
 			"priority": schema.Int64Attribute{
 				Optional:            true,
@@ -98,9 +92,6 @@ func DnsRecordResourceSchema(ctx context.Context) schema.Schema {
 				Required:            true,
 				Description:         "The value of the DNS record.",
 				MarkdownDescription: "The value of the DNS record.",
-				Validators: []validator.String{
-					stringvalidator.LengthBetween(1, 256),
-				},
 			},
 			"weight": schema.Int64Attribute{
 				Optional:            true,

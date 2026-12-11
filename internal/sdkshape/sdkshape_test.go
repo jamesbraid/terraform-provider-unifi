@@ -26,21 +26,21 @@ func TestBestReproducesHandVerifiedClassifications(t *testing.T) {
 		"firewall policy destination is a subset of its own struct": {
 			root: "FirewallPolicy",
 			want: []string{
-				"client_macs", "ip_group_id", "ips", "matching_target", "matching_target_type",
+				"ip_group_id", "ips", "matching_target", "matching_target_type",
 				"network_ids", "port", "port_group_id", "port_matching_type", "web_domains", "zone_id",
 			},
 			structure: "FirewallPolicyDestination",
 			derivable: true,
 		},
-		// The counterpart: source and destination have identical member
-		// sets, so member matching alone cannot tell them apart -- only
-		// the field each hangs off can. Origin is asserted here rather
-		// than Best for that reason.
+		// The counterpart: source and destination share most members, so
+		// member matching alone is a weak way to tell them apart -- the
+		// field each hangs off is the reliable one. Origin is asserted here
+		// rather than Best for that reason.
 		"firewall policy source resolves to its own struct not destination": {
 			root: "FirewallPolicy",
 			want: []string{
 				"client_macs", "ip_group_id", "ips", "matching_target", "matching_target_type",
-				"network_ids", "port", "port_group_id", "port_matching_type", "web_domains", "zone_id",
+				"network_ids", "port", "port_group_id", "port_matching_type", "zone_id",
 			},
 			structure: "FirewallPolicySource",
 			derivable: true,

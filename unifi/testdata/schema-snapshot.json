@@ -288,9 +288,6 @@
           "description_kind": "markdown",
           "plan_modifiers": [
             "createdefault.stringModifier: Defaults to BGP Configuration when the resource is created; otherwise keeps the state's value."
-          ],
-          "validators": [
-            "stringvalidator.lengthBetweenValidator: string length must be between 0 and 128"
           ]
         },
         "enabled": {
@@ -430,9 +427,6 @@
           "description_kind": "markdown",
           "plan_modifiers": [
             "createdefault.stringModifier: Defaults to frr.conf when the resource is created; otherwise keeps the state's value."
-          ],
-          "validators": [
-            "stringvalidator.lengthBetweenValidator: string length must be between 0 and 256"
           ]
         }
       }
@@ -858,7 +852,10 @@
           "type": "[\"list\",\"string\"]",
           "required": true,
           "description": "The content categories the policy blocks. The controller requires this on every create.",
-          "description_kind": "markdown"
+          "description_kind": "markdown",
+          "validators": [
+            "listvalidator.valueStringsAreValidator: element value must satisfy all validations: value must be one of: [\"ADULT\" \"ADVERTISEMENT\" \"ALCOHOL\" \"ANONYMIZERS\" \"APIS\" \"ART\" \"ARTIFICIAL_INTELLIGENCE\" \"ARTS_AND_CRAFTS\" \"ASTROLOGY\" \"AUCTIONS_AND_MARKETPLACES\" \"AUDIO_STREAMING\" \"BLOGS\" \"BODY_ART\" \"BOTNETS\" \"BUSINESS\" \"CARTOONS_AND_ANIME\" \"CHAT\" \"CHILD_ABUSE\" \"CIPA\" \"CLOTHING\" \"COMIC_BOOKS\" \"COUNTERFEIT_BRANDS\" \"COUPONS\" \"CRYPTOCURRENCY\" \"CRYPTOMINING\" \"DATING_AND_RELATIONSHIPS\" \"DECEPTIVE_ADS\" \"DGA_DOMAINS\" \"DIGITAL_POSTCARDS\" \"DIGITAL_SAFETY\" \"DNS_TUNNELING\" \"DRUGS\" \"ECOMMERCE\" \"ECONOMY_AND_FINANCE\" \"EDUCATION\" \"EDUCATIONAL_INSTITUTIONS\" \"EMPTY_DOMAINS\" \"ENTERTAINMENT\" \"FAMILY\" \"FASHION\" \"FILE_SHARING\" \"FINE_ARTS\" \"FOOD_AND_DRINK\" \"FORUMS\" \"GAMBLING\" \"GAMING\" \"GOVERNMENT\" \"HACKING\" \"HATE_SPEECH_AND_EXTREMISM\" \"HEALTH_AND_FITNESS\" \"HOBBIES_AND_INTERESTS\" \"HOME_AND_GARDEN\" \"HOME_VIDEO\" \"HUMOR\" \"INCLUSION\" \"INSTANT_MESSENGERS\" \"INTERNET_CALLING_AND_VOIP\" \"IT_SERVICES\" \"JOB_SEARCH_AND_CAREERS\" \"LIFESTYLE\" \"LINGERIE_AND_BIKINI\" \"LOGIN_SCREENS\" \"MAGAZINES\" \"MALWARE\" \"MEDIA_AND_FILE_HOSTING\" \"MESSAGING\" \"MISCELLANEOUS\" \"MOVIES\" \"MUSIC\" \"NEWLY_DISCOVERED_DOMAINS\" \"NEWLY_REGISTERED_DOMAINS\" \"NEWS_AND_MEDIA\" \"NUDITY\" \"PARANORMAL\" \"PARENTING\" \"PARKED_DOMAINS\" \"PEER_TO_PEER\" \"PETS\" \"PHISHING\" \"PHOTOGRAPHY\" \"PHOTO_SHARING\" \"POLITICS\" \"PORNOGRAPHY\" \"PORTALS\" \"PRIVATE_IP_ADDRESSES\" \"PROFANITY\" \"PROFESSIONAL_NETWORKING\" \"QUESTIONABLE_ACTIVITIES\" \"RADIO\" \"REAL_ESTATE\" \"REDIRECTORS\" \"RELIGION\" \"SAFE_FOR_KIDS\" \"SCIENCE\" \"SEARCH_ENGINES\" \"SEXUALITY\" \"SEX_EDUCATION\" \"SHOPPING\" \"SOCIAL_NETWORKS\" \"SPACE_AND_ASTRONOMY\" \"SPAM\" \"SPORTS\" \"SPYWARE\" \"SWIMSUITS\" \"TECHNOLOGY\" \"TELEVISION\" \"TOBACCO\" \"TRANSLATORS\" \"TRAVEL\" \"UNREACHABLE_DOMAINS\" \"UNRELIABLE_INFORMATION\" \"VEHICLES\" \"VIDEO_STREAMING\" \"VIOLENCE\" \"WEAPONS\" \"WEATHER\" \"WEBMAIL\"]"
+          ]
         },
         "client_macs": {
           "kind": "attribute",
@@ -907,7 +904,10 @@
           "type": "[\"list\",\"string\"]",
           "optional": true,
           "description": "Safe-search providers the policy enforces.",
-          "description_kind": "markdown"
+          "description_kind": "markdown",
+          "validators": [
+            "listvalidator.valueStringsAreValidator: element value must satisfy all validations: value must be one of: [\"BING\" \"GOOGLE\" \"YOUTUBE\"]"
+          ]
         },
         "schedule": {
           "kind": "attribute",
@@ -921,7 +921,10 @@
           "type": "\"string\"",
           "optional": true,
           "description": "The content filtering schedule's mode.",
-          "description_kind": "markdown"
+          "description_kind": "markdown",
+          "validators": [
+            "stringvalidator.oneOfValidator: value must be one of: [\"ALWAYS\" \"CUSTOM\" \"EVERY_DAY\" \"EVERY_WEEK\" \"ONE_TIME_ONLY\"]"
+          ]
         },
         "site": {
           "kind": "attribute",
@@ -2273,9 +2276,6 @@
           "description_kind": "markdown",
           "plan_modifiers": [
             "stringplanmodifier.requiresReplaceIfModifier: If the value of this attribute changes, Terraform will destroy and recreate the resource."
-          ],
-          "validators": [
-            "stringvalidator.lengthBetweenValidator: string length must be between 1 and 128"
           ]
         },
         "port": {
@@ -2283,10 +2283,7 @@
           "type": "\"number\"",
           "optional": true,
           "description": "The port of the DNS record.",
-          "description_kind": "markdown",
-          "validators": [
-            "int64validator.betweenValidator: value must be between 1 and 99999"
-          ]
+          "description_kind": "markdown"
         },
         "priority": {
           "kind": "attribute",
@@ -2384,10 +2381,7 @@
           "type": "\"string\"",
           "required": true,
           "description": "The value of the DNS record.",
-          "description_kind": "markdown",
-          "validators": [
-            "stringvalidator.lengthBetweenValidator: string length must be between 1 and 256"
-          ]
+          "description_kind": "markdown"
         },
         "weight": {
           "kind": "attribute",
@@ -2904,7 +2898,7 @@
       }
     },
     "unifi_firewall_policy": {
-      "version": 1,
+      "version": 2,
       "description": "Manages a UniFi zone-based firewall policy (UniFi Network 8.x+). Zone-based firewall policies replace the legacy firewall rules and are displayed under Settings → Security → Firewall Policies in the UniFi UI.",
       "description_kind": "markdown",
       "attributes": {
@@ -2929,7 +2923,7 @@
             "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
           ],
           "validators": [
-            "stringvalidator.oneOfValidator: value must be one of: [\"ALL\" \"RESPOND_ONLY\" \"CUSTOM\"]"
+            "stringvalidator.oneOfValidator: value must be one of: [\"ALL\" \"CUSTOM\" \"RESPOND_ONLY\"]"
           ]
         },
         "connection_states": {
@@ -2943,7 +2937,7 @@
             "listplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
           ],
           "validators": [
-            "listvalidator.valueStringsAreValidator: element value must satisfy all validations: value must be one of: [\"NEW\" \"INVALID\" \"ESTABLISHED\" \"RELATED\"]"
+            "listvalidator.valueStringsAreValidator: element value must satisfy all validations: value must be one of: [\"ESTABLISHED\" \"INVALID\" \"NEW\" \"RELATED\"]"
           ]
         },
         "create_allow_respond": {
@@ -2975,17 +2969,6 @@
           "description": "The destination endpoint of the policy.",
           "description_kind": "markdown"
         },
-        "destination.client_macs": {
-          "kind": "attribute",
-          "type": "[\"list\",\"string\"]",
-          "optional": true,
-          "computed": true,
-          "description": "List of client MAC addresses to match. Used when `matching_target` is `CLIENT`.",
-          "description_kind": "markdown",
-          "plan_modifiers": [
-            "listplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
-          ]
-        },
         "destination.ip_group_id": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -3006,17 +2989,6 @@
           "description_kind": "markdown",
           "plan_modifiers": [
             "listplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
-          ]
-        },
-        "destination.match_mac": {
-          "kind": "attribute",
-          "type": "\"bool\"",
-          "optional": true,
-          "computed": true,
-          "description": "Match on the endpoint's MAC address rather than its network identity. Meaningful only when `matching_target` selects a client; an inversion or match flag with nothing to act on is reported as false by the controller.",
-          "description_kind": "markdown",
-          "plan_modifiers": [
-            "boolplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
           ]
         },
         "destination.match_opposite_ips": {
@@ -3057,10 +3029,7 @@
           "type": "\"string\"",
           "required": true,
           "description": "What to match: `ANY`, `NETWORK`, `CLIENT`, `IP`, `DEVICE`, `MAC`, or `WEB` (domains/FQDN).",
-          "description_kind": "markdown",
-          "validators": [
-            "stringvalidator.oneOfValidator: value must be one of: [\"ANY\" \"APP\" \"APP_CATEGORY\" \"IID\" \"IP\" \"NETWORK\" \"REGION\" \"WEB\"]"
-          ]
+          "description_kind": "markdown"
         },
         "destination.matching_target_type": {
           "kind": "attribute",
@@ -3070,9 +3039,6 @@
           "description_kind": "markdown",
           "plan_modifiers": [
             "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
-          ],
-          "validators": [
-            "stringvalidator.oneOfValidator: value must be one of: [\"SPECIFIC\" \"OBJECT\"]"
           ]
         },
         "destination.network_ids": {
@@ -3120,9 +3086,6 @@
           "description_kind": "markdown",
           "plan_modifiers": [
             "createdefault.stringModifier: Defaults to ANY when the resource is created; otherwise keeps the state's value."
-          ],
-          "validators": [
-            "stringvalidator.oneOfValidator: value must be one of: [\"ANY\" \"SPECIFIC\" \"OBJECT\"]"
           ]
         },
         "destination.web_domains": {
@@ -3164,7 +3127,7 @@
             "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
           ],
           "validators": [
-            "stringvalidator.oneOfValidator: value must be one of: [\"ADDRESS_MASK_REPLY\" \"ADDRESS_MASK_REQUEST\" \"COMMUNICATION_PROHIBITED\" \"DESTINATION_UNREACHABLE\" \"ECHO_REPLY\" \"ECHO_REQUEST\" \"FRAGMENTATION_NEEDED\" \"HOST_PRECEDENCE_VIOLATION\" \"HOST_PROHIBITED\" \"HOST_REDIRECT\" \"HOST_UNKNOWN\" \"HOST_UNREACHABLE\" \"IP_HEADER_BAD\" \"NETWORK_PROHIBITED\" \"NETWORK_REDIRECT\" \"NETWORK_UNKNOWN\" \"NETWORK_UNREACHABLE\" \"PARAMETER_PROBLEM\" \"PORT_UNREACHABLE\" \"PRECEDENCE_CUTOFF\" \"PROTOCOL_UNREACHABLE\" \"REDIRECT\" \"REQUIRED_OPTION_MISSING\" \"ROUTER_ADVERTISEMENT\" \"ROUTER_SOLICITATION\" \"SOURCE_QUENCH\" \"SOURCE_ROUTE_FAILED\" \"TIME_EXCEEDED\" \"TIMESTAMP_REPLY\" \"TIMESTAMP_REQUEST\" \"TOS_HOST_REDIRECT\" \"TOS_HOST_UNREACHABLE\" \"TOS_NETWORK_REDIRECT\" \"TOS_NETWORK_UNREACHABLE\" \"TTL_ZERO_DURING_REASSEMBLY\" \"TTL_ZERO_DURING_TRANSIT\" \"ANY\"]"
+            "stringvalidator.oneOfValidator: value must be one of: [\"ADDRESS_MASK_REPLY\" \"ADDRESS_MASK_REQUEST\" \"ANY\" \"COMMUNICATION_PROHIBITED\" \"DESTINATION_UNREACHABLE\" \"ECHO_REPLY\" \"ECHO_REQUEST\" \"FRAGMENTATION_NEEDED\" \"HOST_PRECEDENCE_VIOLATION\" \"HOST_PROHIBITED\" \"HOST_REDIRECT\" \"HOST_UNKNOWN\" \"HOST_UNREACHABLE\" \"IP_HEADER_BAD\" \"NETWORK_PROHIBITED\" \"NETWORK_REDIRECT\" \"NETWORK_UNKNOWN\" \"NETWORK_UNREACHABLE\" \"PARAMETER_PROBLEM\" \"PORT_UNREACHABLE\" \"PRECEDENCE_CUTOFF\" \"PROTOCOL_UNREACHABLE\" \"REDIRECT\" \"REQUIRED_OPTION_MISSING\" \"ROUTER_ADVERTISEMENT\" \"ROUTER_SOLICITATION\" \"SOURCE_QUENCH\" \"SOURCE_ROUTE_FAILED\" \"TIMESTAMP_REPLY\" \"TIMESTAMP_REQUEST\" \"TIME_EXCEEDED\" \"TOS_HOST_REDIRECT\" \"TOS_HOST_UNREACHABLE\" \"TOS_NETWORK_REDIRECT\" \"TOS_NETWORK_UNREACHABLE\" \"TTL_ZERO_DURING_REASSEMBLY\" \"TTL_ZERO_DURING_TRANSIT\"]"
           ]
         },
         "icmp_v6_typename": {
@@ -3177,7 +3140,7 @@
             "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
           ],
           "validators": [
-            "stringvalidator.oneOfValidator: value must be one of: [\"ADDRESS_UNREACHABLE\" \"BAD_HEADER\" \"BEYOND_SCOPE\" \"COMMUNICATION_PROHIBITED\" \"DESTINATION_UNREACHABLE\" \"ECHO_REPLY\" \"ECHO_REQUEST\" \"FAILED_POLICY\" \"NEIGHBOR_ADVERTISEMENT\" \"NEIGHBOR_SOLICITATION\" \"NO_ROUTE\" \"PACKET_TOO_BIG\" \"PARAMETER_PROBLEM\" \"PORT_UNREACHABLE\" \"REDIRECT\" \"REJECT_ROUTE\" \"ROUTER_ADVERTISEMENT\" \"ROUTER_SOLICITATION\" \"TIME_EXCEEDED\" \"TTL_ZERO_DURING_REASSEMBLY\" \"TTL_ZERO_DURING_TRANSIT\" \"UNKNOWN_HEADER_TYPE\" \"UNKNOWN_OPTION\" \"ANY\"]"
+            "stringvalidator.oneOfValidator: value must be one of: [\"ADDRESS_UNREACHABLE\" \"ANY\" \"BAD_HEADER\" \"BEYOND_SCOPE\" \"COMMUNICATION_PROHIBITED\" \"DESTINATION_UNREACHABLE\" \"ECHO_REPLY\" \"ECHO_REQUEST\" \"FAILED_POLICY\" \"NEIGHBOR_ADVERTISEMENT\" \"NEIGHBOR_SOLICITATION\" \"NO_ROUTE\" \"PACKET_TOO_BIG\" \"PARAMETER_PROBLEM\" \"PORT_UNREACHABLE\" \"REDIRECT\" \"REJECT_ROUTE\" \"ROUTER_ADVERTISEMENT\" \"ROUTER_SOLICITATION\" \"TIME_EXCEEDED\" \"TTL_ZERO_DURING_REASSEMBLY\" \"TTL_ZERO_DURING_TRANSIT\" \"UNKNOWN_HEADER_TYPE\" \"UNKNOWN_OPTION\"]"
           ]
         },
         "id": {
@@ -3241,9 +3204,6 @@
           "description_kind": "markdown",
           "plan_modifiers": [
             "createdefault.stringModifier: Defaults to all when the resource is created; otherwise keeps the state's value."
-          ],
-          "validators": [
-            "controllerregex.matchesValidator: value must match regular expression 'all|([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])|tcp|udp|tcp_udp|ah|ax\\.25|dccp|ddp|egp|eigrp|encap|esp|etherip|fc|ggp|gre|hip|hmp|icmp|idpr-cmtp|idrp|igmp|igp|ip|ipcomp|ipencap|ipip|isis|iso-tp4|l2tp|manet|mobility-header|mpls-in-ip|ospf|pim|pup|rdp|rohc|rspf|rsvp|sctp|shim6|skip|st|udplite|vmtp|vrrp|wesp|xns-idp|xtp|ipv6|ipv6-frag|ipv6-nonxt|ipv6-opts|ipv6-route|icmpv6'"
           ]
         },
         "schedule": {
@@ -3301,7 +3261,7 @@
             "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
           ],
           "validators": [
-            "stringvalidator.oneOfValidator: value must be one of: [\"ALWAYS\" \"EVERY_DAY\" \"EVERY_WEEK\" \"ONE_TIME_ONLY\" \"CUSTOM\"]"
+            "stringvalidator.oneOfValidator: value must be one of: [\"ALWAYS\" \"CUSTOM\" \"EVERY_DAY\" \"EVERY_WEEK\" \"ONE_TIME_ONLY\"]"
           ]
         },
         "schedule.repeat_on_days": {
@@ -3315,7 +3275,7 @@
             "listplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
           ],
           "validators": [
-            "listvalidator.valueStringsAreValidator: element value must satisfy all validations: value must be one of: [\"mon\" \"tue\" \"wed\" \"thu\" \"fri\" \"sat\" \"sun\"]"
+            "listvalidator.valueStringsAreValidator: element value must satisfy all validations: value must be one of: [\"fri\" \"mon\" \"sat\" \"sun\" \"thu\" \"tue\" \"wed\"]"
           ]
         },
         "schedule.time_all_day": {
@@ -3451,10 +3411,7 @@
           "type": "\"string\"",
           "required": true,
           "description": "What to match: `ANY`, `NETWORK`, `CLIENT`, `IP`, `DEVICE`, `MAC`, or `WEB` (domains/FQDN).",
-          "description_kind": "markdown",
-          "validators": [
-            "stringvalidator.oneOfValidator: value must be one of: [\"ANY\" \"CLIENT\" \"EXTERNAL_SOURCE\" \"IID\" \"IP\" \"MAC\" \"NETWORK\" \"REGION\" \"USER_IDENTITY\" \"USER_IDENTITY_ONE_CLICK_VPN\" \"USER_IDENTITY_ONE_CLICK_WIFI\" \"VPN_USER\"]"
-          ]
+          "description_kind": "markdown"
         },
         "source.matching_target_type": {
           "kind": "attribute",
@@ -3464,9 +3421,6 @@
           "description_kind": "markdown",
           "plan_modifiers": [
             "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
-          ],
-          "validators": [
-            "stringvalidator.oneOfValidator: value must be one of: [\"SPECIFIC\" \"OBJECT\"]"
           ]
         },
         "source.network_ids": {
@@ -3514,20 +3468,6 @@
           "description_kind": "markdown",
           "plan_modifiers": [
             "createdefault.stringModifier: Defaults to ANY when the resource is created; otherwise keeps the state's value."
-          ],
-          "validators": [
-            "stringvalidator.oneOfValidator: value must be one of: [\"ANY\" \"SPECIFIC\" \"OBJECT\"]"
-          ]
-        },
-        "source.web_domains": {
-          "kind": "attribute",
-          "type": "[\"list\",\"string\"]",
-          "optional": true,
-          "computed": true,
-          "description": "List of domains/FQDNs to match. Used when `matching_target` is `WEB`.",
-          "description_kind": "markdown",
-          "plan_modifiers": [
-            "listplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
           ]
         },
         "source.zone_id": {
@@ -4573,7 +4513,7 @@
             "createdefault.stringModifier: Defaults to NONE when the resource is created; otherwise keeps the state's value."
           ],
           "validators": [
-            "stringvalidator.oneOfValidator: value must be one of: [\"NONE\" \"ADDRESS_AND_PORT\" \"FIREWALL_GROUPS\" \"NETWORK_CONF\" \"IID_AND_PORT\"]"
+            "stringvalidator.oneOfValidator: value must be one of: [\"ADDRESS_AND_PORT\" \"FIREWALL_GROUPS\" \"IID_AND_PORT\" \"NETWORK_CONF\" \"NONE\"]"
           ]
         },
         "destination_filter.firewall_group_ids": {
@@ -4622,13 +4562,10 @@
         },
         "destination_filter.port": {
           "kind": "attribute",
-          "type": "\"number\"",
+          "type": "\"string\"",
           "optional": true,
           "description": "The destination port to match when `filter_type` is `ADDRESS_AND_PORT`.",
-          "description_kind": "markdown",
-          "validators": [
-            "int64validator.betweenValidator: value must be between 1 and 99999"
-          ]
+          "description_kind": "markdown"
         },
         "enabled": {
           "kind": "attribute",
@@ -4727,13 +4664,10 @@
         },
         "port": {
           "kind": "attribute",
-          "type": "\"number\"",
+          "type": "\"string\"",
           "optional": true,
           "description": "The translated port, for a `DNAT` rule that also rewrites the port.",
-          "description_kind": "markdown",
-          "validators": [
-            "int64validator.betweenValidator: value must be between 1 and 99999"
-          ]
+          "description_kind": "markdown"
         },
         "pppoe_use_base_interface": {
           "kind": "attribute",
@@ -4750,10 +4684,7 @@
           "type": "\"string\"",
           "required": true,
           "description": "The protocol the rule matches: `all`, `tcp`, `udp` or `tcp_udp`. The controller requires this on every write.",
-          "description_kind": "markdown",
-          "validators": [
-            "stringvalidator.oneOfValidator: value must be one of: [\"all\" \"tcp\" \"udp\" \"tcp_udp\"]"
-          ]
+          "description_kind": "markdown"
         },
         "rule_index": {
           "kind": "attribute",
@@ -4775,9 +4706,6 @@
           "description_kind": "markdown",
           "plan_modifiers": [
             "createdefault.stringModifier: Defaults to auto when the resource is created; otherwise keeps the state's value."
-          ],
-          "validators": [
-            "stringvalidator.oneOfValidator: value must be one of: [\"auto\" \"manual\"]"
           ]
         },
         "site": {
@@ -4821,7 +4749,7 @@
             "createdefault.stringModifier: Defaults to NONE when the resource is created; otherwise keeps the state's value."
           ],
           "validators": [
-            "stringvalidator.oneOfValidator: value must be one of: [\"NONE\" \"ADDRESS_AND_PORT\" \"FIREWALL_GROUPS\" \"NETWORK_CONF\" \"IID_AND_PORT\"]"
+            "stringvalidator.oneOfValidator: value must be one of: [\"ADDRESS_AND_PORT\" \"FIREWALL_GROUPS\" \"IID_AND_PORT\" \"NETWORK_CONF\" \"NONE\"]"
           ]
         },
         "source_filter.firewall_group_ids": {
@@ -4870,13 +4798,10 @@
         },
         "source_filter.port": {
           "kind": "attribute",
-          "type": "\"number\"",
+          "type": "\"string\"",
           "optional": true,
           "description": "The source port to match when `filter_type` is `ADDRESS_AND_PORT`.",
-          "description_kind": "markdown",
-          "validators": [
-            "int64validator.betweenValidator: value must be between 1 and 99999"
-          ]
+          "description_kind": "markdown"
         },
         "timeouts": {
           "kind": "attribute",
@@ -4932,7 +4857,7 @@
           "description": "The kind of NAT the rule performs: `DNAT`, `SNAT` or `MASQUERADE`.",
           "description_kind": "markdown",
           "validators": [
-            "stringvalidator.oneOfValidator: value must be one of: [\"DNAT\" \"SNAT\" \"MASQUERADE\"]"
+            "stringvalidator.oneOfValidator: value must be one of: [\"DNAT\" \"MASQUERADE\" \"SNAT\"]"
           ]
         }
       }
@@ -5899,21 +5824,21 @@
         },
         "interfaces.cost": {
           "kind": "attribute",
-          "type": "\"string\"",
+          "type": "\"number\"",
           "optional": true,
           "description": "The interface's OSPF cost.",
           "description_kind": "markdown"
         },
         "interfaces.dead_interval": {
           "kind": "attribute",
-          "type": "\"string\"",
+          "type": "\"number\"",
           "optional": true,
           "description": "Seconds without a hello before a neighbour on this interface is declared down.",
           "description_kind": "markdown"
         },
         "interfaces.hello_interval": {
           "kind": "attribute",
-          "type": "\"string\"",
+          "type": "\"number\"",
           "optional": true,
           "description": "Seconds between hello packets on this interface.",
           "description_kind": "markdown"
@@ -5938,7 +5863,7 @@
         },
         "interfaces.priority": {
           "kind": "attribute",
-          "type": "\"string\"",
+          "type": "\"number\"",
           "optional": true,
           "description": "The router's priority in designated-router election on this interface.",
           "description_kind": "markdown"
@@ -5970,7 +5895,10 @@
           "type": "\"string\"",
           "optional": true,
           "description": "The OSPF metric type used when redistributing connected routes.",
-          "description_kind": "markdown"
+          "description_kind": "markdown",
+          "validators": [
+            "stringvalidator.oneOfValidator: value must be one of: [\"e1\" \"e2\"]"
+          ]
         },
         "redistribute_static_routes": {
           "kind": "attribute",
@@ -5988,7 +5916,10 @@
           "type": "\"string\"",
           "optional": true,
           "description": "The OSPF metric type used when redistributing static routes.",
-          "description_kind": "markdown"
+          "description_kind": "markdown",
+          "validators": [
+            "stringvalidator.oneOfValidator: value must be one of: [\"e1\" \"e2\"]"
+          ]
         },
         "router_id": {
           "kind": "attribute",
@@ -11649,10 +11580,7 @@
           "type": "\"string\"",
           "optional": true,
           "description": "A description of the traffic route (max 128 characters).",
-          "description_kind": "markdown",
-          "validators": [
-            "stringvalidator.lengthBetweenValidator: string length must be between 0 and 128"
-          ]
+          "description_kind": "markdown"
         },
         "destination": {
           "kind": "attribute",
@@ -15685,10 +15613,7 @@
           "type": "\"string\"",
           "required": true,
           "description": "The name of the DNS record to look up.",
-          "description_kind": "markdown",
-          "validators": [
-            "stringvalidator.lengthBetweenValidator: string length must be between 1 and 128"
-          ]
+          "description_kind": "markdown"
         },
         "site": {
           "kind": "attribute",
@@ -15738,10 +15663,7 @@
           "type": "\"string\"",
           "computed": true,
           "description": "The value of the DNS record.",
-          "description_kind": "markdown",
-          "validators": [
-            "stringvalidator.lengthBetweenValidator: string length must be between 1 and 256"
-          ]
+          "description_kind": "markdown"
         }
       }
     },

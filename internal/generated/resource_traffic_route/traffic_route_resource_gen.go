@@ -8,7 +8,6 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework-nettypes/iptypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
-	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -26,9 +25,6 @@ func TrafficRouteResourceSchema(ctx context.Context) schema.Schema {
 				Optional:            true,
 				Description:         "A description of the traffic route (max 128 characters).",
 				MarkdownDescription: "A description of the traffic route (max 128 characters).",
-				Validators: []validator.String{
-					stringvalidator.LengthBetween(0, 128),
-				},
 			},
 			"destination": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{

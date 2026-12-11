@@ -180,8 +180,7 @@ var claimConsumedConstrainedWires = map[string][]string{
 		"dhcpd_wins_1", "dhcpd_wins_2", "purpose",
 		"wan_dns1", "wan_dns2", "wan_dns3", "wan_dns4",
 	},
-	"vpn_client":    {"wireguard_client_mode", "wireguard_client_peer_port"},
-	"traffic_route": {"domain"},
+	"vpn_client": {"wireguard_client_mode", "wireguard_client_peer_port"},
 	"vpn_server": {
 		"dhcpd_dns_3", "dhcpd_dns_4", "l2tp_interface", "l2tp_local_wan_ip",
 		"local_port", "openvpn_interface", "openvpn_local_wan_ip", "wireguard_interface",

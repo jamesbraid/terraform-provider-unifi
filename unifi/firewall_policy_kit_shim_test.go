@@ -3,6 +3,7 @@ package unifi
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
@@ -120,7 +121,7 @@ func endpointModelToSource(
 	m firewallPolicyEndpointModel,
 	diags *diag.Diagnostics,
 ) *ui.FirewallPolicySource {
-	object, d := types.ObjectValueFrom(ctx, firewallPolicyEndpointAttrTypes(), normaliseEndpointLists(m))
+	object, d := types.ObjectValueFrom(ctx, firewallPolicyEndpointModel{}.AttributeTypes(), normaliseEndpointLists(m))
 	diags.Append(d...)
 	if diags.HasError() {
 		return nil
@@ -135,7 +136,7 @@ func endpointModelToDestination(
 	m firewallPolicyEndpointModel,
 	diags *diag.Diagnostics,
 ) *ui.FirewallPolicyDestination {
-	object, d := types.ObjectValueFrom(ctx, firewallPolicyEndpointAttrTypes(), normaliseEndpointLists(m))
+	object, d := types.ObjectValueFrom(ctx, firewallPolicyEndpointModel{}.AttributeTypes(), normaliseEndpointLists(m))
 	diags.Append(d...)
 	if diags.HasError() {
 		return nil
@@ -152,8 +153,8 @@ func apiSourceToEndpointModel(
 ) firewallPolicyEndpointModel {
 	object, d := firewallPolicySourceField().Decode(ctx, src)
 	diags.Append(d...)
-	var m firewallPolicyEndpointModel
-	diags.Append(object.As(ctx, &m, basetypes.ObjectAsOptions{})...)
+	m, d := firewallPolicyEndpointUnion(ctx, object)
+	diags.Append(d...)
 	return m
 }
 
@@ -164,9 +165,29 @@ func apiDestinationToEndpointModel(
 ) firewallPolicyEndpointModel {
 	object, d := firewallPolicyDestinationField().Decode(ctx, dst)
 	diags.Append(d...)
-	var m firewallPolicyEndpointModel
-	diags.Append(object.As(ctx, &m, basetypes.ObjectAsOptions{})...)
+	m, d := firewallPolicyEndpointUnion(ctx, object)
+	diags.Append(d...)
 	return m
+}
+
+// endpointObjectForSide builds one side's object from the union model, the
+// shape the schema and the descriptor's Decode use for that side.
+func endpointObjectForSide(
+	ctx context.Context,
+	m firewallPolicyEndpointModel,
+	attrTypes map[string]attr.Type,
+) (types.Object, diag.Diagnostics) {
+	union, diags := types.ObjectValueFrom(ctx, m.AttributeTypes(), normaliseEndpointLists(m))
+	if diags.HasError() {
+		return types.ObjectNull(attrTypes), diags
+	}
+	attrs := make(map[string]attr.Value, len(attrTypes))
+	for name := range attrTypes {
+		attrs[name] = union.Attributes()[name]
+	}
+	object, d := types.ObjectValue(attrTypes, attrs)
+	diags.Append(d...)
+	return object, diags
 }
 
 // endpointMatchingTargetType and withMatchingTargetType were the hand-written
@@ -199,7 +220,7 @@ func withMatchingTargetType(
 	var m firewallPolicyEndpointModel
 	diags.Append(obj.As(ctx, &m, basetypes.ObjectAsOptions{})...)
 	m.MatchingTargetType = mtt
-	newObj, d := types.ObjectValueFrom(ctx, firewallPolicyEndpointAttrTypes(), m)
+	newObj, d := types.ObjectValueFrom(ctx, m.AttributeTypes(), m)
 	diags.Append(d...)
 	return newObj
 }

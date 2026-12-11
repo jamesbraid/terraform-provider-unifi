@@ -17,10 +17,8 @@ import (
 	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/util"
 )
 
-// dnsRecordKitSpec keeps the two entries the artifacts cannot state: ttl's
-// unit (the controller counts seconds) and port's OmitZero staying off --
-// the derivation would turn it on, and omit_zero_census_test.go's pin
-// records why that fix was declined.
+// dnsRecordKitSpec keeps the one entry the artifacts cannot state: ttl's
+// unit (the controller counts seconds).
 func dnsRecordKitSpec() resourcekit.Spec[dnsRecordKitModel, ui.DNSRecord] {
 	return resourcekit.Spec[dnsRecordKitModel, ui.DNSRecord]{
 		TypeName: "dns_record",
@@ -30,16 +28,10 @@ func dnsRecordKitSpec() resourcekit.Spec[dnsRecordKitModel, ui.DNSRecord] {
 		Site:     func(m *dnsRecordKitModel) *types.String { return &m.Site },
 		Timeouts: func(m *dnsRecordKitModel) *timeouts.Value { return &m.Timeouts },
 		Fields: resourcekit.Override(dnsRecordGenFields(), []resourcekit.Field[dnsRecordKitModel, ui.DNSRecord]{
-			resourcekit.Int64PtrField[dnsRecordKitModel, ui.DNSRecord]{
-				Wire:  "port",
-				Model: func(m *dnsRecordKitModel) *types.Int64 { return &m.Port },
-				SDK:   func(s *ui.DNSRecord) **int64 { return &s.Port },
-				Elide: resourcekit.NullZero,
-			},
-			resourcekit.DurationField[dnsRecordKitModel, ui.DNSRecord]{
+			resourcekit.DurationPtrField[dnsRecordKitModel, ui.DNSRecord]{
 				Wire:  "ttl",
 				Model: func(m *dnsRecordKitModel) *timetypes.GoDuration { return &m.TTL },
-				SDK:   func(s *ui.DNSRecord) *int64 { return &s.Ttl },
+				SDK:   func(s *ui.DNSRecord) **int64 { return &s.Ttl },
 				Units: time.Second,
 				Elide: resourcekit.NullZero,
 			},

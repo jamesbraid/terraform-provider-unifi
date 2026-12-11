@@ -92,8 +92,8 @@
     {
       "structural_name": "port",
       "terraform_name": "port",
-      "structural_type": "int64",
-      "terraform_type": "int64",
+      "structural_type": "string",
+      "terraform_type": "string",
       "disposition": "managed"
     },
     {

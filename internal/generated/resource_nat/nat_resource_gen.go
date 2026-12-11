@@ -6,7 +6,6 @@ package resource_nat
 import (
 	"context"
 
-	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
@@ -52,7 +51,7 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 							createdefault.String("NONE"),
 						},
 						Validators: []validator.String{
-							stringvalidator.OneOf("NONE", "ADDRESS_AND_PORT", "FIREWALL_GROUPS", "NETWORK_CONF", "IID_AND_PORT"),
+							stringvalidator.OneOf("ADDRESS_AND_PORT", "FIREWALL_GROUPS", "IID_AND_PORT", "NETWORK_CONF", "NONE"),
 						},
 					},
 					"firewall_group_ids": schema.ListAttribute{
@@ -92,13 +91,10 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 							createdefault.String(""),
 						},
 					},
-					"port": schema.Int64Attribute{
+					"port": schema.StringAttribute{
 						Optional:            true,
 						Description:         "The destination port to match when `filter_type` is `ADDRESS_AND_PORT`.",
 						MarkdownDescription: "The destination port to match when `filter_type` is `ADDRESS_AND_PORT`.",
-						Validators: []validator.Int64{
-							int64validator.Between(1, 99999),
-						},
 					},
 				},
 				Required:            true,
@@ -182,13 +178,10 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The outbound interface the rule masquerades on: the `_id` of a WAN `unifi_network`, not the literal `wan`.",
 				MarkdownDescription: "The outbound interface the rule masquerades on: the `_id` of a WAN `unifi_network`, not the literal `wan`.",
 			},
-			"port": schema.Int64Attribute{
+			"port": schema.StringAttribute{
 				Optional:            true,
 				Description:         "The translated port, for a `DNAT` rule that also rewrites the port.",
 				MarkdownDescription: "The translated port, for a `DNAT` rule that also rewrites the port.",
-				Validators: []validator.Int64{
-					int64validator.Between(1, 99999),
-				},
 			},
 			"pppoe_use_base_interface": schema.BoolAttribute{
 				Computed:            true,
@@ -202,9 +195,6 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 				Required:            true,
 				Description:         "The protocol the rule matches: `all`, `tcp`, `udp` or `tcp_udp`. The controller requires this on every write.",
 				MarkdownDescription: "The protocol the rule matches: `all`, `tcp`, `udp` or `tcp_udp`. The controller requires this on every write.",
-				Validators: []validator.String{
-					stringvalidator.OneOf("all", "tcp", "udp", "tcp_udp"),
-				},
 			},
 			"rule_index": schema.Int64Attribute{
 				Optional:            true,
@@ -222,9 +212,6 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "Whether the controller orders the rule automatically (`auto`) or honours `rule_index` (`manual`).",
 				PlanModifiers: []planmodifier.String{
 					createdefault.String("auto"),
-				},
-				Validators: []validator.String{
-					stringvalidator.OneOf("auto", "manual"),
 				},
 			},
 			"site": schema.StringAttribute{
@@ -257,7 +244,7 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 							createdefault.String("NONE"),
 						},
 						Validators: []validator.String{
-							stringvalidator.OneOf("NONE", "ADDRESS_AND_PORT", "FIREWALL_GROUPS", "NETWORK_CONF", "IID_AND_PORT"),
+							stringvalidator.OneOf("ADDRESS_AND_PORT", "FIREWALL_GROUPS", "IID_AND_PORT", "NETWORK_CONF", "NONE"),
 						},
 					},
 					"firewall_group_ids": schema.ListAttribute{
@@ -297,13 +284,10 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 							createdefault.String(""),
 						},
 					},
-					"port": schema.Int64Attribute{
+					"port": schema.StringAttribute{
 						Optional:            true,
 						Description:         "The source port to match when `filter_type` is `ADDRESS_AND_PORT`.",
 						MarkdownDescription: "The source port to match when `filter_type` is `ADDRESS_AND_PORT`.",
-						Validators: []validator.Int64{
-							int64validator.Between(1, 99999),
-						},
 					},
 				},
 				Required:            true,
@@ -315,7 +299,7 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The kind of NAT the rule performs: `DNAT`, `SNAT` or `MASQUERADE`.",
 				MarkdownDescription: "The kind of NAT the rule performs: `DNAT`, `SNAT` or `MASQUERADE`.",
 				Validators: []validator.String{
-					stringvalidator.OneOf("DNAT", "SNAT", "MASQUERADE"),
+					stringvalidator.OneOf("DNAT", "MASQUERADE", "SNAT"),
 				},
 			},
 		},

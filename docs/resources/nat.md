@@ -29,7 +29,7 @@ Manages a source NAT rule: the controller rewrites the address of traffic leavin
 - `ip_version` (String) The IP version the rule applies to: `IPV4` or `IPV6`.
 - `logging` (Boolean) Whether traffic the rule matches is logged.
 - `out_interface` (String) The outbound interface the rule masquerades on: the `_id` of a WAN `unifi_network`, not the literal `wan`.
-- `port` (Number) The translated port, for a `DNAT` rule that also rewrites the port.
+- `port` (String) The translated port, for a `DNAT` rule that also rewrites the port.
 - `rule_index` (Number) The rule's position in the controller's evaluation order. No two NAT rules on a site may share one, and the controller counts a missing index as a value. Left unset, the provider picks the lowest free index on the site, so a rule without an index already on the site, such as one migrated to Network 11, does not block the create. An index the provider picks can still collide with a `rule_index` set on another rule in the same plan that has not been created yet, so set it on every rule to avoid that.
 - `setting_preference` (String) Whether the controller orders the rule automatically (`auto`) or honours `rule_index` (`manual`).
 - `site` (String) The name of the site the NAT rule belongs to.
@@ -54,7 +54,7 @@ Optional:
 - `invert_address` (Boolean) Match every destination except the one described, rather than only it.
 - `invert_port` (Boolean) Match every destination port except the one described, rather than only it.
 - `network_conf_id` (String) ID of the `unifi_network` to match when `filter_type` is `NETWORK_CONF`.
-- `port` (Number) The destination port to match when `filter_type` is `ADDRESS_AND_PORT`.
+- `port` (String) The destination port to match when `filter_type` is `ADDRESS_AND_PORT`.
 
 
 <a id="nestedatt--source_filter"></a>
@@ -68,7 +68,7 @@ Optional:
 - `invert_address` (Boolean) Match every source except the one described, rather than only it.
 - `invert_port` (Boolean) Match every source port except the one described, rather than only it.
 - `network_conf_id` (String) ID of the `unifi_network` to match when `filter_type` is `NETWORK_CONF`.
-- `port` (Number) The source port to match when `filter_type` is `ADDRESS_AND_PORT`.
+- `port` (String) The source port to match when `filter_type` is `ADDRESS_AND_PORT`.
 
 
 <a id="nestedatt--timeouts"></a>

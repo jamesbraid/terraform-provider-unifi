@@ -103,7 +103,7 @@ func firewallPolicyGenFields() []resourcekit.Field[firewallPolicyKitModel, ui.Fi
 			Wire:  "protocol",
 			Model: func(m *firewallPolicyKitModel) *types.String { return &m.Protocol },
 			SDK:   func(s *ui.FirewallPolicy) *string { return &s.Protocol },
-			Elide: resourcekit.NullZero,
+			Elide: resourcekit.KeepZero,
 		},
 	}
 }

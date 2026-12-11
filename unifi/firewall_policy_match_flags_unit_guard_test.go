@@ -61,10 +61,9 @@ func TestEndpointMappersCarryATrueMatchFlag(t *testing.T) {
 		t.Fatalf("endpointModelToDestination: %v", destinationDiags.Errors())
 	}
 	// Both mappers: they are separate functions with the same defect, so a
-	// guard on one alone would have passed while the other reset four more
-	// flags.
+	// guard on one alone would have passed while the other reset three more
+	// flags. A destination has no match_mac.
 	for name, got := range map[string]bool{
-		"match_mac":               destination.MatchMAC,
 		"match_opposite_ips":      destination.MatchOppositeIPs,
 		"match_opposite_networks": destination.MatchOppositeNetworks,
 		"match_opposite_ports":    destination.MatchOppositePorts,

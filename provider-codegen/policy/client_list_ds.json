@@ -839,6 +839,39 @@
       "terraform_type": "list_nested"
     }
   ],
+  "omitted": [
+    "ClientInfo.1x_identity",
+    "ClientInfo.ai_icon",
+    "ClientInfo.assigned_user",
+    "ClientInfo.average_rssi",
+    "ClientInfo.device_supervisor",
+    "ClientInfo.device_type_id",
+    "ClientInfo.eagerly_discovered",
+    "ClientInfo.external_client_id",
+    "ClientInfo.fixed_ap_mac",
+    "ClientInfo.graceful_shutdown_triggered_at",
+    "ClientInfo.last_rssi",
+    "ClientInfo.last_uplink_remote_unit_id",
+    "ClientInfo.matter",
+    "ClientInfo.mld_mac",
+    "ClientInfo.mlo_details",
+    "ClientInfo.note",
+    "ClientInfo.peer_id",
+    "ClientInfo.remote_ip",
+    "ClientInfo.roam_count",
+    "ClientInfo.sw_port_unit_id",
+    "ClientInfo.token_id",
+    "ClientInfo.uplink_confident",
+    "ClientInfo.uplink_id",
+    "ClientInfo.uplink_name",
+    "ClientInfo.uplink_tbr_mac",
+    "ClientInfo.uplink_tbr_name",
+    "ClientInfo.ups_device",
+    "ClientInfo.usage_bytes",
+    "ClientInfo.vlan",
+    "ClientInfo.vpn_interface",
+    "ClientInfo.vpn_type"
+  ],
   "provider_owned": [
     {
       "attribute": {
@@ -897,6 +930,6 @@
     }
   ],
   "resource": "unifi_client_list",
-  "source_specification_sha256": "937829a976dbce53fb17138adcfaa20edf912d51d31a8365abc80337f58bb974",
+  "source_specification_sha256": "a85ab4daadbffe136d749db41924ef3c82ab8aa60d21d9e31be37d2b4c8dc0ec",
   "surface_kind": "data_source"
 }

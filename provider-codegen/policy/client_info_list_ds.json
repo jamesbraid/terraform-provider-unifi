@@ -622,6 +622,39 @@
       "terraform_type": "list_nested"
     }
   ],
+  "omitted": [
+    "1x_identity",
+    "ai_icon",
+    "assigned_user",
+    "average_rssi",
+    "device_supervisor",
+    "device_type_id",
+    "eagerly_discovered",
+    "external_client_id",
+    "fixed_ap_mac",
+    "graceful_shutdown_triggered_at",
+    "last_rssi",
+    "last_uplink_remote_unit_id",
+    "matter",
+    "mld_mac",
+    "mlo_details",
+    "note",
+    "peer_id",
+    "remote_ip",
+    "roam_count",
+    "sw_port_unit_id",
+    "token_id",
+    "uplink_confident",
+    "uplink_id",
+    "uplink_name",
+    "uplink_tbr_mac",
+    "uplink_tbr_name",
+    "ups_device",
+    "usage_bytes",
+    "vlan",
+    "vpn_interface",
+    "vpn_type"
+  ],
   "provider_owned": [
     {
       "attribute": {
@@ -640,6 +673,6 @@
     }
   ],
   "resource": "unifi_client_info_list",
-  "source_specification_sha256": "b8802c0b86c8be40151286fd77618771bb2f135dc305260867aa091dc83ea84b",
+  "source_specification_sha256": "7fdf33d261408ae220027ab6e36f4bbbbc392d4d25ba09d8577a6615ba109ee1",
   "surface_kind": "data_source"
 }

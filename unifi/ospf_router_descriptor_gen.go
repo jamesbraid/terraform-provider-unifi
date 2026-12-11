@@ -42,22 +42,22 @@ var ospfRouterAreasAttrTypes = map[string]attr.Type{
 
 type ospfRouterInterfacesModel struct {
 	AuthenticationType types.String `tfsdk:"authentication_type"`
-	Cost               types.String `tfsdk:"cost"`
-	DeadInterval       types.String `tfsdk:"dead_interval"`
-	HelloInterval      types.String `tfsdk:"hello_interval"`
+	Cost               types.Int64  `tfsdk:"cost"`
+	DeadInterval       types.Int64  `tfsdk:"dead_interval"`
+	HelloInterval      types.Int64  `tfsdk:"hello_interval"`
 	NetworkID          types.String `tfsdk:"network_id"`
 	PassiveInterface   types.Bool   `tfsdk:"passive_interface"`
-	Priority           types.String `tfsdk:"priority"`
+	Priority           types.Int64  `tfsdk:"priority"`
 }
 
 var ospfRouterInterfacesAttrTypes = map[string]attr.Type{
 	"authentication_type": types.StringType,
-	"cost":                types.StringType,
-	"dead_interval":       types.StringType,
-	"hello_interval":      types.StringType,
+	"cost":                types.Int64Type,
+	"dead_interval":       types.Int64Type,
+	"hello_interval":      types.Int64Type,
 	"network_id":          types.StringType,
 	"passive_interface":   types.BoolType,
-	"priority":            types.StringType,
+	"priority":            types.Int64Type,
 }
 
 // ospfRouterGenFields is every unifi_ospf_router attribute whose mapping the pipeline's

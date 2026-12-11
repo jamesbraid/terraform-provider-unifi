@@ -38,6 +38,15 @@ func ospfElideEmptyString(s string) types.String {
 	return types.StringValue(s)
 }
 
+// ospfElideZeroInt64 is ospfElideEmptyString for the numeric members: the
+// optional-not-computed NullZero rule, so a nil or a zero reads as null.
+func ospfElideZeroInt64(p *int64) types.Int64 {
+	if p == nil || *p == 0 {
+		return types.Int64Null()
+	}
+	return types.Int64Value(*p)
+}
+
 // ospfAreaToAPI encodes one areas element.
 func ospfAreaToAPI(ctx context.Context, object types.Object) (ui.OSPFRouterAreas, diag.Diagnostics) {
 	var diags diag.Diagnostics
@@ -84,12 +93,12 @@ func ospfInterfaceToAPI(ctx context.Context, object types.Object) (ui.OSPFRouter
 	}
 	return ui.OSPFRouterInterfaces{
 		AuthenticationType: m.AuthenticationType.ValueString(),
-		Cost:               m.Cost.ValueString(),
-		DeadInterval:       m.DeadInterval.ValueString(),
-		HelloInterval:      m.HelloInterval.ValueString(),
+		Cost:               m.Cost.ValueInt64Pointer(),
+		DeadInterval:       m.DeadInterval.ValueInt64Pointer(),
+		HelloInterval:      m.HelloInterval.ValueInt64Pointer(),
 		NetworkID:          m.NetworkID.ValueString(),
 		PassiveInterface:   m.PassiveInterface.ValueBool(),
-		Priority:           m.Priority.ValueString(),
+		Priority:           m.Priority.ValueInt64Pointer(),
 	}, diags
 }
 
@@ -99,12 +108,12 @@ func ospfInterfaceToAPI(ctx context.Context, object types.Object) (ui.OSPFRouter
 func ospfInterfaceFromAPI(_ context.Context, e ui.OSPFRouterInterfaces) (types.Object, diag.Diagnostics) {
 	return types.ObjectValue(ospfRouterInterfacesAttrTypes, map[string]attr.Value{
 		"authentication_type": ospfElideEmptyString(e.AuthenticationType),
-		"cost":                ospfElideEmptyString(e.Cost),
-		"dead_interval":       ospfElideEmptyString(e.DeadInterval),
-		"hello_interval":      ospfElideEmptyString(e.HelloInterval),
+		"cost":                ospfElideZeroInt64(e.Cost),
+		"dead_interval":       ospfElideZeroInt64(e.DeadInterval),
+		"hello_interval":      ospfElideZeroInt64(e.HelloInterval),
 		"network_id":          ospfElideEmptyString(e.NetworkID),
 		"passive_interface":   types.BoolValue(e.PassiveInterface),
-		"priority":            ospfElideEmptyString(e.Priority),
+		"priority":            ospfElideZeroInt64(e.Priority),
 	})
 }
 

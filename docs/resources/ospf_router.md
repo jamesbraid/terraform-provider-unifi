@@ -56,12 +56,12 @@ Optional:
 Optional:
 
 - `authentication_type` (String) The interface's OSPF authentication type.
-- `cost` (String) The interface's OSPF cost.
-- `dead_interval` (String) Seconds without a hello before a neighbour on this interface is declared down.
-- `hello_interval` (String) Seconds between hello packets on this interface.
+- `cost` (Number) The interface's OSPF cost.
+- `dead_interval` (Number) Seconds without a hello before a neighbour on this interface is declared down.
+- `hello_interval` (Number) Seconds between hello packets on this interface.
 - `network_id` (String) The ID of the network whose interface these settings apply to.
 - `passive_interface` (Boolean) Whether the interface is passive: its networks are announced but no OSPF packets are sent on it.
-- `priority` (String) The router's priority in designated-router election on this interface.
+- `priority` (Number) The router's priority in designated-router election on this interface.
 
 
 <a id="nestedatt--timeouts"></a>

@@ -40,10 +40,16 @@ func dnsRecordGenFields() []resourcekit.Field[dnsRecordKitModel, ui.DNSRecord] {
 			SDK:   func(s *ui.DNSRecord) *string { return &s.Key },
 			Elide: resourcekit.KeepZero,
 		},
-		resourcekit.Int64Field[dnsRecordKitModel, ui.DNSRecord]{
+		resourcekit.Int64PtrField[dnsRecordKitModel, ui.DNSRecord]{
+			Wire:  "port",
+			Model: func(m *dnsRecordKitModel) *types.Int64 { return &m.Port },
+			SDK:   func(s *ui.DNSRecord) **int64 { return &s.Port },
+			Elide: resourcekit.NullZero,
+		},
+		resourcekit.Int64PtrField[dnsRecordKitModel, ui.DNSRecord]{
 			Wire:  "priority",
 			Model: func(m *dnsRecordKitModel) *types.Int64 { return &m.Priority },
-			SDK:   func(s *ui.DNSRecord) *int64 { return &s.Priority },
+			SDK:   func(s *ui.DNSRecord) **int64 { return &s.Priority },
 			Elide: resourcekit.NullZero,
 		},
 		resourcekit.StringField[dnsRecordKitModel, ui.DNSRecord]{
@@ -58,10 +64,10 @@ func dnsRecordGenFields() []resourcekit.Field[dnsRecordKitModel, ui.DNSRecord] {
 			SDK:   func(s *ui.DNSRecord) *string { return &s.Value },
 			Elide: resourcekit.KeepZero,
 		},
-		resourcekit.Int64Field[dnsRecordKitModel, ui.DNSRecord]{
+		resourcekit.Int64PtrField[dnsRecordKitModel, ui.DNSRecord]{
 			Wire:  "weight",
 			Model: func(m *dnsRecordKitModel) *types.Int64 { return &m.Weight },
-			SDK:   func(s *ui.DNSRecord) *int64 { return &s.Weight },
+			SDK:   func(s *ui.DNSRecord) **int64 { return &s.Weight },
 			Elide: resourcekit.NullZero,
 		},
 	}

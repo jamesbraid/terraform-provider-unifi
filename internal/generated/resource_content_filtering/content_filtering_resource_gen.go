@@ -6,8 +6,11 @@ package resource_content_filtering
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 
@@ -34,6 +37,9 @@ func ContentFilteringResourceSchema(ctx context.Context) schema.Schema {
 				Required:            true,
 				Description:         "The content categories the policy blocks. The controller requires this on every create.",
 				MarkdownDescription: "The content categories the policy blocks. The controller requires this on every create.",
+				Validators: []validator.List{
+					listvalidator.ValueStringsAre(stringvalidator.OneOf("ADULT", "ADVERTISEMENT", "ALCOHOL", "ANONYMIZERS", "APIS", "ART", "ARTIFICIAL_INTELLIGENCE", "ARTS_AND_CRAFTS", "ASTROLOGY", "AUCTIONS_AND_MARKETPLACES", "AUDIO_STREAMING", "BLOGS", "BODY_ART", "BOTNETS", "BUSINESS", "CARTOONS_AND_ANIME", "CHAT", "CHILD_ABUSE", "CIPA", "CLOTHING", "COMIC_BOOKS", "COUNTERFEIT_BRANDS", "COUPONS", "CRYPTOCURRENCY", "CRYPTOMINING", "DATING_AND_RELATIONSHIPS", "DECEPTIVE_ADS", "DGA_DOMAINS", "DIGITAL_POSTCARDS", "DIGITAL_SAFETY", "DNS_TUNNELING", "DRUGS", "ECOMMERCE", "ECONOMY_AND_FINANCE", "EDUCATION", "EDUCATIONAL_INSTITUTIONS", "EMPTY_DOMAINS", "ENTERTAINMENT", "FAMILY", "FASHION", "FILE_SHARING", "FINE_ARTS", "FOOD_AND_DRINK", "FORUMS", "GAMBLING", "GAMING", "GOVERNMENT", "HACKING", "HATE_SPEECH_AND_EXTREMISM", "HEALTH_AND_FITNESS", "HOBBIES_AND_INTERESTS", "HOME_AND_GARDEN", "HOME_VIDEO", "HUMOR", "INCLUSION", "INSTANT_MESSENGERS", "INTERNET_CALLING_AND_VOIP", "IT_SERVICES", "JOB_SEARCH_AND_CAREERS", "LIFESTYLE", "LINGERIE_AND_BIKINI", "LOGIN_SCREENS", "MAGAZINES", "MALWARE", "MEDIA_AND_FILE_HOSTING", "MESSAGING", "MISCELLANEOUS", "MOVIES", "MUSIC", "NEWLY_DISCOVERED_DOMAINS", "NEWLY_REGISTERED_DOMAINS", "NEWS_AND_MEDIA", "NUDITY", "PARANORMAL", "PARENTING", "PARKED_DOMAINS", "PEER_TO_PEER", "PETS", "PHISHING", "PHOTOGRAPHY", "PHOTO_SHARING", "POLITICS", "PORNOGRAPHY", "PORTALS", "PRIVATE_IP_ADDRESSES", "PROFANITY", "PROFESSIONAL_NETWORKING", "QUESTIONABLE_ACTIVITIES", "RADIO", "REAL_ESTATE", "REDIRECTORS", "RELIGION", "SAFE_FOR_KIDS", "SCIENCE", "SEARCH_ENGINES", "SEXUALITY", "SEX_EDUCATION", "SHOPPING", "SOCIAL_NETWORKS", "SPACE_AND_ASTRONOMY", "SPAM", "SPORTS", "SPYWARE", "SWIMSUITS", "TECHNOLOGY", "TELEVISION", "TOBACCO", "TRANSLATORS", "TRAVEL", "UNREACHABLE_DOMAINS", "UNRELIABLE_INFORMATION", "VEHICLES", "VIDEO_STREAMING", "VIOLENCE", "WEAPONS", "WEATHER", "WEBMAIL")),
+				},
 			},
 			"client_macs": schema.ListAttribute{
 				ElementType:         types.StringType,
@@ -74,6 +80,9 @@ func ContentFilteringResourceSchema(ctx context.Context) schema.Schema {
 				Optional:            true,
 				Description:         "Safe-search providers the policy enforces.",
 				MarkdownDescription: "Safe-search providers the policy enforces.",
+				Validators: []validator.List{
+					listvalidator.ValueStringsAre(stringvalidator.OneOf("BING", "GOOGLE", "YOUTUBE")),
+				},
 			},
 			"schedule": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
@@ -81,6 +90,9 @@ func ContentFilteringResourceSchema(ctx context.Context) schema.Schema {
 						Optional:            true,
 						Description:         "The content filtering schedule's mode.",
 						MarkdownDescription: "The content filtering schedule's mode.",
+						Validators: []validator.String{
+							stringvalidator.OneOf("ALWAYS", "CUSTOM", "EVERY_DAY", "EVERY_WEEK", "ONE_TIME_ONLY"),
+						},
 					},
 				},
 				Required:            true,

@@ -17,7 +17,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	"github.com/ubiquiti-community/terraform-provider-unifi/internal/controllerregex"
 	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/createdefault"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -43,7 +42,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
-					stringvalidator.OneOf("ALL", "RESPOND_ONLY", "CUSTOM"),
+					stringvalidator.OneOf("ALL", "CUSTOM", "RESPOND_ONLY"),
 				},
 			},
 			"connection_states": schema.ListAttribute{
@@ -56,7 +55,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 					listplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.List{
-					listvalidator.ValueStringsAre(stringvalidator.OneOf("NEW", "INVALID", "ESTABLISHED", "RELATED")),
+					listvalidator.ValueStringsAre(stringvalidator.OneOf("ESTABLISHED", "INVALID", "NEW", "RELATED")),
 				},
 			},
 			"create_allow_respond": schema.BoolAttribute{
@@ -79,16 +78,6 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"destination": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
-					"client_macs": schema.ListAttribute{
-						ElementType:         types.StringType,
-						Optional:            true,
-						Computed:            true,
-						Description:         "List of client MAC addresses to match. Used when `matching_target` is `CLIENT`.",
-						MarkdownDescription: "List of client MAC addresses to match. Used when `matching_target` is `CLIENT`.",
-						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseNonNullStateForUnknown(),
-						},
-					},
 					"ip_group_id": schema.StringAttribute{
 						Optional:            true,
 						Computed:            true,
@@ -106,15 +95,6 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						MarkdownDescription: "List of IP addresses or CIDR ranges to match. Used when `matching_target` is `IP`.",
 						PlanModifiers: []planmodifier.List{
 							listplanmodifier.UseNonNullStateForUnknown(),
-						},
-					},
-					"match_mac": schema.BoolAttribute{
-						Optional:            true,
-						Computed:            true,
-						Description:         "Match on the endpoint's MAC address rather than its network identity. Meaningful only when `matching_target` selects a client; an inversion or match flag with nothing to act on is reported as false by the controller.",
-						MarkdownDescription: "Match on the endpoint's MAC address rather than its network identity. Meaningful only when `matching_target` selects a client; an inversion or match flag with nothing to act on is reported as false by the controller.",
-						PlanModifiers: []planmodifier.Bool{
-							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"match_opposite_ips": schema.BoolAttribute{
@@ -148,9 +128,6 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Required:            true,
 						Description:         "What to match: `ANY`, `NETWORK`, `CLIENT`, `IP`, `DEVICE`, `MAC`, or `WEB` (domains/FQDN).",
 						MarkdownDescription: "What to match: `ANY`, `NETWORK`, `CLIENT`, `IP`, `DEVICE`, `MAC`, or `WEB` (domains/FQDN).",
-						Validators: []validator.String{
-							stringvalidator.OneOf("ANY", "APP", "APP_CATEGORY", "IID", "IP", "NETWORK", "REGION", "WEB"),
-						},
 					},
 					"matching_target_type": schema.StringAttribute{
 						Computed:            true,
@@ -158,9 +135,6 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						MarkdownDescription: "How the matching target is specified (`ANY`, `SPECIFIC`, `LIST`, `OBJECT`). Managed by the UniFi controller; the provider round-trips it so updates are accepted.",
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.UseNonNullStateForUnknown(),
-						},
-						Validators: []validator.String{
-							stringvalidator.OneOf("SPECIFIC", "OBJECT"),
 						},
 					},
 					"network_ids": schema.ListAttribute{
@@ -202,9 +176,6 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						PlanModifiers: []planmodifier.String{
 							createdefault.String("ANY"),
 						},
-						Validators: []validator.String{
-							stringvalidator.OneOf("ANY", "SPECIFIC", "OBJECT"),
-						},
 					},
 					"web_domains": schema.ListAttribute{
 						ElementType:         types.StringType,
@@ -243,7 +214,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
-					stringvalidator.OneOf("ADDRESS_MASK_REPLY", "ADDRESS_MASK_REQUEST", "COMMUNICATION_PROHIBITED", "DESTINATION_UNREACHABLE", "ECHO_REPLY", "ECHO_REQUEST", "FRAGMENTATION_NEEDED", "HOST_PRECEDENCE_VIOLATION", "HOST_PROHIBITED", "HOST_REDIRECT", "HOST_UNKNOWN", "HOST_UNREACHABLE", "IP_HEADER_BAD", "NETWORK_PROHIBITED", "NETWORK_REDIRECT", "NETWORK_UNKNOWN", "NETWORK_UNREACHABLE", "PARAMETER_PROBLEM", "PORT_UNREACHABLE", "PRECEDENCE_CUTOFF", "PROTOCOL_UNREACHABLE", "REDIRECT", "REQUIRED_OPTION_MISSING", "ROUTER_ADVERTISEMENT", "ROUTER_SOLICITATION", "SOURCE_QUENCH", "SOURCE_ROUTE_FAILED", "TIME_EXCEEDED", "TIMESTAMP_REPLY", "TIMESTAMP_REQUEST", "TOS_HOST_REDIRECT", "TOS_HOST_UNREACHABLE", "TOS_NETWORK_REDIRECT", "TOS_NETWORK_UNREACHABLE", "TTL_ZERO_DURING_REASSEMBLY", "TTL_ZERO_DURING_TRANSIT", "ANY"),
+					stringvalidator.OneOf("ADDRESS_MASK_REPLY", "ADDRESS_MASK_REQUEST", "ANY", "COMMUNICATION_PROHIBITED", "DESTINATION_UNREACHABLE", "ECHO_REPLY", "ECHO_REQUEST", "FRAGMENTATION_NEEDED", "HOST_PRECEDENCE_VIOLATION", "HOST_PROHIBITED", "HOST_REDIRECT", "HOST_UNKNOWN", "HOST_UNREACHABLE", "IP_HEADER_BAD", "NETWORK_PROHIBITED", "NETWORK_REDIRECT", "NETWORK_UNKNOWN", "NETWORK_UNREACHABLE", "PARAMETER_PROBLEM", "PORT_UNREACHABLE", "PRECEDENCE_CUTOFF", "PROTOCOL_UNREACHABLE", "REDIRECT", "REQUIRED_OPTION_MISSING", "ROUTER_ADVERTISEMENT", "ROUTER_SOLICITATION", "SOURCE_QUENCH", "SOURCE_ROUTE_FAILED", "TIMESTAMP_REPLY", "TIMESTAMP_REQUEST", "TIME_EXCEEDED", "TOS_HOST_REDIRECT", "TOS_HOST_UNREACHABLE", "TOS_NETWORK_REDIRECT", "TOS_NETWORK_UNREACHABLE", "TTL_ZERO_DURING_REASSEMBLY", "TTL_ZERO_DURING_TRANSIT"),
 				},
 			},
 			"icmp_v6_typename": schema.StringAttribute{
@@ -254,7 +225,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 				Validators: []validator.String{
-					stringvalidator.OneOf("ADDRESS_UNREACHABLE", "BAD_HEADER", "BEYOND_SCOPE", "COMMUNICATION_PROHIBITED", "DESTINATION_UNREACHABLE", "ECHO_REPLY", "ECHO_REQUEST", "FAILED_POLICY", "NEIGHBOR_ADVERTISEMENT", "NEIGHBOR_SOLICITATION", "NO_ROUTE", "PACKET_TOO_BIG", "PARAMETER_PROBLEM", "PORT_UNREACHABLE", "REDIRECT", "REJECT_ROUTE", "ROUTER_ADVERTISEMENT", "ROUTER_SOLICITATION", "TIME_EXCEEDED", "TTL_ZERO_DURING_REASSEMBLY", "TTL_ZERO_DURING_TRANSIT", "UNKNOWN_HEADER_TYPE", "UNKNOWN_OPTION", "ANY"),
+					stringvalidator.OneOf("ADDRESS_UNREACHABLE", "ANY", "BAD_HEADER", "BEYOND_SCOPE", "COMMUNICATION_PROHIBITED", "DESTINATION_UNREACHABLE", "ECHO_REPLY", "ECHO_REQUEST", "FAILED_POLICY", "NEIGHBOR_ADVERTISEMENT", "NEIGHBOR_SOLICITATION", "NO_ROUTE", "PACKET_TOO_BIG", "PARAMETER_PROBLEM", "PORT_UNREACHABLE", "REDIRECT", "REJECT_ROUTE", "ROUTER_ADVERTISEMENT", "ROUTER_SOLICITATION", "TIME_EXCEEDED", "TTL_ZERO_DURING_REASSEMBLY", "TTL_ZERO_DURING_TRANSIT", "UNKNOWN_HEADER_TYPE", "UNKNOWN_OPTION"),
 				},
 			},
 			"id": schema.StringAttribute{
@@ -307,9 +278,6 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 				PlanModifiers: []planmodifier.String{
 					createdefault.String("all"),
 				},
-				Validators: []validator.String{
-					controllerregex.Matches(`all|([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])|tcp|udp|tcp_udp|ah|ax\.25|dccp|ddp|egp|eigrp|encap|esp|etherip|fc|ggp|gre|hip|hmp|icmp|idpr-cmtp|idrp|igmp|igp|ip|ipcomp|ipencap|ipip|isis|iso-tp4|l2tp|manet|mobility-header|mpls-in-ip|ospf|pim|pup|rdp|rohc|rspf|rsvp|sctp|shim6|skip|st|udplite|vmtp|vrrp|wesp|xns-idp|xtp|ipv6|ipv6-frag|ipv6-nonxt|ipv6-opts|ipv6-route|icmpv6`, ""),
-				},
 			},
 			"schedule": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
@@ -349,7 +317,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.String{
-							stringvalidator.OneOf("ALWAYS", "EVERY_DAY", "EVERY_WEEK", "ONE_TIME_ONLY", "CUSTOM"),
+							stringvalidator.OneOf("ALWAYS", "CUSTOM", "EVERY_DAY", "EVERY_WEEK", "ONE_TIME_ONLY"),
 						},
 					},
 					"repeat_on_days": schema.ListAttribute{
@@ -362,7 +330,7 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 						Validators: []validator.List{
-							listvalidator.ValueStringsAre(stringvalidator.OneOf("mon", "tue", "wed", "thu", "fri", "sat", "sun")),
+							listvalidator.ValueStringsAre(stringvalidator.OneOf("fri", "mon", "sat", "sun", "thu", "tue", "wed")),
 						},
 					},
 					"time_all_day": schema.BoolAttribute{
@@ -481,9 +449,6 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						Required:            true,
 						Description:         "What to match: `ANY`, `NETWORK`, `CLIENT`, `IP`, `DEVICE`, `MAC`, or `WEB` (domains/FQDN).",
 						MarkdownDescription: "What to match: `ANY`, `NETWORK`, `CLIENT`, `IP`, `DEVICE`, `MAC`, or `WEB` (domains/FQDN).",
-						Validators: []validator.String{
-							stringvalidator.OneOf("ANY", "CLIENT", "EXTERNAL_SOURCE", "IID", "IP", "MAC", "NETWORK", "REGION", "USER_IDENTITY", "USER_IDENTITY_ONE_CLICK_VPN", "USER_IDENTITY_ONE_CLICK_WIFI", "VPN_USER"),
-						},
 					},
 					"matching_target_type": schema.StringAttribute{
 						Computed:            true,
@@ -491,9 +456,6 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						MarkdownDescription: "How the matching target is specified (`ANY`, `SPECIFIC`, `LIST`, `OBJECT`). Managed by the UniFi controller; the provider round-trips it so updates are accepted.",
 						PlanModifiers: []planmodifier.String{
 							stringplanmodifier.UseNonNullStateForUnknown(),
-						},
-						Validators: []validator.String{
-							stringvalidator.OneOf("SPECIFIC", "OBJECT"),
 						},
 					},
 					"network_ids": schema.ListAttribute{
@@ -534,19 +496,6 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						MarkdownDescription: "How to match ports: `ANY`, `SPECIFIC`, or `OBJECT` (port group).",
 						PlanModifiers: []planmodifier.String{
 							createdefault.String("ANY"),
-						},
-						Validators: []validator.String{
-							stringvalidator.OneOf("ANY", "SPECIFIC", "OBJECT"),
-						},
-					},
-					"web_domains": schema.ListAttribute{
-						ElementType:         types.StringType,
-						Optional:            true,
-						Computed:            true,
-						Description:         "List of domains/FQDNs to match. Used when `matching_target` is `WEB`.",
-						MarkdownDescription: "List of domains/FQDNs to match. Used when `matching_target` is `WEB`.",
-						PlanModifiers: []planmodifier.List{
-							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"zone_id": schema.StringAttribute{

@@ -10,6 +10,7 @@ import (
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
 	resource_nat "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_nat"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/util"
 )
 
 // The unifi_nat descriptor is derived from the controller's Nat definition.
@@ -44,7 +45,7 @@ type natFilterValues struct {
 	InvertAddress    bool
 	InvertPort       bool
 	NetworkConfID    string
-	Port             *int64
+	Port             string
 }
 
 // natFilterValuesFrom reads a filter object. firewall_group_ids is guarded
@@ -63,7 +64,7 @@ func natFilterValuesFrom(ctx context.Context, object types.Object) (natFilterVal
 		InvertAddress: m.InvertAddress.ValueBool(),
 		InvertPort:    m.InvertPort.ValueBool(),
 		NetworkConfID: m.NetworkConfID.ValueString(),
-		Port:          m.Port.ValueInt64Pointer(),
+		Port:          m.Port.ValueString(),
 	}
 	if !m.FirewallGroupIDs.IsNull() && !m.FirewallGroupIDs.IsUnknown() {
 		diags.Append(m.FirewallGroupIDs.ElementsAs(ctx, &values.FirewallGroupIDs, false)...)
@@ -82,7 +83,7 @@ func natFilterObjectFrom(ctx context.Context, values natFilterValues) (types.Obj
 		InvertAddress:    types.BoolValue(values.InvertAddress),
 		InvertPort:       types.BoolValue(values.InvertPort),
 		NetworkConfID:    types.StringValue(values.NetworkConfID),
-		Port:             types.Int64PointerValue(values.Port),
+		Port:             util.StringValueOrNull(values.Port),
 	})
 	diags.Append(d...)
 	return object, diags

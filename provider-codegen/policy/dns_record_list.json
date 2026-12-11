@@ -7,6 +7,7 @@
     "attr_hidden_id",
     "attr_no_delete",
     "attr_no_edit",
+    "cloud_template",
     "enabled",
     "key",
     "port",
@@ -60,6 +61,6 @@
     }
   ],
   "resource": "unifi_dns_record",
-  "source_specification_sha256": "26ed0e0b7eb71f8cc8ddd719980d35649c6ec7983efc01184aff7dac1b4d847e",
+  "source_specification_sha256": "1c0ca10203257d172a18adf2279bada0353bfb710292c0d7034a8661514cacf4",
   "surface_kind": "list_resource"
 }

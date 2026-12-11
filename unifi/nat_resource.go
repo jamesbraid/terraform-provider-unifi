@@ -43,7 +43,7 @@ type natFilterModel struct {
 	InvertAddress    types.Bool   `tfsdk:"invert_address"`
 	InvertPort       types.Bool   `tfsdk:"invert_port"`
 	NetworkConfID    types.String `tfsdk:"network_conf_id"`
-	Port             types.Int64  `tfsdk:"port"`
+	Port             types.String `tfsdk:"port"`
 }
 
 func (m natFilterModel) AttributeTypes() map[string]attr.Type {
@@ -54,7 +54,7 @@ func (m natFilterModel) AttributeTypes() map[string]attr.Type {
 		"invert_address":     types.BoolType,
 		"invert_port":        types.BoolType,
 		"network_conf_id":    types.StringType,
-		"port":               types.Int64Type,
+		"port":               types.StringType,
 	}
 }
 

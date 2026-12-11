@@ -47,9 +47,6 @@ func BgpResourceSchema(ctx context.Context) schema.Schema {
 				PlanModifiers: []planmodifier.String{
 					createdefault.String("BGP Configuration"),
 				},
-				Validators: []validator.String{
-					stringvalidator.LengthBetween(0, 128),
-				},
 			},
 			"enabled": schema.BoolAttribute{
 				Optional:            true,
@@ -126,9 +123,6 @@ func BgpResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The name of the uploaded configuration file.",
 				PlanModifiers: []planmodifier.String{
 					createdefault.String("frr.conf"),
-				},
-				Validators: []validator.String{
-					stringvalidator.LengthBetween(0, 256),
 				},
 			},
 		},

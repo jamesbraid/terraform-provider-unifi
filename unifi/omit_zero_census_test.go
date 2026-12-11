@@ -23,20 +23,8 @@ import (
 // closure -- radiusServerParts drops zero/unknown via util.OmitZeroInt64Pointer,
 // and the device radio_table's sanitizeRadioForUpdate drops an out-of-range or
 // unset-sentinel value -- and the pin records that the structural walk still
-// sees it. Where the member cannot be Unknown (Optional-only, plan-guarded), the
-// pin is redundant, the dns_record.port case one level down.
+// sees it.
 var knownOmitZeroGaps = map[string]string{
-	"dns_record.port": `not this class's fix, even after R2-C Task 10c tightened the SCHEMA ` +
-		`validator to int64validator.Between(1, 65535) to match the controller's own pattern ` +
-		`([1-9][0-9]{0,4}) -- a config with port = 0 now fails at plan time, before ToSDK ever ` +
-		`runs, so the practitioner-facing hazard this table exists to catch is closed. This census ` +
-		`is structural, not schema-aware: it flags any Int64PtrField whose wire name resolves to a ` +
-		`zero-rejecting controller pattern and carries no OmitZero, regardless of what the ` +
-		`generated schema validator allows, so it still (correctly) reports this field. Adding ` +
-		`OmitZero would be redundant, not wrong -- port is Optional-only (no Computed), so it is ` +
-		`never Unknown on create, and an explicit 0 can no longer reach ToSDK at all now that the ` +
-		`validator rejects it at plan time -- but doing so is out of Task 10c's scope, which asked ` +
-		`only for the validator change.`,
 	"firewall_rule.rule_index": `Required, not Optional -- a Required attribute is never ` +
 		`legitimately unset, so OmitZero (which OMITS the field from the wire) is the wrong tool. ` +
 		`The hazard cannot currently trigger anyway: the schema validator already restricts the ` +
@@ -64,13 +52,6 @@ var knownOmitZeroGaps = map[string]string{
 	// presence mask (deviceRadioTableDeclaredFields) drops an Unknown member
 	// before it can be named, and sanitizeRadioForUpdate still runs inside
 	// deviceRadioTableEncode as the pre-write guard (see TestSanitizeRadioForUpdate).
-	"nat.destination_filter.port": `redundant, the dns_record.port case one level down: the nested ` +
-		`port is Optional-only (not Computed), so an omitted one is null -- never Unknown -- and its ` +
-		`ValueInt64Pointer encode drops it; an explicit 0 fails the schema's ` +
-		`int64validator.Between(1,99999) at plan time, before Encode runs. No zero can reach the ` +
-		`wire, so omitting zero/unknown would change nothing.`,
-	"nat.source_filter.port": `same as nat.destination_filter.port: Optional-only and plan-guarded ` +
-		`by Between(1,99999), so no zero reaches the wire.`,
 }
 
 // TestEveryKitSurfaceOmitsAZeroTheControllerRejects is the R2-C Task 10b

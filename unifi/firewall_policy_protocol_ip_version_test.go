@@ -4,6 +4,7 @@ import (
 	"context"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	fwresource "github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -93,9 +94,9 @@ func Test_firewallPolicyProtocolIPVersionConfigValidator_ValidateResource(t *tes
 		t.Fatalf("build the schema: %v", schemaResp.Diagnostics)
 	}
 
-	endpoint := func(t *testing.T, zoneID string) types.Object {
+	endpoint := func(t *testing.T, zoneID string, attrTypes map[string]attr.Type) types.Object {
 		t.Helper()
-		obj, diags := types.ObjectValueFrom(ctx, firewallPolicyEndpointModel{}.AttributeTypes(),
+		obj, diags := endpointObjectForSide(ctx,
 			firewallPolicyEndpointModel{
 				ZoneID:             types.StringValue(zoneID),
 				MatchingTarget:     types.StringValue("ANY"),
@@ -108,7 +109,7 @@ func Test_firewallPolicyProtocolIPVersionConfigValidator_ValidateResource(t *tes
 				PortGroupID:        types.StringNull(),
 				IPGroupID:          types.StringNull(),
 				PortMatchingType:   types.StringValue("ANY"),
-			})
+			}, attrTypes)
 		if diags.HasError() {
 			t.Fatalf("building an endpoint: %v", diags)
 		}
@@ -134,8 +135,8 @@ func Test_firewallPolicyProtocolIPVersionConfigValidator_ValidateResource(t *tes
 			ICMPTypename:        types.StringNull(),
 			ICMPV6Typename:      types.StringNull(),
 			Schedule:            types.ObjectNull(firewallPolicyScheduleAttrTypes()),
-			Source:              endpoint(t, "z1"),
-			Destination:         endpoint(t, "z2"),
+			Source:              endpoint(t, "z1", firewallPolicySourceAttrTypes()),
+			Destination:         endpoint(t, "z2", firewallPolicyDestinationAttrTypes()),
 			Timeouts:            timeoutsNullValue(),
 		}
 		staging := tfsdk.State{Schema: schemaResp.Schema}

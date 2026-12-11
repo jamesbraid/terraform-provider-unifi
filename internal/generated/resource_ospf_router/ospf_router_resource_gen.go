@@ -90,17 +90,17 @@ func OspfRouterResourceSchema(ctx context.Context) schema.Schema {
 							Description:         "The interface's OSPF authentication type.",
 							MarkdownDescription: "The interface's OSPF authentication type.",
 						},
-						"cost": schema.StringAttribute{
+						"cost": schema.Int64Attribute{
 							Optional:            true,
 							Description:         "The interface's OSPF cost.",
 							MarkdownDescription: "The interface's OSPF cost.",
 						},
-						"dead_interval": schema.StringAttribute{
+						"dead_interval": schema.Int64Attribute{
 							Optional:            true,
 							Description:         "Seconds without a hello before a neighbour on this interface is declared down.",
 							MarkdownDescription: "Seconds without a hello before a neighbour on this interface is declared down.",
 						},
-						"hello_interval": schema.StringAttribute{
+						"hello_interval": schema.Int64Attribute{
 							Optional:            true,
 							Description:         "Seconds between hello packets on this interface.",
 							MarkdownDescription: "Seconds between hello packets on this interface.",
@@ -119,7 +119,7 @@ func OspfRouterResourceSchema(ctx context.Context) schema.Schema {
 								createdefault.Bool(false),
 							},
 						},
-						"priority": schema.StringAttribute{
+						"priority": schema.Int64Attribute{
 							Optional:            true,
 							Description:         "The router's priority in designated-router election on this interface.",
 							MarkdownDescription: "The router's priority in designated-router election on this interface.",
@@ -152,6 +152,9 @@ func OspfRouterResourceSchema(ctx context.Context) schema.Schema {
 				Optional:            true,
 				Description:         "The OSPF metric type used when redistributing connected routes.",
 				MarkdownDescription: "The OSPF metric type used when redistributing connected routes.",
+				Validators: []validator.String{
+					stringvalidator.OneOf("e1", "e2"),
+				},
 			},
 			"redistribute_static_routes": schema.BoolAttribute{
 				Optional:            true,
@@ -166,6 +169,9 @@ func OspfRouterResourceSchema(ctx context.Context) schema.Schema {
 				Optional:            true,
 				Description:         "The OSPF metric type used when redistributing static routes.",
 				MarkdownDescription: "The OSPF metric type used when redistributing static routes.",
+				Validators: []validator.String{
+					stringvalidator.OneOf("e1", "e2"),
+				},
 			},
 			"router_id": schema.StringAttribute{
 				Required:            true,

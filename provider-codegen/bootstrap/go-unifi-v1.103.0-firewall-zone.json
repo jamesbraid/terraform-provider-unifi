@@ -2,9 +2,9 @@
   "format_version": 1,
   "source": {
     "repository": "github.com/jamesbraid/go-unifi",
-    "version": "v1.116.0",
-    "commit": "b5e9cf5125d9b05960de84a3e4861bd43c0bcc2e",
-    "specification_sha256": "4db160bc7dab48c12721099dec02ff5946a048456abcff09ef042c83e386c431"
+    "version": "v1.116.1-0.20261207034754-1cc6566d0103",
+    "commit": "1cc6566d0103fd17e6890b71421057e7629af7eb",
+    "specification_sha256": "73bea2b613496598079535c0edeeb6bc8347e3d747a901af4fb1ab44dbb76b46"
   },
   "resource": {
     "name": "unifi_firewall_zone",
@@ -38,8 +38,46 @@
       },
       {
         "name": "cloud_template",
-        "type": "string",
-        "go_name": "CloudTemplate"
+        "type": "object",
+        "fields": [
+          {
+            "name": "allow_overrides",
+            "type": "bool",
+            "go_name": "AllowOverrides"
+          },
+          {
+            "name": "config_id",
+            "type": "string",
+            "go_name": "ConfigID"
+          },
+          {
+            "name": "detached",
+            "type": "bool",
+            "go_name": "Detached"
+          },
+          {
+            "name": "orchestration_id",
+            "type": "string",
+            "go_name": "OrchestrationID"
+          },
+          {
+            "name": "organization_id",
+            "type": "string",
+            "go_name": "OrganizationID"
+          },
+          {
+            "name": "revision_id",
+            "type": "string",
+            "go_name": "RevisionID"
+          },
+          {
+            "name": "template_id",
+            "type": "string",
+            "go_name": "TemplateID"
+          }
+        ],
+        "go_name": "CloudTemplate",
+        "pointer": true
       },
       {
         "name": "default_zone",

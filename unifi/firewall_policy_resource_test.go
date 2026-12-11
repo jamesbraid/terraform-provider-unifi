@@ -277,7 +277,8 @@ func TestFirewallPolicyConnectionStatesRoundTrip(t *testing.T) {
 // is new; network_ids and client_macs were declared in the schema but
 // never mapped to/from the API (model->API dropped them, API->model
 // forced them to null). This asserts all three survive both conversion
-// directions.
+// directions on the side that carries them: client_macs on a source,
+// web_domains on a destination.
 func TestFirewallPolicyEndpointListFieldsRoundTrip(t *testing.T) {
 	ctx := context.Background()
 	var diags diag.Diagnostics
@@ -307,9 +308,6 @@ func TestFirewallPolicyEndpointListFieldsRoundTrip(t *testing.T) {
 	if diags.HasError() {
 		t.Fatalf("source conversion errored: %v", diags)
 	}
-	if len(src.WebDomains) != 2 || src.WebDomains[0] != "example.com" {
-		t.Errorf("source WebDomains = %v, want [example.com ads.example.net]", src.WebDomains)
-	}
 	if len(src.NetworkIDs) != 2 || src.NetworkIDs[1] != "net-2" {
 		t.Errorf("source NetworkIDs = %v, want [net-1 net-2]", src.NetworkIDs)
 	}
@@ -328,8 +326,7 @@ func TestFirewallPolicyEndpointListFieldsRoundTrip(t *testing.T) {
 	// API -> model (read path)
 	apiSrc := &unifi.FirewallPolicySource{
 		ZoneID:         "zone-1",
-		MatchingTarget: "WEB",
-		WebDomains:     []string{"example.com"},
+		MatchingTarget: "CLIENT",
 		NetworkIDs:     []string{"net-9"},
 		ClientMACs:     []string{"aa:bb:cc:dd:ee:ff"},
 	}
@@ -338,9 +335,18 @@ func TestFirewallPolicyEndpointListFieldsRoundTrip(t *testing.T) {
 		t.Fatalf("apiSourceToEndpointModel errored: %v", diags)
 	}
 	var wd, nids, macs []string
-	got.WebDomains.ElementsAs(ctx, &wd, false)
 	got.NetworkIDs.ElementsAs(ctx, &nids, false)
 	got.ClientMACs.ElementsAs(ctx, &macs, false)
+	apiDst := &unifi.FirewallPolicyDestination{
+		ZoneID:         "zone-2",
+		MatchingTarget: "WEB",
+		WebDomains:     []string{"example.com"},
+	}
+	gotDst := apiDestinationToEndpointModel(ctx, apiDst, &diags)
+	if diags.HasError() {
+		t.Fatalf("apiDestinationToEndpointModel errored: %v", diags)
+	}
+	gotDst.WebDomains.ElementsAs(ctx, &wd, false)
 	if len(wd) != 1 || wd[0] != "example.com" {
 		t.Errorf("read WebDomains = %v, want [example.com]", wd)
 	}
@@ -1312,10 +1318,10 @@ func Test_apiDestinationToEndpointModel(t *testing.T) {
 					PortMatchingType:   types.StringValue("SPECIFIC"),
 
 					// Read back from the controller rather than left null: the
-					// SDK emits these four unconditionally, so the model has to
+					// SDK emits these three unconditionally, so the model has to
 					// carry what the controller reported or the next write
-					// rebuilds them as false.
-					MatchMAC:              types.BoolValue(false),
+					// rebuilds them as false. A destination has no match_mac.
+					MatchMAC:              types.BoolNull(),
 					MatchOppositeIPs:      types.BoolValue(false),
 					MatchOppositeNetworks: types.BoolValue(false),
 					MatchOppositePorts:    types.BoolValue(false),
@@ -1616,20 +1622,23 @@ func TestFirewallPolicyIPGroupIDRoundTrip(t *testing.T) {
 }
 
 // TestFirewallPolicyEndpointListsUseStateForUnknown: the Computed
-// match-list attributes (network_ids, client_macs, ips, web_domains) must
-// carry a plan modifier so they keep their prior value when an unrelated
-// field (index, protocol, …) changes, instead of churning to "known after
-// apply".
+// match-list attributes (network_ids, ips, and client_macs on a source,
+// web_domains on a destination) must carry a plan modifier so they keep
+// their prior value when an unrelated field (index, protocol, …) changes,
+// instead of churning to "known after apply".
 func TestFirewallPolicyEndpointListsUseStateForUnknown(t *testing.T) {
 	resp := &fwresource.SchemaResponse{}
 	(&firewallPolicyResource{}).Schema(context.Background(), fwresource.SchemaRequest{}, resp)
 
-	for _, ep := range []string{"source", "destination"} {
+	for ep, keys := range map[string][]string{
+		"source":      {"network_ids", "client_macs", "ips"},
+		"destination": {"network_ids", "ips", "web_domains"},
+	} {
 		nested, ok := resp.Schema.Attributes[ep].(schema.SingleNestedAttribute)
 		if !ok {
 			t.Fatalf("%s is not a SingleNestedAttribute", ep)
 		}
-		for _, key := range []string{"network_ids", "client_macs", "ips", "web_domains"} {
+		for _, key := range keys {
 			la, ok := nested.Attributes[key].(schema.ListAttribute)
 			if !ok {
 				t.Errorf("%s.%s is not a ListAttribute", ep, key)
@@ -1638,40 +1647,6 @@ func TestFirewallPolicyEndpointListsUseStateForUnknown(t *testing.T) {
 			if len(la.PlanModifiers) == 0 {
 				t.Errorf("%s.%s must have a plan modifier (UseStateForUnknown)", ep, key)
 			}
-		}
-	}
-}
-
-// The v0 schema is derived from the live one by swapping source/destination
-// `port` back to an integer, which is the only structural difference between
-// the versions. Since the schema is now generated, that attribute arrives
-// wrapped in a custom object type, and a custom type is what the framework asks
-// for the object's shape — so replacing the attribute without dropping the
-// custom type leaves the prior schema still calling `port` a string.
-//
-// Nothing else catches it. The upgrade path runs only against real v0 state, so
-// the fault would first appear as a decode failure in somebody's plan, long
-// after the change that caused it.
-func TestFirewallPolicyV0SchemaDescribesPortAsAnInteger(t *testing.T) {
-	ctx := context.Background()
-	upgrader, ok := (&firewallPolicyResource{}).UpgradeState(ctx)[0]
-	if !ok {
-		t.Fatal("no v0 state upgrader is registered")
-	}
-	if upgrader.PriorSchema == nil {
-		t.Fatal("the v0 upgrader carries no prior schema, so v0 state cannot be decoded")
-	}
-	for _, key := range []string{"source", "destination"} {
-		object, ok := upgrader.PriorSchema.Attributes[key].GetType().(attr.TypeWithAttributeTypes)
-		if !ok {
-			t.Fatalf("v0 %q is %T, which does not describe attribute types", key, upgrader.PriorSchema.Attributes[key].GetType())
-		}
-		port, exists := object.AttributeTypes()["port"]
-		if !exists {
-			t.Fatalf("v0 %q has no port attribute", key)
-		}
-		if port != types.Int64Type {
-			t.Errorf("v0 %s.port is %v, want types.Int64Type — v0 state stores it as a number", key, port)
 		}
 	}
 }

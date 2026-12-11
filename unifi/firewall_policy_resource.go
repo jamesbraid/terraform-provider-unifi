@@ -2,18 +2,16 @@ package unifi
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"strconv"
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
-	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/list"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
-	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/firewallcapability"
 	resource_firewall_policy "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_firewall_policy"
@@ -46,7 +44,10 @@ func NewFirewallPolicyResource() resource.Resource { return newFirewallPolicyKit
 
 func NewFirewallPolicyListResource() list.ListResource { return newFirewallPolicyKitResource() }
 
-// firewallPolicyEndpointModel is the nested source/destination block model.
+// firewallPolicyEndpointModel is the union of the source and destination block
+// models. The controller doesn't store client_macs or match_mac on a
+// destination, or web_domains on a source, so each side's object carries a
+// subset; see firewallPolicySourceAttrTypes.
 type firewallPolicyEndpointModel struct {
 	ZoneID           types.String `tfsdk:"zone_id"`
 	MatchingTarget   types.String `tfsdk:"matching_target"`
@@ -107,7 +108,9 @@ func (r *firewallPolicyKitResource) Schema(
 ) {
 	resp.Schema = resource_firewall_policy.FirewallPolicyResourceSchema(ctx)
 	// v1: source and destination `port` changed from Int64 to String.
-	resp.Schema.Version = 1
+	// v2: destination.client_macs, destination.match_mac and
+	// source.web_domains removed. See the SchemaSpec's Upgraders.
+	resp.Schema.Version = 2
 	resp.Schema.Attributes["timeouts"] = timeouts.Attributes(
 		ctx,
 		timeouts.Opts{Create: true, Read: true, Update: true, Delete: true},
@@ -222,123 +225,30 @@ func (v *firewallPolicyProtocolIPVersionConfigValidator) ValidateResource(
 
 var _ resource.ConfigValidator = &firewallPolicyProtocolIPVersionConfigValidator{}
 
-// firewallPolicyEndpointModelV0 mirrors firewallPolicyEndpointModel but with the
-// pre-v1 integer `port`. It exists only to decode prior state during upgrade.
-type firewallPolicyEndpointModelV0 struct {
-	ZoneID             types.String `tfsdk:"zone_id"`
-	MatchingTarget     types.String `tfsdk:"matching_target"`
-	NetworkIDs         types.List   `tfsdk:"network_ids"`
-	ClientMACs         types.List   `tfsdk:"client_macs"`
-	IPs                types.List   `tfsdk:"ips"`
-	WebDomains         types.List   `tfsdk:"web_domains"`
-	Port               types.Int64  `tfsdk:"port"`
-	PortGroupID        types.String `tfsdk:"port_group_id"`
-	IPGroupID          types.String `tfsdk:"ip_group_id"`
-	PortMatchingType   types.String `tfsdk:"port_matching_type"`
-	MatchingTargetType types.String `tfsdk:"matching_target_type"`
-}
-
-func (r *firewallPolicyKitResource) UpgradeState(
-	ctx context.Context,
-) map[int64]resource.StateUpgrader {
-	// Derives the v0 schema from the live one, swapping port back to an integer --
-	// the only structural difference -- so the upgrader stays correct as the rest of the schema evolves.
-	var schemaResp resource.SchemaResponse
-	r.Schema(ctx, resource.SchemaRequest{}, &schemaResp)
-	priorSchema := schemaResp.Schema
-	priorSchema.Version = 0
-	for _, key := range []string{"source", "destination"} {
-		nested, ok := priorSchema.Attributes[key].(schema.SingleNestedAttribute)
+// firewallPolicyUpgradePortV0 rewrites a v0 source or destination port, stored
+// as a number, to the v1 string. v0 modeled port as an integer, which dropped
+// multi-port values (#286) and serialized portless endpoints as invalid "0"
+// (#288), so 0 and null both mean "no port" and become null.
+func firewallPolicyUpgradePortV0(state map[string]any) {
+	for _, side := range []string{"source", "destination"} {
+		endpoint, ok := state[side].(map[string]any)
 		if !ok {
-			// Silently leaving port as a string would decode v0 state against the
-			// wrong type at upgrade time, on a path no test exercises; panicking surfaces it at provider start instead.
-			panic(fmt.Sprintf("firewall policy %q is not a single nested attribute, so the v0 schema cannot be derived", key))
+			continue
 		}
-		// The generated schema's custom object type is what GetType reports, so
-		// replacing the attribute alone wouldn't change it -- dropping CustomType makes the framework derive the object from these attributes instead.
-		nested.CustomType = nil
-		attrs := make(map[string]schema.Attribute, len(nested.Attributes))
-		for k, v := range nested.Attributes {
-			attrs[k] = v
+		port, ok := endpoint["port"].(json.Number)
+		if !ok {
+			continue
 		}
-		attrs["port"] = schema.Int64Attribute{Optional: true, Computed: true}
-		nested.Attributes = attrs
-		priorSchema.Attributes[key] = nested
+		n, err := port.Int64()
+		switch {
+		case err != nil:
+			endpoint["port"] = port.String()
+		case n == 0:
+			endpoint["port"] = nil
+		default:
+			endpoint["port"] = strconv.FormatInt(n, 10)
+		}
 	}
-
-	return map[int64]resource.StateUpgrader{
-		// v0 modeled port as an integer, which dropped multi-port values (#286) and
-		// serialized portless endpoints as invalid "0" (#288); v1 is a string, so 0/null here means "no port".
-		0: {
-			PriorSchema: &priorSchema,
-			StateUpgrader: func(
-				ctx context.Context,
-				req resource.UpgradeStateRequest,
-				resp *resource.UpgradeStateResponse,
-			) {
-				var state firewallPolicyKitModel
-				resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
-				if resp.Diagnostics.HasError() {
-					return
-				}
-
-				state.Source = upgradeFirewallPolicyEndpointV0(
-					ctx, state.Source, &resp.Diagnostics,
-				)
-				state.Destination = upgradeFirewallPolicyEndpointV0(
-					ctx, state.Destination, &resp.Diagnostics,
-				)
-				if resp.Diagnostics.HasError() {
-					return
-				}
-
-				resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
-			},
-		},
-	}
-}
-
-func upgradeFirewallPolicyEndpointV0(
-	ctx context.Context,
-	obj types.Object,
-	diags *diag.Diagnostics,
-) types.Object {
-	newTypes := firewallPolicyEndpointModel{}.AttributeTypes()
-	if obj.IsNull() {
-		return types.ObjectNull(newTypes)
-	}
-	if obj.IsUnknown() {
-		return types.ObjectUnknown(newTypes)
-	}
-
-	var v0 firewallPolicyEndpointModelV0
-	diags.Append(obj.As(ctx, &v0, basetypes.ObjectAsOptions{})...)
-	if diags.HasError() {
-		return obj
-	}
-
-	port := types.StringNull()
-	if !v0.Port.IsNull() && !v0.Port.IsUnknown() && v0.Port.ValueInt64() != 0 {
-		port = types.StringValue(strconv.FormatInt(v0.Port.ValueInt64(), 10))
-	}
-
-	upgraded := firewallPolicyEndpointModel{
-		ZoneID:             v0.ZoneID,
-		MatchingTarget:     v0.MatchingTarget,
-		NetworkIDs:         v0.NetworkIDs,
-		ClientMACs:         v0.ClientMACs,
-		IPs:                v0.IPs,
-		WebDomains:         v0.WebDomains,
-		Port:               port,
-		PortGroupID:        v0.PortGroupID,
-		IPGroupID:          v0.IPGroupID,
-		PortMatchingType:   v0.PortMatchingType,
-		MatchingTargetType: v0.MatchingTargetType,
-	}
-
-	newObj, d := types.ObjectValueFrom(ctx, newTypes, upgraded)
-	diags.Append(d...)
-	return newObj
 }
 
 // portToStringValue maps the API port string to a Terraform value: "" (portless)

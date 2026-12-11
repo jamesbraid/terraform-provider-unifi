@@ -7,12 +7,16 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
 	listresource_firewall_policy "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/listresource_firewall_policy"
 	resource_firewall_policy "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_firewall_policy"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/util"
 )
 
 // firewallPolicyScheduleAlways is the schedule a new policy gets.
@@ -23,9 +27,10 @@ const firewallPolicyScheduleAlways = "ALWAYS"
 // still rejects APP/APP_CATEGORY, since there's no catalog attribute to
 // populate them from.
 
-// firewallPolicyEndpointValues is the shape FirewallPolicySource and
-// FirewallPolicyDestination both have, converted separately since Go can't
-// reach a struct field generically.
+// firewallPolicyEndpointValues is the union of FirewallPolicySource and
+// FirewallPolicyDestination, converted separately since Go can't reach a
+// struct field generically. MatchMAC and ClientMACs exist only on a source,
+// WebDomains only on a destination.
 type firewallPolicyEndpointValues struct {
 	ZoneID                string
 	MatchingTarget        string
@@ -44,8 +49,76 @@ type firewallPolicyEndpointValues struct {
 	WebDomains            []string
 }
 
-func firewallPolicyEndpointAttrTypes() map[string]attr.Type {
-	return firewallPolicyEndpointModel{}.AttributeTypes()
+// firewallPolicySourceAttrTypes and firewallPolicyDestinationAttrTypes type
+// each side's object: the endpoint union minus what go-unifi v1.117 removed
+// from that side's struct because the controller doesn't store it there --
+// web_domains on a source, client_macs and match_mac on a destination.
+func firewallPolicySourceAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"zone_id":                 types.StringType,
+		"matching_target":         types.StringType,
+		"network_ids":             types.ListType{ElemType: types.StringType},
+		"client_macs":             types.ListType{ElemType: types.StringType},
+		"ips":                     types.ListType{ElemType: types.StringType},
+		"port":                    types.StringType,
+		"port_group_id":           types.StringType,
+		"ip_group_id":             types.StringType,
+		"port_matching_type":      types.StringType,
+		"matching_target_type":    types.StringType,
+		"match_mac":               types.BoolType,
+		"match_opposite_ips":      types.BoolType,
+		"match_opposite_networks": types.BoolType,
+		"match_opposite_ports":    types.BoolType,
+	}
+}
+
+func firewallPolicyDestinationAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"zone_id":                 types.StringType,
+		"matching_target":         types.StringType,
+		"network_ids":             types.ListType{ElemType: types.StringType},
+		"ips":                     types.ListType{ElemType: types.StringType},
+		"web_domains":             types.ListType{ElemType: types.StringType},
+		"port":                    types.StringType,
+		"port_group_id":           types.StringType,
+		"ip_group_id":             types.StringType,
+		"port_matching_type":      types.StringType,
+		"matching_target_type":    types.StringType,
+		"match_opposite_ips":      types.BoolType,
+		"match_opposite_networks": types.BoolType,
+		"match_opposite_ports":    types.BoolType,
+	}
+}
+
+// firewallPolicyEndpointUnion widens one side's object to the union model by
+// filling the attributes that side lacks with nulls.
+func firewallPolicyEndpointUnion(
+	ctx context.Context,
+	object types.Object,
+) (firewallPolicyEndpointModel, diag.Diagnostics) {
+	var diags diag.Diagnostics
+	var m firewallPolicyEndpointModel
+	unionTypes := m.AttributeTypes()
+	attrs := make(map[string]attr.Value, len(unionTypes))
+	for name, attrType := range unionTypes {
+		if value, ok := object.Attributes()[name]; ok {
+			attrs[name] = value
+			continue
+		}
+		null, err := attrType.ValueFromTerraform(ctx, tftypes.NewValue(attrType.TerraformType(ctx), nil))
+		if err != nil {
+			diags.AddError("Failed to build a null endpoint attribute", resourcekit.DiagErrorText(err))
+			return m, diags
+		}
+		attrs[name] = null
+	}
+	union, d := types.ObjectValue(unionTypes, attrs)
+	diags.Append(d...)
+	if diags.HasError() {
+		return m, diags
+	}
+	diags.Append(union.As(ctx, &m, basetypes.ObjectAsOptions{})...)
+	return m, diags
 }
 
 // firewallPolicyEndpointValuesFrom reads an endpoint object and derives
@@ -56,9 +129,7 @@ func firewallPolicyEndpointValuesFrom(
 	ctx context.Context,
 	object types.Object,
 ) (firewallPolicyEndpointValues, diag.Diagnostics) {
-	var diags diag.Diagnostics
-	var m firewallPolicyEndpointModel
-	diags.Append(object.As(ctx, &m, basetypes.ObjectAsOptions{})...)
+	m, diags := firewallPolicyEndpointUnion(ctx, object)
 	if diags.HasError() {
 		return firewallPolicyEndpointValues{}, diags
 	}
@@ -100,10 +171,12 @@ func firewallPolicyEndpointValuesFrom(
 // firewallPolicyEndpointObjectFrom builds the model's object from what the
 // controller returned. The controller's matching_target_type is taken as given:
 // it owns the attribute, and preferring a locally derived value here is what
-// makes an apply report a change nobody asked for.
+// makes an apply report a change nobody asked for. attrTypes names the side;
+// the union's other attributes are dropped.
 func firewallPolicyEndpointObjectFrom(
 	ctx context.Context,
 	values firewallPolicyEndpointValues,
+	attrTypes map[string]attr.Type,
 ) (types.Object, diag.Diagnostics) {
 	var diags diag.Diagnostics
 	m := firewallPolicyEndpointModel{
@@ -132,7 +205,16 @@ func firewallPolicyEndpointObjectFrom(
 		diags.Append(d...)
 		*list.into = value
 	}
-	object, d := types.ObjectValueFrom(ctx, firewallPolicyEndpointAttrTypes(), m)
+	union, d := types.ObjectValueFrom(ctx, m.AttributeTypes(), m)
+	diags.Append(d...)
+	if diags.HasError() {
+		return types.ObjectNull(attrTypes), diags
+	}
+	attrs := make(map[string]attr.Value, len(attrTypes))
+	for name := range attrTypes {
+		attrs[name] = union.Attributes()[name]
+	}
+	object, d := types.ObjectValue(attrTypes, attrs)
 	diags.Append(d...)
 	return object, diags
 }
@@ -296,7 +378,7 @@ func firewallPolicyKitSpec() resourcekit.Spec[firewallPolicyKitModel, ui.Firewal
 				Wire:      "source",
 				Model:     func(m *firewallPolicyKitModel) *types.Object { return &m.Source },
 				SDK:       func(s *ui.FirewallPolicy) **ui.FirewallPolicySource { return &s.Source },
-				AttrTypes: firewallPolicyEndpointAttrTypes(),
+				AttrTypes: firewallPolicySourceAttrTypes(),
 				Encode: func(ctx context.Context, object types.Object) (*ui.FirewallPolicySource, diag.Diagnostics) {
 					v, diags := firewallPolicyEndpointValuesFrom(ctx, object)
 					if diags.HasError() {
@@ -311,7 +393,7 @@ func firewallPolicyKitSpec() resourcekit.Spec[firewallPolicyKitModel, ui.Firewal
 						MatchOppositeNetworks: v.MatchOppositeNetworks,
 						MatchOppositePorts:    v.MatchOppositePorts,
 						NetworkIDs:            v.NetworkIDs, ClientMACs: v.ClientMACs,
-						IPs: v.IPs, WebDomains: v.WebDomains,
+						IPs: v.IPs,
 					}, diags
 				},
 				Decode: func(ctx context.Context, sdk *ui.FirewallPolicySource) (types.Object, diag.Diagnostics) {
@@ -324,10 +406,14 @@ func firewallPolicyKitSpec() resourcekit.Spec[firewallPolicyKitModel, ui.Firewal
 						MatchOppositeNetworks: sdk.MatchOppositeNetworks,
 						MatchOppositePorts:    sdk.MatchOppositePorts,
 						NetworkIDs:            sdk.NetworkIDs, ClientMACs: sdk.ClientMACs,
-						IPs: sdk.IPs, WebDomains: sdk.WebDomains,
-					})
+						IPs: sdk.IPs,
+					}, firewallPolicySourceAttrTypes())
 				},
-				Elide: resourcekit.KeepZero,
+				// match_opposite_iid (go-unifi v1.117) inverts an iid match,
+				// and iid is itself unmodelled and never sent, so the false
+				// this sends has no operand to invert.
+				Unmodelled: []string{"match_opposite_iid"},
+				Elide:      resourcekit.KeepZero,
 			},
 			resourcekit.ObjectField[
 				firewallPolicyKitModel, ui.FirewallPolicy, ui.FirewallPolicyDestination,
@@ -335,7 +421,7 @@ func firewallPolicyKitSpec() resourcekit.Spec[firewallPolicyKitModel, ui.Firewal
 				Wire:      "destination",
 				Model:     func(m *firewallPolicyKitModel) *types.Object { return &m.Destination },
 				SDK:       func(s *ui.FirewallPolicy) **ui.FirewallPolicyDestination { return &s.Destination },
-				AttrTypes: firewallPolicyEndpointAttrTypes(),
+				AttrTypes: firewallPolicyDestinationAttrTypes(),
 				Encode: func(ctx context.Context, object types.Object) (*ui.FirewallPolicyDestination, diag.Diagnostics) {
 					v, diags := firewallPolicyEndpointValuesFrom(ctx, object)
 					if diags.HasError() {
@@ -345,12 +431,12 @@ func firewallPolicyKitSpec() resourcekit.Spec[firewallPolicyKitModel, ui.Firewal
 						ZoneID: v.ZoneID, MatchingTarget: v.MatchingTarget,
 						MatchingTargetType: v.MatchingTargetType,
 						Port:               v.Port, PortGroupID: v.PortGroupID, IPGroupID: v.IPGroupID,
-						PortMatchingType: v.PortMatchingType,
-						MatchMAC:         v.MatchMAC, MatchOppositeIPs: v.MatchOppositeIPs,
+						PortMatchingType:      v.PortMatchingType,
+						MatchOppositeIPs:      v.MatchOppositeIPs,
 						MatchOppositeNetworks: v.MatchOppositeNetworks,
 						MatchOppositePorts:    v.MatchOppositePorts,
-						NetworkIDs:            v.NetworkIDs, ClientMACs: v.ClientMACs,
-						IPs: v.IPs, WebDomains: v.WebDomains,
+						NetworkIDs:            v.NetworkIDs,
+						IPs:                   v.IPs, WebDomains: v.WebDomains,
 					}, diags
 				},
 				Decode: func(ctx context.Context, sdk *ui.FirewallPolicyDestination) (types.Object, diag.Diagnostics) {
@@ -358,15 +444,17 @@ func firewallPolicyKitSpec() resourcekit.Spec[firewallPolicyKitModel, ui.Firewal
 						ZoneID: sdk.ZoneID, MatchingTarget: sdk.MatchingTarget,
 						MatchingTargetType: sdk.MatchingTargetType,
 						Port:               sdk.Port, PortGroupID: sdk.PortGroupID, IPGroupID: sdk.IPGroupID,
-						PortMatchingType: sdk.PortMatchingType,
-						MatchMAC:         sdk.MatchMAC, MatchOppositeIPs: sdk.MatchOppositeIPs,
+						PortMatchingType:      sdk.PortMatchingType,
+						MatchOppositeIPs:      sdk.MatchOppositeIPs,
 						MatchOppositeNetworks: sdk.MatchOppositeNetworks,
 						MatchOppositePorts:    sdk.MatchOppositePorts,
-						NetworkIDs:            sdk.NetworkIDs, ClientMACs: sdk.ClientMACs,
-						IPs: sdk.IPs, WebDomains: sdk.WebDomains,
-					})
+						NetworkIDs:            sdk.NetworkIDs,
+						IPs:                   sdk.IPs, WebDomains: sdk.WebDomains,
+					}, firewallPolicyDestinationAttrTypes())
 				},
-				Elide: resourcekit.KeepZero,
+				// See source: iid is unmodelled, so this has nothing to invert.
+				Unmodelled: []string{"match_opposite_iid"},
+				Elide:      resourcekit.KeepZero,
 			},
 		}),
 	}
@@ -397,7 +485,36 @@ func firewallPolicyKitBackend(client *ui.ApiClient) resourcekit.Backend[ui.Firew
 func firewallPolicyKitSchema() resourcekit.SchemaSpec {
 	return resourcekit.SchemaSpec{
 		Resource: resource_firewall_policy.FirewallPolicyResourceSchema,
+		// v1: source and destination port changed from Int64 to String.
+		// v2: destination.client_macs, destination.match_mac and
+		// source.web_domains removed; the controller doesn't store them.
+		Version:  2,
 		Timeouts: timeouts.Opts{Create: true, Read: true, Update: true, Delete: true},
+		Upgraders: func(_ context.Context, built schema.Schema) map[int64]resource.StateUpgrader {
+			// Upgrading against the current schema type is what drops the
+			// removed attributes: it keeps only attributes the type declares.
+			upgrade := func(rewrite func(map[string]any)) resource.StateUpgrader {
+				return resource.StateUpgrader{StateUpgrader: func(
+					ctx context.Context,
+					req resource.UpgradeStateRequest,
+					resp *resource.UpgradeStateResponse,
+				) {
+					if req.RawState == nil {
+						return
+					}
+					dv, err := util.UpgradeDurationRawState(built.Type().TerraformType(ctx), req.RawState.JSON, rewrite)
+					if err != nil {
+						resp.Diagnostics.AddError("Failed to upgrade firewall policy state", resourcekit.DiagErrorText(err))
+						return
+					}
+					resp.DynamicValue = dv
+				}}
+			}
+			return map[int64]resource.StateUpgrader{
+				0: upgrade(firewallPolicyUpgradePortV0),
+				1: upgrade(func(map[string]any) {}),
+			}
+		},
 	}
 }
 
