@@ -90,7 +90,7 @@
     }
   ],
   "omitted_reasons": {
-    "unmeasured": 5
+    "unmeasured": 13
   },
   "omitted": [
     {
@@ -107,6 +107,38 @@
     },
     {
       "structural_name": "attr_no_edit",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "cloud_template",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "schedule.date",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "schedule.date_end",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "schedule.date_start",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "schedule.repeat_on_days",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "schedule.time_all_day",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "schedule.time_range_end",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "schedule.time_range_start",
       "reason": "unmeasured"
     },
     {

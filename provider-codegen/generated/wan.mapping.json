@@ -330,9 +330,13 @@
   ],
   "omitted_reasons": {
     "absent_on_release": 4,
+    "controller_populates": 1,
     "discarded": 8,
     "owned_by_preference": 6,
-    "unmeasured": 217
+    "refused_on_every_branch": 4,
+    "stored_on_no_branch": 4,
+    "stored_on_some_branches": 27,
+    "unmeasured": 181
   },
   "omitted": [
     {
@@ -357,7 +361,17 @@
     },
     {
       "structural_name": "dhcp_relay_enabled",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=remote-user-vpn,vpn_type=wireguard-server",
+        "purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "dhcp_relay_servers",
@@ -365,7 +379,17 @@
     },
     {
       "structural_name": "dhcpd_boot_enabled",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=remote-user-vpn,vpn_type=wireguard-server",
+        "purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "dhcpd_boot_filename",
@@ -401,7 +425,17 @@
     },
     {
       "structural_name": "dhcpd_enabled",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=remote-user-vpn,vpn_type=wireguard-server",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "dhcpd_gateway",
@@ -433,11 +467,29 @@
     },
     {
       "structural_name": "dhcpd_mac_2",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=remote-user-vpn,vpn_type=wireguard-server",
+        "purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "dhcpd_mac_3",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=remote-user-vpn,vpn_type=wireguard-server",
+        "purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "dhcpd_ntp_1",
@@ -521,7 +573,17 @@
     },
     {
       "structural_name": "dhcpdv6_enabled",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=remote-user-vpn,vpn_type=wireguard-server",
+        "purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "dhcpdv6_leasetime",
@@ -538,7 +600,12 @@
     },
     {
       "structural_name": "dhcpguard_enabled",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=vlan-only"
+      ]
     },
     {
       "structural_name": "domain_name",
@@ -550,7 +617,7 @@
     },
     {
       "structural_name": "dpigroup_id",
-      "reason": "unmeasured"
+      "reason": "refused_on_every_branch"
     },
     {
       "structural_name": "exposed_to_site_vpn",
@@ -558,11 +625,22 @@
     },
     {
       "structural_name": "firewall_zone_id",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=remote-user-vpn,vpn_type=wireguard-server",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "gateway_device",
-      "reason": "unmeasured"
+      "reason": "stored_on_no_branch"
     },
     {
       "structural_name": "gateway_type",
@@ -590,7 +668,7 @@
     },
     {
       "structural_name": "igmp_proxy_downstream_networkconf_ids",
-      "reason": "unmeasured"
+      "reason": "stored_on_no_branch"
     },
     {
       "structural_name": "igmp_querier_switches",
@@ -610,7 +688,14 @@
     },
     {
       "structural_name": "interface_mtu_enabled",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=vlan-only",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "internet_access_enabled",
@@ -622,7 +707,18 @@
     },
     {
       "structural_name": "ip_subnet",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=remote-user-vpn,vpn_type=wireguard-server",
+        "purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "ipsec_dh_group",
@@ -630,7 +726,21 @@
     },
     {
       "structural_name": "ipsec_dynamic_routing",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "releases": [
+        "11.0.104"
+      ],
+      "branches": [
+        "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=remote-user-vpn,vpn_type=wireguard-server",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "ipsec_encryption",
@@ -686,11 +796,32 @@
     },
     {
       "structural_name": "ipsec_local_identifier_enabled",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=remote-user-vpn,vpn_type=wireguard-server",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "ipsec_local_ip",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=remote-user-vpn,vpn_type=wireguard-server",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "ipsec_peer_ip",
@@ -710,11 +841,31 @@
     },
     {
       "structural_name": "ipsec_remote_identifier_enabled",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=remote-user-vpn,vpn_type=wireguard-server",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "ipsec_separate_ikev2_networks",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=remote-user-vpn,vpn_type=wireguard-server",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "ipsec_tunnel_ip",
@@ -722,11 +873,21 @@
     },
     {
       "structural_name": "ipsec_tunnel_ip_enabled",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=remote-user-vpn,vpn_type=wireguard-server",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "ipv6_aliases",
-      "reason": "unmeasured"
+      "reason": "refused_on_every_branch"
     },
     {
       "structural_name": "ipv6_client_address_assignment",
@@ -734,7 +895,7 @@
     },
     {
       "structural_name": "ipv6_interface_type",
-      "reason": "unmeasured"
+      "reason": "refused_on_every_branch"
     },
     {
       "structural_name": "ipv6_pd_auto_prefixid_enabled",
@@ -746,7 +907,7 @@
     },
     {
       "structural_name": "ipv6_pd_prefixid",
-      "reason": "unmeasured"
+      "reason": "stored_on_no_branch"
     },
     {
       "structural_name": "ipv6_pd_start",
@@ -779,7 +940,7 @@
     },
     {
       "structural_name": "ipv6_subnet",
-      "reason": "unmeasured"
+      "reason": "stored_on_no_branch"
     },
     {
       "structural_name": "is_nat",
@@ -787,7 +948,7 @@
     },
     {
       "structural_name": "is_wifi_tethering",
-      "reason": "unmeasured"
+      "reason": "refused_on_every_branch"
     },
     {
       "structural_name": "l2tp_allow_weak_ciphers",
@@ -811,11 +972,31 @@
     },
     {
       "structural_name": "local_vpn_networkconf_ids",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=remote-user-vpn,vpn_type=wireguard-server",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "local_vpn_subnets",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=remote-user-vpn,vpn_type=wireguard-server",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "local_vpn_subnets_mode",
@@ -831,7 +1012,12 @@
     },
     {
       "structural_name": "mdns_enabled",
-      "reason": "unmeasured"
+      "reason": "controller_populates",
+      "branches": [
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=vlan-only"
+      ]
     },
     {
       "structural_name": "mss_clamp",
@@ -855,15 +1041,37 @@
     },
     {
       "structural_name": "network_isolation_enabled",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "purpose=corporate"
+      ]
     },
     {
       "structural_name": "networkgroup",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "openvpn_compression_disabled",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=remote-user-vpn,vpn_type=wireguard-server",
+        "purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "openvpn_configuration",
@@ -951,7 +1159,17 @@
     },
     {
       "structural_name": "remote_vpn_dynamic_subnets_enabled",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=remote-user-vpn,vpn_type=wireguard-server",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "remote_vpn_subnets",
@@ -979,7 +1197,18 @@
     },
     {
       "structural_name": "sdwan_underlay",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=corporate",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=remote-user-vpn,vpn_type=wireguard-server",
+        "purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "site_id",
@@ -1075,7 +1304,17 @@
     },
     {
       "structural_name": "vpn_client_configuration_remote_ip_override_enabled",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "vpn_client_default_route",
@@ -1208,7 +1447,18 @@
     },
     {
       "structural_name": "wireguard_client_preshared_key_enabled",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=remote-user-vpn,vpn_type=wireguard-server",
+        "purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "wireguard_interface",
@@ -1220,11 +1470,36 @@
     },
     {
       "structural_name": "wireguard_local_wan_ip",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "branches": [
+        "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "wireguard_public_key",
-      "reason": "unmeasured"
+      "reason": "stored_on_some_branches",
+      "releases": [
+        "11.0.104"
+      ],
+      "branches": [
+        "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=corporate",
+        "purpose=guest",
+        "purpose=remote-user-vpn,vpn_type=openvpn-server",
+        "purpose=site-vpn,vpn_type=ipsec-vpn",
+        "purpose=vlan-only",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
+        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
+        "purpose=wan"
+      ]
     },
     {
       "structural_name": "x_auth_key",

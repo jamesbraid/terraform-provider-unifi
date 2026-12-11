@@ -60,5 +60,30 @@
       "disposition": "managed",
       "generated": false
     }
+  ],
+  "omitted_reasons": {
+    "absent_on_release": 1,
+    "unmeasured": 3
+  },
+  "omitted": [
+    {
+      "structural_name": "interface_ipv6",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "legacy_id",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "preshared_key",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ulp_user_id",
+      "reason": "unmeasured"
+    }
   ]
 }

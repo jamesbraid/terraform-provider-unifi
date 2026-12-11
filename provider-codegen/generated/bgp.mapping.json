@@ -75,7 +75,7 @@
     }
   ],
   "omitted_reasons": {
-    "unmeasured": 5
+    "unmeasured": 10
   },
   "omitted": [
     {
@@ -92,6 +92,26 @@
     },
     {
       "structural_name": "attr_no_edit",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "device_mac",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "error",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "last_error",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "redistribute_to_sd_wan",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "redistribute_to_sd_wan_type",
       "reason": "unmeasured"
     },
     {

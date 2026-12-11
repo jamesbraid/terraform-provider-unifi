@@ -346,16 +346,39 @@
     }
   ],
   "omitted_reasons": {
-    "unmeasured": 68
+    "absent_on_release": 13,
+    "unmeasured": 86
   },
   "omitted": [
+    {
+      "structural_name": "ClientInfo.1x_identity",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.ai_icon",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
     {
       "structural_name": "ClientInfo.anomalies",
       "reason": "unmeasured"
     },
     {
+      "structural_name": "ClientInfo.assigned_user",
+      "reason": "unmeasured"
+    },
+    {
       "structural_name": "ClientInfo.assoc_time",
       "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.average_rssi",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
     },
     {
       "structural_name": "ClientInfo.blocked",
@@ -374,12 +397,37 @@
       "reason": "unmeasured"
     },
     {
+      "structural_name": "ClientInfo.device_supervisor",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "ClientInfo.device_type_id",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
       "structural_name": "ClientInfo.dhcpend_time",
       "reason": "unmeasured"
     },
     {
       "structural_name": "ClientInfo.display_name",
       "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.eagerly_discovered",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.external_client_id",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
     },
     {
       "structural_name": "ClientInfo.fingerprint",
@@ -390,7 +438,15 @@
       "reason": "unmeasured"
     },
     {
+      "structural_name": "ClientInfo.fixed_ap_mac",
+      "reason": "unmeasured"
+    },
+    {
       "structural_name": "ClientInfo.fixed_ip",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.graceful_shutdown_triggered_at",
       "reason": "unmeasured"
     },
     {
@@ -438,7 +494,18 @@
       "reason": "unmeasured"
     },
     {
+      "structural_name": "ClientInfo.last_rssi",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
       "structural_name": "ClientInfo.last_uplink_remote_port",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.last_uplink_remote_unit_id",
       "reason": "unmeasured"
     },
     {
@@ -458,7 +525,22 @@
       "reason": "unmeasured"
     },
     {
+      "structural_name": "ClientInfo.matter",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
       "structural_name": "ClientInfo.mimo",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.mld_mac",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.mlo_details",
       "reason": "unmeasured"
     },
     {
@@ -478,7 +560,15 @@
       "reason": "unmeasured"
     },
     {
+      "structural_name": "ClientInfo.note",
+      "reason": "unmeasured"
+    },
+    {
       "structural_name": "ClientInfo.noted",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.peer_id",
       "reason": "unmeasured"
     },
     {
@@ -494,6 +584,14 @@
       "reason": "unmeasured"
     },
     {
+      "structural_name": "ClientInfo.remote_ip",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.roam_count",
+      "reason": "unmeasured"
+    },
+    {
       "structural_name": "ClientInfo.rx_bytes-r",
       "reason": "unmeasured"
     },
@@ -506,8 +604,19 @@
       "reason": "unmeasured"
     },
     {
+      "structural_name": "ClientInfo.sw_port_unit_id",
+      "reason": "unmeasured"
+    },
+    {
       "structural_name": "ClientInfo.tags",
       "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.token_id",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
     },
     {
       "structural_name": "ClientInfo.tx_bytes-r",
@@ -534,7 +643,50 @@
       "reason": "unmeasured"
     },
     {
+      "structural_name": "ClientInfo.uplink_confident",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "ClientInfo.uplink_id",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
       "structural_name": "ClientInfo.uplink_mac",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.uplink_name",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "ClientInfo.uplink_tbr_mac",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "ClientInfo.uplink_tbr_name",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "ClientInfo.ups_device",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.usage_bytes",
       "reason": "unmeasured"
     },
     {
@@ -555,6 +707,18 @@
     },
     {
       "structural_name": "ClientInfo.virtual_network_override_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.vlan",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.vpn_interface",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.vpn_type",
       "reason": "unmeasured"
     },
     {

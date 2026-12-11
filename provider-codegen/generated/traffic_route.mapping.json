@@ -98,15 +98,11 @@
     }
   ],
   "omitted_reasons": {
-    "unmeasured": 8
+    "unmeasured": 12
   },
   "omitted": [
     {
       "structural_name": "attr_hidden",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "attr_hidden_id",
       "reason": "unmeasured"
     },
     {
@@ -118,6 +114,10 @@
       "reason": "unmeasured"
     },
     {
+      "structural_name": "cloud_template",
+      "reason": "unmeasured"
+    },
+    {
       "structural_name": "domains.port_ranges",
       "reason": "unmeasured"
     },
@@ -126,7 +126,23 @@
       "reason": "unmeasured"
     },
     {
+      "structural_name": "hidden_id",
+      "reason": "unmeasured"
+    },
+    {
       "structural_name": "matching_target",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "origin_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "origin_type",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "predefined",
       "reason": "unmeasured"
     },
     {

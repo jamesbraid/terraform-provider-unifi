@@ -97,7 +97,7 @@
     }
   ],
   "omitted_reasons": {
-    "unmeasured": 5
+    "unmeasured": 9
   },
   "omitted": [
     {
@@ -114,6 +114,22 @@
     },
     {
       "structural_name": "attr_no_edit",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "device_mac",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "interfaces.md5_authentication_keys",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "interfaces.plain_text_authentication_key",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "redistribute_bgp_routes_metric_type",
       "reason": "unmeasured"
     },
     {

@@ -62,7 +62,7 @@
     }
   ],
   "omitted_reasons": {
-    "unmeasured": 8
+    "unmeasured": 9
   },
   "omitted": [
     {
@@ -79,6 +79,10 @@
     },
     {
       "structural_name": "attr_no_edit",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "cloud_template",
       "reason": "unmeasured"
     },
     {

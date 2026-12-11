@@ -138,7 +138,8 @@
     }
   ],
   "omitted_reasons": {
-    "unmeasured": 15
+    "absent_on_release": 2,
+    "unmeasured": 32
   },
   "omitted": [
     {
@@ -162,6 +163,10 @@
       "reason": "unmeasured"
     },
     {
+      "structural_name": "cloud_template",
+      "reason": "unmeasured"
+    },
+    {
       "structural_name": "destination.app_category_ids",
       "reason": "unmeasured"
     },
@@ -170,11 +175,51 @@
       "reason": "unmeasured"
     },
     {
+      "structural_name": "destination.iid",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "destination.match_opposite_iid",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "destination.regions",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "destination.web_group_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "destination.web_matching_type",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "hits",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "last_hit",
+      "reason": "unmeasured"
+    },
+    {
       "structural_name": "match_ip_sec",
       "reason": "unmeasured"
     },
     {
+      "structural_name": "match_ip_sec_type",
+      "reason": "unmeasured"
+    },
+    {
       "structural_name": "match_opposite_protocol",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "origin_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "origin_type",
       "reason": "unmeasured"
     },
     {
@@ -183,22 +228,60 @@
     },
     {
       "structural_name": "report_flow",
-      "reason": "unmeasured"
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
     },
     {
       "structural_name": "report_flow_supported",
-      "reason": "unmeasured"
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
     },
     {
       "structural_name": "site_id",
       "reason": "unmeasured"
     },
     {
-      "structural_name": "source.app_category_ids",
+      "structural_name": "source.iid",
       "reason": "unmeasured"
     },
     {
-      "structural_name": "source.app_ids",
+      "structural_name": "source.mac",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "source.mac_group_id",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "source.macs",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "source.match_opposite_iid",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "source.radius_user_ids",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "source.regions",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "source.ulp_user_group_ids",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "source.ulp_user_ids",
+      "reason": "unmeasured"
+    },
+    {
+      "structural_name": "source.wireguard_user_ids",
       "reason": "unmeasured"
     }
   ]
