@@ -45,6 +45,16 @@ fields the controller doesn't store.
   `protocol` and `setting_preference`, and `unifi_firewall_policy`'s
   `protocol` and the endpoints' `matching_target`, `matching_target_type`
   and `port_matching_type`.
+- **`unifi_firewall_policy` refuses `source.matching_target =
+  "EXTERNAL_SOURCE"` at plan time.** On UniFi Network 10.6.109 and
+  11.0.104, creating such a policy answers HTTP 500 with no id, and the
+  controller's firewall-policy list then answers HTTP 500 until the policy
+  is removed outside Terraform. Whether removing it restores the list has
+  not been measured. The provider reads every policy through that list,
+  so one such policy would fail every `unifi_firewall_policy` in the site.
+  The refusal applies on every release, including ones go-unifi hasn't
+  measured, and lifts on its own once go-unifi records a release accepting
+  the value.
 
 ## [v0.116.1] - 2026-12-02
 
