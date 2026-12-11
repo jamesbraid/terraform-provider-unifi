@@ -4,6 +4,48 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+The provider is now built on go-unifi's v1.117 code, which corrects
+several field types to what the controller stores and sends, and drops
+fields the controller doesn't store.
+
+### ⚠️ Breaking Changes
+
+- **`unifi_nat`'s `port`, `source_filter.port` and
+  `destination_filter.port` are now strings.** The controller stores and
+  sends these ports as strings, so go-unifi now types them that way.
+  Write them quoted (`port = "8080"`). Terraform still converts an
+  unquoted number, but anything that reads the attribute now gets a
+  string. Existing state upgrades on its own: a stored number becomes its
+  decimal string, and a null stays null.
+- **`unifi_ospf_router`'s `interfaces[].cost`, `dead_interval`,
+  `hello_interval` and `priority` are now numbers.** The controller stores
+  and sends them as integers. Write them unquoted (`cost = 10`). Terraform
+  still converts a quoted integer, but anything that reads the attribute
+  now gets a number. Existing state upgrades on its own: a stored string
+  holding a base-10 integer becomes that number, and an empty, null or
+  non-integer string becomes null, so the next plan shows the configured
+  value against null instead of the upgrade failing. A `priority` of `0`
+  reads back as null, the same as an unset one.
+- **`unifi_firewall_policy`'s `destination.client_macs`,
+  `destination.match_mac` and `source.web_domains` are removed.** go-unifi
+  measured that the controller doesn't store them on that side of a
+  policy, so setting them had no effect. Delete them from your
+  configuration. Existing state upgrades on its own and drops them.
+  `source.client_macs`, `source.match_mac` and `destination.web_domains`
+  are unchanged.
+- **Validators follow go-unifi v1.117's published constraints.** New ones
+  reject values the controller refuses: `unifi_content_filtering`'s
+  `categories`, `safe_search` and `schedule.mode`, and
+  `unifi_ospf_router`'s `redistribute_connected_routes_metric_type` and
+  `redistribute_static_routes_metric_type` (`e1` or `e2`). Constraints
+  go-unifi no longer publishes are gone, so these now leave the check to
+  the controller: `unifi_dns_record`'s `name` and `value` lengths and
+  `port` range, `unifi_bgp`'s `description` and `uploaded_file_name`
+  lengths, `unifi_traffic_route.description`'s length, `unifi_nat`'s
+  `protocol` and `setting_preference`, and `unifi_firewall_policy`'s
+  `protocol` and the endpoints' `matching_target`, `matching_target_type`
+  and `port_matching_type`.
+
 ## [v0.116.1] - 2026-12-02
 
 ### 🔒 Fixed
