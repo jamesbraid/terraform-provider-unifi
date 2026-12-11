@@ -25,7 +25,7 @@ fields the controller doesn't store.
   holding a base-10 integer becomes that number, and an empty, null or
   non-integer string becomes null, so the next plan shows the configured
   value against null instead of the upgrade failing. A `priority` of `0`
-  reads back as null, the same as an unset one.
+  reads back as `0`; an unset member reads back as null.
 - **`unifi_firewall_policy`'s `destination.client_macs`,
   `destination.match_mac` and `source.web_domains` are removed.** go-unifi
   measured that the controller doesn't store them on that side of a

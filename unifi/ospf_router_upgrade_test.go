@@ -7,6 +7,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	fwresource "github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	ui "github.com/ubiquiti-community/go-unifi/unifi"
 )
 
 func TestOspfRouterServesTheUpgradedSchemaVersion(t *testing.T) {
@@ -120,5 +121,36 @@ func TestOspfRouterUpgradeIgnoresMissingRawState(t *testing.T) {
 	newOspfRouterKitResource().UpgradeState(ctx)[0].StateUpgrader(ctx, fwresource.UpgradeStateRequest{}, resp)
 	if resp.Diagnostics.HasError() || resp.DynamicValue != nil {
 		t.Errorf("an upgrade with no prior state produced %v, %v", resp.DynamicValue, resp.Diagnostics)
+	}
+}
+
+// A configured priority of 0 must read back as 0, not null, or every plan
+// would show it changing. Only an absent member reads as null.
+func TestOspfInterfaceReadKeepsAZeroPriority(t *testing.T) {
+	zero := int64(0)
+	ten := int64(10)
+	got, diags := ospfInterfaceFromAPI(context.Background(), ui.OSPFRouterInterfaces{
+		Priority: &zero,
+		Cost:     &ten,
+	})
+	if diags.HasError() {
+		t.Fatal(diags)
+	}
+	member := func(name string) types.Int64 {
+		t.Helper()
+		v, ok := got.Attributes()[name].(types.Int64)
+		if !ok {
+			t.Fatalf("%s is %T, want types.Int64", name, got.Attributes()[name])
+		}
+		return v
+	}
+	if p := member("priority"); p.IsNull() || p.ValueInt64() != 0 {
+		t.Errorf("priority = %v, want 0", p)
+	}
+	if c := member("cost"); c.ValueInt64() != 10 {
+		t.Errorf("cost = %v, want 10", c)
+	}
+	if d := member("dead_interval"); !d.IsNull() {
+		t.Errorf("dead_interval = %v, want null for an absent member", d)
 	}
 }

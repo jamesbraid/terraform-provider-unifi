@@ -43,13 +43,11 @@ func ospfElideEmptyString(s string) types.String {
 	return types.StringValue(s)
 }
 
-// ospfElideZeroInt64 is ospfElideEmptyString for the numeric members: the
-// optional-not-computed NullZero rule, so a nil or a zero reads as null.
-func ospfElideZeroInt64(p *int64) types.Int64 {
-	if p == nil || *p == 0 {
-		return types.Int64Null()
-	}
-	return types.Int64Value(*p)
+// ospfInt64 reads a numeric interface member. The SDK carries these as
+// pointers, so an absent member reads as null and a zero stays 0: priority 0
+// (never the designated router) is a value a practitioner configures.
+func ospfInt64(p *int64) types.Int64 {
+	return types.Int64PointerValue(p)
 }
 
 // ospfAreaToAPI encodes one areas element.
@@ -113,12 +111,12 @@ func ospfInterfaceToAPI(ctx context.Context, object types.Object) (ui.OSPFRouter
 func ospfInterfaceFromAPI(_ context.Context, e ui.OSPFRouterInterfaces) (types.Object, diag.Diagnostics) {
 	return types.ObjectValue(ospfRouterInterfacesAttrTypes, map[string]attr.Value{
 		"authentication_type": ospfElideEmptyString(e.AuthenticationType),
-		"cost":                ospfElideZeroInt64(e.Cost),
-		"dead_interval":       ospfElideZeroInt64(e.DeadInterval),
-		"hello_interval":      ospfElideZeroInt64(e.HelloInterval),
+		"cost":                ospfInt64(e.Cost),
+		"dead_interval":       ospfInt64(e.DeadInterval),
+		"hello_interval":      ospfInt64(e.HelloInterval),
 		"network_id":          ospfElideEmptyString(e.NetworkID),
 		"passive_interface":   types.BoolValue(e.PassiveInterface),
-		"priority":            ospfElideZeroInt64(e.Priority),
+		"priority":            ospfInt64(e.Priority),
 	})
 }
 
