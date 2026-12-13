@@ -52,6 +52,12 @@ type mapping struct {
 	SurfaceKind string         `json:"surface_kind"`
 	SDKStruct   string         `json:"sdk_struct"`
 	Fields      []mappingField `json:"fields"`
+	// ComputedOnly is the compiler's verdict, from the behaviour artifact,
+	// that these attributes have no published evidence of a write: a field
+	// emitted for one is wrapped in resourcekit.ReadOnly so it is never sent.
+	ComputedOnly []struct {
+		StructuralName string `json:"structural_name"`
+	} `json:"computed_only"`
 }
 
 func loadMapping(path string) (*mapping, error) {
@@ -289,6 +295,10 @@ type genField struct {
 	// discriminator holds one of OmitValues and sends it otherwise, from the
 	// mapping's conditional_omit_write verdict. Only a StringField carries it.
 	ConditionalOmit *conditionalOmit
+	// ReadOnly wraps the field in resourcekit.ReadOnly, from the mapping's
+	// computed_only verdict: nothing published says the controller takes a
+	// written value, so the provider must never send one.
+	ReadOnly bool
 }
 
 // conditionalOmit is a resolved discriminator-conditional write rule: the
@@ -366,6 +376,10 @@ func deriveFields(
 	for _, f := range doc.Fields {
 		modelByWire[f.StructuralName] = camel(f.TerraformName)
 	}
+	derivedReadOnly := map[string]bool{}
+	for _, row := range doc.ComputedOnly {
+		derivedReadOnly[row.StructuralName] = true
+	}
 	var out []genField
 	for _, f := range doc.Fields {
 		if f.Disposition != "managed" || f.StructuralName == "" || f.StructuralName == "_id" {
@@ -397,10 +411,11 @@ func deriveFields(
 			continue
 		}
 		field := genField{
-			Kind:  kind,
-			Wire:  f.StructuralName,
-			Model: camel(f.TerraformName),
-			SDK:   member.GoName,
+			Kind:     kind,
+			Wire:     f.StructuralName,
+			Model:    camel(f.TerraformName),
+			SDK:      member.GoName,
+			ReadOnly: derivedReadOnly[f.StructuralName],
 		}
 		switch kind {
 		case "BoolField", "BoolPtrField":

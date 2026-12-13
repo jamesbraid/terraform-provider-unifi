@@ -175,6 +175,9 @@ func render(
 	fmt.Fprintf(&b, "func %sGenFields() []resourcekit.Field[%s, %s] {\n", lowerCamelNaive(s.name), modelName, sdkType)
 	fmt.Fprintf(&b, "\treturn []resourcekit.Field[%s, %s]{\n", modelName, sdkType)
 	for _, f := range fields {
+		if f.ReadOnly {
+			fmt.Fprintf(&b, "\t\tresourcekit.ReadOnly[%s, %s](\n", modelName, sdkType)
+		}
 		fmt.Fprintf(&b, "\t\tresourcekit.%s[%s, %s]{\n", f.Kind, modelName, sdkType)
 		fmt.Fprintf(&b, "\t\t\tWire:  %q,\n", f.Wire)
 		fmt.Fprintf(&b, "\t\t\tModel: func(m *%s) %s { return &m.%s },\n", modelName, modelValueType[f.Kind], f.Model)
@@ -203,6 +206,10 @@ func render(
 			fmt.Fprintf(&b, "\t\t\t\t\treturn true\n")
 			fmt.Fprintf(&b, "\t\t\t\t}\n")
 			fmt.Fprintf(&b, "\t\t\t},\n")
+		}
+		if f.ReadOnly {
+			fmt.Fprintf(&b, "\t\t}),\n")
+			continue
 		}
 		fmt.Fprintf(&b, "\t\t},\n")
 	}
