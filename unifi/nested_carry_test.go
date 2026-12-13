@@ -1,0 +1,125 @@
+package unifi
+
+import (
+	"context"
+	"testing"
+
+	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+	ui "github.com/ubiquiti-community/go-unifi/unifi"
+	resource_content_filtering "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_content_filtering"
+)
+
+// The encoders for nested objects write the whole object, because a mask
+// names top-level keys only. A member the configuration leaves out is
+// unknown in the plan unless its schema carries it over from state, and an
+// encoder reading an unknown sends a zero, clearing whatever the controller
+// held. These tests plan each Computed-only member through the served
+// schema's own plan modifiers, the way the framework does when the
+// configuration omits it, then encode the plan and require the prior value
+// on the wire.
+
+// plannedFromPrior runs an attribute's plan modifiers as the framework does
+// for a Computed member the configuration leaves out: the plan starts
+// unknown, configuration is null, and state holds prior.
+func plannedFromPrior(t *testing.T, attribute schema.Attribute, prior attr.Value) attr.Value {
+	t.Helper()
+	ctx := context.Background()
+	switch a := attribute.(type) {
+	case schema.StringAttribute:
+		resp := &planmodifier.StringResponse{PlanValue: types.StringUnknown()}
+		for _, m := range a.PlanModifiers {
+			m.PlanModifyString(ctx, planmodifier.StringRequest{
+				StateValue: prior.(types.String), PlanValue: resp.PlanValue, ConfigValue: types.StringNull(),
+			}, resp)
+		}
+		return resp.PlanValue
+	case schema.BoolAttribute:
+		resp := &planmodifier.BoolResponse{PlanValue: types.BoolUnknown()}
+		for _, m := range a.PlanModifiers {
+			m.PlanModifyBool(ctx, planmodifier.BoolRequest{
+				StateValue: prior.(types.Bool), PlanValue: resp.PlanValue, ConfigValue: types.BoolNull(),
+			}, resp)
+		}
+		return resp.PlanValue
+	case schema.ListAttribute:
+		resp := &planmodifier.ListResponse{PlanValue: types.ListUnknown(a.ElementType)}
+		for _, m := range a.PlanModifiers {
+			m.PlanModifyList(ctx, planmodifier.ListRequest{
+				StateValue: prior.(types.List), PlanValue: resp.PlanValue, ConfigValue: types.ListNull(a.ElementType),
+			}, resp)
+		}
+		return resp.PlanValue
+	case schema.ListNestedAttribute:
+		elementType := a.NestedObject.Type()
+		resp := &planmodifier.ListResponse{PlanValue: types.ListUnknown(elementType)}
+		for _, m := range a.PlanModifiers {
+			m.PlanModifyList(ctx, planmodifier.ListRequest{
+				StateValue: prior.(types.List), PlanValue: resp.PlanValue, ConfigValue: types.ListNull(elementType),
+			}, resp)
+		}
+		return resp.PlanValue
+	}
+	t.Fatalf("plannedFromPrior: no plan path for %T", attribute)
+	return nil
+}
+
+// planWithPrior builds a planned object: configured members from config, and
+// every member config leaves out planned from prior through the schema.
+func planWithPrior(
+	t *testing.T,
+	members map[string]schema.Attribute,
+	attrTypes map[string]attr.Type,
+	prior types.Object,
+	config map[string]attr.Value,
+) types.Object {
+	t.Helper()
+	values := map[string]attr.Value{}
+	for name := range attrTypes {
+		if value, ok := config[name]; ok {
+			values[name] = value
+			continue
+		}
+		values[name] = plannedFromPrior(t, members[name], prior.Attributes()[name])
+	}
+	object, diags := types.ObjectValue(attrTypes, values)
+	if diags.HasError() {
+		t.Fatalf("build the planned object: %v", diags)
+	}
+	return object
+}
+
+// A content filtering schedule whose dates and times were set in the
+// controller's UI keeps them through an update that changes only the mode.
+func TestContentFilteringScheduleUpdateKeepsComputedOnlyMembers(t *testing.T) {
+	ctx := context.Background()
+	timeAllDay := true
+	stored := &ui.ContentFilteringSchedule{
+		Mode: "CUSTOM", Date: "2026-12-24", DateStart: "2026-12-01", DateEnd: "2026-12-31",
+		RepeatOnDays: []string{"mon", "fri"}, TimeAllDay: timeAllDay,
+		TimeRangeStart: "08:00", TimeRangeEnd: "17:00",
+	}
+	prior, diags := contentFilteringScheduleFromAPI(ctx, stored)
+	if diags.HasError() {
+		t.Fatalf("decode: %v", diags)
+	}
+	members := resource_content_filtering.ContentFilteringResourceSchema(ctx).
+		Attributes["schedule"].(schema.SingleNestedAttribute).Attributes
+	plan := planWithPrior(t, members, contentFilteringScheduleAttrTypes, prior,
+		map[string]attr.Value{"mode": types.StringValue("EVERY_WEEK")})
+
+	sent, diags := contentFilteringScheduleToAPI(ctx, plan)
+	if diags.HasError() {
+		t.Fatalf("encode: %v", diags)
+	}
+	want := *stored
+	want.Mode = "EVERY_WEEK"
+	if sent.Date != want.Date || sent.DateStart != want.DateStart || sent.DateEnd != want.DateEnd ||
+		sent.TimeRangeStart != want.TimeRangeStart || sent.TimeRangeEnd != want.TimeRangeEnd ||
+		sent.TimeAllDay != want.TimeAllDay || sent.Mode != want.Mode ||
+		len(sent.RepeatOnDays) != 2 {
+		t.Errorf("sent %+v, want %+v", *sent, want)
+	}
+}

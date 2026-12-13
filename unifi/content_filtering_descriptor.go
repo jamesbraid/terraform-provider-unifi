@@ -2,9 +2,9 @@ package unifi
 
 import (
 	"context"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/util"
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
-	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
@@ -30,7 +30,12 @@ import (
 // not). That is an SDK client fact -- CreateContentFiltering already dials
 // it -- not something this descriptor encodes.
 
-// contentFilteringScheduleToAPI encodes the schedule object.
+// contentFilteringScheduleToAPI encodes the schedule object. A mask names
+// top-level keys only, so the whole schedule is written on every update that
+// carries it: every member goes out, the Computed-only ones included. Their
+// plan value is the prior state's (UseNonNullStateForUnknown), so a date or
+// time range set in the controller's UI is sent back unchanged rather than
+// cleared.
 func contentFilteringScheduleToAPI(
 	ctx context.Context, object types.Object,
 ) (*ui.ContentFilteringSchedule, diag.Diagnostics) {
@@ -40,22 +45,47 @@ func contentFilteringScheduleToAPI(
 	if diags.HasError() {
 		return nil, diags
 	}
-	return &ui.ContentFilteringSchedule{Mode: m.Mode.ValueString()}, diags
+	out := &ui.ContentFilteringSchedule{
+		Date:           m.Date.ValueString(),
+		DateEnd:        m.DateEnd.ValueString(),
+		DateStart:      m.DateStart.ValueString(),
+		Mode:           m.Mode.ValueString(),
+		TimeAllDay:     m.TimeAllDay.ValueBool(),
+		TimeRangeEnd:   m.TimeRangeEnd.ValueString(),
+		TimeRangeStart: m.TimeRangeStart.ValueString(),
+	}
+	if !m.RepeatOnDays.IsNull() && !m.RepeatOnDays.IsUnknown() {
+		diags.Append(m.RepeatOnDays.ElementsAs(ctx, &out.RepeatOnDays, false)...)
+	}
+	return out, diags
 }
 
-// contentFilteringScheduleFromAPI decodes the schedule object. mode carries
-// omitempty on the wire, so an empty string comes back null rather than a
-// configured empty.
+// contentFilteringScheduleFromAPI decodes the schedule object. Every string
+// member and repeat_on_days carry omitempty on the wire, so an empty value
+// comes back null rather than a configured empty. time_all_day is always
+// sent, so a false is a value.
 func contentFilteringScheduleFromAPI(
-	_ context.Context, sdk *ui.ContentFilteringSchedule,
+	ctx context.Context, sdk *ui.ContentFilteringSchedule,
 ) (types.Object, diag.Diagnostics) {
-	mode := types.StringValue(sdk.Mode)
-	if sdk.Mode == "" {
-		mode = types.StringNull()
+	var diags diag.Diagnostics
+	days := types.ListNull(types.StringType)
+	if len(sdk.RepeatOnDays) > 0 {
+		var d diag.Diagnostics
+		days, d = types.ListValueFrom(ctx, types.StringType, sdk.RepeatOnDays)
+		diags.Append(d...)
 	}
-	return types.ObjectValue(contentFilteringScheduleAttrTypes, map[string]attr.Value{
-		"mode": mode,
+	object, d := types.ObjectValueFrom(ctx, contentFilteringScheduleAttrTypes, contentFilteringScheduleModel{
+		Date:           util.StringValueOrNull(sdk.Date),
+		DateEnd:        util.StringValueOrNull(sdk.DateEnd),
+		DateStart:      util.StringValueOrNull(sdk.DateStart),
+		Mode:           util.StringValueOrNull(sdk.Mode),
+		RepeatOnDays:   days,
+		TimeAllDay:     types.BoolValue(sdk.TimeAllDay),
+		TimeRangeEnd:   util.StringValueOrNull(sdk.TimeRangeEnd),
+		TimeRangeStart: util.StringValueOrNull(sdk.TimeRangeStart),
 	})
+	diags.Append(d...)
+	return object, diags
 }
 
 func contentFilteringKitSpec() resourcekit.Spec[contentFilteringKitModel, ui.ContentFiltering] {
@@ -68,6 +98,22 @@ func contentFilteringKitSpec() resourcekit.Spec[contentFilteringKitModel, ui.Con
 		Site:     func(m *contentFilteringKitModel) *types.String { return &m.Site },
 		Timeouts: func(m *contentFilteringKitModel) *timeouts.Value { return &m.Timeouts },
 		Fields: resourcekit.Override(contentFilteringGenFields(), []resourcekit.Field[contentFilteringKitModel, ui.ContentFiltering]{
+			// Computed-only: go-unifi publishes no write evidence for it.
+			resourcekit.ReadOnly[contentFilteringKitModel, ui.ContentFiltering](
+				resourcekit.ObjectField[contentFilteringKitModel, ui.ContentFiltering, ui.ContentFilteringCloudTemplate]{
+					Wire:      "cloud_template",
+					Model:     func(m *contentFilteringKitModel) *types.Object { return &m.CloudTemplate },
+					SDK:       func(s *ui.ContentFiltering) **ui.ContentFilteringCloudTemplate { return &s.CloudTemplate },
+					AttrTypes: contentFilteringCloudTemplateAttrTypes,
+					Encode: func(context.Context, types.Object) (*ui.ContentFilteringCloudTemplate, diag.Diagnostics) {
+						return nil, nil
+					},
+					Decode: func(ctx context.Context, e *ui.ContentFilteringCloudTemplate) (types.Object, diag.Diagnostics) {
+						return types.ObjectValueFrom(ctx, contentFilteringCloudTemplateAttrTypes,
+							contentFilteringCloudTemplateModel(cloudTemplateModelOf(cloudTemplateValues(*e))))
+					},
+					Elide: resourcekit.KeepZero,
+				}),
 			resourcekit.ObjectField[contentFilteringKitModel, ui.ContentFiltering, ui.ContentFilteringSchedule]{
 				Wire:      "schedule",
 				Model:     func(m *contentFilteringKitModel) *types.Object { return &m.Schedule },

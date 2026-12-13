@@ -33,6 +33,7 @@ Manages a content filtering policy: a set of blocked categories, allow/block lis
 
 ### Read-Only
 
+- `cloud_template` (Attributes) The cloud template this policy was deployed from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value. (see [below for nested schema](#nestedatt--cloud_template))
 - `id` (String) The ID of the content filtering policy.
 
 <a id="nestedatt--schedule"></a>
@@ -41,6 +42,16 @@ Manages a content filtering policy: a set of blocked categories, allow/block lis
 Optional:
 
 - `mode` (String) The content filtering schedule's mode.
+- `repeat_on_days` (List of String) The days of the week a weekly schedule repeats on: `mon` through `sun`.
+
+Read-Only:
+
+- `date` (String) The date a one-time schedule applies on. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `date_end` (String) The last date of a date-range schedule. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `date_start` (String) The first date of a date-range schedule. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `time_all_day` (Boolean) Whether the schedule covers the whole day. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `time_range_end` (String) The time of day the schedule ends. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `time_range_start` (String) The time of day the schedule starts. Read-only: go-unifi has not measured whether the controller accepts a written value.
 
 
 <a id="nestedatt--timeouts"></a>
@@ -52,3 +63,17 @@ Optional:
 - `delete` (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours). Setting a timeout for a Delete operation is only applicable if changes are saved into state before the destroy operation occurs.
 - `read` (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours). Read operations occur during any refresh or planning operation when refresh is enabled.
 - `update` (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours).
+
+
+<a id="nestedatt--cloud_template"></a>
+### Nested Schema for `cloud_template`
+
+Read-Only:
+
+- `allow_overrides` (Boolean) Whether the template allows local overrides.
+- `config_id` (String) The template configuration ID.
+- `detached` (Boolean) Whether the object is detached from the template.
+- `orchestration_id` (String) The orchestration ID.
+- `organization_id` (String) The organization ID.
+- `revision_id` (String) The template revision ID.
+- `template_id` (String) The template ID.

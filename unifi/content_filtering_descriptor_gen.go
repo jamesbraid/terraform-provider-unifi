@@ -11,26 +11,61 @@ import (
 )
 
 type contentFilteringKitModel struct {
-	ID         types.String   `tfsdk:"id"`
-	Site       types.String   `tfsdk:"site"`
-	AllowList  types.List     `tfsdk:"allow_list"`
-	BlockList  types.List     `tfsdk:"block_list"`
-	Categories types.List     `tfsdk:"categories"`
-	ClientMacs types.List     `tfsdk:"client_macs"`
-	Enabled    types.Bool     `tfsdk:"enabled"`
-	Name       types.String   `tfsdk:"name"`
-	NetworkIDs types.List     `tfsdk:"network_ids"`
-	SafeSearch types.List     `tfsdk:"safe_search"`
-	Schedule   types.Object   `tfsdk:"schedule"`
-	Timeouts   timeouts.Value `tfsdk:"timeouts"`
+	ID            types.String   `tfsdk:"id"`
+	Site          types.String   `tfsdk:"site"`
+	AllowList     types.List     `tfsdk:"allow_list"`
+	BlockList     types.List     `tfsdk:"block_list"`
+	Categories    types.List     `tfsdk:"categories"`
+	ClientMacs    types.List     `tfsdk:"client_macs"`
+	CloudTemplate types.Object   `tfsdk:"cloud_template"`
+	Enabled       types.Bool     `tfsdk:"enabled"`
+	Name          types.String   `tfsdk:"name"`
+	NetworkIDs    types.List     `tfsdk:"network_ids"`
+	SafeSearch    types.List     `tfsdk:"safe_search"`
+	Schedule      types.Object   `tfsdk:"schedule"`
+	Timeouts      timeouts.Value `tfsdk:"timeouts"`
+}
+
+type contentFilteringCloudTemplateModel struct {
+	AllowOverrides  types.Bool   `tfsdk:"allow_overrides"`
+	ConfigID        types.String `tfsdk:"config_id"`
+	Detached        types.Bool   `tfsdk:"detached"`
+	OrchestrationID types.String `tfsdk:"orchestration_id"`
+	OrganizationID  types.String `tfsdk:"organization_id"`
+	RevisionID      types.String `tfsdk:"revision_id"`
+	TemplateID      types.String `tfsdk:"template_id"`
+}
+
+var contentFilteringCloudTemplateAttrTypes = map[string]attr.Type{
+	"allow_overrides":  types.BoolType,
+	"config_id":        types.StringType,
+	"detached":         types.BoolType,
+	"orchestration_id": types.StringType,
+	"organization_id":  types.StringType,
+	"revision_id":      types.StringType,
+	"template_id":      types.StringType,
 }
 
 type contentFilteringScheduleModel struct {
-	Mode types.String `tfsdk:"mode"`
+	Date           types.String `tfsdk:"date"`
+	DateEnd        types.String `tfsdk:"date_end"`
+	DateStart      types.String `tfsdk:"date_start"`
+	Mode           types.String `tfsdk:"mode"`
+	RepeatOnDays   types.List   `tfsdk:"repeat_on_days"`
+	TimeAllDay     types.Bool   `tfsdk:"time_all_day"`
+	TimeRangeEnd   types.String `tfsdk:"time_range_end"`
+	TimeRangeStart types.String `tfsdk:"time_range_start"`
 }
 
 var contentFilteringScheduleAttrTypes = map[string]attr.Type{
-	"mode": types.StringType,
+	"date":             types.StringType,
+	"date_end":         types.StringType,
+	"date_start":       types.StringType,
+	"mode":             types.StringType,
+	"repeat_on_days":   types.ListType{ElemType: types.StringType},
+	"time_all_day":     types.BoolType,
+	"time_range_end":   types.StringType,
+	"time_range_start": types.StringType,
 }
 
 // contentFilteringGenFields is every unifi_content_filtering attribute whose mapping the pipeline's

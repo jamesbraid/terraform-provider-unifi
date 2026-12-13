@@ -80,6 +80,80 @@
       }
     },
     {
+      "attribute": {
+        "description": "The cloud template this policy was deployed from, as the controller records it."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "cloud_template",
+      "terraform_name": "cloud_template",
+      "fields": [
+        {
+          "attribute": {
+            "description": "Whether the template allows local overrides."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "allow_overrides",
+          "terraform_name": "allow_overrides"
+        },
+        {
+          "attribute": {
+            "description": "The template configuration ID."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "config_id",
+          "terraform_name": "config_id"
+        },
+        {
+          "attribute": {
+            "description": "Whether the object is detached from the template."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "detached",
+          "terraform_name": "detached"
+        },
+        {
+          "attribute": {
+            "description": "The orchestration ID."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "orchestration_id",
+          "terraform_name": "orchestration_id"
+        },
+        {
+          "attribute": {
+            "description": "The organization ID."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "organization_id",
+          "terraform_name": "organization_id"
+        },
+        {
+          "attribute": {
+            "description": "The template revision ID."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "revision_id",
+          "terraform_name": "revision_id"
+        },
+        {
+          "attribute": {
+            "description": "The template ID."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "template_id",
+          "terraform_name": "template_id"
+        }
+      ]
+    },
+    {
       "structural_name": "enabled",
       "terraform_name": "enabled",
       "disposition": "managed",
@@ -137,19 +211,31 @@
       },
       "fields": [
         {
+          "attribute": {
+            "description": "The date a one-time schedule applies on."
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "date",
-          "terraform_name": "date",
-          "disposition": "omitted"
+          "terraform_name": "date"
         },
         {
+          "attribute": {
+            "description": "The last date of a date-range schedule."
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "date_end",
-          "terraform_name": "date_end",
-          "disposition": "omitted"
+          "terraform_name": "date_end"
         },
         {
+          "attribute": {
+            "description": "The first date of a date-range schedule."
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "date_start",
-          "terraform_name": "date_start",
-          "disposition": "omitted"
+          "terraform_name": "date_start"
         },
         {
           "structural_name": "mode",
@@ -161,24 +247,44 @@
           }
         },
         {
+          "attribute": {
+            "element_type": {
+              "string": {}
+            },
+            "description": "The days of the week a weekly schedule repeats on: `mon` through `sun`."
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "repeat_on_days",
           "terraform_name": "repeat_on_days",
-          "disposition": "omitted"
+          "terraform_type": "list"
         },
         {
+          "attribute": {
+            "description": "Whether the schedule covers the whole day."
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "time_all_day",
-          "terraform_name": "time_all_day",
-          "disposition": "omitted"
+          "terraform_name": "time_all_day"
         },
         {
+          "attribute": {
+            "description": "The time of day the schedule ends."
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "time_range_end",
-          "terraform_name": "time_range_end",
-          "disposition": "omitted"
+          "terraform_name": "time_range_end"
         },
         {
+          "attribute": {
+            "description": "The time of day the schedule starts."
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "time_range_start",
-          "terraform_name": "time_range_start",
-          "disposition": "omitted"
+          "terraform_name": "time_range_start"
         }
       ]
     }
@@ -188,7 +294,6 @@
     "attr_hidden_id",
     "attr_no_delete",
     "attr_no_edit",
-    "cloud_template",
     "site_id"
   ],
   "provider_owned": [

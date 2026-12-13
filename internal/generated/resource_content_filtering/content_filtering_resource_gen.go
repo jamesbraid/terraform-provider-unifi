@@ -8,6 +8,8 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -46,6 +48,48 @@ func ContentFilteringResourceSchema(ctx context.Context) schema.Schema {
 				Optional:            true,
 				Description:         "MAC addresses of the clients the policy applies to.",
 				MarkdownDescription: "MAC addresses of the clients the policy applies to.",
+			},
+			"cloud_template": schema.SingleNestedAttribute{
+				Attributes: map[string]schema.Attribute{
+					"allow_overrides": schema.BoolAttribute{
+						Computed:            true,
+						Description:         "Whether the template allows local overrides.",
+						MarkdownDescription: "Whether the template allows local overrides.",
+					},
+					"config_id": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The template configuration ID.",
+						MarkdownDescription: "The template configuration ID.",
+					},
+					"detached": schema.BoolAttribute{
+						Computed:            true,
+						Description:         "Whether the object is detached from the template.",
+						MarkdownDescription: "Whether the object is detached from the template.",
+					},
+					"orchestration_id": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The orchestration ID.",
+						MarkdownDescription: "The orchestration ID.",
+					},
+					"organization_id": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The organization ID.",
+						MarkdownDescription: "The organization ID.",
+					},
+					"revision_id": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The template revision ID.",
+						MarkdownDescription: "The template revision ID.",
+					},
+					"template_id": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The template ID.",
+						MarkdownDescription: "The template ID.",
+					},
+				},
+				Computed:            true,
+				Description:         "The cloud template this policy was deployed from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "The cloud template this policy was deployed from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
 			},
 			"enabled": schema.BoolAttribute{
 				Optional:            true,
@@ -86,12 +130,73 @@ func ContentFilteringResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"schedule": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
+					"date": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The date a one-time schedule applies on. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "The date a one-time schedule applies on. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseNonNullStateForUnknown(),
+						},
+					},
+					"date_end": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The last date of a date-range schedule. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "The last date of a date-range schedule. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseNonNullStateForUnknown(),
+						},
+					},
+					"date_start": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The first date of a date-range schedule. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "The first date of a date-range schedule. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseNonNullStateForUnknown(),
+						},
+					},
 					"mode": schema.StringAttribute{
 						Optional:            true,
 						Description:         "The content filtering schedule's mode.",
 						MarkdownDescription: "The content filtering schedule's mode.",
 						Validators: []validator.String{
 							stringvalidator.OneOf("ALWAYS", "CUSTOM", "EVERY_DAY", "EVERY_WEEK", "ONE_TIME_ONLY"),
+						},
+					},
+					"repeat_on_days": schema.ListAttribute{
+						ElementType:         types.StringType,
+						Optional:            true,
+						Computed:            true,
+						Description:         "The days of the week a weekly schedule repeats on: `mon` through `sun`.",
+						MarkdownDescription: "The days of the week a weekly schedule repeats on: `mon` through `sun`.",
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseNonNullStateForUnknown(),
+						},
+						Validators: []validator.List{
+							listvalidator.ValueStringsAre(stringvalidator.OneOf("fri", "mon", "sat", "sun", "thu", "tue", "wed")),
+						},
+					},
+					"time_all_day": schema.BoolAttribute{
+						Computed:            true,
+						Description:         "Whether the schedule covers the whole day. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "Whether the schedule covers the whole day. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseNonNullStateForUnknown(),
+						},
+					},
+					"time_range_end": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The time of day the schedule ends. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "The time of day the schedule ends. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseNonNullStateForUnknown(),
+						},
+					},
+					"time_range_start": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The time of day the schedule starts. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "The time of day the schedule starts. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 				},
