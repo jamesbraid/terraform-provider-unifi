@@ -3,7 +3,6 @@ package unifi
 import (
 	"context"
 	"fmt"
-	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/util"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/datasource/timeouts"
@@ -12,6 +11,7 @@ import (
 	"github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/datasource_ap_group"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/util"
 )
 
 var _ datasource.DataSource = &apGroupDataSource{}

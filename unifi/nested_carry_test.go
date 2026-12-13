@@ -2,9 +2,6 @@ package unifi
 
 import (
 	"context"
-	"github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_firewall_policy"
-	"github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_nat"
-	"github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_ospf_router"
 	"reflect"
 	"testing"
 
@@ -14,6 +11,9 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
 	resource_content_filtering "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_content_filtering"
+	"github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_firewall_policy"
+	"github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_nat"
+	"github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_ospf_router"
 )
 
 // The encoders for nested objects write the whole object, because a mask
@@ -36,7 +36,7 @@ func plannedFromPrior(t *testing.T, attribute schema.Attribute, prior attr.Value
 		resp := &planmodifier.StringResponse{PlanValue: types.StringUnknown()}
 		for _, m := range a.PlanModifiers {
 			m.PlanModifyString(ctx, planmodifier.StringRequest{
-				StateValue: prior.(types.String), PlanValue: resp.PlanValue, ConfigValue: types.StringNull(),
+				StateValue: checkedAs[types.String](t, prior), PlanValue: resp.PlanValue, ConfigValue: types.StringNull(),
 			}, resp)
 		}
 		return resp.PlanValue
@@ -44,7 +44,7 @@ func plannedFromPrior(t *testing.T, attribute schema.Attribute, prior attr.Value
 		resp := &planmodifier.BoolResponse{PlanValue: types.BoolUnknown()}
 		for _, m := range a.PlanModifiers {
 			m.PlanModifyBool(ctx, planmodifier.BoolRequest{
-				StateValue: prior.(types.Bool), PlanValue: resp.PlanValue, ConfigValue: types.BoolNull(),
+				StateValue: checkedAs[types.Bool](t, prior), PlanValue: resp.PlanValue, ConfigValue: types.BoolNull(),
 			}, resp)
 		}
 		return resp.PlanValue
@@ -52,7 +52,7 @@ func plannedFromPrior(t *testing.T, attribute schema.Attribute, prior attr.Value
 		resp := &planmodifier.ListResponse{PlanValue: types.ListUnknown(a.ElementType)}
 		for _, m := range a.PlanModifiers {
 			m.PlanModifyList(ctx, planmodifier.ListRequest{
-				StateValue: prior.(types.List), PlanValue: resp.PlanValue, ConfigValue: types.ListNull(a.ElementType),
+				StateValue: checkedAs[types.List](t, prior), PlanValue: resp.PlanValue, ConfigValue: types.ListNull(a.ElementType),
 			}, resp)
 		}
 		return resp.PlanValue
@@ -61,7 +61,7 @@ func plannedFromPrior(t *testing.T, attribute schema.Attribute, prior attr.Value
 		resp := &planmodifier.ListResponse{PlanValue: types.ListUnknown(elementType)}
 		for _, m := range a.PlanModifiers {
 			m.PlanModifyList(ctx, planmodifier.ListRequest{
-				StateValue: prior.(types.List), PlanValue: resp.PlanValue, ConfigValue: types.ListNull(elementType),
+				StateValue: checkedAs[types.List](t, prior), PlanValue: resp.PlanValue, ConfigValue: types.ListNull(elementType),
 			}, resp)
 		}
 		return resp.PlanValue
@@ -109,8 +109,8 @@ func TestContentFilteringScheduleUpdateKeepsComputedOnlyMembers(t *testing.T) {
 	if diags.HasError() {
 		t.Fatalf("decode: %v", diags)
 	}
-	members := resource_content_filtering.ContentFilteringResourceSchema(ctx).
-		Attributes["schedule"].(schema.SingleNestedAttribute).Attributes
+	members := checkedAs[schema.SingleNestedAttribute](t,
+		resource_content_filtering.ContentFilteringResourceSchema(ctx).Attributes["schedule"]).Attributes
 	plan := planWithPrior(t, members, contentFilteringScheduleAttrTypes, prior,
 		map[string]attr.Value{"mode": types.StringValue("EVERY_WEEK")})
 
@@ -141,7 +141,7 @@ func TestNatFilterUpdateKeepsAddressMatchingType(t *testing.T) {
 	attributes := resource_nat.NatResourceSchema(ctx).Attributes
 	for _, side := range []string{"source_filter", "destination_filter"} {
 		t.Run(side, func(t *testing.T) {
-			members := attributes[side].(schema.SingleNestedAttribute).Attributes
+			members := checkedAs[schema.SingleNestedAttribute](t, attributes[side]).Attributes
 			config := map[string]attr.Value{}
 			for name, value := range prior.Attributes() {
 				config[name] = value
@@ -180,8 +180,8 @@ func TestOspfInterfaceUpdateKeepsAuthenticationKeys(t *testing.T) {
 	if diags.HasError() {
 		t.Fatalf("decode: %v", diags)
 	}
-	members := resource_ospf_router.OspfRouterResourceSchema(ctx).
-		Attributes["interfaces"].(schema.ListNestedAttribute).NestedObject.Attributes
+	members := checkedAs[schema.ListNestedAttribute](t,
+		resource_ospf_router.OspfRouterResourceSchema(ctx).Attributes["interfaces"]).NestedObject.Attributes
 	config := map[string]attr.Value{}
 	for name, value := range prior.Attributes() {
 		config[name] = value
@@ -239,13 +239,13 @@ func TestFirewallPolicyEndpointUpdateKeepsComputedOnlyMembers(t *testing.T) {
 			// Every other member is left out of configuration. One with no
 			// plan modifier (an Optional member) plans null, as Terraform
 			// plans an unset Optional attribute.
-			member := attributes[side].(schema.SingleNestedAttribute).Attributes[name]
+			member := checkedAs[schema.SingleNestedAttribute](t, attributes[side]).Attributes[name]
 			if !member.IsComputed() {
 				config[name] = nullOf(t, attrTypes[name])
 			}
 		}
 		config["port"] = types.StringValue("8080")
-		return planWithPrior(t, attributes[side].(schema.SingleNestedAttribute).Attributes, attrTypes, prior, config)
+		return planWithPrior(t, checkedAs[schema.SingleNestedAttribute](t, attributes[side]).Attributes, attrTypes, prior, config)
 	}
 
 	t.Run("source", func(t *testing.T) {
@@ -278,4 +278,14 @@ func TestFirewallPolicyEndpointUpdateKeepsComputedOnlyMembers(t *testing.T) {
 			t.Errorf("sent\n%+v\nwant\n%+v", *sent, want)
 		}
 	})
+}
+
+// checkedAs asserts value's type, failing the test rather than panicking.
+func checkedAs[T any](t *testing.T, value any) T {
+	t.Helper()
+	out, ok := value.(T)
+	if !ok {
+		t.Fatalf("%T is not a %T", value, out)
+	}
+	return out
 }

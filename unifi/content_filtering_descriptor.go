@@ -2,7 +2,6 @@ package unifi
 
 import (
 	"context"
-	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/util"
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -11,6 +10,7 @@ import (
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
 	resource_content_filtering "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_content_filtering"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/util"
 )
 
 // The unifi_content_filtering descriptor is derived from the controller's

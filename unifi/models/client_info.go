@@ -100,7 +100,7 @@ func ClientInfoAttrValues(
 	ctx context.Context,
 	clientInfo *unifi.ClientInfo,
 ) map[string]attr.Value {
-	values := clientInfoBaseValues(ctx, clientInfo)
+	values := clientInfoBaseValues(clientInfo)
 	if v117, diags := ClientInfoV117Values(ctx, clientInfo); !diags.HasError() {
 		maps.Copy(values, v117)
 	}
@@ -108,7 +108,6 @@ func ClientInfoAttrValues(
 }
 
 func clientInfoBaseValues(
-	ctx context.Context,
 	clientInfo *unifi.ClientInfo,
 ) map[string]attr.Value {
 	return map[string]attr.Value{

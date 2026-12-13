@@ -382,8 +382,10 @@ func TestSettabilityFindingDetectsEachMismatch(t *testing.T) {
 			nested, false, schemaSnapshotFact{Computed: true, Description: note, PlanModifiers: keep}, "",
 		},
 		"evidence under a read-only parent": {
-			derivedField{schemaPath: "o.f", artifactPath: "o.f", underReadOnly: true}, true,
-			schemaSnapshotFact{Computed: true}, "",
+			derivedField{schemaPath: "o.f", artifactPath: "o.f", underReadOnly: true},
+			true,
+			schemaSnapshotFact{Computed: true},
+			"",
 		},
 	}
 	for name, test := range tests {
