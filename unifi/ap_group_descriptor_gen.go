@@ -13,6 +13,7 @@ type apGroupKitModel struct {
 	ID         types.String   `tfsdk:"id"`
 	Site       types.String   `tfsdk:"site"`
 	DeviceMacs types.Set      `tfsdk:"device_macs"`
+	ExternalID types.String   `tfsdk:"external_id"`
 	Name       types.String   `tfsdk:"name"`
 	Timeouts   timeouts.Value `tfsdk:"timeouts"`
 }
@@ -22,6 +23,13 @@ type apGroupKitModel struct {
 // over these with resourcekit.Override.
 func apGroupGenFields() []resourcekit.Field[apGroupKitModel, ui.APGroup] {
 	return []resourcekit.Field[apGroupKitModel, ui.APGroup]{
+		resourcekit.ReadOnly[apGroupKitModel, ui.APGroup](
+			resourcekit.StringField[apGroupKitModel, ui.APGroup]{
+				Wire:  "external_id",
+				Model: func(m *apGroupKitModel) *types.String { return &m.ExternalID },
+				SDK:   func(s *ui.APGroup) *string { return &s.ExternalID },
+				Elide: resourcekit.KeepZero,
+			}),
 		resourcekit.StringField[apGroupKitModel, ui.APGroup]{
 			Wire:  "name",
 			Model: func(m *apGroupKitModel) *types.String { return &m.Name },

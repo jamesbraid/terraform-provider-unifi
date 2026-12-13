@@ -171,6 +171,13 @@
             "setplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
           ]
         },
+        "external_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `external_id` for this AP group. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "plain"
+        },
         "id": {
           "kind": "attribute",
           "type": "\"string\"",

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -412,12 +413,25 @@ func Test_apGroupKit_neverWritesForWLANConf(t *testing.T) {
 
 	// The control: the derivation produces the names it should, so the check
 	// above is not passing because WireNames() came back empty.
-	want := map[string]bool{"name": true, "device_macs": true}
+	// external_id is declared but Computed-only, so it is read and never
+	// masked.
+	want := map[string]bool{"name": true, "device_macs": true, "external_id": true}
 	got := map[string]bool{}
 	for _, name := range spec.WireNames() {
 		got[name] = true
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("WireNames() = %v, want %v", got, want)
+	}
+	model := apGroupKitModel{
+		Name:       types.StringValue("g"),
+		ExternalID: types.StringValue("ext"),
+	}
+	mask, err := spec.WireFields(&model)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if slices.Contains(mask, "external_id") {
+		t.Errorf("WireFields() = %v names the Computed-only external_id", mask)
 	}
 }

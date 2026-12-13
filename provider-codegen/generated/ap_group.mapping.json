@@ -20,6 +20,13 @@
       "disposition": "managed"
     },
     {
+      "structural_name": "external_id",
+      "terraform_name": "external_id",
+      "structural_type": "string",
+      "terraform_type": "string",
+      "disposition": "managed"
+    },
+    {
       "structural_name": "name",
       "terraform_name": "name",
       "structural_type": "string",
@@ -41,7 +48,7 @@
     }
   ],
   "omitted_reasons": {
-    "unmeasured": 7
+    "unmeasured": 6
   },
   "omitted": [
     {
@@ -61,16 +68,18 @@
       "reason": "unmeasured"
     },
     {
-      "structural_name": "external_id",
-      "reason": "unmeasured"
-    },
-    {
       "structural_name": "for_wlanconf",
       "reason": "unmeasured"
     },
     {
       "structural_name": "site_id",
       "reason": "unmeasured"
+    }
+  ],
+  "computed_only": [
+    {
+      "structural_name": "external_id",
+      "reason": "settability unmeasured"
     }
   ]
 }

@@ -43,6 +43,7 @@ resource "unifi_ap_group" "example" {
 
 ### Read-Only
 
+- `external_id` (String) The controller's `external_id` for this AP group. Read-only: go-unifi has not measured whether the controller accepts a written value.
 - `id` (String) The ID of the AP group.
 
 <a id="nestedatt--timeouts"></a>

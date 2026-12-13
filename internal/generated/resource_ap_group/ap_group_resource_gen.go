@@ -30,6 +30,11 @@ func ApGroupResourceSchema(ctx context.Context) schema.Schema {
 					setplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
+			"external_id": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The controller's `external_id` for this AP group. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "The controller's `external_id` for this AP group. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+			},
 			"id": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The ID of the AP group.",
