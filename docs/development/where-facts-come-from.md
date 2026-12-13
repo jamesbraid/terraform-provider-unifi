@@ -60,6 +60,8 @@ don't fill it in here by hand: measure it in go-unifi, publish it, then use it.
   description says so, and the mapping report lists it under
   `computed_only` with the reason `settability unmeasured`. The policy sets
   no disposition, plan modifier or default for such a field.
+  `TestDerivedSettabilityFollowsTheEvidence` checks the served schema
+  against go-unifi's own tables from the other end.
 
 ## What is still written by hand
 

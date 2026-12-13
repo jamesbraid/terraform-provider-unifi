@@ -1,0 +1,397 @@
+package unifi
+
+// A policy field marked "settability": "derived" is Optional+Computed only
+// where go-unifi publishes evidence that the controller takes a written
+// value, on every release that serves the type; otherwise it is
+// Computed-only. The compiler applies that rule. This checks the served
+// schema against it from the other end, reading the evidence from the SDK's
+// own Go tables (unifi.BehaviorByRelease) rather than the JSON artifact the
+// compiler reads, so the two cannot agree by sharing a mistake.
+
+import (
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"sort"
+	"strings"
+	"testing"
+
+	ui "github.com/ubiquiti-community/go-unifi/unifi"
+)
+
+// derivedSettabilityFields pins every field whose settability is derived,
+// per resource, as the policy's dotted structural path. A field that loses
+// its marker (and so its check) or gains one without being listed here
+// fails, so the set this guard covers is a reviewed decision.
+var derivedSettabilityFields = map[string][]string{
+	"unifi_ap_group": {"external_id"},
+	"unifi_bgp": {
+		"device_mac", "error", "last_error", "redistribute_to_sd_wan", "redistribute_to_sd_wan_type",
+	},
+	"unifi_content_filtering": {
+		"cloud_template", "cloud_template.allow_overrides", "cloud_template.config_id",
+		"cloud_template.detached", "cloud_template.orchestration_id", "cloud_template.organization_id",
+		"cloud_template.revision_id", "cloud_template.template_id",
+		"schedule.date", "schedule.date_end", "schedule.date_start", "schedule.repeat_on_days",
+		"schedule.time_all_day", "schedule.time_range_end", "schedule.time_range_start",
+	},
+	"unifi_dns_record": {
+		"cloud_template", "cloud_template.allow_overrides", "cloud_template.config_id",
+		"cloud_template.detached", "cloud_template.orchestration_id", "cloud_template.organization_id",
+		"cloud_template.revision_id", "cloud_template.template_id",
+	},
+	"unifi_firewall_policy": {
+		"cloud_template", "cloud_template.allow_overrides", "cloud_template.config_id",
+		"cloud_template.detached", "cloud_template.orchestration_id", "cloud_template.organization_id",
+		"cloud_template.revision_id", "cloud_template.template_id",
+		"destination.iid", "destination.match_opposite_iid", "destination.regions",
+		"destination.web_group_id", "destination.web_matching_type",
+		"hits", "last_hit", "match_ip_sec_type", "origin_id", "origin_type",
+		"source.iid", "source.mac", "source.mac_group_id", "source.macs", "source.match_opposite_iid",
+		"source.radius_user_ids", "source.regions", "source.ulp_user_group_ids", "source.ulp_user_ids",
+		"source.wireguard_user_ids",
+	},
+	"unifi_firewall_zone": {
+		"cloud_template", "cloud_template.allow_overrides", "cloud_template.config_id",
+		"cloud_template.detached", "cloud_template.orchestration_id", "cloud_template.organization_id",
+		"cloud_template.revision_id", "cloud_template.template_id",
+	},
+	"unifi_nat": {"destination_filter.address_matching_type", "source_filter.address_matching_type"},
+	"unifi_ospf_router": {
+		"device_mac", "interfaces.md5_authentication_keys", "interfaces.md5_authentication_keys.id",
+		"interfaces.md5_authentication_keys.key", "interfaces.plain_text_authentication_key",
+		"redistribute_bgp_routes_metric_type",
+	},
+	"unifi_traffic_route": {
+		"cloud_template", "cloud_template.allow_overrides", "cloud_template.config_id",
+		"cloud_template.detached", "cloud_template.orchestration_id", "cloud_template.organization_id",
+		"cloud_template.revision_id", "cloud_template.template_id",
+		"hidden_id", "origin_id", "origin_type", "predefined",
+	},
+	"unifi_wireguard_peer": {"interface_ipv6", "legacy_id", "preshared_key", "ulp_user_id"},
+}
+
+// settabilityPolicyField is the slice of a policy field this check reads.
+type settabilityPolicyField struct {
+	StructuralName string                   `json:"structural_name"`
+	TerraformName  string                   `json:"terraform_name"`
+	Disposition    string                   `json:"disposition"`
+	Settability    string                   `json:"settability"`
+	Fields         []settabilityPolicyField `json:"fields"`
+}
+
+// derivedField is one derived field, located in the policy, the artifact's
+// path space and the served schema.
+type derivedField struct {
+	policyPath   string // source.mac, interfaces.md5_authentication_keys
+	artifactPath string // source.mac, interfaces[].md5_authentication_keys
+	schemaPath   string // the snapshot's dotted Terraform path
+	// underReadOnly is set when an enclosing derived object is Computed-only:
+	// the member is then Computed-only whatever its own evidence says.
+	underReadOnly bool
+	// parentWritten is set for a member of an object the provider writes
+	// whole; a Computed-only member there must carry its prior value.
+	parentWritten bool
+	topLevel      bool
+}
+
+// settabilityEvidenceOn reports whether one release publishes evidence that
+// the controller takes a written value for path on the SDK type.
+func settabilityEvidenceOn(release ui.ReleaseBehavior, sdkType, path string) bool {
+	if vocabulary, ok := release.FieldEnums[sdkType][path]; ok && len(vocabulary.Accepted) > 0 {
+		return true
+	}
+	if _, ok := release.FieldRanges[sdkType][path]; ok {
+		return true
+	}
+	if _, ok := release.ValueVerdicts[sdkType][path]; ok {
+		return true
+	}
+	if slices.Contains(release.AbsentWhenUnset[sdkType], path) ||
+		slices.Contains(release.RequiredOnCreate[sdkType], path) {
+		return true
+	}
+	for _, fields := range release.RequiredOnCreateWhen[sdkType] {
+		if slices.Contains(fields, path) {
+			return true
+		}
+	}
+	return false
+}
+
+// settableOnEveryRelease applies the stricter-release rule: evidence on every
+// release serving the type, and at least one such release.
+func settableOnEveryRelease(releases []ui.ReleaseBehavior, sdkType, path string) bool {
+	serving := 0
+	for _, release := range releases {
+		if release.NotServed[sdkType] != "" {
+			continue
+		}
+		serving++
+		if !settabilityEvidenceOn(release, sdkType, path) {
+			return false
+		}
+	}
+	return serving > 0
+}
+
+// settabilityFinding compares one derived field's served disposition against
+// what the evidence gives it. Empty when they agree.
+func settabilityFinding(resource string, field derivedField, settable bool, fact schemaSnapshotFact) string {
+	want := settable && !field.underReadOnly
+	switch {
+	case fact.Required:
+		return fmt.Sprintf("%s.%s is Required; a derived field is never required", resource, field.schemaPath)
+	case !fact.Computed:
+		return fmt.Sprintf("%s.%s is not Computed", resource, field.schemaPath)
+	case want && !fact.Optional:
+		return fmt.Sprintf("%s.%s is Computed-only, but go-unifi publishes write evidence for %s on every "+
+			"served release", resource, field.schemaPath, field.artifactPath)
+	case !want && fact.Optional:
+		return fmt.Sprintf("%s.%s is Optional, but go-unifi publishes no write evidence for %s on every "+
+			"served release", resource, field.schemaPath, field.artifactPath)
+	}
+	keepsPrior := false
+	for _, modifier := range fact.PlanModifiers {
+		if strings.Contains(modifier, "useNonNullStateForUnknown") {
+			keepsPrior = true
+		}
+	}
+	if !want && field.parentWritten && !field.underReadOnly && !keepsPrior {
+		return fmt.Sprintf("%s.%s is a Computed-only member of an object written whole, but plans no prior "+
+			"value; an update would send it as zero", resource, field.schemaPath)
+	}
+	if !want && !field.description(fact) {
+		return fmt.Sprintf("%s.%s is Computed-only, but its description does not say why", resource, field.schemaPath)
+	}
+	return ""
+}
+
+// description reports whether a Computed-only field's description carries the
+// read-only note. Only the outermost Computed-only attribute carries it.
+func (f derivedField) description(fact schemaSnapshotFact) bool {
+	return f.underReadOnly || strings.Contains(fact.Description, "go-unifi has not measured")
+}
+
+// collectDerivedFields walks a policy's fields, joining each derived one to
+// its artifact and schema paths. nested says whether a level sits inside a
+// list (its members are addressed through "[]").
+func collectDerivedFields(
+	t *testing.T,
+	resource string,
+	fields []settabilityPolicyField,
+	facts map[string]schemaSnapshotFact,
+	policyPrefix, artifactPrefix, schemaPrefix string,
+	underReadOnly, parentWritten bool,
+	out *[]derivedField,
+	settable func(path string) bool,
+) {
+	t.Helper()
+	for _, field := range fields {
+		if field.StructuralName == "" || field.Disposition == "omitted" {
+			continue
+		}
+		join := func(prefix, name string) string {
+			if prefix == "" {
+				return name
+			}
+			return prefix + "." + name
+		}
+		entry := derivedField{
+			policyPath:    join(policyPrefix, field.StructuralName),
+			artifactPath:  join(artifactPrefix, field.StructuralName),
+			schemaPath:    join(schemaPrefix, field.TerraformName),
+			underReadOnly: underReadOnly,
+			parentWritten: parentWritten,
+			topLevel:      policyPrefix == "",
+		}
+		fact, served := facts[entry.schemaPath]
+		if !served {
+			t.Errorf("%s: policy field %s maps to %s, which the schema snapshot does not serve",
+				resource, entry.policyPath, entry.schemaPath)
+			continue
+		}
+		readOnly := underReadOnly
+		written := parentWritten || entry.topLevel
+		if field.Settability != "" {
+			*out = append(*out, entry)
+			if !underReadOnly && !settable(entry.artifactPath) {
+				readOnly = true
+			}
+		}
+		if fact.Computed && !fact.Optional && !fact.Required {
+			// A Computed-only object is never written, so its members are not
+			// carried by a write either.
+			written = false
+		}
+		childArtifact := entry.artifactPath
+		if fact.NestingMode == "list" || fact.NestingMode == "set" {
+			childArtifact += "[]"
+		}
+		collectDerivedFields(t, resource, field.Fields, facts, entry.policyPath, childArtifact,
+			entry.schemaPath, readOnly, written, out, settable)
+	}
+}
+
+// TestDerivedSettabilityFollowsTheEvidence holds every derived field to the
+// rule, and the set of derived fields to the reviewed list above.
+func TestDerivedSettabilityFollowsTheEvidence(t *testing.T) {
+	if len(ui.BehaviorByRelease) == 0 {
+		t.Fatal("the SDK publishes no release behaviour; every check below would pass vacuously")
+	}
+	snapshot := loadCommittedSchemaSnapshot(t)
+	descriptors := loadDescriptors(t)
+	policies, err := filepath.Glob(filepath.Join("..", "provider-codegen", "policy", "*.json"))
+	if err != nil || len(policies) == 0 {
+		t.Fatalf("no policies found (%v)", err)
+	}
+
+	found := map[string][]string{}
+	checked := 0
+	for _, policyPath := range policies {
+		raw, err := os.ReadFile(policyPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var policy struct {
+			SurfaceKind string                   `json:"surface_kind"`
+			Resource    string                   `json:"resource"`
+			Fields      []settabilityPolicyField `json:"fields"`
+		}
+		if err := json.Unmarshal(raw, &policy); err != nil {
+			t.Fatalf("parse %s: %v", policyPath, err)
+		}
+		prefix := strings.TrimSuffix(filepath.Base(policyPath), ".json")
+		if !strings.Contains(string(raw), `"settability"`) {
+			continue
+		}
+		if policy.SurfaceKind != "managed_resource" {
+			t.Errorf("%s derives settability on a %s, which writes nothing", prefix, policy.SurfaceKind)
+			continue
+		}
+		report, err := os.ReadFile(filepath.Join("..", "provider-codegen", "generated", prefix+".mapping.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var mapping struct {
+			SDKStruct    string `json:"sdk_struct"`
+			ComputedOnly []struct {
+				StructuralName string `json:"structural_name"`
+				Reason         string `json:"reason"`
+			} `json:"computed_only"`
+		}
+		if err := json.Unmarshal(report, &mapping); err != nil {
+			t.Fatal(err)
+		}
+		served, ok := snapshot.Resources[policy.Resource]
+		if !ok {
+			t.Errorf("%s is not served in the schema snapshot", policy.Resource)
+			continue
+		}
+		settable := func(path string) bool {
+			return settableOnEveryRelease(ui.BehaviorByRelease, mapping.SDKStruct, path)
+		}
+		var fields []derivedField
+		collectDerivedFields(t, policy.Resource, policy.Fields, served.Attributes, "", "", "", false, false,
+			&fields, settable)
+		for _, field := range fields {
+			found[policy.Resource] = append(found[policy.Resource], field.policyPath)
+			checked++
+			if finding := settabilityFinding(policy.Resource, field, settable(field.artifactPath),
+				served.Attributes[field.schemaPath]); finding != "" {
+				t.Error(finding)
+			}
+		}
+
+		// A top-level Computed-only attribute is never sent: its descriptor
+		// field must be read-only.
+		desc, ok := descriptors[strings.TrimPrefix(policy.Resource, "unifi_")]
+		if !ok {
+			t.Errorf("%s has no parsed descriptor", policy.Resource)
+			continue
+		}
+		for _, row := range mapping.ComputedOnly {
+			if row.Reason != "settability unmeasured" {
+				t.Errorf("%s computed_only %s carries reason %q", prefix, row.StructuralName, row.Reason)
+			}
+			if strings.Contains(row.StructuralName, ".") {
+				continue
+			}
+			var readOnly, present bool
+			for _, f := range desc.Fields {
+				if f.Wire == row.StructuralName {
+					present = true
+					readOnly = f.Wrapper == "ReadOnly"
+				}
+			}
+			if !present || !readOnly {
+				t.Errorf("%s: Computed-only %s is not a ReadOnly descriptor field (present %v)",
+					policy.Resource, row.StructuralName, present)
+			}
+		}
+	}
+
+	for resource := range found {
+		sort.Strings(found[resource])
+	}
+	for resource, want := range derivedSettabilityFields {
+		sorted := append([]string(nil), want...)
+		sort.Strings(sorted)
+		if !slices.Equal(found[resource], sorted) {
+			t.Errorf("%s derives settability for %v, want %v", resource, found[resource], sorted)
+		}
+	}
+	for resource := range found {
+		if _, ok := derivedSettabilityFields[resource]; !ok {
+			t.Errorf("%s derives settability for %v, which derivedSettabilityFields does not list",
+				resource, found[resource])
+		}
+	}
+	if checked == 0 {
+		t.Fatal("no derived field was checked; the policy walk is broken and everything passed vacuously")
+	}
+	t.Logf("checked %d derived fields across %d resources", checked, len(found))
+}
+
+// The comparison has to be shown failing in each direction, or a guard that
+// never fires looks the same as one that holds.
+func TestSettabilityFindingDetectsEachMismatch(t *testing.T) {
+	note := "x. Read-only: go-unifi has not measured whether the controller accepts a written value."
+	keep := []string{"stringplanmodifier.useNonNullStateForUnknown: ..."}
+	field := derivedField{schemaPath: "f", artifactPath: "f"}
+	nested := derivedField{schemaPath: "o.f", artifactPath: "o.f", parentWritten: true}
+	tests := map[string]struct {
+		field    derivedField
+		settable bool
+		fact     schemaSnapshotFact
+		want     string
+	}{
+		"optional without evidence": {field, false, schemaSnapshotFact{Optional: true, Computed: true}, "is Optional"},
+		"computed-only despite evidence": {
+			field, true, schemaSnapshotFact{Computed: true, Description: note}, "is Computed-only, but",
+		},
+		"required": {field, true, schemaSnapshotFact{Required: true}, "is Required"},
+		"nested member plans unknown": {
+			nested, false, schemaSnapshotFact{Computed: true, Description: note}, "plans no prior value",
+		},
+		"read-only without its note": {field, false, schemaSnapshotFact{Computed: true}, "does not say why"},
+		"settable agrees":            {field, true, schemaSnapshotFact{Optional: true, Computed: true}, ""},
+		"read-only agrees": {
+			nested, false, schemaSnapshotFact{Computed: true, Description: note, PlanModifiers: keep}, "",
+		},
+		"evidence under a read-only parent": {
+			derivedField{schemaPath: "o.f", artifactPath: "o.f", underReadOnly: true}, true,
+			schemaSnapshotFact{Computed: true}, "",
+		},
+	}
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			got := settabilityFinding("r", test.field, test.settable, test.fact)
+			if test.want == "" && got != "" || test.want != "" && !strings.Contains(got, test.want) {
+				t.Errorf("finding = %q, want one containing %q", got, test.want)
+			}
+		})
+	}
+}
