@@ -13,6 +13,13 @@
       "disposition": "managed"
     },
     {
+      "structural_name": "cloud_template",
+      "terraform_name": "cloud_template",
+      "structural_type": "object",
+      "terraform_type": "single_nested",
+      "disposition": "managed"
+    },
+    {
       "structural_name": "connection_state_type",
       "terraform_name": "connection_state_type",
       "structural_type": "string",
@@ -55,6 +62,13 @@
       "disposition": "managed"
     },
     {
+      "structural_name": "hits",
+      "terraform_name": "hits",
+      "structural_type": "int64",
+      "terraform_type": "int64",
+      "disposition": "managed"
+    },
+    {
       "structural_name": "icmp_typename",
       "terraform_name": "icmp_typename",
       "structural_type": "string",
@@ -83,6 +97,13 @@
       "disposition": "managed"
     },
     {
+      "structural_name": "last_hit",
+      "terraform_name": "last_hit",
+      "structural_type": "int64",
+      "terraform_type": "int64",
+      "disposition": "managed"
+    },
+    {
       "structural_name": "logging",
       "terraform_name": "logging",
       "structural_type": "bool",
@@ -90,8 +111,29 @@
       "disposition": "managed"
     },
     {
+      "structural_name": "match_ip_sec_type",
+      "terraform_name": "match_ip_sec_type",
+      "structural_type": "string",
+      "terraform_type": "string",
+      "disposition": "managed"
+    },
+    {
       "structural_name": "name",
       "terraform_name": "name",
+      "structural_type": "string",
+      "terraform_type": "string",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "origin_id",
+      "terraform_name": "origin_id",
+      "structural_type": "string",
+      "terraform_type": "string",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "origin_type",
+      "terraform_name": "origin_type",
       "structural_type": "string",
       "terraform_type": "string",
       "disposition": "managed"
@@ -139,7 +181,7 @@
   ],
   "omitted_reasons": {
     "absent_on_release": 2,
-    "unmeasured": 32
+    "unmeasured": 11
   },
   "omitted": [
     {
@@ -163,10 +205,6 @@
       "reason": "unmeasured"
     },
     {
-      "structural_name": "cloud_template",
-      "reason": "unmeasured"
-    },
-    {
       "structural_name": "destination.app_category_ids",
       "reason": "unmeasured"
     },
@@ -175,51 +213,11 @@
       "reason": "unmeasured"
     },
     {
-      "structural_name": "destination.iid",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "destination.match_opposite_iid",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "destination.regions",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "destination.web_group_id",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "destination.web_matching_type",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "hits",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "last_hit",
-      "reason": "unmeasured"
-    },
-    {
       "structural_name": "match_ip_sec",
       "reason": "unmeasured"
     },
     {
-      "structural_name": "match_ip_sec_type",
-      "reason": "unmeasured"
-    },
-    {
       "structural_name": "match_opposite_protocol",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "origin_id",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "origin_type",
       "reason": "unmeasured"
     },
     {
@@ -243,46 +241,80 @@
     {
       "structural_name": "site_id",
       "reason": "unmeasured"
+    }
+  ],
+  "computed_only": [
+    {
+      "structural_name": "cloud_template",
+      "reason": "settability unmeasured"
+    },
+    {
+      "structural_name": "destination.iid",
+      "reason": "settability unmeasured"
+    },
+    {
+      "structural_name": "destination.match_opposite_iid",
+      "reason": "settability unmeasured"
+    },
+    {
+      "structural_name": "destination.regions",
+      "reason": "settability unmeasured"
+    },
+    {
+      "structural_name": "destination.web_group_id",
+      "reason": "settability unmeasured"
+    },
+    {
+      "structural_name": "hits",
+      "reason": "settability unmeasured"
+    },
+    {
+      "structural_name": "last_hit",
+      "reason": "settability unmeasured"
+    },
+    {
+      "structural_name": "origin_id",
+      "reason": "settability unmeasured"
     },
     {
       "structural_name": "source.iid",
-      "reason": "unmeasured"
+      "reason": "settability unmeasured"
     },
     {
       "structural_name": "source.mac",
-      "reason": "unmeasured"
+      "reason": "settability unmeasured"
     },
     {
       "structural_name": "source.mac_group_id",
-      "reason": "unmeasured"
+      "reason": "settability unmeasured"
     },
     {
       "structural_name": "source.macs",
-      "reason": "unmeasured"
+      "reason": "settability unmeasured"
     },
     {
       "structural_name": "source.match_opposite_iid",
-      "reason": "unmeasured"
+      "reason": "settability unmeasured"
     },
     {
       "structural_name": "source.radius_user_ids",
-      "reason": "unmeasured"
+      "reason": "settability unmeasured"
     },
     {
       "structural_name": "source.regions",
-      "reason": "unmeasured"
+      "reason": "settability unmeasured"
     },
     {
       "structural_name": "source.ulp_user_group_ids",
-      "reason": "unmeasured"
+      "reason": "settability unmeasured"
     },
     {
       "structural_name": "source.ulp_user_ids",
-      "reason": "unmeasured"
+      "reason": "settability unmeasured"
     },
     {
       "structural_name": "source.wireguard_user_ids",
-      "reason": "unmeasured"
+      "reason": "settability unmeasured"
     }
   ]
 }

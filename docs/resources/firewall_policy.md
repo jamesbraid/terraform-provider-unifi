@@ -187,6 +187,8 @@ resource "unifi_firewall_policy" "block_web_domains" {
 - `enabled` (Boolean) Whether the policy is enabled. Defaults to `true`.
 - `ip_version` (String) The IP version to match: `BOTH`, `IPV4`, or `IPV6`. Defaults to `IPV4`. Gates which `protocol` values are accepted at plan time: `BOTH` only accepts a protocol valid under both versions.
 - `logging` (Boolean) Whether to log packets matching this policy. Defaults to `false`.
+- `match_ip_sec_type` (String) Whether the policy matches IPsec traffic: `MATCH_IP_SEC` or `MATCH_NON_IP_SEC`.
+- `origin_type` (String) The kind of object this policy originates from.
 - `protocol` (String) The protocol to match: `all`, `tcp`, `udp`, `tcp_udp`, `icmp`, or `icmpv6`, or an IANA protocol name/number. Defaults to `all`. Gated against `ip_version` at plan time (measured against UniFi Network 10.6.101): some names are IPv4-only (e.g. `icmp`) or IPv6-only (e.g. `icmpv6`), while `all`/`tcp`/`udp`/`tcp_udp` and most numbered protocols work under any `ip_version`. Numeric protocol numbers are accepted for every `ip_version` even where the equivalent name is gated — `58` (icmpv6's protocol number) is accepted under `IPV4`, where the name `icmpv6` is not. Note: for `icmp`/`icmpv6` policies the controller rejects `create_allow_respond = true` (`FirewallPolicyCreateRespondTrafficPolicyNotAllowed`) — keep it `false` and add an explicit reverse policy if you need the reply.
 - `schedule` (Attributes) When the policy is in force. Omit it to leave the controller's schedule alone; a policy created without one is always in force. (see [below for nested schema](#nestedatt--schedule))
 - `site` (String) The name of the UniFi site. Defaults to the site configured in the provider.
@@ -194,10 +196,14 @@ resource "unifi_firewall_policy" "block_web_domains" {
 
 ### Read-Only
 
+- `cloud_template` (Attributes) The cloud template this policy was deployed from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value. (see [below for nested schema](#nestedatt--cloud_template))
+- `hits` (Number) How many times the policy has matched, as the controller counts it. Read-only: go-unifi has not measured whether the controller accepts a written value.
 - `icmp_typename` (String) ICMP type matching mode. Managed by the UniFi controller; the provider round-trips it so updates are accepted.
 - `icmp_v6_typename` (String) ICMPv6 type matching mode. Managed by the UniFi controller; the provider round-trips it so updates are accepted.
 - `id` (String) The ID of the firewall policy.
 - `index` (Number) The ordering index of the policy within its zone-pair, assigned by the controller. **Read-only:** UniFi does not accept a client-supplied index on create or update (the policy is always appended to the end of its source/destination zone-pair), and the supported API exposes no reorder operation, so policy ordering cannot be managed through this provider. Reorder policies in the UniFi UI if needed.
+- `last_hit` (Number) When the policy last matched, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `origin_id` (String) The ID of the object this policy originates from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.
 
 <a id="nestedatt--destination"></a>
 ### Nested Schema for `destination`
@@ -219,10 +225,15 @@ Optional:
 - `port_group_id` (String) ID of a `unifi_firewall_group` (port-group type) to match. Used when `port_matching_type` is `OBJECT`.
 - `port_matching_type` (String) How to match ports: `ANY`, `SPECIFIC`, or `OBJECT` (port group).
 - `web_domains` (List of String) List of domains/FQDNs to match. Used when `matching_target` is `WEB`.
+- `web_matching_type` (String) How the destination matches web traffic, for example `CUSTOM` for `web_domains`.
 
 Read-Only:
 
+- `iid` (String) The controller's `iid` the destination matches. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `match_opposite_iid` (Boolean) Whether the `iid` match is inverted. Read-only: go-unifi has not measured whether the controller accepts a written value.
 - `matching_target_type` (String) How the matching target is specified (`ANY`, `SPECIFIC`, `LIST`, `OBJECT`). Managed by the UniFi controller; the provider round-trips it so updates are accepted.
+- `regions` (List of String) Regions the destination matches. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `web_group_id` (String) The ID of a web domain group the destination matches. Read-only: go-unifi has not measured whether the controller accepts a written value.
 
 
 <a id="nestedatt--source"></a>
@@ -249,7 +260,17 @@ Optional:
 
 Read-Only:
 
+- `iid` (String) The controller's `iid` the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `mac` (String) A client MAC address the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `mac_group_id` (String) The ID of a MAC address group the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `macs` (List of String) Client MAC addresses the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `match_opposite_iid` (Boolean) Whether the `iid` match is inverted. Read-only: go-unifi has not measured whether the controller accepts a written value.
 - `matching_target_type` (String) How the matching target is specified (`ANY`, `SPECIFIC`, `LIST`, `OBJECT`). Managed by the UniFi controller; the provider round-trips it so updates are accepted.
+- `radius_user_ids` (List of String) IDs of RADIUS users the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `regions` (List of String) Regions the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `ulp_user_group_ids` (List of String) The controller's `ulp_user_group_ids` the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `ulp_user_ids` (List of String) The controller's `ulp_user_ids` the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `wireguard_user_ids` (List of String) IDs of WireGuard peers the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.
 
 
 <a id="nestedatt--schedule"></a>
@@ -276,6 +297,20 @@ Optional:
 - `delete` (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours). Setting a timeout for a Delete operation is only applicable if changes are saved into state before the destroy operation occurs.
 - `read` (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours). Read operations occur during any refresh or planning operation when refresh is enabled.
 - `update` (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours).
+
+
+<a id="nestedatt--cloud_template"></a>
+### Nested Schema for `cloud_template`
+
+Read-Only:
+
+- `allow_overrides` (Boolean) Whether the template allows local overrides.
+- `config_id` (String) The template configuration ID.
+- `detached` (Boolean) Whether the object is detached from the template.
+- `orchestration_id` (String) The orchestration ID.
+- `organization_id` (String) The organization ID.
+- `revision_id` (String) The template revision ID.
+- `template_id` (String) The template ID.
 
 ## Import
 

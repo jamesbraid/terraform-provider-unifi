@@ -575,6 +575,20 @@ func Test_firewallPolicyEndpointModel_AttributeTypes(t *testing.T) {
 				"match_opposite_ips":      types.BoolType,
 				"match_opposite_networks": types.BoolType,
 				"match_opposite_ports":    types.BoolType,
+
+				// go-unifi v1.117's members.
+				"mac":                types.StringType,
+				"macs":               types.ListType{ElemType: types.StringType},
+				"mac_group_id":       types.StringType,
+				"regions":            types.ListType{ElemType: types.StringType},
+				"radius_user_ids":    types.ListType{ElemType: types.StringType},
+				"ulp_user_ids":       types.ListType{ElemType: types.StringType},
+				"ulp_user_group_ids": types.ListType{ElemType: types.StringType},
+				"wireguard_user_ids": types.ListType{ElemType: types.StringType},
+				"iid":                types.StringType,
+				"match_opposite_iid": types.BoolType,
+				"web_group_id":       types.StringType,
+				"web_matching_type":  types.StringType,
 			},
 		},
 	}
@@ -673,7 +687,7 @@ func Test_modelToFirewallPolicy(t *testing.T) {
 					srcObj, _ := types.ObjectValueFrom(
 						ctx,
 						firewallPolicyEndpointModel{}.AttributeTypes(),
-						srcEndpoint,
+						normaliseEndpointLists(srcEndpoint),
 					)
 					dstEndpoint := firewallPolicyEndpointModel{
 						ZoneID:             types.StringValue("z2"),
@@ -690,7 +704,7 @@ func Test_modelToFirewallPolicy(t *testing.T) {
 					dstObj, _ := types.ObjectValueFrom(
 						ctx,
 						firewallPolicyEndpointModel{}.AttributeTypes(),
-						dstEndpoint,
+						normaliseEndpointLists(dstEndpoint),
 					)
 					return firewallPolicyModel{
 						Name:                types.StringValue("allow-lan"),
@@ -1254,6 +1268,16 @@ func Test_apiSourceToEndpointModel(t *testing.T) {
 					MatchOppositeIPs:      types.BoolValue(false),
 					MatchOppositeNetworks: types.BoolValue(false),
 					MatchOppositePorts:    types.BoolValue(false),
+
+					// go-unifi v1.117's members: absent on the wire, so null,
+					// and a match flag the SDK always sends reads as false.
+					MACs:             types.ListNull(types.StringType),
+					Regions:          types.ListNull(types.StringType),
+					RADIUSUserIDs:    types.ListNull(types.StringType),
+					UlpUserIDs:       types.ListNull(types.StringType),
+					UlpUserGroupIDs:  types.ListNull(types.StringType),
+					WireguardUserIDs: types.ListNull(types.StringType),
+					MatchOppositeIid: types.BoolValue(false),
 				}
 			}(),
 		},
@@ -1325,6 +1349,16 @@ func Test_apiDestinationToEndpointModel(t *testing.T) {
 					MatchOppositeIPs:      types.BoolValue(false),
 					MatchOppositeNetworks: types.BoolValue(false),
 					MatchOppositePorts:    types.BoolValue(false),
+
+					// go-unifi v1.117's members: absent on the wire, so null,
+					// and a match flag the SDK always sends reads as false.
+					MACs:             types.ListNull(types.StringType),
+					Regions:          types.ListNull(types.StringType),
+					RADIUSUserIDs:    types.ListNull(types.StringType),
+					UlpUserIDs:       types.ListNull(types.StringType),
+					UlpUserGroupIDs:  types.ListNull(types.StringType),
+					WireguardUserIDs: types.ListNull(types.StringType),
+					MatchOppositeIid: types.BoolValue(false),
 				}
 			}(),
 		},
@@ -1532,7 +1566,7 @@ func TestFirewallPolicyPreserveMatchingTargetType(t *testing.T) {
 	plannedObj, d := types.ObjectValueFrom(
 		ctx,
 		firewallPolicyEndpointModel{}.AttributeTypes(),
-		planned,
+		normaliseEndpointLists(planned),
 	)
 	diags.Append(d...)
 
@@ -1547,7 +1581,7 @@ func TestFirewallPolicyPreserveMatchingTargetType(t *testing.T) {
 	appliedObj, d2 := types.ObjectValueFrom(
 		ctx,
 		firewallPolicyEndpointModel{}.AttributeTypes(),
-		applied,
+		normaliseEndpointLists(applied),
 	)
 	diags.Append(d2...)
 
@@ -1689,6 +1723,11 @@ func Test_firewallPolicyKit_neverWritesTheExposedThree(t *testing.T) {
 		// schedule is a Field now, not only an AlwaysWire name: the
 		// practitioner can set it, so the descriptor maps it.
 		"schedule": true,
+		// go-unifi v1.117's top-level fields. All but match_ip_sec_type and
+		// origin_type are Computed-only and, like index, mapped but never
+		// masked.
+		"cloud_template": true, "hits": true, "last_hit": true,
+		"match_ip_sec_type": true, "origin_id": true, "origin_type": true,
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("WireNames() = %v, want %v", got, want)

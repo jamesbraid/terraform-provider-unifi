@@ -108,7 +108,10 @@ func firewallPolicyToModel(
 // through types.ObjectValueFrom instead requires a typed value -- a zero
 // list reports its element type as missing and the conversion is refused.
 func normaliseEndpointLists(m firewallPolicyEndpointModel) firewallPolicyEndpointModel {
-	for _, list := range []*types.List{&m.NetworkIDs, &m.ClientMACs, &m.IPs, &m.WebDomains} {
+	for _, list := range []*types.List{
+		&m.NetworkIDs, &m.ClientMACs, &m.IPs, &m.WebDomains, &m.MACs, &m.Regions,
+		&m.RADIUSUserIDs, &m.UlpUserIDs, &m.UlpUserGroupIDs, &m.WireguardUserIDs,
+	} {
 		if list.ElementType(context.Background()) == nil {
 			*list = types.ListNull(types.StringType)
 		}

@@ -137,6 +137,9 @@ func Test_firewallPolicyProtocolIPVersionConfigValidator_ValidateResource(t *tes
 			Schedule:            types.ObjectNull(firewallPolicyScheduleAttrTypes()),
 			Source:              endpoint(t, "z1", firewallPolicySourceAttrTypes()),
 			Destination:         endpoint(t, "z2", firewallPolicyDestinationAttrTypes()),
+			CloudTemplate:       types.ObjectNull(cloudTemplateAttrTypes),
+			Hits:                types.Int64Null(),
+			LastHit:             types.Int64Null(),
 			Timeouts:            timeoutsNullValue(),
 		}
 		staging := tfsdk.State{Schema: schemaResp.Schema}

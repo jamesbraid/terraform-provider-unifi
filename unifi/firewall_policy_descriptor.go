@@ -29,8 +29,9 @@ const firewallPolicyScheduleAlways = "ALWAYS"
 
 // firewallPolicyEndpointValues is the union of FirewallPolicySource and
 // FirewallPolicyDestination, converted separately since Go can't reach a
-// struct field generically. MatchMAC and ClientMACs exist only on a source,
-// WebDomains only on a destination.
+// struct field generically. MatchMAC, ClientMACs and go-unifi v1.117's MAC,
+// user and group members exist only on a source; WebDomains, WebGroupID and
+// WebMatchingType only on a destination.
 type firewallPolicyEndpointValues struct {
 	ZoneID                string
 	MatchingTarget        string
@@ -47,6 +48,18 @@ type firewallPolicyEndpointValues struct {
 	ClientMACs            []string
 	IPs                   []string
 	WebDomains            []string
+	MAC                   string
+	MACs                  []string
+	MACGroupID            string
+	Regions               []string
+	RADIUSUserIDs         []string
+	UlpUserIDs            []string
+	UlpUserGroupIDs       []string
+	WireguardUserIDs      []string
+	Iid                   string
+	MatchOppositeIid      bool
+	WebGroupID            string
+	WebMatchingType       string
 }
 
 // firewallPolicySourceAttrTypes and firewallPolicyDestinationAttrTypes type
@@ -69,6 +82,16 @@ func firewallPolicySourceAttrTypes() map[string]attr.Type {
 		"match_opposite_ips":      types.BoolType,
 		"match_opposite_networks": types.BoolType,
 		"match_opposite_ports":    types.BoolType,
+		"mac":                     types.StringType,
+		"macs":                    types.ListType{ElemType: types.StringType},
+		"mac_group_id":            types.StringType,
+		"regions":                 types.ListType{ElemType: types.StringType},
+		"radius_user_ids":         types.ListType{ElemType: types.StringType},
+		"ulp_user_ids":            types.ListType{ElemType: types.StringType},
+		"ulp_user_group_ids":      types.ListType{ElemType: types.StringType},
+		"wireguard_user_ids":      types.ListType{ElemType: types.StringType},
+		"iid":                     types.StringType,
+		"match_opposite_iid":      types.BoolType,
 	}
 }
 
@@ -87,6 +110,11 @@ func firewallPolicyDestinationAttrTypes() map[string]attr.Type {
 		"match_opposite_ips":      types.BoolType,
 		"match_opposite_networks": types.BoolType,
 		"match_opposite_ports":    types.BoolType,
+		"regions":                 types.ListType{ElemType: types.StringType},
+		"web_group_id":            types.StringType,
+		"web_matching_type":       types.StringType,
+		"iid":                     types.StringType,
+		"match_opposite_iid":      types.BoolType,
 	}
 }
 
@@ -150,6 +178,12 @@ func firewallPolicyEndpointValuesFrom(
 		MatchOppositeIPs:      m.MatchOppositeIPs.ValueBool(),
 		MatchOppositeNetworks: m.MatchOppositeNetworks.ValueBool(),
 		MatchOppositePorts:    m.MatchOppositePorts.ValueBool(),
+		MAC:                   m.MAC.ValueString(),
+		MACGroupID:            m.MACGroupID.ValueString(),
+		Iid:                   m.Iid.ValueString(),
+		MatchOppositeIid:      m.MatchOppositeIid.ValueBool(),
+		WebGroupID:            m.WebGroupID.ValueString(),
+		WebMatchingType:       m.WebMatchingType.ValueString(),
 	}
 	for _, list := range []struct {
 		from types.List
@@ -159,6 +193,12 @@ func firewallPolicyEndpointValuesFrom(
 		{m.ClientMACs, &values.ClientMACs},
 		{m.IPs, &values.IPs},
 		{m.WebDomains, &values.WebDomains},
+		{m.MACs, &values.MACs},
+		{m.Regions, &values.Regions},
+		{m.RADIUSUserIDs, &values.RADIUSUserIDs},
+		{m.UlpUserIDs, &values.UlpUserIDs},
+		{m.UlpUserGroupIDs, &values.UlpUserGroupIDs},
+		{m.WireguardUserIDs, &values.WireguardUserIDs},
 	} {
 		if list.from.IsNull() || list.from.IsUnknown() {
 			continue
@@ -191,6 +231,12 @@ func firewallPolicyEndpointObjectFrom(
 		MatchOppositeIPs:      types.BoolValue(values.MatchOppositeIPs),
 		MatchOppositeNetworks: types.BoolValue(values.MatchOppositeNetworks),
 		MatchOppositePorts:    types.BoolValue(values.MatchOppositePorts),
+		MAC:                   util.StringValueOrNull(values.MAC),
+		MACGroupID:            util.StringValueOrNull(values.MACGroupID),
+		Iid:                   util.StringValueOrNull(values.Iid),
+		MatchOppositeIid:      types.BoolValue(values.MatchOppositeIid),
+		WebGroupID:            util.StringValueOrNull(values.WebGroupID),
+		WebMatchingType:       util.StringValueOrNull(values.WebMatchingType),
 	}
 	for _, list := range []struct {
 		from []string
@@ -201,6 +247,27 @@ func firewallPolicyEndpointObjectFrom(
 		{values.IPs, &m.IPs},
 		{values.WebDomains, &m.WebDomains},
 	} {
+		value, d := types.ListValueFrom(ctx, types.StringType, list.from)
+		diags.Append(d...)
+		*list.into = value
+	}
+	// The v1.117 lists carry omitempty on the wire, so an empty one is read
+	// as null: absent, not a configured empty list.
+	for _, list := range []struct {
+		from []string
+		into *types.List
+	}{
+		{values.MACs, &m.MACs},
+		{values.Regions, &m.Regions},
+		{values.RADIUSUserIDs, &m.RADIUSUserIDs},
+		{values.UlpUserIDs, &m.UlpUserIDs},
+		{values.UlpUserGroupIDs, &m.UlpUserGroupIDs},
+		{values.WireguardUserIDs, &m.WireguardUserIDs},
+	} {
+		*list.into = types.ListNull(types.StringType)
+		if len(list.from) == 0 {
+			continue
+		}
 		value, d := types.ListValueFrom(ctx, types.StringType, list.from)
 		diags.Append(d...)
 		*list.into = value
@@ -310,6 +377,21 @@ func firewallPolicyKitSpec() resourcekit.Spec[firewallPolicyKitModel, ui.Firewal
 		AlwaysWire: []string{"schedule"},
 
 		Fields: resourcekit.Override(firewallPolicyGenFields(), []resourcekit.Field[firewallPolicyKitModel, ui.FirewallPolicy]{
+			// Computed-only: go-unifi publishes no write evidence for it.
+			resourcekit.ReadOnly[firewallPolicyKitModel, ui.FirewallPolicy](
+				resourcekit.ObjectField[firewallPolicyKitModel, ui.FirewallPolicy, ui.FirewallPolicyCloudTemplate]{
+					Wire:      "cloud_template",
+					Model:     func(m *firewallPolicyKitModel) *types.Object { return &m.CloudTemplate },
+					SDK:       func(s *ui.FirewallPolicy) **ui.FirewallPolicyCloudTemplate { return &s.CloudTemplate },
+					AttrTypes: cloudTemplateAttrTypes,
+					Encode: func(context.Context, types.Object) (*ui.FirewallPolicyCloudTemplate, diag.Diagnostics) {
+						return nil, nil
+					},
+					Decode: func(_ context.Context, e *ui.FirewallPolicyCloudTemplate) (types.Object, diag.Diagnostics) {
+						return cloudTemplateObject(cloudTemplateValues(*e))
+					},
+					Elide: resourcekit.KeepZero,
+				}),
 			// Read-only, so it never joins the mask: index is
 			// controller-assigned, and UniFi ignores a client-supplied value.
 			resourcekit.ReadOnly[firewallPolicyKitModel, ui.FirewallPolicy](
@@ -394,6 +476,11 @@ func firewallPolicyKitSpec() resourcekit.Spec[firewallPolicyKitModel, ui.Firewal
 						MatchOppositePorts:    v.MatchOppositePorts,
 						NetworkIDs:            v.NetworkIDs, ClientMACs: v.ClientMACs,
 						IPs: v.IPs,
+						MAC: v.MAC, MACs: v.MACs, MACGroupID: v.MACGroupID,
+						Regions: v.Regions, RADIUSUserIDs: v.RADIUSUserIDs,
+						UlpUserIDs: v.UlpUserIDs, UlpUserGroupIDs: v.UlpUserGroupIDs,
+						WireguardUserIDs: v.WireguardUserIDs,
+						Iid:              v.Iid, MatchOppositeIid: v.MatchOppositeIid,
 					}, diags
 				},
 				Decode: func(ctx context.Context, sdk *ui.FirewallPolicySource) (types.Object, diag.Diagnostics) {
@@ -407,13 +494,14 @@ func firewallPolicyKitSpec() resourcekit.Spec[firewallPolicyKitModel, ui.Firewal
 						MatchOppositePorts:    sdk.MatchOppositePorts,
 						NetworkIDs:            sdk.NetworkIDs, ClientMACs: sdk.ClientMACs,
 						IPs: sdk.IPs,
+						MAC: sdk.MAC, MACs: sdk.MACs, MACGroupID: sdk.MACGroupID,
+						Regions: sdk.Regions, RADIUSUserIDs: sdk.RADIUSUserIDs,
+						UlpUserIDs: sdk.UlpUserIDs, UlpUserGroupIDs: sdk.UlpUserGroupIDs,
+						WireguardUserIDs: sdk.WireguardUserIDs,
+						Iid:              sdk.Iid, MatchOppositeIid: sdk.MatchOppositeIid,
 					}, firewallPolicySourceAttrTypes())
 				},
-				// match_opposite_iid (go-unifi v1.117) inverts an iid match,
-				// and iid is itself unmodelled and never sent, so the false
-				// this sends has no operand to invert.
-				Unmodelled: []string{"match_opposite_iid"},
-				Elide:      resourcekit.KeepZero,
+				Elide: resourcekit.KeepZero,
 			},
 			resourcekit.ObjectField[
 				firewallPolicyKitModel, ui.FirewallPolicy, ui.FirewallPolicyDestination,
@@ -437,6 +525,9 @@ func firewallPolicyKitSpec() resourcekit.Spec[firewallPolicyKitModel, ui.Firewal
 						MatchOppositePorts:    v.MatchOppositePorts,
 						NetworkIDs:            v.NetworkIDs,
 						IPs:                   v.IPs, WebDomains: v.WebDomains,
+						Regions: v.Regions, WebGroupID: v.WebGroupID,
+						WebMatchingType: v.WebMatchingType,
+						Iid:             v.Iid, MatchOppositeIid: v.MatchOppositeIid,
 					}, diags
 				},
 				Decode: func(ctx context.Context, sdk *ui.FirewallPolicyDestination) (types.Object, diag.Diagnostics) {
@@ -450,11 +541,12 @@ func firewallPolicyKitSpec() resourcekit.Spec[firewallPolicyKitModel, ui.Firewal
 						MatchOppositePorts:    sdk.MatchOppositePorts,
 						NetworkIDs:            sdk.NetworkIDs,
 						IPs:                   sdk.IPs, WebDomains: sdk.WebDomains,
+						Regions: sdk.Regions, WebGroupID: sdk.WebGroupID,
+						WebMatchingType: sdk.WebMatchingType,
+						Iid:             sdk.Iid, MatchOppositeIid: sdk.MatchOppositeIid,
 					}, firewallPolicyDestinationAttrTypes())
 				},
-				// See source: iid is unmodelled, so this has nothing to invert.
-				Unmodelled: []string{"match_opposite_iid"},
-				Elide:      resourcekit.KeepZero,
+				Elide: resourcekit.KeepZero,
 			},
 		}),
 	}

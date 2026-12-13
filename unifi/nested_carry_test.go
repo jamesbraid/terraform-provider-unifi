@@ -2,8 +2,10 @@ package unifi
 
 import (
 	"context"
+	"github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_firewall_policy"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_nat"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_ospf_router"
+	"reflect"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -203,4 +205,77 @@ func TestOspfInterfaceUpdateKeepsAuthenticationKeys(t *testing.T) {
 	if sent.Cost == nil || *sent.Cost != 20 {
 		t.Errorf("cost sent as %v, want the configured 20", sent.Cost)
 	}
+}
+
+// A firewall policy endpoint's v1.117 members, set in the controller's UI,
+// survive an update that changes only the endpoint's port.
+func TestFirewallPolicyEndpointUpdateKeepsComputedOnlyMembers(t *testing.T) {
+	ctx := context.Background()
+	attributes := resource_firewall_policy.FirewallPolicyResourceSchema(ctx).Attributes
+
+	source := &ui.FirewallPolicySource{
+		ZoneID: "z1", MatchingTarget: "IP", MatchingTargetType: "SPECIFIC", PortMatchingType: "SPECIFIC", Port: "80",
+		MAC: "00:11:22:33:44:55", MACs: []string{"00:11:22:33:44:66"}, MACGroupID: "macgroup",
+		Regions: []string{"NZ"}, RADIUSUserIDs: []string{"radius"}, UlpUserIDs: []string{"ulp"},
+		UlpUserGroupIDs: []string{"ulpgroup"}, WireguardUserIDs: []string{"wg"},
+		Iid: "iid-1", MatchOppositeIid: true,
+	}
+	destination := &ui.FirewallPolicyDestination{
+		ZoneID: "z2", MatchingTarget: "WEB", MatchingTargetType: "SPECIFIC", PortMatchingType: "SPECIFIC", Port: "80",
+		Regions: []string{"AU"}, WebGroupID: "webgroup", WebMatchingType: "CUSTOM",
+		Iid: "iid-2", MatchOppositeIid: true,
+	}
+	configured := map[string]bool{
+		"zone_id": true, "matching_target": true, "port_matching_type": true, "port": true,
+	}
+	plan := func(t *testing.T, side string, prior types.Object, attrTypes map[string]attr.Type) types.Object {
+		t.Helper()
+		config := map[string]attr.Value{}
+		for name, value := range prior.Attributes() {
+			if configured[name] {
+				config[name] = value
+				continue
+			}
+			// Every other member is left out of configuration. One with no
+			// plan modifier (an Optional member) plans null, as Terraform
+			// plans an unset Optional attribute.
+			member := attributes[side].(schema.SingleNestedAttribute).Attributes[name]
+			if !member.IsComputed() {
+				config[name] = nullOf(t, attrTypes[name])
+			}
+		}
+		config["port"] = types.StringValue("8080")
+		return planWithPrior(t, attributes[side].(schema.SingleNestedAttribute).Attributes, attrTypes, prior, config)
+	}
+
+	t.Run("source", func(t *testing.T) {
+		prior, diags := firewallPolicySourceField().Decode(ctx, source)
+		if diags.HasError() {
+			t.Fatalf("decode: %v", diags)
+		}
+		sent, diags := firewallPolicySourceField().Encode(ctx, plan(t, "source", prior, firewallPolicySourceAttrTypes()))
+		if diags.HasError() {
+			t.Fatalf("encode: %v", diags)
+		}
+		want := *source
+		want.Port = "8080"
+		if !reflect.DeepEqual(*sent, want) {
+			t.Errorf("sent\n%+v\nwant\n%+v", *sent, want)
+		}
+	})
+	t.Run("destination", func(t *testing.T) {
+		prior, diags := firewallPolicyDestinationField().Decode(ctx, destination)
+		if diags.HasError() {
+			t.Fatalf("decode: %v", diags)
+		}
+		sent, diags := firewallPolicyDestinationField().Encode(ctx, plan(t, "destination", prior, firewallPolicyDestinationAttrTypes()))
+		if diags.HasError() {
+			t.Fatalf("encode: %v", diags)
+		}
+		want := *destination
+		want.Port = "8080"
+		if !reflect.DeepEqual(*sent, want) {
+			t.Errorf("sent\n%+v\nwant\n%+v", *sent, want)
+		}
+	})
 }

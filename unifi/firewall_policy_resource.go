@@ -69,6 +69,21 @@ type firewallPolicyEndpointModel struct {
 	MatchOppositeIPs      types.Bool `tfsdk:"match_opposite_ips"`
 	MatchOppositeNetworks types.Bool `tfsdk:"match_opposite_networks"`
 	MatchOppositePorts    types.Bool `tfsdk:"match_opposite_ports"`
+	// go-unifi v1.117's members. Only web_matching_type has published write
+	// evidence; the rest are Computed-only and planned from prior state, so
+	// the whole-object write sends back what the controller holds.
+	MAC              types.String `tfsdk:"mac"`
+	MACs             types.List   `tfsdk:"macs"`
+	MACGroupID       types.String `tfsdk:"mac_group_id"`
+	Regions          types.List   `tfsdk:"regions"`
+	RADIUSUserIDs    types.List   `tfsdk:"radius_user_ids"`
+	UlpUserIDs       types.List   `tfsdk:"ulp_user_ids"`
+	UlpUserGroupIDs  types.List   `tfsdk:"ulp_user_group_ids"`
+	WireguardUserIDs types.List   `tfsdk:"wireguard_user_ids"`
+	Iid              types.String `tfsdk:"iid"`
+	MatchOppositeIid types.Bool   `tfsdk:"match_opposite_iid"`
+	WebGroupID       types.String `tfsdk:"web_group_id"`
+	WebMatchingType  types.String `tfsdk:"web_matching_type"`
 }
 
 func (m firewallPolicyEndpointModel) AttributeTypes() map[string]attr.Type {
@@ -89,6 +104,19 @@ func (m firewallPolicyEndpointModel) AttributeTypes() map[string]attr.Type {
 		"match_opposite_ips":      types.BoolType,
 		"match_opposite_networks": types.BoolType,
 		"match_opposite_ports":    types.BoolType,
+
+		"mac":                types.StringType,
+		"macs":               types.ListType{ElemType: types.StringType},
+		"mac_group_id":       types.StringType,
+		"regions":            types.ListType{ElemType: types.StringType},
+		"radius_user_ids":    types.ListType{ElemType: types.StringType},
+		"ulp_user_ids":       types.ListType{ElemType: types.StringType},
+		"ulp_user_group_ids": types.ListType{ElemType: types.StringType},
+		"wireguard_user_ids": types.ListType{ElemType: types.StringType},
+		"iid":                types.StringType,
+		"match_opposite_iid": types.BoolType,
+		"web_group_id":       types.StringType,
+		"web_matching_type":  types.StringType,
 	}
 }
 

@@ -33,6 +33,48 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 					stringvalidator.OneOf("ALLOW", "BLOCK", "REJECT"),
 				},
 			},
+			"cloud_template": schema.SingleNestedAttribute{
+				Attributes: map[string]schema.Attribute{
+					"allow_overrides": schema.BoolAttribute{
+						Computed:            true,
+						Description:         "Whether the template allows local overrides.",
+						MarkdownDescription: "Whether the template allows local overrides.",
+					},
+					"config_id": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The template configuration ID.",
+						MarkdownDescription: "The template configuration ID.",
+					},
+					"detached": schema.BoolAttribute{
+						Computed:            true,
+						Description:         "Whether the object is detached from the template.",
+						MarkdownDescription: "Whether the object is detached from the template.",
+					},
+					"orchestration_id": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The orchestration ID.",
+						MarkdownDescription: "The orchestration ID.",
+					},
+					"organization_id": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The organization ID.",
+						MarkdownDescription: "The organization ID.",
+					},
+					"revision_id": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The template revision ID.",
+						MarkdownDescription: "The template revision ID.",
+					},
+					"template_id": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The template ID.",
+						MarkdownDescription: "The template ID.",
+					},
+				},
+				Computed:            true,
+				Description:         "The cloud template this policy was deployed from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "The cloud template this policy was deployed from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+			},
 			"connection_state_type": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
@@ -78,6 +120,14 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"destination": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
+					"iid": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The controller's `iid` the destination matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "The controller's `iid` the destination matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseNonNullStateForUnknown(),
+						},
+					},
 					"ip_group_id": schema.StringAttribute{
 						Optional:            true,
 						Computed:            true,
@@ -95,6 +145,14 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						MarkdownDescription: "List of IP addresses or CIDR ranges to match. Used when `matching_target` is `IP`.",
 						PlanModifiers: []planmodifier.List{
 							listplanmodifier.UseNonNullStateForUnknown(),
+						},
+					},
+					"match_opposite_iid": schema.BoolAttribute{
+						Computed:            true,
+						Description:         "Whether the `iid` match is inverted. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "Whether the `iid` match is inverted. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"match_opposite_ips": schema.BoolAttribute{
@@ -177,6 +235,15 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 							createdefault.String("ANY"),
 						},
 					},
+					"regions": schema.ListAttribute{
+						ElementType:         types.StringType,
+						Computed:            true,
+						Description:         "Regions the destination matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "Regions the destination matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseNonNullStateForUnknown(),
+						},
+					},
 					"web_domains": schema.ListAttribute{
 						ElementType:         types.StringType,
 						Optional:            true,
@@ -185,6 +252,23 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						MarkdownDescription: "List of domains/FQDNs to match. Used when `matching_target` is `WEB`.",
 						PlanModifiers: []planmodifier.List{
 							listplanmodifier.UseNonNullStateForUnknown(),
+						},
+					},
+					"web_group_id": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The ID of a web domain group the destination matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "The ID of a web domain group the destination matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseNonNullStateForUnknown(),
+						},
+					},
+					"web_matching_type": schema.StringAttribute{
+						Optional:            true,
+						Computed:            true,
+						Description:         "How the destination matches web traffic, for example `CUSTOM` for `web_domains`.",
+						MarkdownDescription: "How the destination matches web traffic, for example `CUSTOM` for `web_domains`.",
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"zone_id": schema.StringAttribute{
@@ -205,6 +289,11 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 				PlanModifiers: []planmodifier.Bool{
 					createdefault.Bool(true),
 				},
+			},
+			"hits": schema.Int64Attribute{
+				Computed:            true,
+				Description:         "How many times the policy has matched, as the controller counts it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "How many times the policy has matched, as the controller counts it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
 			},
 			"icmp_typename": schema.StringAttribute{
 				Computed:            true,
@@ -256,6 +345,11 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 					stringvalidator.OneOf("BOTH", "IPV4", "IPV6"),
 				},
 			},
+			"last_hit": schema.Int64Attribute{
+				Computed:            true,
+				Description:         "When the policy last matched, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "When the policy last matched, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+			},
 			"logging": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
@@ -265,10 +359,36 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 					createdefault.Bool(false),
 				},
 			},
+			"match_ip_sec_type": schema.StringAttribute{
+				Optional:            true,
+				Computed:            true,
+				Description:         "Whether the policy matches IPsec traffic: `MATCH_IP_SEC` or `MATCH_NON_IP_SEC`.",
+				MarkdownDescription: "Whether the policy matches IPsec traffic: `MATCH_IP_SEC` or `MATCH_NON_IP_SEC`.",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseNonNullStateForUnknown(),
+				},
+				Validators: []validator.String{
+					stringvalidator.OneOf("MATCH_IP_SEC", "MATCH_NON_IP_SEC"),
+				},
+			},
 			"name": schema.StringAttribute{
 				Required:            true,
 				Description:         "The name of the firewall policy.",
 				MarkdownDescription: "The name of the firewall policy.",
+			},
+			"origin_id": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The ID of the object this policy originates from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "The ID of the object this policy originates from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+			},
+			"origin_type": schema.StringAttribute{
+				Optional:            true,
+				Computed:            true,
+				Description:         "The kind of object this policy originates from.",
+				MarkdownDescription: "The kind of object this policy originates from.",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseNonNullStateForUnknown(),
+				},
 			},
 			"protocol": schema.StringAttribute{
 				Optional:            true,
@@ -390,6 +510,14 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
+					"iid": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The controller's `iid` the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "The controller's `iid` the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseNonNullStateForUnknown(),
+						},
+					},
 					"ip_group_id": schema.StringAttribute{
 						Optional:            true,
 						Computed:            true,
@@ -409,11 +537,44 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
+					"mac": schema.StringAttribute{
+						Computed:            true,
+						Description:         "A client MAC address the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "A client MAC address the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseNonNullStateForUnknown(),
+						},
+					},
+					"mac_group_id": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The ID of a MAC address group the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "The ID of a MAC address group the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseNonNullStateForUnknown(),
+						},
+					},
+					"macs": schema.ListAttribute{
+						ElementType:         types.StringType,
+						Computed:            true,
+						Description:         "Client MAC addresses the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "Client MAC addresses the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseNonNullStateForUnknown(),
+						},
+					},
 					"match_mac": schema.BoolAttribute{
 						Optional:            true,
 						Computed:            true,
 						Description:         "Match on the endpoint's MAC address rather than its network identity. Meaningful only when `matching_target` selects a client; an inversion or match flag with nothing to act on is reported as false by the controller.",
 						MarkdownDescription: "Match on the endpoint's MAC address rather than its network identity. Meaningful only when `matching_target` selects a client; an inversion or match flag with nothing to act on is reported as false by the controller.",
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseNonNullStateForUnknown(),
+						},
+					},
+					"match_opposite_iid": schema.BoolAttribute{
+						Computed:            true,
+						Description:         "Whether the `iid` match is inverted. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "Whether the `iid` match is inverted. Read-only: go-unifi has not measured whether the controller accepts a written value.",
 						PlanModifiers: []planmodifier.Bool{
 							boolplanmodifier.UseNonNullStateForUnknown(),
 						},
@@ -496,6 +657,51 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 						MarkdownDescription: "How to match ports: `ANY`, `SPECIFIC`, or `OBJECT` (port group).",
 						PlanModifiers: []planmodifier.String{
 							createdefault.String("ANY"),
+						},
+					},
+					"radius_user_ids": schema.ListAttribute{
+						ElementType:         types.StringType,
+						Computed:            true,
+						Description:         "IDs of RADIUS users the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "IDs of RADIUS users the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseNonNullStateForUnknown(),
+						},
+					},
+					"regions": schema.ListAttribute{
+						ElementType:         types.StringType,
+						Computed:            true,
+						Description:         "Regions the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "Regions the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseNonNullStateForUnknown(),
+						},
+					},
+					"ulp_user_group_ids": schema.ListAttribute{
+						ElementType:         types.StringType,
+						Computed:            true,
+						Description:         "The controller's `ulp_user_group_ids` the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "The controller's `ulp_user_group_ids` the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseNonNullStateForUnknown(),
+						},
+					},
+					"ulp_user_ids": schema.ListAttribute{
+						ElementType:         types.StringType,
+						Computed:            true,
+						Description:         "The controller's `ulp_user_ids` the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "The controller's `ulp_user_ids` the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseNonNullStateForUnknown(),
+						},
+					},
+					"wireguard_user_ids": schema.ListAttribute{
+						ElementType:         types.StringType,
+						Computed:            true,
+						Description:         "IDs of WireGuard peers the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "IDs of WireGuard peers the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"zone_id": schema.StringAttribute{

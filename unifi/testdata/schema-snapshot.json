@@ -3140,6 +3140,62 @@
             "stringvalidator.oneOfValidator: value must be one of: [\"ALLOW\" \"BLOCK\" \"REJECT\"]"
           ]
         },
+        "cloud_template": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The cloud template this policy was deployed from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown"
+        },
+        "cloud_template.allow_overrides": {
+          "kind": "attribute",
+          "type": "\"bool\"",
+          "computed": true,
+          "description": "Whether the template allows local overrides.",
+          "description_kind": "markdown"
+        },
+        "cloud_template.config_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The template configuration ID.",
+          "description_kind": "markdown"
+        },
+        "cloud_template.detached": {
+          "kind": "attribute",
+          "type": "\"bool\"",
+          "computed": true,
+          "description": "Whether the object is detached from the template.",
+          "description_kind": "markdown"
+        },
+        "cloud_template.orchestration_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The orchestration ID.",
+          "description_kind": "markdown"
+        },
+        "cloud_template.organization_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The organization ID.",
+          "description_kind": "markdown"
+        },
+        "cloud_template.revision_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The template revision ID.",
+          "description_kind": "markdown"
+        },
+        "cloud_template.template_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The template ID.",
+          "description_kind": "markdown"
+        },
         "connection_state_type": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -3197,6 +3253,16 @@
           "description": "The destination endpoint of the policy.",
           "description_kind": "markdown"
         },
+        "destination.iid": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `iid` the destination matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ]
+        },
         "destination.ip_group_id": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -3217,6 +3283,16 @@
           "description_kind": "markdown",
           "plan_modifiers": [
             "listplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ]
+        },
+        "destination.match_opposite_iid": {
+          "kind": "attribute",
+          "type": "\"bool\"",
+          "computed": true,
+          "description": "Whether the `iid` match is inverted. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "boolplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
           ]
         },
         "destination.match_opposite_ips": {
@@ -3316,6 +3392,16 @@
             "createdefault.stringModifier: Defaults to ANY when the resource is created; otherwise keeps the state's value."
           ]
         },
+        "destination.regions": {
+          "kind": "attribute",
+          "type": "[\"list\",\"string\"]",
+          "computed": true,
+          "description": "Regions the destination matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "listplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ]
+        },
         "destination.web_domains": {
           "kind": "attribute",
           "type": "[\"list\",\"string\"]",
@@ -3325,6 +3411,27 @@
           "description_kind": "markdown",
           "plan_modifiers": [
             "listplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ]
+        },
+        "destination.web_group_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The ID of a web domain group the destination matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ]
+        },
+        "destination.web_matching_type": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "optional": true,
+          "computed": true,
+          "description": "How the destination matches web traffic, for example `CUSTOM` for `web_domains`.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
           ]
         },
         "destination.zone_id": {
@@ -3344,6 +3451,13 @@
           "plan_modifiers": [
             "createdefault.boolModifier: Defaults to true when the resource is created; otherwise keeps the state's value."
           ]
+        },
+        "hits": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "How many times the policy has matched, as the controller counts it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown"
         },
         "icmp_typename": {
           "kind": "attribute",
@@ -3405,6 +3519,13 @@
             "stringvalidator.oneOfValidator: value must be one of: [\"BOTH\" \"IPV4\" \"IPV6\"]"
           ]
         },
+        "last_hit": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "When the policy last matched, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown"
+        },
         "logging": {
           "kind": "attribute",
           "type": "\"bool\"",
@@ -3416,12 +3537,44 @@
             "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
           ]
         },
+        "match_ip_sec_type": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "optional": true,
+          "computed": true,
+          "description": "Whether the policy matches IPsec traffic: `MATCH_IP_SEC` or `MATCH_NON_IP_SEC`.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ],
+          "validators": [
+            "stringvalidator.oneOfValidator: value must be one of: [\"MATCH_IP_SEC\" \"MATCH_NON_IP_SEC\"]"
+          ]
+        },
         "name": {
           "kind": "attribute",
           "type": "\"string\"",
           "required": true,
           "description": "The name of the firewall policy.",
           "description_kind": "markdown"
+        },
+        "origin_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The ID of the object this policy originates from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown"
+        },
+        "origin_type": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "optional": true,
+          "computed": true,
+          "description": "The kind of object this policy originates from.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ]
         },
         "protocol": {
           "kind": "attribute",
@@ -3568,6 +3721,16 @@
             "listplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
           ]
         },
+        "source.iid": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `iid` the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ]
+        },
         "source.ip_group_id": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -3590,12 +3753,52 @@
             "listplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
           ]
         },
+        "source.mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "A client MAC address the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ]
+        },
+        "source.mac_group_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The ID of a MAC address group the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ]
+        },
+        "source.macs": {
+          "kind": "attribute",
+          "type": "[\"list\",\"string\"]",
+          "computed": true,
+          "description": "Client MAC addresses the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "listplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ]
+        },
         "source.match_mac": {
           "kind": "attribute",
           "type": "\"bool\"",
           "optional": true,
           "computed": true,
           "description": "Match on the endpoint's MAC address rather than its network identity. Meaningful only when `matching_target` selects a client; an inversion or match flag with nothing to act on is reported as false by the controller.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "boolplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ]
+        },
+        "source.match_opposite_iid": {
+          "kind": "attribute",
+          "type": "\"bool\"",
+          "computed": true,
+          "description": "Whether the `iid` match is inverted. Read-only: go-unifi has not measured whether the controller accepts a written value.",
           "description_kind": "markdown",
           "plan_modifiers": [
             "boolplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
@@ -3696,6 +3899,56 @@
           "description_kind": "markdown",
           "plan_modifiers": [
             "createdefault.stringModifier: Defaults to ANY when the resource is created; otherwise keeps the state's value."
+          ]
+        },
+        "source.radius_user_ids": {
+          "kind": "attribute",
+          "type": "[\"list\",\"string\"]",
+          "computed": true,
+          "description": "IDs of RADIUS users the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "listplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ]
+        },
+        "source.regions": {
+          "kind": "attribute",
+          "type": "[\"list\",\"string\"]",
+          "computed": true,
+          "description": "Regions the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "listplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ]
+        },
+        "source.ulp_user_group_ids": {
+          "kind": "attribute",
+          "type": "[\"list\",\"string\"]",
+          "computed": true,
+          "description": "The controller's `ulp_user_group_ids` the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "listplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ]
+        },
+        "source.ulp_user_ids": {
+          "kind": "attribute",
+          "type": "[\"list\",\"string\"]",
+          "computed": true,
+          "description": "The controller's `ulp_user_ids` the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "listplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ]
+        },
+        "source.wireguard_user_ids": {
+          "kind": "attribute",
+          "type": "[\"list\",\"string\"]",
+          "computed": true,
+          "description": "IDs of WireGuard peers the source matches. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "listplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
           ]
         },
         "source.zone_id": {

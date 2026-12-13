@@ -16,6 +16,80 @@
       }
     },
     {
+      "attribute": {
+        "description": "The cloud template this policy was deployed from, as the controller records it."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "cloud_template",
+      "terraform_name": "cloud_template",
+      "fields": [
+        {
+          "attribute": {
+            "description": "Whether the template allows local overrides."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "allow_overrides",
+          "terraform_name": "allow_overrides"
+        },
+        {
+          "attribute": {
+            "description": "The template configuration ID."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "config_id",
+          "terraform_name": "config_id"
+        },
+        {
+          "attribute": {
+            "description": "Whether the object is detached from the template."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "detached",
+          "terraform_name": "detached"
+        },
+        {
+          "attribute": {
+            "description": "The orchestration ID."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "orchestration_id",
+          "terraform_name": "orchestration_id"
+        },
+        {
+          "attribute": {
+            "description": "The organization ID."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "organization_id",
+          "terraform_name": "organization_id"
+        },
+        {
+          "attribute": {
+            "description": "The template revision ID."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "revision_id",
+          "terraform_name": "revision_id"
+        },
+        {
+          "attribute": {
+            "description": "The template ID."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "template_id",
+          "terraform_name": "template_id"
+        }
+      ]
+    },
+    {
       "structural_name": "connection_state_type",
       "terraform_name": "connection_state_type",
       "disposition": "managed",
@@ -106,9 +180,13 @@
           "disposition": "omitted"
         },
         {
+          "attribute": {
+            "description": "The controller's `iid` the destination matches."
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "iid",
-          "terraform_name": "iid",
-          "disposition": "omitted"
+          "terraform_name": "iid"
         },
         {
           "structural_name": "ip_group_id",
@@ -148,9 +226,13 @@
           }
         },
         {
+          "attribute": {
+            "description": "Whether the `iid` match is inverted."
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "match_opposite_iid",
-          "terraform_name": "match_opposite_iid",
-          "disposition": "omitted"
+          "terraform_name": "match_opposite_iid"
         },
         {
           "structural_name": "match_opposite_ips",
@@ -334,9 +416,17 @@
           }
         },
         {
+          "attribute": {
+            "description": "Regions the destination matches.",
+            "element_type": {
+              "string": {}
+            }
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "regions",
           "terraform_name": "regions",
-          "disposition": "omitted"
+          "terraform_type": "list"
         },
         {
           "structural_name": "web_domains",
@@ -364,14 +454,22 @@
           }
         },
         {
+          "attribute": {
+            "description": "The ID of a web domain group the destination matches."
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "web_group_id",
-          "terraform_name": "web_group_id",
-          "disposition": "omitted"
+          "terraform_name": "web_group_id"
         },
         {
+          "attribute": {
+            "description": "How the destination matches web traffic, for example `CUSTOM` for `web_domains`."
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "web_matching_type",
-          "terraform_name": "web_matching_type",
-          "disposition": "omitted"
+          "terraform_name": "web_matching_type"
         },
         {
           "structural_name": "zone_id",
@@ -395,6 +493,15 @@
           "static": true
         }
       }
+    },
+    {
+      "attribute": {
+        "description": "How many times the policy has matched, as the controller counts it."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "hits",
+      "terraform_name": "hits"
     },
     {
       "structural_name": "icmp_typename",
@@ -472,6 +579,15 @@
       }
     },
     {
+      "attribute": {
+        "description": "When the policy last matched, as the controller records it."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "last_hit",
+      "terraform_name": "last_hit"
+    },
+    {
       "structural_name": "logging",
       "terraform_name": "logging",
       "disposition": "managed",
@@ -484,6 +600,15 @@
       }
     },
     {
+      "attribute": {
+        "description": "Whether the policy matches IPsec traffic: `MATCH_IP_SEC` or `MATCH_NON_IP_SEC`."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "match_ip_sec_type",
+      "terraform_name": "match_ip_sec_type"
+    },
+    {
       "structural_name": "name",
       "terraform_name": "name",
       "disposition": "managed",
@@ -491,6 +616,24 @@
         "computed_optional_required": "required",
         "description": "The name of the firewall policy."
       }
+    },
+    {
+      "attribute": {
+        "description": "The ID of the object this policy originates from, as the controller records it."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "origin_id",
+      "terraform_name": "origin_id"
+    },
+    {
+      "attribute": {
+        "description": "The kind of object this policy originates from."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "origin_type",
+      "terraform_name": "origin_type"
     },
     {
       "structural_name": "protocol",
@@ -736,9 +879,13 @@
           }
         },
         {
+          "attribute": {
+            "description": "The controller's `iid` the source matches."
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "iid",
-          "terraform_name": "iid",
-          "disposition": "omitted"
+          "terraform_name": "iid"
         },
         {
           "structural_name": "ip_group_id",
@@ -778,19 +925,35 @@
           }
         },
         {
+          "attribute": {
+            "description": "A client MAC address the source matches."
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "mac",
-          "terraform_name": "mac",
-          "disposition": "omitted"
+          "terraform_name": "mac"
         },
         {
+          "attribute": {
+            "description": "The ID of a MAC address group the source matches."
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "mac_group_id",
-          "terraform_name": "mac_group_id",
-          "disposition": "omitted"
+          "terraform_name": "mac_group_id"
         },
         {
+          "attribute": {
+            "description": "Client MAC addresses the source matches.",
+            "element_type": {
+              "string": {}
+            }
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "macs",
           "terraform_name": "macs",
-          "disposition": "omitted"
+          "terraform_type": "list"
         },
         {
           "structural_name": "match_mac",
@@ -815,9 +978,13 @@
           }
         },
         {
+          "attribute": {
+            "description": "Whether the `iid` match is inverted."
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "match_opposite_iid",
-          "terraform_name": "match_opposite_iid",
-          "disposition": "omitted"
+          "terraform_name": "match_opposite_iid"
         },
         {
           "structural_name": "match_opposite_ips",
@@ -1001,29 +1168,69 @@
           }
         },
         {
+          "attribute": {
+            "description": "IDs of RADIUS users the source matches.",
+            "element_type": {
+              "string": {}
+            }
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "radius_user_ids",
           "terraform_name": "radius_user_ids",
-          "disposition": "omitted"
+          "terraform_type": "list"
         },
         {
+          "attribute": {
+            "description": "Regions the source matches.",
+            "element_type": {
+              "string": {}
+            }
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "regions",
           "terraform_name": "regions",
-          "disposition": "omitted"
+          "terraform_type": "list"
         },
         {
+          "attribute": {
+            "description": "The controller's `ulp_user_group_ids` the source matches.",
+            "element_type": {
+              "string": {}
+            }
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "ulp_user_group_ids",
           "terraform_name": "ulp_user_group_ids",
-          "disposition": "omitted"
+          "terraform_type": "list"
         },
         {
+          "attribute": {
+            "description": "The controller's `ulp_user_ids` the source matches.",
+            "element_type": {
+              "string": {}
+            }
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "ulp_user_ids",
           "terraform_name": "ulp_user_ids",
-          "disposition": "omitted"
+          "terraform_type": "list"
         },
         {
+          "attribute": {
+            "description": "IDs of WireGuard peers the source matches.",
+            "element_type": {
+              "string": {}
+            }
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "wireguard_user_ids",
           "terraform_name": "wireguard_user_ids",
-          "disposition": "omitted"
+          "terraform_type": "list"
         },
         {
           "structural_name": "zone_id",
@@ -1043,14 +1250,8 @@
     "attr_hidden_id",
     "attr_no_delete",
     "attr_no_edit",
-    "cloud_template",
-    "hits",
-    "last_hit",
     "match_ip_sec",
-    "match_ip_sec_type",
     "match_opposite_protocol",
-    "origin_id",
-    "origin_type",
     "predefined",
     "report_flow",
     "report_flow_supported",
