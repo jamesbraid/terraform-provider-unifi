@@ -28,6 +28,80 @@
       }
     },
     {
+      "attribute": {
+        "description": "The cloud template this zone was deployed from, as the controller records it."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "cloud_template",
+      "terraform_name": "cloud_template",
+      "fields": [
+        {
+          "attribute": {
+            "description": "Whether the template allows local overrides."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "allow_overrides",
+          "terraform_name": "allow_overrides"
+        },
+        {
+          "attribute": {
+            "description": "The template configuration ID."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "config_id",
+          "terraform_name": "config_id"
+        },
+        {
+          "attribute": {
+            "description": "Whether the object is detached from the template."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "detached",
+          "terraform_name": "detached"
+        },
+        {
+          "attribute": {
+            "description": "The orchestration ID."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "orchestration_id",
+          "terraform_name": "orchestration_id"
+        },
+        {
+          "attribute": {
+            "description": "The organization ID."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "organization_id",
+          "terraform_name": "organization_id"
+        },
+        {
+          "attribute": {
+            "description": "The template revision ID."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "revision_id",
+          "terraform_name": "revision_id"
+        },
+        {
+          "attribute": {
+            "description": "The template ID."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "template_id",
+          "terraform_name": "template_id"
+        }
+      ]
+    },
+    {
       "structural_name": "default_zone",
       "terraform_name": "default_zone",
       "disposition": "managed",
@@ -85,7 +159,6 @@
     "attr_hidden_id",
     "attr_no_delete",
     "attr_no_edit",
-    "cloud_template",
     "external_id",
     "site_id"
   ],

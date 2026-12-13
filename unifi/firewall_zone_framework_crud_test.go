@@ -130,7 +130,9 @@ func firewallZoneModelFor(t *testing.T, id string, networks []string) firewallZo
 		NetworkIDs:  list,
 		ZoneKey:     types.StringNull(),
 		DefaultZone: types.BoolNull(),
-		Timeouts:    timeouts.Value{Object: types.ObjectNull(dnsRecordTimeoutTypes)},
+
+		CloudTemplate: types.ObjectNull(firewallZoneCloudTemplateAttrTypes),
+		Timeouts:      timeouts.Value{Object: types.ObjectNull(dnsRecordTimeoutTypes)},
 	}
 }
 
@@ -342,7 +344,9 @@ func firewallZoneModelForNameImport(t *testing.T, name string) firewallZoneKitMo
 		NetworkIDs:  types.ListNull(types.StringType),
 		ZoneKey:     types.StringNull(),
 		DefaultZone: types.BoolNull(),
-		Timeouts:    timeouts.Value{Object: types.ObjectNull(dnsRecordTimeoutTypes)},
+
+		CloudTemplate: types.ObjectNull(firewallZoneCloudTemplateAttrTypes),
+		Timeouts:      timeouts.Value{Object: types.ObjectNull(dnsRecordTimeoutTypes)},
 	}
 }
 
@@ -497,7 +501,9 @@ func TestFirewallZoneDeleteIgnoresNotFound(t *testing.T) {
 		NetworkIDs:  types.ListNull(types.StringType),
 		ZoneKey:     types.StringNull(),
 		DefaultZone: types.BoolNull(),
-		Timeouts:    timeouts.Value{Object: types.ObjectNull(timeoutTypes)},
+
+		CloudTemplate: types.ObjectNull(firewallZoneCloudTemplateAttrTypes),
+		Timeouts:      timeouts.Value{Object: types.ObjectNull(timeoutTypes)},
 	})
 	if diags.HasError() {
 		t.Fatalf("set delete state: %v", diags)

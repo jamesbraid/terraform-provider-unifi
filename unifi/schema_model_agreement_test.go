@@ -33,6 +33,8 @@ type nestedAttribute struct {
 // reappeared, and that each model's own AttributeTypes() restates its tags
 // correctly.
 func TestServedSchemaAgreesWithItsRuntimeModel(t *testing.T) {
+	const cloudTemplateModels = "dnsRecordCloudTemplateModel firewallZoneCloudTemplateModel"
+
 	ctx := context.Background()
 	index, err := schemamodel.IndexModels(".", "models")
 	if err != nil {
@@ -123,6 +125,10 @@ func TestServedSchemaAgreesWithItsRuntimeModel(t *testing.T) {
 		"unifi_vpn_server.dns":                "dhcpGuardingModel dhcpRelayModel vpnServerDNSModel",
 		"data.unifi_network.dhcp_guarding":    "dhcpGuardingModel dhcpRelayModel vpnServerDNSModel",
 		"data.unifi_network.dhcp_relay":       "dhcpGuardingModel dhcpRelayModel vpnServerDNSModel",
+		// go-unifi gives every templated type the same cloud_template members,
+		// and the emitter writes one model per surface.
+		"unifi_dns_record.cloud_template":    cloudTemplateModels,
+		"unifi_firewall_zone.cloud_template": cloudTemplateModels,
 	}
 	for path, candidates := range ambiguous {
 		declared, ok := declaredAmbiguous[path]

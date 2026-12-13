@@ -4,19 +4,41 @@ package unifi
 
 import (
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
 )
 
 type firewallZoneKitModel struct {
-	ID          types.String   `tfsdk:"id"`
-	Site        types.String   `tfsdk:"site"`
-	DefaultZone types.Bool     `tfsdk:"default_zone"`
-	Name        types.String   `tfsdk:"name"`
-	NetworkIDs  types.List     `tfsdk:"network_ids"`
-	ZoneKey     types.String   `tfsdk:"zone_key"`
-	Timeouts    timeouts.Value `tfsdk:"timeouts"`
+	ID            types.String   `tfsdk:"id"`
+	Site          types.String   `tfsdk:"site"`
+	CloudTemplate types.Object   `tfsdk:"cloud_template"`
+	DefaultZone   types.Bool     `tfsdk:"default_zone"`
+	Name          types.String   `tfsdk:"name"`
+	NetworkIDs    types.List     `tfsdk:"network_ids"`
+	ZoneKey       types.String   `tfsdk:"zone_key"`
+	Timeouts      timeouts.Value `tfsdk:"timeouts"`
+}
+
+type firewallZoneCloudTemplateModel struct {
+	AllowOverrides  types.Bool   `tfsdk:"allow_overrides"`
+	ConfigID        types.String `tfsdk:"config_id"`
+	Detached        types.Bool   `tfsdk:"detached"`
+	OrchestrationID types.String `tfsdk:"orchestration_id"`
+	OrganizationID  types.String `tfsdk:"organization_id"`
+	RevisionID      types.String `tfsdk:"revision_id"`
+	TemplateID      types.String `tfsdk:"template_id"`
+}
+
+var firewallZoneCloudTemplateAttrTypes = map[string]attr.Type{
+	"allow_overrides":  types.BoolType,
+	"config_id":        types.StringType,
+	"detached":         types.BoolType,
+	"orchestration_id": types.StringType,
+	"organization_id":  types.StringType,
+	"revision_id":      types.StringType,
+	"template_id":      types.StringType,
 }
 
 // firewallZoneGenFields is every unifi_firewall_zone attribute whose mapping the pipeline's

@@ -189,13 +189,13 @@ func TestFirewallZoneDescriptorCoversEveryManagedField(t *testing.T) {
 	for _, f := range firewallZoneKitSpec().Fields {
 		got[f.WireName()] = true
 	}
-	for _, want := range []string{"name", "network_ids", "zone_key", "default_zone"} {
+	for _, want := range []string{"name", "network_ids", "zone_key", "default_zone", "cloud_template"} {
 		if !got[want] {
 			t.Errorf("the descriptor does not carry managed field %q", want)
 		}
 	}
-	if len(got) != 4 {
-		t.Errorf("descriptor carries %d fields, want 4: %v", len(got), got)
+	if len(got) != 5 {
+		t.Errorf("descriptor carries %d fields, want 5: %v", len(got), got)
 	}
 }
 

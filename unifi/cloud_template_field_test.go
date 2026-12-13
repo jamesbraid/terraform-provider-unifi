@@ -40,6 +40,24 @@ func cloudTemplateSurfaces() map[string]cloudTemplateCase {
 			}
 			return model.CloudTemplate, mask, sdk.CloudTemplate != nil
 		}},
+		"firewall_zone": {read: func(t *testing.T) (types.Object, []string, bool) {
+			ctx := context.Background()
+			spec := firewallZoneKitSpec()
+			tmpl := ui.FirewallZoneCloudTemplate(populatedCloudTemplate)
+			var model firewallZoneKitModel
+			if diags := spec.ToModel(ctx, &ui.FirewallZone{ID: "x", CloudTemplate: &tmpl}, &model, "default"); diags.HasError() {
+				t.Fatalf("ToModel() errors: %v", diags)
+			}
+			sdk, diags := spec.ToSDK(ctx, &model)
+			if diags.HasError() {
+				t.Fatalf("ToSDK() errors: %v", diags)
+			}
+			mask, err := spec.WireFields(&model)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return model.CloudTemplate, mask, sdk.CloudTemplate != nil
+		}},
 	}
 }
 
