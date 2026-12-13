@@ -56,6 +56,70 @@ fields the controller doesn't store.
   measured, and lifts on its own once go-unifi records a release accepting
   the value.
 
+### ✨ Features
+
+- **The fields go-unifi v1.117 added are now attributes.** An attribute
+  you can set is one go-unifi measured the controller taking a written
+  value for, on both UniFi Network 10.6.109 and 11.0.104. Every other new
+  attribute is read-only until go-unifi measures it: it shows what the
+  controller holds, its description says it is read-only, and the
+  provider never sends it.
+  - `unifi_wireguard_peer`: settable, sensitive `preshared_key`. A write
+    that leaves it out keeps the key the peer has. Read-only
+    `interface_ipv6`, `ulp_user_id` and `legacy_id`.
+  - `unifi_firewall_policy`: settable `match_ip_sec_type`, `origin_type`
+    and `destination.web_matching_type`. Read-only `hits`, `last_hit`,
+    `origin_id`, `cloud_template`, `source.mac`, `source.macs`,
+    `source.mac_group_id`, `source.regions`, `source.radius_user_ids`,
+    `source.ulp_user_ids`, `source.ulp_user_group_ids`,
+    `source.wireguard_user_ids`, `source.iid`,
+    `source.match_opposite_iid`, `destination.regions`,
+    `destination.web_group_id`, `destination.iid` and
+    `destination.match_opposite_iid`.
+  - `unifi_ospf_router`: settable `redistribute_bgp_routes_metric_type`.
+    Read-only `device_mac`, and sensitive `interfaces[].md5_authentication_keys`
+    and `interfaces[].plain_text_authentication_key`.
+  - `unifi_traffic_route`: settable `origin_type`. Read-only `hidden_id`,
+    `origin_id`, `predefined` and `cloud_template`.
+  - `unifi_content_filtering`: settable `schedule.repeat_on_days`.
+    Read-only `schedule.date`, `schedule.date_start`, `schedule.date_end`,
+    `schedule.time_all_day`, `schedule.time_range_start`,
+    `schedule.time_range_end` and `cloud_template`.
+  - `unifi_nat`: read-only `source_filter.address_matching_type` and
+    `destination_filter.address_matching_type`. go-unifi measured them on
+    11.0.104 only.
+  - `unifi_bgp`: read-only `device_mac`, `error`, `last_error`,
+    `redistribute_to_sd_wan` and `redistribute_to_sd_wan_type`.
+  - `unifi_dns_record` and `unifi_firewall_zone`: read-only
+    `cloud_template`.
+  - `unifi_ap_group`: read-only `external_id`.
+
+  go-unifi records every accepted `origin_type` spelling, on both
+  resources, as reading back empty, so a configured `origin_type` may
+  come back as null and fail the apply.
+- **The client data sources serve 31 more client attributes.**
+  `unifi_client_info`, `unifi_client_info_list` and `unifi_client_list`
+  now return the 802.1X identity (`dot1x_identity`), assigned user,
+  RSSI averages, roaming and uplink details, Wi-Fi multi-link details
+  (`mlo_details`), Matter device details, the UPS a client draws from,
+  and more. `unifi_ap_group`'s data source adds `external_id`, and
+  `unifi_dns_record`'s and `unifi_firewall_zone`'s add `cloud_template`.
+
+### 🔒 Fixed
+
+- **Updates no longer clear nested settings the provider didn't model.**
+  An object written whole on every update (an OSPF interface, a NAT
+  filter, a firewall policy's source or destination, a content filtering
+  schedule) sent any member the provider didn't model as empty. MD5 and
+  plain-text OSPF authentication keys, a content filtering date range or
+  time window, and a firewall policy's MAC group or region match set in
+  the controller's UI were cleared on the next apply, and
+  `source.match_opposite_iid`, `destination.match_opposite_iid` and
+  `schedule.time_all_day` were forced to false. Those members are now
+  attributes, and a write sends back the value the controller holds.
+  OSPF interfaces are matched to their stored keys by position in the
+  list, so reordering `interfaces` moves the keys with the position.
+
 ## [v0.116.1] - 2026-12-02
 
 ### 🔒 Fixed
