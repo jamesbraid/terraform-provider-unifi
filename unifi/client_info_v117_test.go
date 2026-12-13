@@ -1,0 +1,149 @@
+package unifi
+
+import (
+	"context"
+	"testing"
+
+	"github.com/hashicorp/terraform-plugin-framework-timeouts/datasource/timeouts"
+	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
+	gounifi "github.com/ubiquiti-community/go-unifi/unifi"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/models"
+)
+
+// populatedClientInfo sets every v1.117 member, nested ones included, so a
+// conversion that drops one reads it as null.
+func populatedClientInfo() *gounifi.ClientInfo {
+	n := func(v int64) *int64 { return &v }
+	return &gounifi.ClientInfo{
+		Mac: "00:11:22:33:44:55", Dot1XIdentity: "alice", AverageRssi: n(-50), DeviceTypeID: n(3),
+		EagerlyDiscovered: true, ExternalClientID: "ext", FixedApMAC: "00:11:22:33:44:66",
+		GracefulShutdownTriggeredAt: n(1), LastRssi: n(-55), LastUplinkRemoteUnitID: n(2),
+		MldMAC: "00:11:22:33:44:77", Note: "note", PeerID: "peer", RemoteIP: "192.0.2.1",
+		RoamCount: n(4), SwPortUnitID: n(5), TokenID: "token", UplinkConfident: true,
+		UplinkID: "uplink", UplinkName: "switch", UplinkTbrMAC: "00:11:22:33:44:88",
+		UplinkTbrName: "tbr", UsageBytes: 1.5, VLAN: n(10), VPNInterface: "wg0", VPNType: "wireguard",
+		AiIcon: &gounifi.ClientInfoAiIcon{
+			IconID: "icon", Manufacturer: "maker", Model: "model",
+			Assets: []gounifi.ClientInfoAssets{{Height: n(1), Url: "https://example.com", Width: n(2)}},
+		},
+		AssignedUser: &gounifi.ClientInfoAssignedUser{AvatarUrl: "https://example.com/a", Name: "alice"},
+		DeviceSupervisor: &gounifi.ClientInfoDeviceSupervisor{
+			ConsecutiveFailures: n(0), ControlMode: "auto", LastActionTimestamp: n(1),
+			LastCheckTimestamp: n(2), NextAllowedActionTimestamp: n(3),
+			PowerSources: []gounifi.ClientInfoPowerSources{{
+				ClientPsuIndex: n(0), PowerSourceIndex: n(1), PowerSourceMAC: "00:11:22:33:44:99", PowerSourceType: "poe",
+			}},
+		},
+		Matter: &gounifi.ClientInfoMatter{
+			Connection: "thread", DeviceName: "lamp", NodeID: n(9), Status: "online",
+			BasicInfo: &gounifi.ClientInfoBasicInfo{
+				HardwareVersion: n(1), HardwareVersionString: "1", NodeLabel: "lamp", ProductID: n(2),
+				ProductName: "Lamp", SerialNumber: "sn", SoftwareVersion: n(3), SoftwareVersionString: "3",
+				UniqueID: "uid", VendorID: n(4), VendorName: "vendor",
+			},
+			Endpoints: []gounifi.ClientInfoEndpoints{{
+				Battery:  &gounifi.ClientInfoBattery{ChargeLevel: "ok", PercentRemaining: n(90)},
+				Clusters: []string{"onoff"}, DeviceTypeName: "light", EndpointID: n(1),
+			}},
+			Fabrics: []gounifi.ClientInfoFabrics{{Label: "home", VendorID: n(5), VendorName: "vendor"}},
+		},
+		MloDetails: []gounifi.ClientInfoMloDetails{{
+			Channel: n(36), ChannelWidth: "80", MAC: "00:11:22:33:44:aa", Mimo: "2x2", Noise: n(-90),
+			Radio: "na", RadioName: "wifi1", RadioProto: "be", RateImbalance: n(0), Rssi: n(-40),
+			RxBytes: n(1), RxBytesR: n(2), RxPackets: n(3), RxRate: n(4), Signal: n(-41),
+			TxBytes: n(5), TxBytesR: n(6), TxMcsIndex: n(7), TxPackets: n(8), TxRate: n(9),
+		}},
+		UpsDevice: &gounifi.ClientInfoUpsDevice{MAC: "00:11:22:33:44:bb", Name: "ups"},
+	}
+}
+
+// requireNoNull fails on any null value at any depth under name.
+func requireNoNull(t *testing.T, name string, value any) {
+	t.Helper()
+	switch v := value.(type) {
+	case basetypes.ObjectValue:
+		if v.IsNull() {
+			t.Errorf("%s is null", name)
+			return
+		}
+		for member, inner := range v.Attributes() {
+			requireNoNull(t, name+"."+member, inner)
+		}
+	case basetypes.ListValue:
+		if v.IsNull() || len(v.Elements()) == 0 {
+			t.Errorf("%s is null or empty", name)
+			return
+		}
+		for _, inner := range v.Elements() {
+			requireNoNull(t, name+"[]", inner)
+		}
+	case interface{ IsNull() bool }:
+		if v.IsNull() {
+			t.Errorf("%s is null", name)
+		}
+	}
+}
+
+// Every v1.117 attribute, at every depth, reads through from a populated
+// client: none is dropped on the way to state.
+func TestClientInfoV117ValuesCarryEveryMember(t *testing.T) {
+	values, diags := models.ClientInfoV117Values(context.Background(), populatedClientInfo())
+	if diags.HasError() {
+		t.Fatalf("convert: %v", diags)
+	}
+	if len(values) != len(models.ClientInfoV117AttributeTypes()) {
+		t.Fatalf("converted %d attributes, want %d", len(values), len(models.ClientInfoV117AttributeTypes()))
+	}
+	for name, value := range values {
+		requireNoNull(t, name, value)
+	}
+}
+
+// The unifi_client_info data source stores the v1.117 attributes through its
+// own served schema.
+func TestClientInfoDataSourceStoresV117Attributes(t *testing.T) {
+	ctx := context.Background()
+	resp := &datasource.SchemaResponse{}
+	NewClientInfoDataSource().Schema(ctx, datasource.SchemaRequest{}, resp)
+	state := tfsdk.State{Schema: resp.Schema}
+	data := clientInfoDataSourceModel{
+		Uptime:              timetypes.NewGoDurationNull(),
+		Timeouts:            timeouts.Value{Object: types.ObjectNull(map[string]attr.Type{"read": types.StringType})},
+		ClientInfoV117Model: models.NewClientInfoV117Model(populatedClientInfo()),
+	}
+	if diags := state.Set(ctx, &data); diags.HasError() {
+		t.Fatalf("set state: %v", diags)
+	}
+	var matter types.Object
+	if diags := state.GetAttribute(ctx, path.Root("matter"), &matter); diags.HasError() {
+		t.Fatalf("read matter back: %v", diags)
+	}
+	requireNoNull(t, "matter", matter)
+}
+
+// Both list data sources build each client element with the v1.117
+// attributes, populated or, for client_list without enrichment, null.
+func TestClientListsBuildElementsWithV117Attributes(t *testing.T) {
+	ctx := context.Background()
+	info := populatedClientInfo()
+	if _, diags := types.ObjectValue(models.AttributeTypes(), models.ClientInfoAttrValues(ctx, info)); diags.HasError() {
+		t.Errorf("client_info_list element: %v", diags)
+	}
+	client := &gounifi.Client{ID: "id", MAC: info.Mac}
+	for name, enrichment := range map[string]*gounifi.ClientInfo{"enriched": info, "bare": nil} {
+		object, diags := types.ObjectValue(clientListEntryAttrTypes(), clientListEntryValues(client, enrichment))
+		if diags.HasError() {
+			t.Errorf("client_list %s element: %v", name, diags)
+			continue
+		}
+		if enrichment != nil {
+			requireNoNull(t, name+".matter", object.Attributes()["matter"])
+		}
+	}
+}

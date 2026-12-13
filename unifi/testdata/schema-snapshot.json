@@ -15241,6 +15241,65 @@
       "description": "Retrieves information about a specific client by MAC address.",
       "description_kind": "markdown",
       "attributes": {
+        "ai_icon": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The device icon the controller matched to the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "ai_icon.assets": {
+          "kind": "attribute",
+          "nesting_mode": "list",
+          "computed": true,
+          "description": "The controller's `assets`.",
+          "description_kind": "markdown"
+        },
+        "ai_icon.assets.height": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `height`.",
+          "description_kind": "markdown"
+        },
+        "ai_icon.assets.url": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `url`.",
+          "description_kind": "markdown",
+          "validators": [
+            "stringvalidator.lengthBetweenValidator: string length must be between 0 and 512"
+          ]
+        },
+        "ai_icon.assets.width": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `width`.",
+          "description_kind": "markdown"
+        },
+        "ai_icon.icon_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `icon_id`.",
+          "description_kind": "markdown"
+        },
+        "ai_icon.manufacturer": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `manufacturer`.",
+          "description_kind": "markdown"
+        },
+        "ai_icon.model": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `model`.",
+          "description_kind": "markdown"
+        },
         "ap_mac": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -15248,11 +15307,39 @@
           "description": "The MAC address of the access point the client is connected to.",
           "description_kind": "markdown"
         },
+        "assigned_user": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The user the client is assigned to.",
+          "description_kind": "markdown"
+        },
+        "assigned_user.avatar_url": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `avatar_url`.",
+          "description_kind": "markdown"
+        },
+        "assigned_user.name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `name`.",
+          "description_kind": "markdown"
+        },
         "authorized": {
           "kind": "attribute",
           "type": "\"bool\"",
           "computed": true,
           "description": "Whether the client is authorized.",
+          "description_kind": "markdown"
+        },
+        "average_rssi": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The client's average RSSI. UniFi Network 11.0 and later only.",
           "description_kind": "markdown"
         },
         "blocked": {
@@ -15276,11 +15363,109 @@
           "description": "The WiFi channel the client is connected on.",
           "description_kind": "markdown"
         },
+        "device_supervisor": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The controller's device supervision state for the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "device_supervisor.consecutive_failures": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `consecutive_failures`.",
+          "description_kind": "markdown"
+        },
+        "device_supervisor.control_mode": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `control_mode`.",
+          "description_kind": "markdown"
+        },
+        "device_supervisor.last_action_timestamp": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `last_action_timestamp`.",
+          "description_kind": "markdown"
+        },
+        "device_supervisor.last_check_timestamp": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `last_check_timestamp`.",
+          "description_kind": "markdown"
+        },
+        "device_supervisor.next_allowed_action_timestamp": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `next_allowed_action_timestamp`.",
+          "description_kind": "markdown"
+        },
+        "device_supervisor.power_sources": {
+          "kind": "attribute",
+          "nesting_mode": "list",
+          "computed": true,
+          "description": "The controller's `power_sources`.",
+          "description_kind": "markdown"
+        },
+        "device_supervisor.power_sources.client_psu_index": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `client_psu_index`.",
+          "description_kind": "markdown"
+        },
+        "device_supervisor.power_sources.power_source_index": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `power_source_index`.",
+          "description_kind": "markdown"
+        },
+        "device_supervisor.power_sources.power_source_mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `power_source_mac`.",
+          "description_kind": "markdown"
+        },
+        "device_supervisor.power_sources.power_source_type": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `power_source_type`.",
+          "description_kind": "markdown"
+        },
+        "device_type_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's device type ID for the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
         "display_name": {
           "kind": "attribute",
           "type": "\"string\"",
           "computed": true,
           "description": "The display name of the client.",
+          "description_kind": "markdown"
+        },
+        "dot1x_identity": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The 802.1X identity the client authenticated with.",
+          "description_kind": "markdown"
+        },
+        "eagerly_discovered": {
+          "kind": "attribute",
+          "type": "\"bool\"",
+          "computed": true,
+          "description": "The controller's `eagerly_discovered` flag for the client.",
           "description_kind": "markdown"
         },
         "essid": {
@@ -15290,6 +15475,13 @@
           "description": "The ESSID (network name) the client is connected to.",
           "description_kind": "markdown"
         },
+        "external_client_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's external ID for the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
         "first_seen": {
           "kind": "attribute",
           "type": "\"number\"",
@@ -15297,11 +15489,25 @@
           "description": "Unix timestamp when the client was first seen.",
           "description_kind": "markdown"
         },
+        "fixed_ap_mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The MAC address of the access point the client is locked to.",
+          "description_kind": "markdown"
+        },
         "fixed_ip": {
           "kind": "attribute",
           "type": "\"string\"",
           "computed": true,
           "description": "Fixed IPv4 address set for this client.",
+          "description_kind": "markdown"
+        },
+        "graceful_shutdown_triggered_at": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "When the controller triggered a graceful shutdown of the client.",
           "description_kind": "markdown"
         },
         "hostname": {
@@ -15353,6 +15559,13 @@
           "description": "The network name of the last connection.",
           "description_kind": "markdown"
         },
+        "last_rssi": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The client's most recent RSSI. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
         "last_seen": {
           "kind": "attribute",
           "type": "\"number\"",
@@ -15381,6 +15594,13 @@
           "description": "The remote port of the last uplink device.",
           "description_kind": "markdown"
         },
+        "last_uplink_remote_unit_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The remote unit ID of the client's last uplink.",
+          "description_kind": "markdown"
+        },
         "local_dns_record": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -15400,6 +15620,356 @@
           "type": "\"string\"",
           "required": true,
           "description": "The MAC address of the client to retrieve.",
+          "description_kind": "markdown"
+        },
+        "matter": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The client's Matter device details. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "matter.basic_info": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The controller's `basic_info`.",
+          "description_kind": "markdown"
+        },
+        "matter.basic_info.hardware_version": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `hardware_version`.",
+          "description_kind": "markdown"
+        },
+        "matter.basic_info.hardware_version_string": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `hardware_version_string`.",
+          "description_kind": "markdown"
+        },
+        "matter.basic_info.node_label": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `node_label`.",
+          "description_kind": "markdown"
+        },
+        "matter.basic_info.product_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `product_id`.",
+          "description_kind": "markdown"
+        },
+        "matter.basic_info.product_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `product_name`.",
+          "description_kind": "markdown"
+        },
+        "matter.basic_info.serial_number": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `serial_number`.",
+          "description_kind": "markdown"
+        },
+        "matter.basic_info.software_version": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `software_version`.",
+          "description_kind": "markdown"
+        },
+        "matter.basic_info.software_version_string": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `software_version_string`.",
+          "description_kind": "markdown"
+        },
+        "matter.basic_info.unique_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `unique_id`.",
+          "description_kind": "markdown"
+        },
+        "matter.basic_info.vendor_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `vendor_id`.",
+          "description_kind": "markdown"
+        },
+        "matter.basic_info.vendor_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `vendor_name`.",
+          "description_kind": "markdown"
+        },
+        "matter.connection": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `connection`.",
+          "description_kind": "markdown"
+        },
+        "matter.device_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `device_name`.",
+          "description_kind": "markdown"
+        },
+        "matter.endpoints": {
+          "kind": "attribute",
+          "nesting_mode": "list",
+          "computed": true,
+          "description": "The controller's `endpoints`.",
+          "description_kind": "markdown"
+        },
+        "matter.endpoints.battery": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The controller's `battery`.",
+          "description_kind": "markdown"
+        },
+        "matter.endpoints.battery.charge_level": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `charge_level`.",
+          "description_kind": "markdown"
+        },
+        "matter.endpoints.battery.percent_remaining": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `percent_remaining`.",
+          "description_kind": "markdown"
+        },
+        "matter.endpoints.clusters": {
+          "kind": "attribute",
+          "type": "[\"list\",\"string\"]",
+          "computed": true,
+          "description": "The controller's `clusters`.",
+          "description_kind": "markdown"
+        },
+        "matter.endpoints.device_type_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `device_type_name`.",
+          "description_kind": "markdown"
+        },
+        "matter.endpoints.endpoint_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `endpoint_id`.",
+          "description_kind": "markdown"
+        },
+        "matter.fabrics": {
+          "kind": "attribute",
+          "nesting_mode": "list",
+          "computed": true,
+          "description": "The controller's `fabrics`.",
+          "description_kind": "markdown"
+        },
+        "matter.fabrics.label": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `label`.",
+          "description_kind": "markdown"
+        },
+        "matter.fabrics.vendor_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `vendor_id`.",
+          "description_kind": "markdown"
+        },
+        "matter.fabrics.vendor_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `vendor_name`.",
+          "description_kind": "markdown"
+        },
+        "matter.node_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `node_id`.",
+          "description_kind": "markdown"
+        },
+        "matter.status": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `status`.",
+          "description_kind": "markdown"
+        },
+        "mld_mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The client's multi-link device MAC address.",
+          "description_kind": "markdown"
+        },
+        "mlo_details": {
+          "kind": "attribute",
+          "nesting_mode": "list",
+          "computed": true,
+          "description": "Per-link details of the client's multi-link connection.",
+          "description_kind": "markdown"
+        },
+        "mlo_details.channel": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `channel`.",
+          "description_kind": "markdown"
+        },
+        "mlo_details.channel_width": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `channel_width`.",
+          "description_kind": "markdown"
+        },
+        "mlo_details.mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `mac`.",
+          "description_kind": "markdown"
+        },
+        "mlo_details.mimo": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `mimo`.",
+          "description_kind": "markdown"
+        },
+        "mlo_details.noise": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `noise`.",
+          "description_kind": "markdown"
+        },
+        "mlo_details.radio": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `radio`.",
+          "description_kind": "markdown"
+        },
+        "mlo_details.radio_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `radio_name`.",
+          "description_kind": "markdown"
+        },
+        "mlo_details.radio_proto": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `radio_proto`.",
+          "description_kind": "markdown"
+        },
+        "mlo_details.rate_imbalance": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `rate_imbalance`.",
+          "description_kind": "markdown"
+        },
+        "mlo_details.rssi": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `rssi`.",
+          "description_kind": "markdown"
+        },
+        "mlo_details.rx_bytes": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `rx_bytes`.",
+          "description_kind": "markdown"
+        },
+        "mlo_details.rx_bytes_r": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `rx_bytes-r`.",
+          "description_kind": "markdown"
+        },
+        "mlo_details.rx_packets": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `rx_packets`.",
+          "description_kind": "markdown"
+        },
+        "mlo_details.rx_rate": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `rx_rate`.",
+          "description_kind": "markdown"
+        },
+        "mlo_details.signal": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `signal`.",
+          "description_kind": "markdown"
+        },
+        "mlo_details.tx_bytes": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `tx_bytes`.",
+          "description_kind": "markdown"
+        },
+        "mlo_details.tx_bytes_r": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `tx_bytes-r`.",
+          "description_kind": "markdown"
+        },
+        "mlo_details.tx_mcs_index": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `tx_mcs_index`.",
+          "description_kind": "markdown"
+        },
+        "mlo_details.tx_packets": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `tx_packets`.",
+          "description_kind": "markdown"
+        },
+        "mlo_details.tx_rate": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `tx_rate`.",
           "description_kind": "markdown"
         },
         "name": {
@@ -15430,11 +16000,25 @@
           "description": "The noise level in dBm.",
           "description_kind": "markdown"
         },
+        "note": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The note recorded for the client.",
+          "description_kind": "markdown"
+        },
         "oui": {
           "kind": "attribute",
           "type": "\"string\"",
           "computed": true,
           "description": "The OUI (vendor) of the client's MAC address.",
+          "description_kind": "markdown"
+        },
+        "peer_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's peer ID for the client.",
           "description_kind": "markdown"
         },
         "radio": {
@@ -15449,6 +16033,20 @@
           "type": "\"string\"",
           "computed": true,
           "description": "The radio name (e.g., wifi0, wifi1).",
+          "description_kind": "markdown"
+        },
+        "remote_ip": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The client's remote IP address.",
+          "description_kind": "markdown"
+        },
+        "roam_count": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "How many times the client has roamed.",
           "description_kind": "markdown"
         },
         "rssi": {
@@ -15501,6 +16099,13 @@
           "description": "The switch port number the client is connected to.",
           "description_kind": "markdown"
         },
+        "sw_port_unit_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The unit ID of the switch port the client is connected to.",
+          "description_kind": "markdown"
+        },
         "timeouts": {
           "kind": "attribute",
           "nesting_mode": "single",
@@ -15518,6 +16123,13 @@
             "validators.timeDurationValidator: must be a string containing a sequence of decimal numbers, each with optional fraction and a unit suffix, such as \"300ms\", \"-1.5h\" or \"2h45m\". Valid time units are \"ns\", \"us\" (or \"µs\"), \"ms\", \"s\", \"m\", \"h\"."
           ]
         },
+        "token_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's token ID for the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
         "tx_bytes": {
           "kind": "attribute",
           "type": "\"number\"",
@@ -15532,6 +16144,62 @@
           "description": "The transmit rate in kbps.",
           "description_kind": "markdown"
         },
+        "uplink_confident": {
+          "kind": "attribute",
+          "type": "\"bool\"",
+          "computed": true,
+          "description": "The controller's `uplink_confident` flag for the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "uplink_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The ID of the client's uplink. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "uplink_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The name of the client's uplink. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "uplink_tbr_mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `uplink_tbr_mac` for the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "uplink_tbr_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `uplink_tbr_name` for the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "ups_device": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The UPS the client draws power from.",
+          "description_kind": "markdown"
+        },
+        "ups_device.mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `mac`.",
+          "description_kind": "markdown"
+        },
+        "ups_device.name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `name`.",
+          "description_kind": "markdown"
+        },
         "uptime": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -15539,6 +16207,13 @@
           "description": "The uptime of the client, as a Go duration string.",
           "description_kind": "markdown",
           "custom_type": "timetypes.GoDurationType: \u003ccarries no description\u003e"
+        },
+        "usage_bytes": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The client's data usage, in bytes.",
+          "description_kind": "markdown"
         },
         "use_fixedip": {
           "kind": "attribute",
@@ -15552,6 +16227,27 @@
           "type": "\"string\"",
           "computed": true,
           "description": "The user group ID for the client.",
+          "description_kind": "markdown"
+        },
+        "vlan": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The client's VLAN.",
+          "description_kind": "markdown"
+        },
+        "vpn_interface": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The VPN interface the client connects through.",
+          "description_kind": "markdown"
+        },
+        "vpn_type": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The VPN type the client connects through.",
           "description_kind": "markdown"
         },
         "wired_rate_mbps": {
@@ -15575,6 +16271,65 @@
           "description": "List of active clients on the network.",
           "description_kind": "markdown"
         },
+        "clients.ai_icon": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The device icon the controller matched to the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "clients.ai_icon.assets": {
+          "kind": "attribute",
+          "nesting_mode": "list",
+          "computed": true,
+          "description": "The controller's `assets`.",
+          "description_kind": "markdown"
+        },
+        "clients.ai_icon.assets.height": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `height`.",
+          "description_kind": "markdown"
+        },
+        "clients.ai_icon.assets.url": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `url`.",
+          "description_kind": "markdown",
+          "validators": [
+            "stringvalidator.lengthBetweenValidator: string length must be between 0 and 512"
+          ]
+        },
+        "clients.ai_icon.assets.width": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `width`.",
+          "description_kind": "markdown"
+        },
+        "clients.ai_icon.icon_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `icon_id`.",
+          "description_kind": "markdown"
+        },
+        "clients.ai_icon.manufacturer": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `manufacturer`.",
+          "description_kind": "markdown"
+        },
+        "clients.ai_icon.model": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `model`.",
+          "description_kind": "markdown"
+        },
         "clients.ap_mac": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -15582,11 +16337,39 @@
           "description": "The MAC address of the access point the client is connected to.",
           "description_kind": "markdown"
         },
+        "clients.assigned_user": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The user the client is assigned to.",
+          "description_kind": "markdown"
+        },
+        "clients.assigned_user.avatar_url": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `avatar_url`.",
+          "description_kind": "markdown"
+        },
+        "clients.assigned_user.name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `name`.",
+          "description_kind": "markdown"
+        },
         "clients.authorized": {
           "kind": "attribute",
           "type": "\"bool\"",
           "computed": true,
           "description": "Whether the client is authorized.",
+          "description_kind": "markdown"
+        },
+        "clients.average_rssi": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The client's average RSSI. UniFi Network 11.0 and later only.",
           "description_kind": "markdown"
         },
         "clients.blocked": {
@@ -15610,11 +16393,109 @@
           "description": "The WiFi channel the client is connected on.",
           "description_kind": "markdown"
         },
+        "clients.device_supervisor": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The controller's device supervision state for the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "clients.device_supervisor.consecutive_failures": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `consecutive_failures`.",
+          "description_kind": "markdown"
+        },
+        "clients.device_supervisor.control_mode": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `control_mode`.",
+          "description_kind": "markdown"
+        },
+        "clients.device_supervisor.last_action_timestamp": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `last_action_timestamp`.",
+          "description_kind": "markdown"
+        },
+        "clients.device_supervisor.last_check_timestamp": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `last_check_timestamp`.",
+          "description_kind": "markdown"
+        },
+        "clients.device_supervisor.next_allowed_action_timestamp": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `next_allowed_action_timestamp`.",
+          "description_kind": "markdown"
+        },
+        "clients.device_supervisor.power_sources": {
+          "kind": "attribute",
+          "nesting_mode": "list",
+          "computed": true,
+          "description": "The controller's `power_sources`.",
+          "description_kind": "markdown"
+        },
+        "clients.device_supervisor.power_sources.client_psu_index": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `client_psu_index`.",
+          "description_kind": "markdown"
+        },
+        "clients.device_supervisor.power_sources.power_source_index": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `power_source_index`.",
+          "description_kind": "markdown"
+        },
+        "clients.device_supervisor.power_sources.power_source_mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `power_source_mac`.",
+          "description_kind": "markdown"
+        },
+        "clients.device_supervisor.power_sources.power_source_type": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `power_source_type`.",
+          "description_kind": "markdown"
+        },
+        "clients.device_type_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's device type ID for the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
         "clients.display_name": {
           "kind": "attribute",
           "type": "\"string\"",
           "computed": true,
           "description": "The display name of the client.",
+          "description_kind": "markdown"
+        },
+        "clients.dot1x_identity": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The 802.1X identity the client authenticated with.",
+          "description_kind": "markdown"
+        },
+        "clients.eagerly_discovered": {
+          "kind": "attribute",
+          "type": "\"bool\"",
+          "computed": true,
+          "description": "The controller's `eagerly_discovered` flag for the client.",
           "description_kind": "markdown"
         },
         "clients.essid": {
@@ -15624,6 +16505,13 @@
           "description": "The ESSID (network name) the client is connected to.",
           "description_kind": "markdown"
         },
+        "clients.external_client_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's external ID for the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
         "clients.first_seen": {
           "kind": "attribute",
           "type": "\"number\"",
@@ -15631,11 +16519,25 @@
           "description": "Unix timestamp when the client was first seen.",
           "description_kind": "markdown"
         },
+        "clients.fixed_ap_mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The MAC address of the access point the client is locked to.",
+          "description_kind": "markdown"
+        },
         "clients.fixed_ip": {
           "kind": "attribute",
           "type": "\"string\"",
           "computed": true,
           "description": "Fixed IPv4 address set for this client.",
+          "description_kind": "markdown"
+        },
+        "clients.graceful_shutdown_triggered_at": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "When the controller triggered a graceful shutdown of the client.",
           "description_kind": "markdown"
         },
         "clients.hostname": {
@@ -15687,6 +16589,13 @@
           "description": "The network name of the last connection.",
           "description_kind": "markdown"
         },
+        "clients.last_rssi": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The client's most recent RSSI. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
         "clients.last_seen": {
           "kind": "attribute",
           "type": "\"number\"",
@@ -15715,6 +16624,13 @@
           "description": "The remote port of the last uplink device.",
           "description_kind": "markdown"
         },
+        "clients.last_uplink_remote_unit_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The remote unit ID of the client's last uplink.",
+          "description_kind": "markdown"
+        },
         "clients.local_dns_record": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -15734,6 +16650,356 @@
           "type": "\"string\"",
           "computed": true,
           "description": "The MAC address of the client.",
+          "description_kind": "markdown"
+        },
+        "clients.matter": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The client's Matter device details. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The controller's `basic_info`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.hardware_version": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `hardware_version`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.hardware_version_string": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `hardware_version_string`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.node_label": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `node_label`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.product_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `product_id`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.product_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `product_name`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.serial_number": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `serial_number`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.software_version": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `software_version`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.software_version_string": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `software_version_string`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.unique_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `unique_id`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.vendor_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `vendor_id`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.vendor_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `vendor_name`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.connection": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `connection`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.device_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `device_name`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.endpoints": {
+          "kind": "attribute",
+          "nesting_mode": "list",
+          "computed": true,
+          "description": "The controller's `endpoints`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.endpoints.battery": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The controller's `battery`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.endpoints.battery.charge_level": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `charge_level`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.endpoints.battery.percent_remaining": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `percent_remaining`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.endpoints.clusters": {
+          "kind": "attribute",
+          "type": "[\"list\",\"string\"]",
+          "computed": true,
+          "description": "The controller's `clusters`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.endpoints.device_type_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `device_type_name`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.endpoints.endpoint_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `endpoint_id`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.fabrics": {
+          "kind": "attribute",
+          "nesting_mode": "list",
+          "computed": true,
+          "description": "The controller's `fabrics`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.fabrics.label": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `label`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.fabrics.vendor_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `vendor_id`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.fabrics.vendor_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `vendor_name`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.node_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `node_id`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.status": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `status`.",
+          "description_kind": "markdown"
+        },
+        "clients.mld_mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The client's multi-link device MAC address.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details": {
+          "kind": "attribute",
+          "nesting_mode": "list",
+          "computed": true,
+          "description": "Per-link details of the client's multi-link connection.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.channel": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `channel`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.channel_width": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `channel_width`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `mac`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.mimo": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `mimo`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.noise": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `noise`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.radio": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `radio`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.radio_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `radio_name`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.radio_proto": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `radio_proto`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.rate_imbalance": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `rate_imbalance`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.rssi": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `rssi`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.rx_bytes": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `rx_bytes`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.rx_bytes_r": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `rx_bytes-r`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.rx_packets": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `rx_packets`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.rx_rate": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `rx_rate`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.signal": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `signal`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.tx_bytes": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `tx_bytes`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.tx_bytes_r": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `tx_bytes-r`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.tx_mcs_index": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `tx_mcs_index`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.tx_packets": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `tx_packets`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.tx_rate": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `tx_rate`.",
           "description_kind": "markdown"
         },
         "clients.name": {
@@ -15764,11 +17030,25 @@
           "description": "The noise level in dBm.",
           "description_kind": "markdown"
         },
+        "clients.note": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The note recorded for the client.",
+          "description_kind": "markdown"
+        },
         "clients.oui": {
           "kind": "attribute",
           "type": "\"string\"",
           "computed": true,
           "description": "The OUI (vendor) of the client's MAC address.",
+          "description_kind": "markdown"
+        },
+        "clients.peer_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's peer ID for the client.",
           "description_kind": "markdown"
         },
         "clients.radio": {
@@ -15783,6 +17063,20 @@
           "type": "\"string\"",
           "computed": true,
           "description": "The radio name (e.g., wifi0, wifi1).",
+          "description_kind": "markdown"
+        },
+        "clients.remote_ip": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The client's remote IP address.",
+          "description_kind": "markdown"
+        },
+        "clients.roam_count": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "How many times the client has roamed.",
           "description_kind": "markdown"
         },
         "clients.rssi": {
@@ -15827,6 +17121,20 @@
           "description": "The switch port number the client is connected to.",
           "description_kind": "markdown"
         },
+        "clients.sw_port_unit_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The unit ID of the switch port the client is connected to.",
+          "description_kind": "markdown"
+        },
+        "clients.token_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's token ID for the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
         "clients.tx_bytes": {
           "kind": "attribute",
           "type": "\"number\"",
@@ -15841,6 +17149,62 @@
           "description": "The transmit rate in kbps.",
           "description_kind": "markdown"
         },
+        "clients.uplink_confident": {
+          "kind": "attribute",
+          "type": "\"bool\"",
+          "computed": true,
+          "description": "The controller's `uplink_confident` flag for the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "clients.uplink_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The ID of the client's uplink. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "clients.uplink_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The name of the client's uplink. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "clients.uplink_tbr_mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `uplink_tbr_mac` for the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "clients.uplink_tbr_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `uplink_tbr_name` for the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "clients.ups_device": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The UPS the client draws power from.",
+          "description_kind": "markdown"
+        },
+        "clients.ups_device.mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `mac`.",
+          "description_kind": "markdown"
+        },
+        "clients.ups_device.name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `name`.",
+          "description_kind": "markdown"
+        },
         "clients.uptime": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -15848,6 +17212,13 @@
           "description": "The uptime of the client, as a Go duration string.",
           "description_kind": "markdown",
           "custom_type": "timetypes.GoDurationType: \u003ccarries no description\u003e"
+        },
+        "clients.usage_bytes": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The client's data usage, in bytes.",
+          "description_kind": "markdown"
         },
         "clients.use_fixedip": {
           "kind": "attribute",
@@ -15861,6 +17232,27 @@
           "type": "\"string\"",
           "computed": true,
           "description": "The user group ID for the client.",
+          "description_kind": "markdown"
+        },
+        "clients.vlan": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The client's VLAN.",
+          "description_kind": "markdown"
+        },
+        "clients.vpn_interface": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The VPN interface the client connects through.",
+          "description_kind": "markdown"
+        },
+        "clients.vpn_type": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The VPN type the client connects through.",
           "description_kind": "markdown"
         },
         "clients.wired_rate_mbps": {
@@ -15916,6 +17308,65 @@
           "description": "List of clients matching the specified filters.",
           "description_kind": "markdown"
         },
+        "clients.ai_icon": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The device icon the controller matched to the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "clients.ai_icon.assets": {
+          "kind": "attribute",
+          "nesting_mode": "list",
+          "computed": true,
+          "description": "The controller's `assets`.",
+          "description_kind": "markdown"
+        },
+        "clients.ai_icon.assets.height": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `height`.",
+          "description_kind": "markdown"
+        },
+        "clients.ai_icon.assets.url": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `url`.",
+          "description_kind": "markdown",
+          "validators": [
+            "stringvalidator.lengthBetweenValidator: string length must be between 0 and 512"
+          ]
+        },
+        "clients.ai_icon.assets.width": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `width`.",
+          "description_kind": "markdown"
+        },
+        "clients.ai_icon.icon_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `icon_id`.",
+          "description_kind": "markdown"
+        },
+        "clients.ai_icon.manufacturer": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `manufacturer`.",
+          "description_kind": "markdown"
+        },
+        "clients.ai_icon.model": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `model`.",
+          "description_kind": "markdown"
+        },
         "clients.ap_mac": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -15923,11 +17374,39 @@
           "description": "The MAC address of the access point the client is connected to.",
           "description_kind": "markdown"
         },
+        "clients.assigned_user": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The user the client is assigned to.",
+          "description_kind": "markdown"
+        },
+        "clients.assigned_user.avatar_url": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `avatar_url`.",
+          "description_kind": "markdown"
+        },
+        "clients.assigned_user.name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `name`.",
+          "description_kind": "markdown"
+        },
         "clients.authorized": {
           "kind": "attribute",
           "type": "\"bool\"",
           "computed": true,
           "description": "Whether the client is authorized.",
+          "description_kind": "markdown"
+        },
+        "clients.average_rssi": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The client's average RSSI. UniFi Network 11.0 and later only.",
           "description_kind": "markdown"
         },
         "clients.blocked": {
@@ -15951,6 +17430,90 @@
           "description": "The WiFi channel the client is connected on.",
           "description_kind": "markdown"
         },
+        "clients.device_supervisor": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The controller's device supervision state for the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "clients.device_supervisor.consecutive_failures": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `consecutive_failures`.",
+          "description_kind": "markdown"
+        },
+        "clients.device_supervisor.control_mode": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `control_mode`.",
+          "description_kind": "markdown"
+        },
+        "clients.device_supervisor.last_action_timestamp": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `last_action_timestamp`.",
+          "description_kind": "markdown"
+        },
+        "clients.device_supervisor.last_check_timestamp": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `last_check_timestamp`.",
+          "description_kind": "markdown"
+        },
+        "clients.device_supervisor.next_allowed_action_timestamp": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `next_allowed_action_timestamp`.",
+          "description_kind": "markdown"
+        },
+        "clients.device_supervisor.power_sources": {
+          "kind": "attribute",
+          "nesting_mode": "list",
+          "computed": true,
+          "description": "The controller's `power_sources`.",
+          "description_kind": "markdown"
+        },
+        "clients.device_supervisor.power_sources.client_psu_index": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `client_psu_index`.",
+          "description_kind": "markdown"
+        },
+        "clients.device_supervisor.power_sources.power_source_index": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `power_source_index`.",
+          "description_kind": "markdown"
+        },
+        "clients.device_supervisor.power_sources.power_source_mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `power_source_mac`.",
+          "description_kind": "markdown"
+        },
+        "clients.device_supervisor.power_sources.power_source_type": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `power_source_type`.",
+          "description_kind": "markdown"
+        },
+        "clients.device_type_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's device type ID for the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
         "clients.display_name": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -15958,11 +17521,32 @@
           "description": "The display name of the client.",
           "description_kind": "markdown"
         },
+        "clients.dot1x_identity": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The 802.1X identity the client authenticated with.",
+          "description_kind": "markdown"
+        },
+        "clients.eagerly_discovered": {
+          "kind": "attribute",
+          "type": "\"bool\"",
+          "computed": true,
+          "description": "The controller's `eagerly_discovered` flag for the client.",
+          "description_kind": "markdown"
+        },
         "clients.essid": {
           "kind": "attribute",
           "type": "\"string\"",
           "computed": true,
           "description": "The ESSID (network name) the client is connected to.",
+          "description_kind": "markdown"
+        },
+        "clients.external_client_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's external ID for the client. UniFi Network 11.0 and later only.",
           "description_kind": "markdown"
         },
         "clients.first_seen": {
@@ -15987,6 +17571,13 @@
           "type": "\"string\"",
           "computed": true,
           "description": "A fixed IPv4 address for this client.",
+          "description_kind": "markdown"
+        },
+        "clients.graceful_shutdown_triggered_at": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "When the controller triggered a graceful shutdown of the client.",
           "description_kind": "markdown"
         },
         "clients.group_id": {
@@ -16045,6 +17636,13 @@
           "description": "The network name of the last connection.",
           "description_kind": "markdown"
         },
+        "clients.last_rssi": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The client's most recent RSSI. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
         "clients.last_seen": {
           "kind": "attribute",
           "type": "\"number\"",
@@ -16066,6 +17664,13 @@
           "description": "The name of the last uplink device.",
           "description_kind": "markdown"
         },
+        "clients.last_uplink_remote_unit_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The remote unit ID of the client's last uplink.",
+          "description_kind": "markdown"
+        },
         "clients.local_dns_record": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -16082,6 +17687,356 @@
           "validators": [
             "controllerregex.matchesValidator: value must match regular expression '^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$'"
           ]
+        },
+        "clients.matter": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The client's Matter device details. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The controller's `basic_info`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.hardware_version": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `hardware_version`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.hardware_version_string": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `hardware_version_string`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.node_label": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `node_label`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.product_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `product_id`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.product_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `product_name`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.serial_number": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `serial_number`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.software_version": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `software_version`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.software_version_string": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `software_version_string`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.unique_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `unique_id`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.vendor_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `vendor_id`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.basic_info.vendor_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `vendor_name`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.connection": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `connection`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.device_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `device_name`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.endpoints": {
+          "kind": "attribute",
+          "nesting_mode": "list",
+          "computed": true,
+          "description": "The controller's `endpoints`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.endpoints.battery": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The controller's `battery`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.endpoints.battery.charge_level": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `charge_level`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.endpoints.battery.percent_remaining": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `percent_remaining`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.endpoints.clusters": {
+          "kind": "attribute",
+          "type": "[\"list\",\"string\"]",
+          "computed": true,
+          "description": "The controller's `clusters`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.endpoints.device_type_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `device_type_name`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.endpoints.endpoint_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `endpoint_id`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.fabrics": {
+          "kind": "attribute",
+          "nesting_mode": "list",
+          "computed": true,
+          "description": "The controller's `fabrics`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.fabrics.label": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `label`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.fabrics.vendor_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `vendor_id`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.fabrics.vendor_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `vendor_name`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.node_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `node_id`.",
+          "description_kind": "markdown"
+        },
+        "clients.matter.status": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `status`.",
+          "description_kind": "markdown"
+        },
+        "clients.mld_mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The client's multi-link device MAC address.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details": {
+          "kind": "attribute",
+          "nesting_mode": "list",
+          "computed": true,
+          "description": "Per-link details of the client's multi-link connection.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.channel": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `channel`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.channel_width": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `channel_width`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `mac`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.mimo": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `mimo`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.noise": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `noise`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.radio": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `radio`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.radio_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `radio_name`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.radio_proto": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `radio_proto`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.rate_imbalance": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `rate_imbalance`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.rssi": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `rssi`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.rx_bytes": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `rx_bytes`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.rx_bytes_r": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `rx_bytes-r`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.rx_packets": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `rx_packets`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.rx_rate": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `rx_rate`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.signal": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `signal`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.tx_bytes": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `tx_bytes`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.tx_bytes_r": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `tx_bytes-r`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.tx_mcs_index": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `tx_mcs_index`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.tx_packets": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `tx_packets`.",
+          "description_kind": "markdown"
+        },
+        "clients.mlo_details.tx_rate": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The controller's `tx_rate`.",
+          "description_kind": "markdown"
         },
         "clients.name": {
           "kind": "attribute",
@@ -16132,6 +18087,13 @@
           "description": "The OUI (vendor) of the client's MAC address.",
           "description_kind": "markdown"
         },
+        "clients.peer_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's peer ID for the client.",
+          "description_kind": "markdown"
+        },
         "clients.radio": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -16144,6 +18106,20 @@
           "type": "\"string\"",
           "computed": true,
           "description": "The radio name (e.g., wifi0, wifi1).",
+          "description_kind": "markdown"
+        },
+        "clients.remote_ip": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The client's remote IP address.",
+          "description_kind": "markdown"
+        },
+        "clients.roam_count": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "How many times the client has roamed.",
           "description_kind": "markdown"
         },
         "clients.rssi": {
@@ -16188,6 +18164,20 @@
           "description": "The switch port number the client is connected to.",
           "description_kind": "markdown"
         },
+        "clients.sw_port_unit_id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The unit ID of the switch port the client is connected to.",
+          "description_kind": "markdown"
+        },
+        "clients.token_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's token ID for the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
         "clients.tx_bytes": {
           "kind": "attribute",
           "type": "\"number\"",
@@ -16202,11 +18192,95 @@
           "description": "The transmit rate in kbps.",
           "description_kind": "markdown"
         },
+        "clients.uplink_confident": {
+          "kind": "attribute",
+          "type": "\"bool\"",
+          "computed": true,
+          "description": "The controller's `uplink_confident` flag for the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "clients.uplink_id": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The ID of the client's uplink. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "clients.uplink_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The name of the client's uplink. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "clients.uplink_tbr_mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `uplink_tbr_mac` for the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "clients.uplink_tbr_name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `uplink_tbr_name` for the client. UniFi Network 11.0 and later only.",
+          "description_kind": "markdown"
+        },
+        "clients.ups_device": {
+          "kind": "attribute",
+          "nesting_mode": "single",
+          "computed": true,
+          "description": "The UPS the client draws power from.",
+          "description_kind": "markdown"
+        },
+        "clients.ups_device.mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `mac`.",
+          "description_kind": "markdown"
+        },
+        "clients.ups_device.name": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `name`.",
+          "description_kind": "markdown"
+        },
         "clients.uptime": {
           "kind": "attribute",
           "type": "\"number\"",
           "computed": true,
           "description": "The uptime of the client in seconds.",
+          "description_kind": "markdown"
+        },
+        "clients.usage_bytes": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The client's data usage, in bytes.",
+          "description_kind": "markdown"
+        },
+        "clients.vlan": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The client's VLAN.",
+          "description_kind": "markdown"
+        },
+        "clients.vpn_interface": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The VPN interface the client connects through.",
+          "description_kind": "markdown"
+        },
+        "clients.vpn_type": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The VPN type the client connects through.",
           "description_kind": "markdown"
         },
         "clients.wired_rate_mbps": {

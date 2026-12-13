@@ -47,15 +47,25 @@ Optional:
 
 Read-Only:
 
+- `ai_icon` (Attributes) The device icon the controller matched to the client. UniFi Network 11.0 and later only. (see [below for nested schema](#nestedatt--clients--ai_icon))
 - `ap_mac` (String) The MAC address of the access point the client is connected to.
+- `assigned_user` (Attributes) The user the client is assigned to. (see [below for nested schema](#nestedatt--clients--assigned_user))
 - `authorized` (Boolean) Whether the client is authorized.
+- `average_rssi` (Number) The client's average RSSI. UniFi Network 11.0 and later only.
 - `blocked` (Boolean) Whether the client is blocked.
 - `bssid` (String) The BSSID of the access point.
 - `channel` (Number) The WiFi channel the client is connected on.
+- `device_supervisor` (Attributes) The controller's device supervision state for the client. UniFi Network 11.0 and later only. (see [below for nested schema](#nestedatt--clients--device_supervisor))
+- `device_type_id` (Number) The controller's device type ID for the client. UniFi Network 11.0 and later only.
 - `display_name` (String) The display name of the client.
+- `dot1x_identity` (String) The 802.1X identity the client authenticated with.
+- `eagerly_discovered` (Boolean) The controller's `eagerly_discovered` flag for the client.
 - `essid` (String) The ESSID (network name) the client is connected to.
+- `external_client_id` (String) The controller's external ID for the client. UniFi Network 11.0 and later only.
 - `first_seen` (Number) Unix timestamp when the client was first seen.
+- `fixed_ap_mac` (String) The MAC address of the access point the client is locked to.
 - `fixed_ip` (String) Fixed IPv4 address set for this client.
+- `graceful_shutdown_triggered_at` (Number) When the controller triggered a graceful shutdown of the client.
 - `hostname` (String) The hostname of the client.
 - `id` (String) The ID of the client.
 - `ip` (String) The IP address of the client.
@@ -63,29 +73,201 @@ Read-Only:
 - `is_wired` (Boolean) Whether the client is connected via wired connection.
 - `last_connection_network_id` (String) The network ID of the last connection.
 - `last_connection_network_name` (String) The network name of the last connection.
+- `last_rssi` (Number) The client's most recent RSSI. UniFi Network 11.0 and later only.
 - `last_seen` (Number) Unix timestamp when the client was last seen.
 - `last_uplink_mac` (String) The MAC address of the last uplink device.
 - `last_uplink_name` (String) The name of the last uplink device.
 - `last_uplink_remote_port` (Number) The remote port of the last uplink device.
+- `last_uplink_remote_unit_id` (Number) The remote unit ID of the client's last uplink.
 - `local_dns_record` (String) The local DNS record for this client.
 - `local_dns_record_enabled` (Boolean) Whether local DNS record is enabled for this client.
 - `mac` (String) The MAC address of the client.
+- `matter` (Attributes) The client's Matter device details. UniFi Network 11.0 and later only. (see [below for nested schema](#nestedatt--clients--matter))
+- `mld_mac` (String) The client's multi-link device MAC address.
+- `mlo_details` (Attributes List) Per-link details of the client's multi-link connection. (see [below for nested schema](#nestedatt--clients--mlo_details))
 - `name` (String) The name of the client.
 - `network_id` (String) The network ID for this client.
 - `network_name` (String) The network name for this client.
 - `noise` (Number) The noise level in dBm.
+- `note` (String) The note recorded for the client.
 - `oui` (String) The OUI (vendor) of the client's MAC address.
+- `peer_id` (String) The controller's peer ID for the client.
 - `radio` (String) The radio type (e.g., na, ng).
 - `radio_name` (String) The radio name (e.g., wifi0, wifi1).
+- `remote_ip` (String) The client's remote IP address.
+- `roam_count` (Number) How many times the client has roamed.
 - `rssi` (Number) The RSSI value.
 - `rx_bytes` (Number) Total bytes received.
 - `rx_rate` (Number) The receive rate in kbps.
 - `signal` (Number) The signal strength in dBm.
 - `status` (String) The status of the client.
 - `sw_port` (Number) The switch port number the client is connected to.
+- `sw_port_unit_id` (Number) The unit ID of the switch port the client is connected to.
+- `token_id` (String) The controller's token ID for the client. UniFi Network 11.0 and later only.
 - `tx_bytes` (Number) Total bytes transmitted.
 - `tx_rate` (Number) The transmit rate in kbps.
+- `uplink_confident` (Boolean) The controller's `uplink_confident` flag for the client. UniFi Network 11.0 and later only.
+- `uplink_id` (String) The ID of the client's uplink. UniFi Network 11.0 and later only.
+- `uplink_name` (String) The name of the client's uplink. UniFi Network 11.0 and later only.
+- `uplink_tbr_mac` (String) The controller's `uplink_tbr_mac` for the client. UniFi Network 11.0 and later only.
+- `uplink_tbr_name` (String) The controller's `uplink_tbr_name` for the client. UniFi Network 11.0 and later only.
+- `ups_device` (Attributes) The UPS the client draws power from. (see [below for nested schema](#nestedatt--clients--ups_device))
 - `uptime` (String) The uptime of the client, as a Go duration string.
+- `usage_bytes` (Number) The client's data usage, in bytes.
 - `use_fixedip` (Boolean) Whether this client uses a fixed IP.
 - `usergroup_id` (String) The user group ID for the client.
+- `vlan` (Number) The client's VLAN.
+- `vpn_interface` (String) The VPN interface the client connects through.
+- `vpn_type` (String) The VPN type the client connects through.
 - `wired_rate_mbps` (Number) The wired connection rate in Mbps.
+
+<a id="nestedatt--clients--ai_icon"></a>
+### Nested Schema for `clients.ai_icon`
+
+Read-Only:
+
+- `assets` (Attributes List) The controller's `assets`. (see [below for nested schema](#nestedatt--clients--ai_icon--assets))
+- `icon_id` (String) The controller's `icon_id`.
+- `manufacturer` (String) The controller's `manufacturer`.
+- `model` (String) The controller's `model`.
+
+<a id="nestedatt--clients--ai_icon--assets"></a>
+### Nested Schema for `clients.ai_icon.assets`
+
+Read-Only:
+
+- `height` (Number) The controller's `height`.
+- `url` (String) The controller's `url`.
+- `width` (Number) The controller's `width`.
+
+
+
+<a id="nestedatt--clients--assigned_user"></a>
+### Nested Schema for `clients.assigned_user`
+
+Read-Only:
+
+- `avatar_url` (String) The controller's `avatar_url`.
+- `name` (String) The controller's `name`.
+
+
+<a id="nestedatt--clients--device_supervisor"></a>
+### Nested Schema for `clients.device_supervisor`
+
+Read-Only:
+
+- `consecutive_failures` (Number) The controller's `consecutive_failures`.
+- `control_mode` (String) The controller's `control_mode`.
+- `last_action_timestamp` (Number) The controller's `last_action_timestamp`.
+- `last_check_timestamp` (Number) The controller's `last_check_timestamp`.
+- `next_allowed_action_timestamp` (Number) The controller's `next_allowed_action_timestamp`.
+- `power_sources` (Attributes List) The controller's `power_sources`. (see [below for nested schema](#nestedatt--clients--device_supervisor--power_sources))
+
+<a id="nestedatt--clients--device_supervisor--power_sources"></a>
+### Nested Schema for `clients.device_supervisor.power_sources`
+
+Read-Only:
+
+- `client_psu_index` (Number) The controller's `client_psu_index`.
+- `power_source_index` (Number) The controller's `power_source_index`.
+- `power_source_mac` (String) The controller's `power_source_mac`.
+- `power_source_type` (String) The controller's `power_source_type`.
+
+
+
+<a id="nestedatt--clients--matter"></a>
+### Nested Schema for `clients.matter`
+
+Read-Only:
+
+- `basic_info` (Attributes) The controller's `basic_info`. (see [below for nested schema](#nestedatt--clients--matter--basic_info))
+- `connection` (String) The controller's `connection`.
+- `device_name` (String) The controller's `device_name`.
+- `endpoints` (Attributes List) The controller's `endpoints`. (see [below for nested schema](#nestedatt--clients--matter--endpoints))
+- `fabrics` (Attributes List) The controller's `fabrics`. (see [below for nested schema](#nestedatt--clients--matter--fabrics))
+- `node_id` (Number) The controller's `node_id`.
+- `status` (String) The controller's `status`.
+
+<a id="nestedatt--clients--matter--basic_info"></a>
+### Nested Schema for `clients.matter.basic_info`
+
+Read-Only:
+
+- `hardware_version` (Number) The controller's `hardware_version`.
+- `hardware_version_string` (String) The controller's `hardware_version_string`.
+- `node_label` (String) The controller's `node_label`.
+- `product_id` (Number) The controller's `product_id`.
+- `product_name` (String) The controller's `product_name`.
+- `serial_number` (String) The controller's `serial_number`.
+- `software_version` (Number) The controller's `software_version`.
+- `software_version_string` (String) The controller's `software_version_string`.
+- `unique_id` (String) The controller's `unique_id`.
+- `vendor_id` (Number) The controller's `vendor_id`.
+- `vendor_name` (String) The controller's `vendor_name`.
+
+
+<a id="nestedatt--clients--matter--endpoints"></a>
+### Nested Schema for `clients.matter.endpoints`
+
+Read-Only:
+
+- `battery` (Attributes) The controller's `battery`. (see [below for nested schema](#nestedatt--clients--matter--endpoints--battery))
+- `clusters` (List of String) The controller's `clusters`.
+- `device_type_name` (String) The controller's `device_type_name`.
+- `endpoint_id` (Number) The controller's `endpoint_id`.
+
+<a id="nestedatt--clients--matter--endpoints--battery"></a>
+### Nested Schema for `clients.matter.endpoints.battery`
+
+Read-Only:
+
+- `charge_level` (String) The controller's `charge_level`.
+- `percent_remaining` (Number) The controller's `percent_remaining`.
+
+
+
+<a id="nestedatt--clients--matter--fabrics"></a>
+### Nested Schema for `clients.matter.fabrics`
+
+Read-Only:
+
+- `label` (String) The controller's `label`.
+- `vendor_id` (Number) The controller's `vendor_id`.
+- `vendor_name` (String) The controller's `vendor_name`.
+
+
+
+<a id="nestedatt--clients--mlo_details"></a>
+### Nested Schema for `clients.mlo_details`
+
+Read-Only:
+
+- `channel` (Number) The controller's `channel`.
+- `channel_width` (String) The controller's `channel_width`.
+- `mac` (String) The controller's `mac`.
+- `mimo` (String) The controller's `mimo`.
+- `noise` (Number) The controller's `noise`.
+- `radio` (String) The controller's `radio`.
+- `radio_name` (String) The controller's `radio_name`.
+- `radio_proto` (String) The controller's `radio_proto`.
+- `rate_imbalance` (Number) The controller's `rate_imbalance`.
+- `rssi` (Number) The controller's `rssi`.
+- `rx_bytes` (Number) The controller's `rx_bytes`.
+- `rx_bytes_r` (Number) The controller's `rx_bytes-r`.
+- `rx_packets` (Number) The controller's `rx_packets`.
+- `rx_rate` (Number) The controller's `rx_rate`.
+- `signal` (Number) The controller's `signal`.
+- `tx_bytes` (Number) The controller's `tx_bytes`.
+- `tx_bytes_r` (Number) The controller's `tx_bytes-r`.
+- `tx_mcs_index` (Number) The controller's `tx_mcs_index`.
+- `tx_packets` (Number) The controller's `tx_packets`.
+- `tx_rate` (Number) The controller's `tx_rate`.
+
+
+<a id="nestedatt--clients--ups_device"></a>
+### Nested Schema for `clients.ups_device`
+
+Read-Only:
+
+- `mac` (String) The controller's `mac`.
+- `name` (String) The controller's `name`.

@@ -14,6 +14,7 @@ import (
 	gounifi "github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/datasource_client_list"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/models"
 	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/util"
 )
 
@@ -88,6 +89,38 @@ func clientListEntryAttrTypes() map[string]attr.Type {
 		"network_name":                 types.StringType,
 		"last_connection_network_id":   types.StringType,
 		"last_connection_network_name": types.StringType,
+
+		// go-unifi v1.117's ClientInfo attributes, typed from the generated
+		// schema. fixed_ap_mac and note come from Client above.
+		"dot1x_identity":                 models.V117Type("dot1x_identity"),
+		"ai_icon":                        models.V117Type("ai_icon"),
+		"assigned_user":                  models.V117Type("assigned_user"),
+		"average_rssi":                   models.V117Type("average_rssi"),
+		"device_supervisor":              models.V117Type("device_supervisor"),
+		"device_type_id":                 models.V117Type("device_type_id"),
+		"eagerly_discovered":             models.V117Type("eagerly_discovered"),
+		"external_client_id":             models.V117Type("external_client_id"),
+		"graceful_shutdown_triggered_at": models.V117Type("graceful_shutdown_triggered_at"),
+		"last_rssi":                      models.V117Type("last_rssi"),
+		"last_uplink_remote_unit_id":     models.V117Type("last_uplink_remote_unit_id"),
+		"matter":                         models.V117Type("matter"),
+		"mld_mac":                        models.V117Type("mld_mac"),
+		"mlo_details":                    models.V117Type("mlo_details"),
+		"peer_id":                        models.V117Type("peer_id"),
+		"remote_ip":                      models.V117Type("remote_ip"),
+		"roam_count":                     models.V117Type("roam_count"),
+		"sw_port_unit_id":                models.V117Type("sw_port_unit_id"),
+		"token_id":                       models.V117Type("token_id"),
+		"uplink_confident":               models.V117Type("uplink_confident"),
+		"uplink_id":                      models.V117Type("uplink_id"),
+		"uplink_name":                    models.V117Type("uplink_name"),
+		"uplink_tbr_mac":                 models.V117Type("uplink_tbr_mac"),
+		"uplink_tbr_name":                models.V117Type("uplink_tbr_name"),
+		"ups_device":                     models.V117Type("ups_device"),
+		"usage_bytes":                    models.V117Type("usage_bytes"),
+		"vlan":                           models.V117Type("vlan"),
+		"vpn_interface":                  models.V117Type("vpn_interface"),
+		"vpn_type":                       models.V117Type("vpn_type"),
 	}
 }
 
@@ -301,6 +334,24 @@ func clientListEntryValues(c *gounifi.Client, info *gounifi.ClientInfo) map[stri
 
 	v["network_members_group_ids"] = stringSliceToList(c.NetworkMembersGroupIDs)
 
+	// go-unifi v1.117's ClientInfo attributes, null when no info is
+	// available. fixed_ap_mac and note are Client's, set above.
+	v117Types := models.ClientInfoV117AttributeTypes()
+	var v117 map[string]attr.Value
+	if info != nil {
+		v117, _ = models.ClientInfoV117Values(context.Background(), info)
+	}
+	for name, attrType := range v117Types {
+		if name == "fixed_ap_mac" || name == "note" {
+			continue
+		}
+		if value, ok := v117[name]; ok {
+			v[name] = value
+			continue
+		}
+		v[name] = attrNull(attrType)
+	}
+
 	// ClientInfo enrichment fields — null when no info available
 	if info != nil {
 		v["ip"] = util.StringValueOrNull(info.IP)
@@ -394,4 +445,22 @@ func int64PointerValueOrNull(v *int64) types.Int64 {
 		return types.Int64Null()
 	}
 	return types.Int64Value(*v)
+}
+
+// attrNull is the null value of one of the v1.117 attribute types.
+func attrNull(attrType attr.Type) attr.Value {
+	switch t := attrType.(type) {
+	case basetypes.ObjectType:
+		return types.ObjectNull(t.AttrTypes)
+	case basetypes.ListType:
+		return types.ListNull(t.ElemType)
+	case basetypes.Int64Type:
+		return types.Int64Null()
+	case basetypes.Float64Type:
+		return types.Float64Null()
+	case basetypes.BoolType:
+		return types.BoolNull()
+	default:
+		return types.StringNull()
+	}
 }

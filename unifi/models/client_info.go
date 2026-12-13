@@ -2,6 +2,7 @@ package models
 
 import (
 	"context"
+	"maps"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
@@ -56,10 +57,57 @@ func AttributeTypes() map[string]attr.Type {
 		"last_uplink_remote_port":      types.Int64Type,
 		"last_connection_network_id":   types.StringType,
 		"last_connection_network_name": types.StringType,
+
+		// go-unifi v1.117's attributes, typed from the generated schema.
+		"dot1x_identity":                 V117Type("dot1x_identity"),
+		"ai_icon":                        V117Type("ai_icon"),
+		"assigned_user":                  V117Type("assigned_user"),
+		"average_rssi":                   V117Type("average_rssi"),
+		"device_supervisor":              V117Type("device_supervisor"),
+		"device_type_id":                 V117Type("device_type_id"),
+		"eagerly_discovered":             V117Type("eagerly_discovered"),
+		"external_client_id":             V117Type("external_client_id"),
+		"fixed_ap_mac":                   V117Type("fixed_ap_mac"),
+		"graceful_shutdown_triggered_at": V117Type("graceful_shutdown_triggered_at"),
+		"last_rssi":                      V117Type("last_rssi"),
+		"last_uplink_remote_unit_id":     V117Type("last_uplink_remote_unit_id"),
+		"matter":                         V117Type("matter"),
+		"mld_mac":                        V117Type("mld_mac"),
+		"mlo_details":                    V117Type("mlo_details"),
+		"note":                           V117Type("note"),
+		"peer_id":                        V117Type("peer_id"),
+		"remote_ip":                      V117Type("remote_ip"),
+		"roam_count":                     V117Type("roam_count"),
+		"sw_port_unit_id":                V117Type("sw_port_unit_id"),
+		"token_id":                       V117Type("token_id"),
+		"uplink_confident":               V117Type("uplink_confident"),
+		"uplink_id":                      V117Type("uplink_id"),
+		"uplink_name":                    V117Type("uplink_name"),
+		"uplink_tbr_mac":                 V117Type("uplink_tbr_mac"),
+		"uplink_tbr_name":                V117Type("uplink_tbr_name"),
+		"ups_device":                     V117Type("ups_device"),
+		"usage_bytes":                    V117Type("usage_bytes"),
+		"vlan":                           V117Type("vlan"),
+		"vpn_interface":                  V117Type("vpn_interface"),
+		"vpn_type":                       V117Type("vpn_type"),
 	}
 }
 
+// ClientInfoAttrValues converts one client. A v1.117 attribute that fails to
+// convert is left out, so building the object from these values fails loudly
+// rather than serving a partial client.
 func ClientInfoAttrValues(
+	ctx context.Context,
+	clientInfo *unifi.ClientInfo,
+) map[string]attr.Value {
+	values := clientInfoBaseValues(ctx, clientInfo)
+	if v117, diags := ClientInfoV117Values(ctx, clientInfo); !diags.HasError() {
+		maps.Copy(values, v117)
+	}
+	return values
+}
+
+func clientInfoBaseValues(
 	ctx context.Context,
 	clientInfo *unifi.ClientInfo,
 ) map[string]attr.Value {

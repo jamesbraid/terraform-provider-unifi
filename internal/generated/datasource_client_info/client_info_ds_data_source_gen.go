@@ -7,6 +7,9 @@ import (
 	"context"
 
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 )
@@ -14,15 +17,86 @@ import (
 func ClientInfoDsDataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
+			"ai_icon": schema.SingleNestedAttribute{
+				Attributes: map[string]schema.Attribute{
+					"assets": schema.ListNestedAttribute{
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"height": schema.Int64Attribute{
+									Computed:            true,
+									Description:         "The controller's `height`.",
+									MarkdownDescription: "The controller's `height`.",
+								},
+								"url": schema.StringAttribute{
+									Computed:            true,
+									Description:         "The controller's `url`.",
+									MarkdownDescription: "The controller's `url`.",
+									Validators: []validator.String{
+										stringvalidator.LengthBetween(0, 512),
+									},
+								},
+								"width": schema.Int64Attribute{
+									Computed:            true,
+									Description:         "The controller's `width`.",
+									MarkdownDescription: "The controller's `width`.",
+								},
+							},
+						},
+						Computed:            true,
+						Description:         "The controller's `assets`.",
+						MarkdownDescription: "The controller's `assets`.",
+					},
+					"icon_id": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The controller's `icon_id`.",
+						MarkdownDescription: "The controller's `icon_id`.",
+					},
+					"manufacturer": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The controller's `manufacturer`.",
+						MarkdownDescription: "The controller's `manufacturer`.",
+					},
+					"model": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The controller's `model`.",
+						MarkdownDescription: "The controller's `model`.",
+					},
+				},
+				Computed:            true,
+				Description:         "The device icon the controller matched to the client. UniFi Network 11.0 and later only.",
+				MarkdownDescription: "The device icon the controller matched to the client. UniFi Network 11.0 and later only.",
+			},
 			"ap_mac": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The MAC address of the access point the client is connected to.",
 				MarkdownDescription: "The MAC address of the access point the client is connected to.",
 			},
+			"assigned_user": schema.SingleNestedAttribute{
+				Attributes: map[string]schema.Attribute{
+					"avatar_url": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The controller's `avatar_url`.",
+						MarkdownDescription: "The controller's `avatar_url`.",
+					},
+					"name": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The controller's `name`.",
+						MarkdownDescription: "The controller's `name`.",
+					},
+				},
+				Computed:            true,
+				Description:         "The user the client is assigned to.",
+				MarkdownDescription: "The user the client is assigned to.",
+			},
 			"authorized": schema.BoolAttribute{
 				Computed:            true,
 				Description:         "Whether the client is authorized.",
 				MarkdownDescription: "Whether the client is authorized.",
+			},
+			"average_rssi": schema.Int64Attribute{
+				Computed:            true,
+				Description:         "The client's average RSSI. UniFi Network 11.0 and later only.",
+				MarkdownDescription: "The client's average RSSI. UniFi Network 11.0 and later only.",
 			},
 			"blocked": schema.BoolAttribute{
 				Computed:            true,
@@ -39,25 +113,116 @@ func ClientInfoDsDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The WiFi channel the client is connected on.",
 				MarkdownDescription: "The WiFi channel the client is connected on.",
 			},
+			"device_supervisor": schema.SingleNestedAttribute{
+				Attributes: map[string]schema.Attribute{
+					"consecutive_failures": schema.Int64Attribute{
+						Computed:            true,
+						Description:         "The controller's `consecutive_failures`.",
+						MarkdownDescription: "The controller's `consecutive_failures`.",
+					},
+					"control_mode": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The controller's `control_mode`.",
+						MarkdownDescription: "The controller's `control_mode`.",
+					},
+					"last_action_timestamp": schema.Int64Attribute{
+						Computed:            true,
+						Description:         "The controller's `last_action_timestamp`.",
+						MarkdownDescription: "The controller's `last_action_timestamp`.",
+					},
+					"last_check_timestamp": schema.Int64Attribute{
+						Computed:            true,
+						Description:         "The controller's `last_check_timestamp`.",
+						MarkdownDescription: "The controller's `last_check_timestamp`.",
+					},
+					"next_allowed_action_timestamp": schema.Int64Attribute{
+						Computed:            true,
+						Description:         "The controller's `next_allowed_action_timestamp`.",
+						MarkdownDescription: "The controller's `next_allowed_action_timestamp`.",
+					},
+					"power_sources": schema.ListNestedAttribute{
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"client_psu_index": schema.Int64Attribute{
+									Computed:            true,
+									Description:         "The controller's `client_psu_index`.",
+									MarkdownDescription: "The controller's `client_psu_index`.",
+								},
+								"power_source_index": schema.Int64Attribute{
+									Computed:            true,
+									Description:         "The controller's `power_source_index`.",
+									MarkdownDescription: "The controller's `power_source_index`.",
+								},
+								"power_source_mac": schema.StringAttribute{
+									Computed:            true,
+									Description:         "The controller's `power_source_mac`.",
+									MarkdownDescription: "The controller's `power_source_mac`.",
+								},
+								"power_source_type": schema.StringAttribute{
+									Computed:            true,
+									Description:         "The controller's `power_source_type`.",
+									MarkdownDescription: "The controller's `power_source_type`.",
+								},
+							},
+						},
+						Computed:            true,
+						Description:         "The controller's `power_sources`.",
+						MarkdownDescription: "The controller's `power_sources`.",
+					},
+				},
+				Computed:            true,
+				Description:         "The controller's device supervision state for the client. UniFi Network 11.0 and later only.",
+				MarkdownDescription: "The controller's device supervision state for the client. UniFi Network 11.0 and later only.",
+			},
+			"device_type_id": schema.Int64Attribute{
+				Computed:            true,
+				Description:         "The controller's device type ID for the client. UniFi Network 11.0 and later only.",
+				MarkdownDescription: "The controller's device type ID for the client. UniFi Network 11.0 and later only.",
+			},
 			"display_name": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The display name of the client.",
 				MarkdownDescription: "The display name of the client.",
+			},
+			"dot1x_identity": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The 802.1X identity the client authenticated with.",
+				MarkdownDescription: "The 802.1X identity the client authenticated with.",
+			},
+			"eagerly_discovered": schema.BoolAttribute{
+				Computed:            true,
+				Description:         "The controller's `eagerly_discovered` flag for the client.",
+				MarkdownDescription: "The controller's `eagerly_discovered` flag for the client.",
 			},
 			"essid": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The ESSID (network name) the client is connected to.",
 				MarkdownDescription: "The ESSID (network name) the client is connected to.",
 			},
+			"external_client_id": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The controller's external ID for the client. UniFi Network 11.0 and later only.",
+				MarkdownDescription: "The controller's external ID for the client. UniFi Network 11.0 and later only.",
+			},
 			"first_seen": schema.Int64Attribute{
 				Computed:            true,
 				Description:         "Unix timestamp when the client was first seen.",
 				MarkdownDescription: "Unix timestamp when the client was first seen.",
 			},
+			"fixed_ap_mac": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The MAC address of the access point the client is locked to.",
+				MarkdownDescription: "The MAC address of the access point the client is locked to.",
+			},
 			"fixed_ip": schema.StringAttribute{
 				Computed:            true,
 				Description:         "Fixed IPv4 address set for this client.",
 				MarkdownDescription: "Fixed IPv4 address set for this client.",
+			},
+			"graceful_shutdown_triggered_at": schema.Int64Attribute{
+				Computed:            true,
+				Description:         "When the controller triggered a graceful shutdown of the client.",
+				MarkdownDescription: "When the controller triggered a graceful shutdown of the client.",
 			},
 			"hostname": schema.StringAttribute{
 				Computed:            true,
@@ -94,6 +259,11 @@ func ClientInfoDsDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The network name of the last connection.",
 				MarkdownDescription: "The network name of the last connection.",
 			},
+			"last_rssi": schema.Int64Attribute{
+				Computed:            true,
+				Description:         "The client's most recent RSSI. UniFi Network 11.0 and later only.",
+				MarkdownDescription: "The client's most recent RSSI. UniFi Network 11.0 and later only.",
+			},
 			"last_seen": schema.Int64Attribute{
 				Computed:            true,
 				Description:         "Unix timestamp when the client was last seen.",
@@ -114,6 +284,11 @@ func ClientInfoDsDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The remote port of the last uplink device.",
 				MarkdownDescription: "The remote port of the last uplink device.",
 			},
+			"last_uplink_remote_unit_id": schema.Int64Attribute{
+				Computed:            true,
+				Description:         "The remote unit ID of the client's last uplink.",
+				MarkdownDescription: "The remote unit ID of the client's last uplink.",
+			},
 			"local_dns_record": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The local DNS record for this client.",
@@ -128,6 +303,275 @@ func ClientInfoDsDataSourceSchema(ctx context.Context) schema.Schema {
 				Required:            true,
 				Description:         "The MAC address of the client to retrieve.",
 				MarkdownDescription: "The MAC address of the client to retrieve.",
+			},
+			"matter": schema.SingleNestedAttribute{
+				Attributes: map[string]schema.Attribute{
+					"basic_info": schema.SingleNestedAttribute{
+						Attributes: map[string]schema.Attribute{
+							"hardware_version": schema.Int64Attribute{
+								Computed:            true,
+								Description:         "The controller's `hardware_version`.",
+								MarkdownDescription: "The controller's `hardware_version`.",
+							},
+							"hardware_version_string": schema.StringAttribute{
+								Computed:            true,
+								Description:         "The controller's `hardware_version_string`.",
+								MarkdownDescription: "The controller's `hardware_version_string`.",
+							},
+							"node_label": schema.StringAttribute{
+								Computed:            true,
+								Description:         "The controller's `node_label`.",
+								MarkdownDescription: "The controller's `node_label`.",
+							},
+							"product_id": schema.Int64Attribute{
+								Computed:            true,
+								Description:         "The controller's `product_id`.",
+								MarkdownDescription: "The controller's `product_id`.",
+							},
+							"product_name": schema.StringAttribute{
+								Computed:            true,
+								Description:         "The controller's `product_name`.",
+								MarkdownDescription: "The controller's `product_name`.",
+							},
+							"serial_number": schema.StringAttribute{
+								Computed:            true,
+								Description:         "The controller's `serial_number`.",
+								MarkdownDescription: "The controller's `serial_number`.",
+							},
+							"software_version": schema.Int64Attribute{
+								Computed:            true,
+								Description:         "The controller's `software_version`.",
+								MarkdownDescription: "The controller's `software_version`.",
+							},
+							"software_version_string": schema.StringAttribute{
+								Computed:            true,
+								Description:         "The controller's `software_version_string`.",
+								MarkdownDescription: "The controller's `software_version_string`.",
+							},
+							"unique_id": schema.StringAttribute{
+								Computed:            true,
+								Description:         "The controller's `unique_id`.",
+								MarkdownDescription: "The controller's `unique_id`.",
+							},
+							"vendor_id": schema.Int64Attribute{
+								Computed:            true,
+								Description:         "The controller's `vendor_id`.",
+								MarkdownDescription: "The controller's `vendor_id`.",
+							},
+							"vendor_name": schema.StringAttribute{
+								Computed:            true,
+								Description:         "The controller's `vendor_name`.",
+								MarkdownDescription: "The controller's `vendor_name`.",
+							},
+						},
+						Computed:            true,
+						Description:         "The controller's `basic_info`.",
+						MarkdownDescription: "The controller's `basic_info`.",
+					},
+					"connection": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The controller's `connection`.",
+						MarkdownDescription: "The controller's `connection`.",
+					},
+					"device_name": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The controller's `device_name`.",
+						MarkdownDescription: "The controller's `device_name`.",
+					},
+					"endpoints": schema.ListNestedAttribute{
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"battery": schema.SingleNestedAttribute{
+									Attributes: map[string]schema.Attribute{
+										"charge_level": schema.StringAttribute{
+											Computed:            true,
+											Description:         "The controller's `charge_level`.",
+											MarkdownDescription: "The controller's `charge_level`.",
+										},
+										"percent_remaining": schema.Int64Attribute{
+											Computed:            true,
+											Description:         "The controller's `percent_remaining`.",
+											MarkdownDescription: "The controller's `percent_remaining`.",
+										},
+									},
+									Computed:            true,
+									Description:         "The controller's `battery`.",
+									MarkdownDescription: "The controller's `battery`.",
+								},
+								"clusters": schema.ListAttribute{
+									ElementType:         types.StringType,
+									Computed:            true,
+									Description:         "The controller's `clusters`.",
+									MarkdownDescription: "The controller's `clusters`.",
+								},
+								"device_type_name": schema.StringAttribute{
+									Computed:            true,
+									Description:         "The controller's `device_type_name`.",
+									MarkdownDescription: "The controller's `device_type_name`.",
+								},
+								"endpoint_id": schema.Int64Attribute{
+									Computed:            true,
+									Description:         "The controller's `endpoint_id`.",
+									MarkdownDescription: "The controller's `endpoint_id`.",
+								},
+							},
+						},
+						Computed:            true,
+						Description:         "The controller's `endpoints`.",
+						MarkdownDescription: "The controller's `endpoints`.",
+					},
+					"fabrics": schema.ListNestedAttribute{
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"label": schema.StringAttribute{
+									Computed:            true,
+									Description:         "The controller's `label`.",
+									MarkdownDescription: "The controller's `label`.",
+								},
+								"vendor_id": schema.Int64Attribute{
+									Computed:            true,
+									Description:         "The controller's `vendor_id`.",
+									MarkdownDescription: "The controller's `vendor_id`.",
+								},
+								"vendor_name": schema.StringAttribute{
+									Computed:            true,
+									Description:         "The controller's `vendor_name`.",
+									MarkdownDescription: "The controller's `vendor_name`.",
+								},
+							},
+						},
+						Computed:            true,
+						Description:         "The controller's `fabrics`.",
+						MarkdownDescription: "The controller's `fabrics`.",
+					},
+					"node_id": schema.Int64Attribute{
+						Computed:            true,
+						Description:         "The controller's `node_id`.",
+						MarkdownDescription: "The controller's `node_id`.",
+					},
+					"status": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The controller's `status`.",
+						MarkdownDescription: "The controller's `status`.",
+					},
+				},
+				Computed:            true,
+				Description:         "The client's Matter device details. UniFi Network 11.0 and later only.",
+				MarkdownDescription: "The client's Matter device details. UniFi Network 11.0 and later only.",
+			},
+			"mld_mac": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The client's multi-link device MAC address.",
+				MarkdownDescription: "The client's multi-link device MAC address.",
+			},
+			"mlo_details": schema.ListNestedAttribute{
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"channel": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "The controller's `channel`.",
+							MarkdownDescription: "The controller's `channel`.",
+						},
+						"channel_width": schema.StringAttribute{
+							Computed:            true,
+							Description:         "The controller's `channel_width`.",
+							MarkdownDescription: "The controller's `channel_width`.",
+						},
+						"mac": schema.StringAttribute{
+							Computed:            true,
+							Description:         "The controller's `mac`.",
+							MarkdownDescription: "The controller's `mac`.",
+						},
+						"mimo": schema.StringAttribute{
+							Computed:            true,
+							Description:         "The controller's `mimo`.",
+							MarkdownDescription: "The controller's `mimo`.",
+						},
+						"noise": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "The controller's `noise`.",
+							MarkdownDescription: "The controller's `noise`.",
+						},
+						"radio": schema.StringAttribute{
+							Computed:            true,
+							Description:         "The controller's `radio`.",
+							MarkdownDescription: "The controller's `radio`.",
+						},
+						"radio_name": schema.StringAttribute{
+							Computed:            true,
+							Description:         "The controller's `radio_name`.",
+							MarkdownDescription: "The controller's `radio_name`.",
+						},
+						"radio_proto": schema.StringAttribute{
+							Computed:            true,
+							Description:         "The controller's `radio_proto`.",
+							MarkdownDescription: "The controller's `radio_proto`.",
+						},
+						"rate_imbalance": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "The controller's `rate_imbalance`.",
+							MarkdownDescription: "The controller's `rate_imbalance`.",
+						},
+						"rssi": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "The controller's `rssi`.",
+							MarkdownDescription: "The controller's `rssi`.",
+						},
+						"rx_bytes": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "The controller's `rx_bytes`.",
+							MarkdownDescription: "The controller's `rx_bytes`.",
+						},
+						"rx_bytes_r": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "The controller's `rx_bytes-r`.",
+							MarkdownDescription: "The controller's `rx_bytes-r`.",
+						},
+						"rx_packets": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "The controller's `rx_packets`.",
+							MarkdownDescription: "The controller's `rx_packets`.",
+						},
+						"rx_rate": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "The controller's `rx_rate`.",
+							MarkdownDescription: "The controller's `rx_rate`.",
+						},
+						"signal": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "The controller's `signal`.",
+							MarkdownDescription: "The controller's `signal`.",
+						},
+						"tx_bytes": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "The controller's `tx_bytes`.",
+							MarkdownDescription: "The controller's `tx_bytes`.",
+						},
+						"tx_bytes_r": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "The controller's `tx_bytes-r`.",
+							MarkdownDescription: "The controller's `tx_bytes-r`.",
+						},
+						"tx_mcs_index": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "The controller's `tx_mcs_index`.",
+							MarkdownDescription: "The controller's `tx_mcs_index`.",
+						},
+						"tx_packets": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "The controller's `tx_packets`.",
+							MarkdownDescription: "The controller's `tx_packets`.",
+						},
+						"tx_rate": schema.Int64Attribute{
+							Computed:            true,
+							Description:         "The controller's `tx_rate`.",
+							MarkdownDescription: "The controller's `tx_rate`.",
+						},
+					},
+				},
+				Computed:            true,
+				Description:         "Per-link details of the client's multi-link connection.",
+				MarkdownDescription: "Per-link details of the client's multi-link connection.",
 			},
 			"name": schema.StringAttribute{
 				Computed:            true,
@@ -149,10 +593,20 @@ func ClientInfoDsDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The noise level in dBm.",
 				MarkdownDescription: "The noise level in dBm.",
 			},
+			"note": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The note recorded for the client.",
+				MarkdownDescription: "The note recorded for the client.",
+			},
 			"oui": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The OUI (vendor) of the client's MAC address.",
 				MarkdownDescription: "The OUI (vendor) of the client's MAC address.",
+			},
+			"peer_id": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The controller's peer ID for the client.",
+				MarkdownDescription: "The controller's peer ID for the client.",
 			},
 			"radio": schema.StringAttribute{
 				Computed:            true,
@@ -163,6 +617,16 @@ func ClientInfoDsDataSourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "The radio name (e.g., wifi0, wifi1).",
 				MarkdownDescription: "The radio name (e.g., wifi0, wifi1).",
+			},
+			"remote_ip": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The client's remote IP address.",
+				MarkdownDescription: "The client's remote IP address.",
+			},
+			"roam_count": schema.Int64Attribute{
+				Computed:            true,
+				Description:         "How many times the client has roamed.",
+				MarkdownDescription: "How many times the client has roamed.",
 			},
 			"rssi": schema.Int64Attribute{
 				Computed:            true,
@@ -200,6 +664,16 @@ func ClientInfoDsDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The switch port number the client is connected to.",
 				MarkdownDescription: "The switch port number the client is connected to.",
 			},
+			"sw_port_unit_id": schema.Int64Attribute{
+				Computed:            true,
+				Description:         "The unit ID of the switch port the client is connected to.",
+				MarkdownDescription: "The unit ID of the switch port the client is connected to.",
+			},
+			"token_id": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The controller's token ID for the client. UniFi Network 11.0 and later only.",
+				MarkdownDescription: "The controller's token ID for the client. UniFi Network 11.0 and later only.",
+			},
 			"tx_bytes": schema.Int64Attribute{
 				Computed:            true,
 				Description:         "Total bytes transmitted.",
@@ -210,11 +684,58 @@ func ClientInfoDsDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "The transmit rate in kbps.",
 				MarkdownDescription: "The transmit rate in kbps.",
 			},
+			"uplink_confident": schema.BoolAttribute{
+				Computed:            true,
+				Description:         "The controller's `uplink_confident` flag for the client. UniFi Network 11.0 and later only.",
+				MarkdownDescription: "The controller's `uplink_confident` flag for the client. UniFi Network 11.0 and later only.",
+			},
+			"uplink_id": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The ID of the client's uplink. UniFi Network 11.0 and later only.",
+				MarkdownDescription: "The ID of the client's uplink. UniFi Network 11.0 and later only.",
+			},
+			"uplink_name": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The name of the client's uplink. UniFi Network 11.0 and later only.",
+				MarkdownDescription: "The name of the client's uplink. UniFi Network 11.0 and later only.",
+			},
+			"uplink_tbr_mac": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The controller's `uplink_tbr_mac` for the client. UniFi Network 11.0 and later only.",
+				MarkdownDescription: "The controller's `uplink_tbr_mac` for the client. UniFi Network 11.0 and later only.",
+			},
+			"uplink_tbr_name": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The controller's `uplink_tbr_name` for the client. UniFi Network 11.0 and later only.",
+				MarkdownDescription: "The controller's `uplink_tbr_name` for the client. UniFi Network 11.0 and later only.",
+			},
+			"ups_device": schema.SingleNestedAttribute{
+				Attributes: map[string]schema.Attribute{
+					"mac": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The controller's `mac`.",
+						MarkdownDescription: "The controller's `mac`.",
+					},
+					"name": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The controller's `name`.",
+						MarkdownDescription: "The controller's `name`.",
+					},
+				},
+				Computed:            true,
+				Description:         "The UPS the client draws power from.",
+				MarkdownDescription: "The UPS the client draws power from.",
+			},
 			"uptime": schema.StringAttribute{
 				CustomType:          timetypes.GoDurationType{},
 				Computed:            true,
 				Description:         "The uptime of the client, as a Go duration string.",
 				MarkdownDescription: "The uptime of the client, as a Go duration string.",
+			},
+			"usage_bytes": schema.Float64Attribute{
+				Computed:            true,
+				Description:         "The client's data usage, in bytes.",
+				MarkdownDescription: "The client's data usage, in bytes.",
 			},
 			"use_fixedip": schema.BoolAttribute{
 				Computed:            true,
@@ -225,6 +746,21 @@ func ClientInfoDsDataSourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "The user group ID for the client.",
 				MarkdownDescription: "The user group ID for the client.",
+			},
+			"vlan": schema.Int64Attribute{
+				Computed:            true,
+				Description:         "The client's VLAN.",
+				MarkdownDescription: "The client's VLAN.",
+			},
+			"vpn_interface": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The VPN interface the client connects through.",
+				MarkdownDescription: "The VPN interface the client connects through.",
+			},
+			"vpn_type": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The VPN type the client connects through.",
+				MarkdownDescription: "The VPN type the client connects through.",
 			},
 			"wired_rate_mbps": schema.Int64Attribute{
 				Computed:            true,

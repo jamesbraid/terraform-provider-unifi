@@ -294,6 +294,209 @@
       "disposition": "managed"
     },
     {
+      "structural_name": "ClientInfo.1x_identity",
+      "terraform_name": "clients.dot1x_identity",
+      "structural_type": "string",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.ai_icon",
+      "terraform_name": "clients.ai_icon",
+      "structural_type": "object",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.assigned_user",
+      "terraform_name": "clients.assigned_user",
+      "structural_type": "object",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.average_rssi",
+      "terraform_name": "clients.average_rssi",
+      "structural_type": "int64",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.device_supervisor",
+      "terraform_name": "clients.device_supervisor",
+      "structural_type": "object",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.device_type_id",
+      "terraform_name": "clients.device_type_id",
+      "structural_type": "int64",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.eagerly_discovered",
+      "terraform_name": "clients.eagerly_discovered",
+      "structural_type": "bool",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.external_client_id",
+      "terraform_name": "clients.external_client_id",
+      "structural_type": "string",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.graceful_shutdown_triggered_at",
+      "terraform_name": "clients.graceful_shutdown_triggered_at",
+      "structural_type": "int64",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.last_rssi",
+      "terraform_name": "clients.last_rssi",
+      "structural_type": "int64",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.last_uplink_remote_unit_id",
+      "terraform_name": "clients.last_uplink_remote_unit_id",
+      "structural_type": "int64",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.matter",
+      "terraform_name": "clients.matter",
+      "structural_type": "object",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.mld_mac",
+      "terraform_name": "clients.mld_mac",
+      "structural_type": "string",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.mlo_details",
+      "terraform_name": "clients.mlo_details",
+      "structural_type": "array<object>",
+      "terraform_type": "list_nested",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.peer_id",
+      "terraform_name": "clients.peer_id",
+      "structural_type": "string",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.remote_ip",
+      "terraform_name": "clients.remote_ip",
+      "structural_type": "string",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.roam_count",
+      "terraform_name": "clients.roam_count",
+      "structural_type": "int64",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.sw_port_unit_id",
+      "terraform_name": "clients.sw_port_unit_id",
+      "structural_type": "int64",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.token_id",
+      "terraform_name": "clients.token_id",
+      "structural_type": "string",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.uplink_confident",
+      "terraform_name": "clients.uplink_confident",
+      "structural_type": "bool",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.uplink_id",
+      "terraform_name": "clients.uplink_id",
+      "structural_type": "string",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.uplink_name",
+      "terraform_name": "clients.uplink_name",
+      "structural_type": "string",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.uplink_tbr_mac",
+      "terraform_name": "clients.uplink_tbr_mac",
+      "structural_type": "string",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.uplink_tbr_name",
+      "terraform_name": "clients.uplink_tbr_name",
+      "structural_type": "string",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.ups_device",
+      "terraform_name": "clients.ups_device",
+      "structural_type": "object",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.usage_bytes",
+      "terraform_name": "clients.usage_bytes",
+      "structural_type": "number",
+      "terraform_type": "float64",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.vlan",
+      "terraform_name": "clients.vlan",
+      "structural_type": "int64",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.vpn_interface",
+      "terraform_name": "clients.vpn_interface",
+      "structural_type": "string",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ClientInfo.vpn_type",
+      "terraform_name": "clients.vpn_type",
+      "structural_type": "string",
+      "terraform_type": "",
+      "disposition": "managed"
+    },
+    {
       "structural_name": "virtual_network_override_id",
       "terraform_name": "clients.network_id",
       "structural_type": "string",
@@ -346,39 +549,16 @@
     }
   ],
   "omitted_reasons": {
-    "absent_on_release": 13,
-    "unmeasured": 86
+    "unmeasured": 70
   },
   "omitted": [
-    {
-      "structural_name": "ClientInfo.1x_identity",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "ClientInfo.ai_icon",
-      "reason": "absent_on_release",
-      "releases": [
-        "10.6.109"
-      ]
-    },
     {
       "structural_name": "ClientInfo.anomalies",
       "reason": "unmeasured"
     },
     {
-      "structural_name": "ClientInfo.assigned_user",
-      "reason": "unmeasured"
-    },
-    {
       "structural_name": "ClientInfo.assoc_time",
       "reason": "unmeasured"
-    },
-    {
-      "structural_name": "ClientInfo.average_rssi",
-      "reason": "absent_on_release",
-      "releases": [
-        "10.6.109"
-      ]
     },
     {
       "structural_name": "ClientInfo.blocked",
@@ -397,37 +577,12 @@
       "reason": "unmeasured"
     },
     {
-      "structural_name": "ClientInfo.device_supervisor",
-      "reason": "absent_on_release",
-      "releases": [
-        "10.6.109"
-      ]
-    },
-    {
-      "structural_name": "ClientInfo.device_type_id",
-      "reason": "absent_on_release",
-      "releases": [
-        "10.6.109"
-      ]
-    },
-    {
       "structural_name": "ClientInfo.dhcpend_time",
       "reason": "unmeasured"
     },
     {
       "structural_name": "ClientInfo.display_name",
       "reason": "unmeasured"
-    },
-    {
-      "structural_name": "ClientInfo.eagerly_discovered",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "ClientInfo.external_client_id",
-      "reason": "absent_on_release",
-      "releases": [
-        "10.6.109"
-      ]
     },
     {
       "structural_name": "ClientInfo.fingerprint",
@@ -443,10 +598,6 @@
     },
     {
       "structural_name": "ClientInfo.fixed_ip",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "ClientInfo.graceful_shutdown_triggered_at",
       "reason": "unmeasured"
     },
     {
@@ -494,18 +645,7 @@
       "reason": "unmeasured"
     },
     {
-      "structural_name": "ClientInfo.last_rssi",
-      "reason": "absent_on_release",
-      "releases": [
-        "10.6.109"
-      ]
-    },
-    {
       "structural_name": "ClientInfo.last_uplink_remote_port",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "ClientInfo.last_uplink_remote_unit_id",
       "reason": "unmeasured"
     },
     {
@@ -525,22 +665,7 @@
       "reason": "unmeasured"
     },
     {
-      "structural_name": "ClientInfo.matter",
-      "reason": "absent_on_release",
-      "releases": [
-        "10.6.109"
-      ]
-    },
-    {
       "structural_name": "ClientInfo.mimo",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "ClientInfo.mld_mac",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "ClientInfo.mlo_details",
       "reason": "unmeasured"
     },
     {
@@ -568,10 +693,6 @@
       "reason": "unmeasured"
     },
     {
-      "structural_name": "ClientInfo.peer_id",
-      "reason": "unmeasured"
-    },
-    {
       "structural_name": "ClientInfo.powersave_enabled",
       "reason": "unmeasured"
     },
@@ -581,14 +702,6 @@
     },
     {
       "structural_name": "ClientInfo.rate_imbalance",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "ClientInfo.remote_ip",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "ClientInfo.roam_count",
       "reason": "unmeasured"
     },
     {
@@ -604,19 +717,8 @@
       "reason": "unmeasured"
     },
     {
-      "structural_name": "ClientInfo.sw_port_unit_id",
-      "reason": "unmeasured"
-    },
-    {
       "structural_name": "ClientInfo.tags",
       "reason": "unmeasured"
-    },
-    {
-      "structural_name": "ClientInfo.token_id",
-      "reason": "absent_on_release",
-      "releases": [
-        "10.6.109"
-      ]
     },
     {
       "structural_name": "ClientInfo.tx_bytes-r",
@@ -643,50 +745,7 @@
       "reason": "unmeasured"
     },
     {
-      "structural_name": "ClientInfo.uplink_confident",
-      "reason": "absent_on_release",
-      "releases": [
-        "10.6.109"
-      ]
-    },
-    {
-      "structural_name": "ClientInfo.uplink_id",
-      "reason": "absent_on_release",
-      "releases": [
-        "10.6.109"
-      ]
-    },
-    {
       "structural_name": "ClientInfo.uplink_mac",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "ClientInfo.uplink_name",
-      "reason": "absent_on_release",
-      "releases": [
-        "10.6.109"
-      ]
-    },
-    {
-      "structural_name": "ClientInfo.uplink_tbr_mac",
-      "reason": "absent_on_release",
-      "releases": [
-        "10.6.109"
-      ]
-    },
-    {
-      "structural_name": "ClientInfo.uplink_tbr_name",
-      "reason": "absent_on_release",
-      "releases": [
-        "10.6.109"
-      ]
-    },
-    {
-      "structural_name": "ClientInfo.ups_device",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "ClientInfo.usage_bytes",
       "reason": "unmeasured"
     },
     {
@@ -707,18 +766,6 @@
     },
     {
       "structural_name": "ClientInfo.virtual_network_override_id",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "ClientInfo.vlan",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "ClientInfo.vpn_interface",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "ClientInfo.vpn_type",
       "reason": "unmeasured"
     },
     {

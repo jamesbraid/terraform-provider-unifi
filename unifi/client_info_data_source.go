@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/datasource_client_info"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/models"
 	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/util"
 )
 
@@ -69,6 +70,9 @@ type clientInfoDataSourceModel struct {
 	LastConnectionNetworkID   types.String         `tfsdk:"last_connection_network_id"`
 	LastConnectionNetworkName types.String         `tfsdk:"last_connection_network_name"`
 	Timeouts                  timeouts.Value       `tfsdk:"timeouts"`
+
+	// go-unifi v1.117's attributes, shared with the list data sources.
+	models.ClientInfoV117Model
 }
 
 func (d *clientInfoDataSource) Metadata(
@@ -173,6 +177,7 @@ func (d *clientInfoDataSource) Read(
 	data.LastConnectionNetworkName = util.StringValueOrNull(clientInfo.LastConnectionNetworkName)
 	data.LastUplinkRemotePort = types.Int64PointerValue(clientInfo.LastUplinkRemotePort)
 	data.Site = util.StringValueOrNull(site)
+	data.ClientInfoV117Model = models.NewClientInfoV117Model(clientInfo)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
