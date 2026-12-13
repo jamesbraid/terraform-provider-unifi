@@ -294,14 +294,61 @@ func (f ObjectListField[M, S, E]) SetInPlan(plan *M) bool {
 	return !value.IsNull() && !value.IsUnknown()
 }
 
-// CopyPlanToState replaces the list wholesale rather than merging per element
-// like ObjectField: list elements have no identity, so a positional merge
-// could silently graft a computed value onto a different element than the
-// one it came from.
+// CopyPlanToState replaces the list wholesale when the plan is fully known:
+// list elements have no identity, so a merge across a reordering could graft
+// a computed value onto a different element than the one it came from.
+//
+// A plan whose elements hold unknown members (a Computed member planned
+// unknown, so the descriptor can carry it by key) cannot be copied: state
+// must not hold an unknown. Each unknown member takes the controller's answer
+// from the response element at the same index. That answer is to this write,
+// which sent the elements in the plan's order, so the indexes correspond; a
+// response of a different length leaves the response as state.
 func (f ObjectListField[M, S, E]) CopyPlanToState(plan, state *M) {
-	if f.SetInPlan(plan) {
-		*f.Model(state) = *f.Model(plan)
+	if !f.SetInPlan(plan) {
+		return
 	}
+	planned := *f.Model(plan)
+	if !listHoldsUnknown(planned) {
+		*f.Model(state) = planned
+		return
+	}
+	current := *f.Model(state)
+	if current.IsNull() || current.IsUnknown() || len(current.Elements()) != len(planned.Elements()) {
+		return
+	}
+	merged := make([]attr.Value, 0, len(planned.Elements()))
+	for i, element := range planned.Elements() {
+		plannedObject, ok := element.(types.Object)
+		answered, ok2 := current.Elements()[i].(types.Object)
+		if !ok || !ok2 {
+			return
+		}
+		attrs := make(map[string]attr.Value, len(f.AttrTypes))
+		for name, value := range plannedObject.Attributes() {
+			if value.IsUnknown() {
+				value = answered.Attributes()[name]
+			}
+			attrs[name] = value
+		}
+		object, diags := types.ObjectValue(f.AttrTypes, attrs)
+		if diags.HasError() {
+			return
+		}
+		merged = append(merged, object)
+	}
+	list, diags := types.ListValue(types.ObjectType{AttrTypes: f.AttrTypes}, merged)
+	if diags.HasError() || listHoldsUnknown(list) {
+		return
+	}
+	*f.Model(state) = list
+}
+
+// listHoldsUnknown reports whether any value in the list, at any depth, is
+// unknown.
+func listHoldsUnknown(list types.List) bool {
+	value, err := list.ToTerraformValue(context.Background())
+	return err != nil || !value.IsFullyKnown()
 }
 
 func (f ObjectListField[M, S, E]) nestedProblems() []string {

@@ -377,3 +377,64 @@ func TestObjectFieldKeepsAComputedMemberOutOfState(t *testing.T) {
 			value.ValueString())
 	}
 }
+
+// A planned list whose elements hold an unknown Computed member reaches state
+// with the response's value for it, element by element, while every member
+// the plan set still wins. A wholesale copy would put the unknown in state,
+// which Terraform rejects after apply.
+func TestObjectListFieldKeepsAComputedMemberOutOfState(t *testing.T) {
+	field := serverListField()
+	attrTypes := field.AttrTypes
+	element := func(ip, secret attr.Value) attr.Value {
+		object, d := types.ObjectValue(attrTypes, map[string]attr.Value{"ip": ip, "x_secret": secret})
+		if d.HasError() {
+			t.Fatal(d)
+		}
+		return object
+	}
+	list := func(elements ...attr.Value) types.List {
+		value, d := types.ListValue(types.ObjectType{AttrTypes: attrTypes}, elements)
+		if d.HasError() {
+			t.Fatal(d)
+		}
+		return value
+	}
+
+	plan := listModel{Servers: list(
+		element(types.StringValue("10.0.0.1"), types.StringUnknown()),
+		element(types.StringValue("10.0.0.2"), types.StringValue("planned")),
+	)}
+	state := listModel{Servers: list(
+		element(types.StringValue("10.0.0.1"), types.StringValue("answered-1")),
+		element(types.StringValue("10.0.0.2"), types.StringValue("answered-2")),
+	)}
+	field.CopyPlanToState(&plan, &state)
+	got := state.Servers.Elements()
+	firstObject, ok1 := got[0].(types.Object)
+	secondObject, ok2 := got[1].(types.Object)
+	if !ok1 || !ok2 {
+		t.Fatalf("state elements are %T and %T, not objects", got[0], got[1])
+	}
+	first, second := firstObject.Attributes(), secondObject.Attributes()
+	if first["x_secret"] != types.StringValue("answered-1") {
+		t.Errorf("unknown member = %v, want the response's answered-1", first["x_secret"])
+	}
+	if second["x_secret"] != types.StringValue("planned") {
+		t.Errorf("planned member = %v, want the plan's value", second["x_secret"])
+	}
+
+	// A response of another length cannot be paired, so it stands as state
+	// rather than an unknown reaching it.
+	short := listModel{Servers: list(element(types.StringValue("10.0.0.1"), types.StringValue("only")))}
+	field.CopyPlanToState(&plan, &short)
+	if n := len(short.Servers.Elements()); n != 1 {
+		t.Errorf("state carries %d element(s), want the response's 1", n)
+	}
+
+	// The control: a fully known plan is still copied whole.
+	known := listModel{Servers: list(element(types.StringValue("10.0.0.9"), types.StringValue("k")))}
+	field.CopyPlanToState(&known, &state)
+	if n := len(state.Servers.Elements()); n != 1 {
+		t.Errorf("a fully known plan was not copied whole: state carries %d element(s)", n)
+	}
+}
