@@ -63,12 +63,13 @@ func trafficRouteGenFields() []resourcekit.Field[trafficRouteKitModel, ui.Traffi
 				SDK:   func(s *ui.TrafficRoute) *string { return &s.OriginID },
 				Elide: resourcekit.KeepZero,
 			}),
-		resourcekit.StringField[trafficRouteKitModel, ui.TrafficRoute]{
-			Wire:  "origin_type",
-			Model: func(m *trafficRouteKitModel) *types.String { return &m.OriginType },
-			SDK:   func(s *ui.TrafficRoute) *string { return &s.OriginType },
-			Elide: resourcekit.KeepZero,
-		},
+		resourcekit.ReadOnly[trafficRouteKitModel, ui.TrafficRoute](
+			resourcekit.StringField[trafficRouteKitModel, ui.TrafficRoute]{
+				Wire:  "origin_type",
+				Model: func(m *trafficRouteKitModel) *types.String { return &m.OriginType },
+				SDK:   func(s *ui.TrafficRoute) *string { return &s.OriginType },
+				Elide: resourcekit.KeepZero,
+			}),
 		resourcekit.ReadOnly[trafficRouteKitModel, ui.TrafficRoute](
 			resourcekit.BoolField[trafficRouteKitModel, ui.TrafficRoute]{
 				Wire:  "predefined",

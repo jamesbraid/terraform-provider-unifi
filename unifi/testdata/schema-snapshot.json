@@ -3568,13 +3568,9 @@
         "origin_type": {
           "kind": "attribute",
           "type": "\"string\"",
-          "optional": true,
           "computed": true,
-          "description": "The kind of object this policy originates from.",
-          "description_kind": "markdown",
-          "plan_modifiers": [
-            "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
-          ]
+          "description": "The kind of object this policy originates from. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown"
         },
         "protocol": {
           "kind": "attribute",
@@ -12374,13 +12370,9 @@
         "origin_type": {
           "kind": "attribute",
           "type": "\"string\"",
-          "optional": true,
           "computed": true,
-          "description": "The kind of object this route originates from.",
-          "description_kind": "markdown",
-          "plan_modifiers": [
-            "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
-          ]
+          "description": "The kind of object this route originates from. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown"
         },
         "predefined": {
           "kind": "attribute",

@@ -60,16 +60,17 @@ fields the controller doesn't store.
 
 - **The fields go-unifi v1.117 added are now attributes.** An attribute
   you can set is one go-unifi measured the controller taking a written
-  value for, on both UniFi Network 10.6.109 and 11.0.104. Every other new
+  value for, and reading it back, on both UniFi Network 10.6.109 and
+  11.0.104. Every other new
   attribute is read-only until go-unifi measures it: it shows what the
   controller holds, its description says it is read-only, and the
   provider never sends it.
   - `unifi_wireguard_peer`: settable, sensitive `preshared_key`. A write
     that leaves it out keeps the key the peer has. Read-only
     `interface_ipv6`, `ulp_user_id` and `legacy_id`.
-  - `unifi_firewall_policy`: settable `match_ip_sec_type`, `origin_type`
-    and `destination.web_matching_type`. Read-only `hits`, `last_hit`,
-    `origin_id`, `cloud_template`, `source.mac`, `source.macs`,
+  - `unifi_firewall_policy`: settable `match_ip_sec_type` and
+    `destination.web_matching_type`. Read-only `hits`, `last_hit`,
+    `origin_id`, `origin_type`, `cloud_template`, `source.mac`, `source.macs`,
     `source.mac_group_id`, `source.regions`, `source.radius_user_ids`,
     `source.ulp_user_ids`, `source.ulp_user_group_ids`,
     `source.wireguard_user_ids`, `source.iid`,
@@ -79,8 +80,8 @@ fields the controller doesn't store.
   - `unifi_ospf_router`: settable `redistribute_bgp_routes_metric_type`.
     Read-only `device_mac`, and sensitive `interfaces[].md5_authentication_keys`
     and `interfaces[].plain_text_authentication_key`.
-  - `unifi_traffic_route`: settable `origin_type`. Read-only `hidden_id`,
-    `origin_id`, `predefined` and `cloud_template`.
+  - `unifi_traffic_route`: read-only `hidden_id`, `origin_id`,
+    `origin_type`, `predefined` and `cloud_template`.
   - `unifi_content_filtering`: settable `schedule.repeat_on_days`.
     Read-only `schedule.date`, `schedule.date_start`, `schedule.date_end`,
     `schedule.time_all_day`, `schedule.time_range_start`,
@@ -94,9 +95,10 @@ fields the controller doesn't store.
     `cloud_template`.
   - `unifi_ap_group`: read-only `external_id`.
 
-  go-unifi records every accepted `origin_type` spelling, on both
-  resources, as reading back empty, so a configured `origin_type` may
-  come back as null and fail the apply.
+  `origin_type` is read-only on both resources although the controller
+  accepts a written value: go-unifi measured every accepted spelling
+  reading back empty, so a configured value would plan one thing and
+  apply null.
 - **The client data sources serve 31 more client attributes.**
   `unifi_client_info`, `unifi_client_info_list` and `unifi_client_list`
   now return the 802.1X identity (`dot1x_identity`), assigned user,

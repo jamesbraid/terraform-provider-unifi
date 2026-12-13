@@ -188,7 +188,6 @@ resource "unifi_firewall_policy" "block_web_domains" {
 - `ip_version` (String) The IP version to match: `BOTH`, `IPV4`, or `IPV6`. Defaults to `IPV4`. Gates which `protocol` values are accepted at plan time: `BOTH` only accepts a protocol valid under both versions.
 - `logging` (Boolean) Whether to log packets matching this policy. Defaults to `false`.
 - `match_ip_sec_type` (String) Whether the policy matches IPsec traffic: `MATCH_IP_SEC` or `MATCH_NON_IP_SEC`.
-- `origin_type` (String) The kind of object this policy originates from.
 - `protocol` (String) The protocol to match: `all`, `tcp`, `udp`, `tcp_udp`, `icmp`, or `icmpv6`, or an IANA protocol name/number. Defaults to `all`. Gated against `ip_version` at plan time (measured against UniFi Network 10.6.101): some names are IPv4-only (e.g. `icmp`) or IPv6-only (e.g. `icmpv6`), while `all`/`tcp`/`udp`/`tcp_udp` and most numbered protocols work under any `ip_version`. Numeric protocol numbers are accepted for every `ip_version` even where the equivalent name is gated — `58` (icmpv6's protocol number) is accepted under `IPV4`, where the name `icmpv6` is not. Note: for `icmp`/`icmpv6` policies the controller rejects `create_allow_respond = true` (`FirewallPolicyCreateRespondTrafficPolicyNotAllowed`) — keep it `false` and add an explicit reverse policy if you need the reply.
 - `schedule` (Attributes) When the policy is in force. Omit it to leave the controller's schedule alone; a policy created without one is always in force. (see [below for nested schema](#nestedatt--schedule))
 - `site` (String) The name of the UniFi site. Defaults to the site configured in the provider.
@@ -204,6 +203,7 @@ resource "unifi_firewall_policy" "block_web_domains" {
 - `index` (Number) The ordering index of the policy within its zone-pair, assigned by the controller. **Read-only:** UniFi does not accept a client-supplied index on create or update (the policy is always appended to the end of its source/destination zone-pair), and the supported API exposes no reorder operation, so policy ordering cannot be managed through this provider. Reorder policies in the UniFi UI if needed.
 - `last_hit` (Number) When the policy last matched, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.
 - `origin_id` (String) The ID of the object this policy originates from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `origin_type` (String) The kind of object this policy originates from. Read-only: go-unifi has not measured whether the controller accepts a written value.
 
 <a id="nestedatt--destination"></a>
 ### Nested Schema for `destination`

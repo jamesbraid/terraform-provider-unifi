@@ -110,7 +110,6 @@ resource "unifi_traffic_route" "network_route" {
 - `kill_switch_enabled` (Boolean) Whether the kill switch is enabled. When enabled, traffic is blocked if the target network/VPN is unavailable.
 - `network_id` (String) The ID of the network or VPN to route matching traffic through. Defaults to the primary WAN network.
 - `next_hop` (String) The next hop for the traffic route.
-- `origin_type` (String) The kind of object this route originates from.
 - `site` (String) The name of the site to associate the traffic route with.
 - `source` (Attributes) Source filter for this traffic route. When omitted, the route applies to all clients. (see [below for nested schema](#nestedatt--source))
 - `timeouts` (Attributes) (see [below for nested schema](#nestedatt--timeouts))
@@ -121,6 +120,7 @@ resource "unifi_traffic_route" "network_route" {
 - `hidden_id` (String) The controller's `hidden_id` for this route. Read-only: go-unifi has not measured whether the controller accepts a written value.
 - `id` (String) The ID of the traffic route.
 - `origin_id` (String) The ID of the object this route originates from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `origin_type` (String) The kind of object this route originates from. Read-only: go-unifi has not measured whether the controller accepts a written value.
 - `predefined` (Boolean) Whether the controller predefines this route. Read-only: go-unifi has not measured whether the controller accepts a written value.
 
 <a id="nestedatt--destination"></a>

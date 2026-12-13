@@ -168,13 +168,9 @@ func TrafficRouteResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The ID of the object this route originates from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
 			},
 			"origin_type": schema.StringAttribute{
-				Optional:            true,
 				Computed:            true,
-				Description:         "The kind of object this route originates from.",
-				MarkdownDescription: "The kind of object this route originates from.",
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseNonNullStateForUnknown(),
-				},
+				Description:         "The kind of object this route originates from. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "The kind of object this route originates from. Read-only: go-unifi has not measured whether the controller accepts a written value.",
 			},
 			"predefined": schema.BoolAttribute{
 				Computed:            true,

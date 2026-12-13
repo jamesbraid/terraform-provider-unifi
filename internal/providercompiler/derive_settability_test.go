@@ -28,6 +28,7 @@ func settabilityInput(t *testing.T, kind SurfaceKind, fields []any, releases ...
 				map[string]any{"name": "hits", "type": "int64"},
 				map[string]any{"name": "half", "type": "string"},
 				map[string]any{"name": "refused", "type": "string"},
+				map[string]any{"name": "dropped", "type": "string"},
 				map[string]any{"name": "endpoint", "type": "object", "fields": []any{
 					map[string]any{"name": "zone", "type": "string"},
 					map[string]any{"name": "mac", "type": "string"},
@@ -81,6 +82,7 @@ func settabilityFields() []any {
 		derivedField("hits", nil),
 		derivedField("half", nil),
 		derivedField("refused", nil),
+		derivedField("dropped", nil),
 		map[string]any{
 			"structural_name": "endpoint", "terraform_name": "endpoint", "disposition": "managed",
 			"attribute": map[string]any{"computed_optional_required": "required"},
@@ -110,13 +112,15 @@ func settabilityFields() []any {
 // settabilityReleases measures mode by an accepted spelling, port by a range,
 // key by a value verdict and absent_when_unset, links[].kind by a create
 // refused without it on one branch -- each on both releases -- and half on
-// only one. refused carries only refused spellings, which are no evidence.
+// only one. refused carries only refused spellings, and dropped only
+// spellings that read back as nothing; neither is evidence.
 func settabilityReleases() []map[string]any {
 	release := func(version string, extra map[string]any) map[string]any {
 		writes := map[string]any{
 			"enums": map[string]any{
 				"mode":    map[string]any{"accepted": map[string]any{"ON": "ON"}},
 				"refused": map[string]any{"refused": []any{"X"}},
+				"dropped": map[string]any{"accepted": map[string]any{"a": "<nil>", "B": ""}},
 			},
 			"ranges":                  map[string]any{"port": map[string]any{"Min": 1, "Max": 9}},
 			"value_verdicts":          map[string]any{"key": map[string]any{"44 characters": "stored"}},
@@ -132,8 +136,9 @@ func settabilityReleases() []map[string]any {
 		release("10.6.109", nil),
 		release("11.0.104", map[string]any{
 			"enums": map[string]any{
-				"mode": map[string]any{"accepted": map[string]any{"ON": "ON"}},
-				"half": map[string]any{"accepted": map[string]any{"A": "A"}},
+				"mode":    map[string]any{"accepted": map[string]any{"ON": "ON"}},
+				"half":    map[string]any{"accepted": map[string]any{"A": "A"}},
+				"dropped": map[string]any{"accepted": map[string]any{"a": "<nil>", "B": ""}},
 			},
 		}),
 	}
@@ -225,6 +230,9 @@ func TestCompileDerivesSettabilityFromEvidence(t *testing.T) {
 		"hits":    {"computed", "", true},
 		"half":    {"computed", "", true},
 		"refused": {"computed", "", true},
+		// Spellings the controller stores but reads back as nothing on both
+		// releases: no evidence the provider can manage the field.
+		"dropped": {"computed", "", true},
 		// Inside an object the provider writes whole, a Computed-only member
 		// keeps its prior value so the write carries it.
 		"endpoint.mac":  {"computed", "stringplanmodifier.UseNonNullStateForUnknown()", true},
@@ -261,6 +269,7 @@ func TestCompileDerivesSettabilityFromEvidence(t *testing.T) {
 		t.Fatal(err)
 	}
 	wantRows := []omittedMapping{
+		{StructuralName: "dropped", Reason: reasonSettabilityUnmeasured},
 		{StructuralName: "endpoint.mac", Reason: reasonSettabilityUnmeasured},
 		{StructuralName: "half", Reason: reasonSettabilityUnmeasured},
 		{StructuralName: "hits", Reason: reasonSettabilityUnmeasured},

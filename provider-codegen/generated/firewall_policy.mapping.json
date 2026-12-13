@@ -277,6 +277,10 @@
       "reason": "settability unmeasured"
     },
     {
+      "structural_name": "origin_type",
+      "reason": "settability unmeasured"
+    },
+    {
       "structural_name": "source.iid",
       "reason": "settability unmeasured"
     },

@@ -22,9 +22,9 @@ const reasonSettabilityUnmeasured = "settability unmeasured"
 const settabilityUnmeasuredNote = "Read-only: go-unifi has not measured whether the controller accepts a written value."
 
 // settabilityEvidence is, per release, the wire paths go-unifi publishes
-// evidence of a written value for: a measured accepted spelling, a value
-// verdict, an absent-when-unset fact, a measured range, or a create refused
-// without the field. Paths are the artifact's own: dotted into an object
+// evidence of a written value for: a measured accepted spelling that reads
+// back as a value, a value verdict, an absent-when-unset fact, a measured
+// range, or a create refused without the field. Paths are the artifact's own: dotted into an object
 // member, "[]" after an array of objects (interfaces[].authentication_type).
 type settabilityEvidence struct {
 	release string
@@ -43,7 +43,7 @@ func behaviorSettabilityEvidence(behavior []byte, source bootstrap) ([]settabili
 		writes := release.facts.Writes[source.Resource.Struct]
 		paths := map[string]bool{}
 		for path, vocabulary := range writes.Enums {
-			if len(vocabulary.Accepted) > 0 {
+			if vocabulary.roundTrips() {
 				paths[path] = true
 			}
 		}
@@ -67,6 +67,23 @@ func behaviorSettabilityEvidence(behavior []byte, source bootstrap) ([]settabili
 		out = append(out, settabilityEvidence{release: release.release, paths: paths})
 	}
 	return out, nil
+}
+
+// readBackAbsent is how the behaviour artifact records a read that returned
+// nothing for a stored spelling.
+const readBackAbsent = "<nil>"
+
+// roundTrips reports whether some accepted spelling reads back as a value. A
+// spelling the controller stores but reads back as nothing is no evidence the
+// provider can manage the field: Terraform would plan the configured value,
+// read null, and refuse the apply as an inconsistent result.
+func (e behaviorEnum) roundTrips() bool {
+	for _, readBack := range e.Accepted {
+		if readBack != "" && readBack != readBackAbsent {
+			return true
+		}
+	}
+	return false
 }
 
 // settableEverywhere reports whether every serving release carries evidence

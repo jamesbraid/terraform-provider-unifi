@@ -55,7 +55,7 @@ don't fill it in here by hand: measure it in go-unifi, publish it, then use it.
 - Settability, for a field the policy marks `"settability": "derived"`. The
   attribute is Optional+Computed only where every release serving the type
   publishes evidence that the controller takes a written value: a measured
-  accepted spelling, a value verdict, `absent_when_unset`, a measured range,
+  accepted spelling that reads back as a value, a value verdict, `absent_when_unset`, a measured range,
   or a create refused without the field. Otherwise it is Computed-only, its
   description says so, and the mapping report lists it under
   `computed_only` with the reason `settability unmeasured`. The policy sets

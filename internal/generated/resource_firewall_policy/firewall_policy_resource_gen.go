@@ -382,13 +382,9 @@ func FirewallPolicyResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The ID of the object this policy originates from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
 			},
 			"origin_type": schema.StringAttribute{
-				Optional:            true,
 				Computed:            true,
-				Description:         "The kind of object this policy originates from.",
-				MarkdownDescription: "The kind of object this policy originates from.",
-				PlanModifiers: []planmodifier.String{
-					stringplanmodifier.UseNonNullStateForUnknown(),
-				},
+				Description:         "The kind of object this policy originates from. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "The kind of object this policy originates from. Read-only: go-unifi has not measured whether the controller accepts a written value.",
 			},
 			"protocol": schema.StringAttribute{
 				Optional:            true,

@@ -179,6 +179,10 @@
       "reason": "settability unmeasured"
     },
     {
+      "structural_name": "origin_type",
+      "reason": "settability unmeasured"
+    },
+    {
       "structural_name": "predefined",
       "reason": "settability unmeasured"
     }

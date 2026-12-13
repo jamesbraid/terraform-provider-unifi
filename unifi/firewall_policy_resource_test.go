@@ -1723,9 +1723,8 @@ func Test_firewallPolicyKit_neverWritesTheExposedThree(t *testing.T) {
 		// schedule is a Field now, not only an AlwaysWire name: the
 		// practitioner can set it, so the descriptor maps it.
 		"schedule": true,
-		// go-unifi v1.117's top-level fields. All but match_ip_sec_type and
-		// origin_type are Computed-only and, like index, mapped but never
-		// masked.
+		// go-unifi v1.117's top-level fields. All but match_ip_sec_type are
+		// Computed-only and, like index, mapped but never masked.
 		"cloud_template": true, "hits": true, "last_hit": true,
 		"match_ip_sec_type": true, "origin_id": true, "origin_type": true,
 	}

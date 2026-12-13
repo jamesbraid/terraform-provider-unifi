@@ -100,8 +100,12 @@ type derivedField struct {
 // settabilityEvidenceOn reports whether one release publishes evidence that
 // the controller takes a written value for path on the SDK type.
 func settabilityEvidenceOn(release ui.ReleaseBehavior, sdkType, path string) bool {
-	if vocabulary, ok := release.FieldEnums[sdkType][path]; ok && len(vocabulary.Accepted) > 0 {
-		return true
+	// An accepted spelling counts only if it reads back as a value: one read
+	// back as nothing would plan a value and apply a null.
+	for _, readBack := range release.FieldEnums[sdkType][path].Accepted {
+		if readBack != "" && readBack != "<nil>" {
+			return true
+		}
 	}
 	if _, ok := release.FieldRanges[sdkType][path]; ok {
 		return true

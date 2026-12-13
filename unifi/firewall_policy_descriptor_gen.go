@@ -132,12 +132,13 @@ func firewallPolicyGenFields() []resourcekit.Field[firewallPolicyKitModel, ui.Fi
 				SDK:   func(s *ui.FirewallPolicy) *string { return &s.OriginID },
 				Elide: resourcekit.KeepZero,
 			}),
-		resourcekit.StringField[firewallPolicyKitModel, ui.FirewallPolicy]{
-			Wire:  "origin_type",
-			Model: func(m *firewallPolicyKitModel) *types.String { return &m.OriginType },
-			SDK:   func(s *ui.FirewallPolicy) *string { return &s.OriginType },
-			Elide: resourcekit.KeepZero,
-		},
+		resourcekit.ReadOnly[firewallPolicyKitModel, ui.FirewallPolicy](
+			resourcekit.StringField[firewallPolicyKitModel, ui.FirewallPolicy]{
+				Wire:  "origin_type",
+				Model: func(m *firewallPolicyKitModel) *types.String { return &m.OriginType },
+				SDK:   func(s *ui.FirewallPolicy) *string { return &s.OriginType },
+				Elide: resourcekit.KeepZero,
+			}),
 		resourcekit.StringField[firewallPolicyKitModel, ui.FirewallPolicy]{
 			Wire:  "protocol",
 			Model: func(m *firewallPolicyKitModel) *types.String { return &m.Protocol },
