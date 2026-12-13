@@ -234,4 +234,4 @@ tool (
 	gotest.tools/gotestsum
 )
 
-replace github.com/ubiquiti-community/go-unifi => github.com/jamesbraid/go-unifi v1.116.1-0.20261207034754-1cc6566d0103
+replace github.com/ubiquiti-community/go-unifi => github.com/jamesbraid/go-unifi v1.117.0

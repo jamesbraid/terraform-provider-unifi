@@ -2,7 +2,7 @@
   "format_version": 1,
   "source": {
     "repository": "github.com/jamesbraid/go-unifi",
-    "version": "v1.116.1-0.20261207034754-1cc6566d0103",
+    "version": "v1.117.0",
     "commit": "1cc6566d0103fd17e6890b71421057e7629af7eb",
     "specification_sha256": "73bea2b613496598079535c0edeeb6bc8347e3d747a901af4fb1ab44dbb76b46"
   },
