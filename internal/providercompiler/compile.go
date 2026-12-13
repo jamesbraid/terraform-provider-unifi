@@ -188,6 +188,22 @@ func Compile(input CompileInput) (Result, error) {
 		}
 	}
 
+	// Measured integer ranges, derived into a Between validator on the
+	// matching number attribute and laid into the policy field before the
+	// build reads it, as the min_items validators are.
+	ranges, rangeArtifactNotices, err := behaviorRanges(input.Behavior, rules.SurfaceKind, rules.Resource, source, sourceFields)
+	if err != nil {
+		return Result{}, err
+	}
+	notices = append(notices, rangeArtifactNotices...)
+	if len(ranges) > 0 {
+		walk := rangeWalk{surface: rules.Resource, ranges: ranges, settled: map[string]bool{}, notices: &notices}
+		if err := applyRangeValidators(walk, rules.Fields, source.Resource.Fields, ""); err != nil {
+			return Result{}, err
+		}
+		notices = append(notices, rangeNotices(rules.Resource, ranges, walk.settled)...)
+	}
+
 	// Whether a field the policy marks settability "derived" can be written
 	// follows the published evidence, laid into its attribute body before the
 	// build reads it, as the min_items validators are.

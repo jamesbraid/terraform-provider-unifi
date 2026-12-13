@@ -6,6 +6,7 @@ package resource_nat
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
@@ -214,6 +215,9 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The rule's position in the controller's evaluation order. No two NAT rules on a site may share one, and the controller counts a missing index as a value. Left unset, the provider picks the lowest free index on the site, so a rule without an index already on the site, such as one migrated to Network 11, does not block the create. An index the provider picks can still collide with a `rule_index` set on another rule in the same plan that has not been created yet, so set it on every rule to avoid that.",
 				PlanModifiers: []planmodifier.Int64{
 					int64planmodifier.UseNonNullStateForUnknown(),
+				},
+				Validators: []validator.Int64{
+					int64validator.Between(0, 2147483647),
 				},
 			},
 			"setting_preference": schema.StringAttribute{

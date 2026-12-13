@@ -506,8 +506,8 @@ func appendDerivedValidator(owner string, attribute json.RawMessage, schemaDefin
 			for _, marker := range conflictMarkers {
 				if strings.Contains(entry.Custom.SchemaDefinition, marker) {
 					return nil, fmt.Errorf(
-						"field %q hand-transcribes a %s validator that the SDK constraint table now "+
-							"derives; delete the hand validator, or set validators to \"none\" to record a "+
+						"field %q hand-transcribes a %s validator that go-unifi now publishes "+
+							"and the compiler derives; delete the hand validator, or set validators to \"none\" to record a "+
 							"deliberate exception:\n  hand:    %s\n  derived: %s",
 						owner, kindLabel, entry.Custom.SchemaDefinition, schemaDefinition,
 					)

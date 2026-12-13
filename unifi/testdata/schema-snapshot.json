@@ -2511,7 +2511,10 @@
           "type": "\"number\"",
           "optional": true,
           "description": "The port of the DNS record.",
-          "description_kind": "markdown"
+          "description_kind": "markdown",
+          "validators": [
+            "int64validator.betweenValidator: value must be between 0 and 65535"
+          ]
         },
         "priority": {
           "kind": "attribute",
@@ -5241,6 +5244,9 @@
           "description_kind": "markdown",
           "plan_modifiers": [
             "int64planmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ],
+          "validators": [
+            "int64validator.betweenValidator: value must be between 0 and 2147483647"
           ]
         },
         "setting_preference": {

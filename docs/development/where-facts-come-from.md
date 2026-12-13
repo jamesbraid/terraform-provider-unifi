@@ -22,13 +22,12 @@ the provider reads them. The provider reads only what go-unifi publishes.
 | Which fields an object has, their wire names, Go types and pointer-ness | the SDK structs | `cmd/sdk-bootstrap`, which walks them with the Go type checker and writes `provider-codegen/bootstrap/<surface>.json` |
 | Accepted values (enums, patterns, ranges) | `unifi.FieldConstraints`, built from the controller's field definitions | the bootstrap; the compiler turns them into validators |
 | Which fields are secrets | `unifi.SensitiveFieldsByCollection`, go-unifi's secret list | the bootstrap; the attribute is marked `Sensitive` |
-| What the controller does with a write: required on create, minimum list sizes, what `""` and a left-out field do, per discriminator (for example NAT type) where that varies | `schemas/behavior.json` and `behavior.floor.json`, one per served release | `provider-codegen/bootstrap/behavior.json`, read by the compiler |
+| What the controller does with a write: required on create, minimum list sizes, measured integer ranges, what `""` and a left-out field do, per discriminator (for example NAT type) where that varies | `schemas/behavior.json` and `behavior.floor.json`, one per served release | `provider-codegen/bootstrap/behavior.json`, read by the compiler |
 
 go-unifi already publishes more than the provider builds the schema from:
-measured integer ranges (`FieldRanges` through `BehaviorFor`), the rest of the
-wire contract (`wirecontract/wire_contract.json`), and further behaviour
-(coercions). Those are the next things to generate from, not facts to copy by
-hand. Which fields exist on which release (`unifi.FieldLifecycle`), fields
+the rest of the wire contract (`wirecontract/wire_contract.json`) and further
+behaviour (coercions). Those are the next things to generate from, not facts
+to copy by hand. Which fields exist on which release (`unifi.FieldLifecycle`), fields
 owned by a preference setting, fields the controller discards and the
 per-branch applicability of an object's fields are read today only to explain
 omitted fields, as described below.
@@ -42,6 +41,12 @@ don't fill it in here by hand: measure it in go-unifi, publish it, then use it.
 - Required-on-create, from measured create refusals. A field the provider
   fills itself on create stays optional to the user.
 - Minimum list sizes, from measured refusals.
+- Integer ranges, from go-unifi's measured ranges, as a `Between` validator
+  on a number attribute. The range is what every release serving the type
+  accepts; a field some serving release publishes no range for gets none. A
+  range on a string attribute (a port that may hold `80,443` or
+  `8000-8010`) is not turned into a validator, and the compiler prints a
+  notice for it on every `go generate`.
 - `Sensitive`, from go-unifi's secret list. A hand-set flag on such a
   field is refused as duplication.
 - Validators, from the SDK's constraint tables: a fixed value set, a numeric
