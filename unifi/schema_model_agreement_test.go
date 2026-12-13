@@ -129,6 +129,7 @@ func TestServedSchemaAgreesWithItsRuntimeModel(t *testing.T) {
 		// and the emitter writes one model per surface.
 		"unifi_dns_record.cloud_template":    cloudTemplateModels,
 		"unifi_firewall_zone.cloud_template": cloudTemplateModels,
+		"unifi_traffic_route.cloud_template": cloudTemplateModels,
 	}
 	for path, candidates := range ambiguous {
 		declared, ok := declaredAmbiguous[path]

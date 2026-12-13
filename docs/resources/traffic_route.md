@@ -110,13 +110,18 @@ resource "unifi_traffic_route" "network_route" {
 - `kill_switch_enabled` (Boolean) Whether the kill switch is enabled. When enabled, traffic is blocked if the target network/VPN is unavailable.
 - `network_id` (String) The ID of the network or VPN to route matching traffic through. Defaults to the primary WAN network.
 - `next_hop` (String) The next hop for the traffic route.
+- `origin_type` (String) The kind of object this route originates from.
 - `site` (String) The name of the site to associate the traffic route with.
 - `source` (Attributes) Source filter for this traffic route. When omitted, the route applies to all clients. (see [below for nested schema](#nestedatt--source))
 - `timeouts` (Attributes) (see [below for nested schema](#nestedatt--timeouts))
 
 ### Read-Only
 
+- `cloud_template` (Attributes) The cloud template this route was deployed from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value. (see [below for nested schema](#nestedatt--cloud_template))
+- `hidden_id` (String) The controller's `hidden_id` for this route. Read-only: go-unifi has not measured whether the controller accepts a written value.
 - `id` (String) The ID of the traffic route.
+- `origin_id` (String) The ID of the object this route originates from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `predefined` (Boolean) Whether the controller predefines this route. Read-only: go-unifi has not measured whether the controller accepts a written value.
 
 <a id="nestedatt--destination"></a>
 ### Nested Schema for `destination`
@@ -174,6 +179,20 @@ Optional:
 - `delete` (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours). Setting a timeout for a Delete operation is only applicable if changes are saved into state before the destroy operation occurs.
 - `read` (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours). Read operations occur during any refresh or planning operation when refresh is enabled.
 - `update` (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours).
+
+
+<a id="nestedatt--cloud_template"></a>
+### Nested Schema for `cloud_template`
+
+Read-Only:
+
+- `allow_overrides` (Boolean) Whether the template allows local overrides.
+- `config_id` (String) The template configuration ID.
+- `detached` (Boolean) Whether the object is detached from the template.
+- `orchestration_id` (String) The orchestration ID.
+- `organization_id` (String) The organization ID.
+- `revision_id` (String) The template revision ID.
+- `template_id` (String) The template ID.
 
 ## Import
 

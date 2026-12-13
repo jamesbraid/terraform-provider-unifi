@@ -21,6 +21,48 @@ import (
 func TrafficRouteResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
+			"cloud_template": schema.SingleNestedAttribute{
+				Attributes: map[string]schema.Attribute{
+					"allow_overrides": schema.BoolAttribute{
+						Computed:            true,
+						Description:         "Whether the template allows local overrides.",
+						MarkdownDescription: "Whether the template allows local overrides.",
+					},
+					"config_id": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The template configuration ID.",
+						MarkdownDescription: "The template configuration ID.",
+					},
+					"detached": schema.BoolAttribute{
+						Computed:            true,
+						Description:         "Whether the object is detached from the template.",
+						MarkdownDescription: "Whether the object is detached from the template.",
+					},
+					"orchestration_id": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The orchestration ID.",
+						MarkdownDescription: "The orchestration ID.",
+					},
+					"organization_id": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The organization ID.",
+						MarkdownDescription: "The organization ID.",
+					},
+					"revision_id": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The template revision ID.",
+						MarkdownDescription: "The template revision ID.",
+					},
+					"template_id": schema.StringAttribute{
+						Computed:            true,
+						Description:         "The template ID.",
+						MarkdownDescription: "The template ID.",
+					},
+				},
+				Computed:            true,
+				Description:         "The cloud template this route was deployed from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "The cloud template this route was deployed from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+			},
 			"description": schema.StringAttribute{
 				Optional:            true,
 				Description:         "A description of the traffic route (max 128 characters).",
@@ -83,6 +125,11 @@ func TrafficRouteResourceSchema(ctx context.Context) schema.Schema {
 					createdefault.Bool(true),
 				},
 			},
+			"hidden_id": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The controller's `hidden_id` for this route. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "The controller's `hidden_id` for this route. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+			},
 			"id": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The ID of the traffic route.",
@@ -114,6 +161,25 @@ func TrafficRouteResourceSchema(ctx context.Context) schema.Schema {
 				Optional:            true,
 				Description:         "The next hop for the traffic route.",
 				MarkdownDescription: "The next hop for the traffic route.",
+			},
+			"origin_id": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The ID of the object this route originates from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "The ID of the object this route originates from, as the controller records it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+			},
+			"origin_type": schema.StringAttribute{
+				Optional:            true,
+				Computed:            true,
+				Description:         "The kind of object this route originates from.",
+				MarkdownDescription: "The kind of object this route originates from.",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseNonNullStateForUnknown(),
+				},
+			},
+			"predefined": schema.BoolAttribute{
+				Computed:            true,
+				Description:         "Whether the controller predefines this route. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "Whether the controller predefines this route. Read-only: go-unifi has not measured whether the controller accepts a written value.",
 			},
 			"site": schema.StringAttribute{
 				Optional:            true,

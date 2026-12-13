@@ -112,6 +112,21 @@ func trafficRouteKitSpec() resourcekit.Spec[trafficRouteKitModel, ui.TrafficRout
 		BeforeSend: trafficRouteBeforeSend,
 		AlwaysWire: []string{"matching_target", "target_devices", "network_id"},
 		Fields: resourcekit.Override(trafficRouteGenFields(), []resourcekit.Field[trafficRouteKitModel, ui.TrafficRoute]{
+			// Computed-only: go-unifi publishes no write evidence for it.
+			resourcekit.ReadOnly[trafficRouteKitModel, ui.TrafficRoute](
+				resourcekit.ObjectField[trafficRouteKitModel, ui.TrafficRoute, ui.TrafficRouteCloudTemplate]{
+					Wire:      "cloud_template",
+					Model:     func(m *trafficRouteKitModel) *types.Object { return &m.CloudTemplate },
+					SDK:       func(s *ui.TrafficRoute) **ui.TrafficRouteCloudTemplate { return &s.CloudTemplate },
+					AttrTypes: cloudTemplateAttrTypes,
+					Encode: func(context.Context, types.Object) (*ui.TrafficRouteCloudTemplate, diag.Diagnostics) {
+						return nil, nil
+					},
+					Decode: func(_ context.Context, e *ui.TrafficRouteCloudTemplate) (types.Object, diag.Diagnostics) {
+						return cloudTemplateObject(cloudTemplateValues(*e))
+					},
+					Elide: resourcekit.KeepZero,
+				}),
 			resourcekit.StringField[trafficRouteKitModel, ui.TrafficRoute]{
 				Wire:  "network_id",
 				Model: func(m *trafficRouteKitModel) *types.String { return &m.NetworkID },

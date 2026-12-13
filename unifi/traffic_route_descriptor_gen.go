@@ -13,11 +13,16 @@ import (
 type trafficRouteKitModel struct {
 	ID                types.String      `tfsdk:"id"`
 	Site              types.String      `tfsdk:"site"`
+	CloudTemplate     types.Object      `tfsdk:"cloud_template"`
 	Description       types.String      `tfsdk:"description"`
 	Enabled           types.Bool        `tfsdk:"enabled"`
+	HiddenID          types.String      `tfsdk:"hidden_id"`
 	KillSwitchEnabled types.Bool        `tfsdk:"kill_switch_enabled"`
 	NetworkID         types.String      `tfsdk:"network_id"`
 	NextHop           iptypes.IPAddress `tfsdk:"next_hop"`
+	OriginID          types.String      `tfsdk:"origin_id"`
+	OriginType        types.String      `tfsdk:"origin_type"`
+	Predefined        types.Bool        `tfsdk:"predefined"`
 	Destination       types.Object      `tfsdk:"destination"`
 	Source            types.Object      `tfsdk:"source"`
 	Timeouts          timeouts.Value    `tfsdk:"timeouts"`
@@ -39,10 +44,36 @@ func trafficRouteGenFields() []resourcekit.Field[trafficRouteKitModel, ui.Traffi
 			Model: func(m *trafficRouteKitModel) *types.Bool { return &m.Enabled },
 			SDK:   func(s *ui.TrafficRoute) *bool { return &s.Enabled },
 		},
+		resourcekit.ReadOnly[trafficRouteKitModel, ui.TrafficRoute](
+			resourcekit.StringField[trafficRouteKitModel, ui.TrafficRoute]{
+				Wire:  "hidden_id",
+				Model: func(m *trafficRouteKitModel) *types.String { return &m.HiddenID },
+				SDK:   func(s *ui.TrafficRoute) *string { return &s.HiddenID },
+				Elide: resourcekit.KeepZero,
+			}),
 		resourcekit.BoolField[trafficRouteKitModel, ui.TrafficRoute]{
 			Wire:  "kill_switch_enabled",
 			Model: func(m *trafficRouteKitModel) *types.Bool { return &m.KillSwitchEnabled },
 			SDK:   func(s *ui.TrafficRoute) *bool { return &s.KillSwitchEnabled },
 		},
+		resourcekit.ReadOnly[trafficRouteKitModel, ui.TrafficRoute](
+			resourcekit.StringField[trafficRouteKitModel, ui.TrafficRoute]{
+				Wire:  "origin_id",
+				Model: func(m *trafficRouteKitModel) *types.String { return &m.OriginID },
+				SDK:   func(s *ui.TrafficRoute) *string { return &s.OriginID },
+				Elide: resourcekit.KeepZero,
+			}),
+		resourcekit.StringField[trafficRouteKitModel, ui.TrafficRoute]{
+			Wire:  "origin_type",
+			Model: func(m *trafficRouteKitModel) *types.String { return &m.OriginType },
+			SDK:   func(s *ui.TrafficRoute) *string { return &s.OriginType },
+			Elide: resourcekit.KeepZero,
+		},
+		resourcekit.ReadOnly[trafficRouteKitModel, ui.TrafficRoute](
+			resourcekit.BoolField[trafficRouteKitModel, ui.TrafficRoute]{
+				Wire:  "predefined",
+				Model: func(m *trafficRouteKitModel) *types.Bool { return &m.Predefined },
+				SDK:   func(s *ui.TrafficRoute) *bool { return &s.Predefined },
+			}),
 	}
 }

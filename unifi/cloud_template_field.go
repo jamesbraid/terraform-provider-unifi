@@ -1,6 +1,8 @@
 package unifi
 
 import (
+	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/util"
 )
@@ -45,4 +47,31 @@ func cloudTemplateModelOf(v cloudTemplateValues) cloudTemplateModel {
 		RevisionID:      util.StringValueOrNull(v.RevisionID),
 		TemplateID:      util.StringValueOrNull(v.TemplateID),
 	}
+}
+
+// cloudTemplateAttrTypes types cloud_template on a surface whose nested
+// models are hand-declared rather than emitted.
+var cloudTemplateAttrTypes = map[string]attr.Type{
+	"allow_overrides":  types.BoolType,
+	"config_id":        types.StringType,
+	"detached":         types.BoolType,
+	"orchestration_id": types.StringType,
+	"organization_id":  types.StringType,
+	"revision_id":      types.StringType,
+	"template_id":      types.StringType,
+}
+
+// cloudTemplateObject is cloudTemplateModelOf for a surface with no emitted
+// model to convert to.
+func cloudTemplateObject(v cloudTemplateValues) (types.Object, diag.Diagnostics) {
+	m := cloudTemplateModelOf(v)
+	return types.ObjectValue(cloudTemplateAttrTypes, map[string]attr.Value{
+		"allow_overrides":  m.AllowOverrides,
+		"config_id":        m.ConfigID,
+		"detached":         m.Detached,
+		"orchestration_id": m.OrchestrationID,
+		"organization_id":  m.OrganizationID,
+		"revision_id":      m.RevisionID,
+		"template_id":      m.TemplateID,
+	})
 }

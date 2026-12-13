@@ -13,6 +13,13 @@
       "disposition": "managed"
     },
     {
+      "structural_name": "cloud_template",
+      "terraform_name": "cloud_template",
+      "structural_type": "object",
+      "terraform_type": "single_nested",
+      "disposition": "managed"
+    },
+    {
       "structural_name": "description",
       "terraform_name": "description",
       "structural_type": "string",
@@ -24,6 +31,13 @@
       "terraform_name": "enabled",
       "structural_type": "bool",
       "terraform_type": "bool",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "hidden_id",
+      "terraform_name": "hidden_id",
+      "structural_type": "string",
+      "terraform_type": "string",
       "disposition": "managed"
     },
     {
@@ -46,6 +60,27 @@
       "terraform_name": "next_hop",
       "structural_type": "string",
       "terraform_type": "string",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "origin_id",
+      "terraform_name": "origin_id",
+      "structural_type": "string",
+      "terraform_type": "string",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "origin_type",
+      "terraform_name": "origin_type",
+      "structural_type": "string",
+      "terraform_type": "string",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "predefined",
+      "terraform_name": "predefined",
+      "structural_type": "bool",
+      "terraform_type": "bool",
       "disposition": "managed"
     },
     {
@@ -98,7 +133,7 @@
     }
   ],
   "omitted_reasons": {
-    "unmeasured": 12
+    "unmeasured": 7
   },
   "omitted": [
     {
@@ -114,10 +149,6 @@
       "reason": "unmeasured"
     },
     {
-      "structural_name": "cloud_template",
-      "reason": "unmeasured"
-    },
-    {
       "structural_name": "domains.port_ranges",
       "reason": "unmeasured"
     },
@@ -126,28 +157,30 @@
       "reason": "unmeasured"
     },
     {
-      "structural_name": "hidden_id",
-      "reason": "unmeasured"
-    },
-    {
       "structural_name": "matching_target",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "origin_id",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "origin_type",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "predefined",
       "reason": "unmeasured"
     },
     {
       "structural_name": "site_id",
       "reason": "unmeasured"
+    }
+  ],
+  "computed_only": [
+    {
+      "structural_name": "cloud_template",
+      "reason": "settability unmeasured"
+    },
+    {
+      "structural_name": "hidden_id",
+      "reason": "settability unmeasured"
+    },
+    {
+      "structural_name": "origin_id",
+      "reason": "settability unmeasured"
+    },
+    {
+      "structural_name": "predefined",
+      "reason": "settability unmeasured"
     }
   ]
 }

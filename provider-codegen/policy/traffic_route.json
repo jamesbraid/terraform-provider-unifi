@@ -66,6 +66,80 @@
     },
     {
       "attribute": {
+        "description": "The cloud template this route was deployed from, as the controller records it."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "cloud_template",
+      "terraform_name": "cloud_template",
+      "fields": [
+        {
+          "attribute": {
+            "description": "Whether the template allows local overrides."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "allow_overrides",
+          "terraform_name": "allow_overrides"
+        },
+        {
+          "attribute": {
+            "description": "The template configuration ID."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "config_id",
+          "terraform_name": "config_id"
+        },
+        {
+          "attribute": {
+            "description": "Whether the object is detached from the template."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "detached",
+          "terraform_name": "detached"
+        },
+        {
+          "attribute": {
+            "description": "The orchestration ID."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "orchestration_id",
+          "terraform_name": "orchestration_id"
+        },
+        {
+          "attribute": {
+            "description": "The organization ID."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "organization_id",
+          "terraform_name": "organization_id"
+        },
+        {
+          "attribute": {
+            "description": "The template revision ID."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "revision_id",
+          "terraform_name": "revision_id"
+        },
+        {
+          "attribute": {
+            "description": "The template ID."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "template_id",
+          "terraform_name": "template_id"
+        }
+      ]
+    },
+    {
+      "attribute": {
         "computed_optional_required": "optional",
         "description": "A description of the traffic route (max 128 characters)."
       },
@@ -84,6 +158,15 @@
       "disposition": "managed",
       "structural_name": "enabled",
       "terraform_name": "enabled"
+    },
+    {
+      "attribute": {
+        "description": "The controller's `hidden_id` for this route."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "hidden_id",
+      "terraform_name": "hidden_id"
     },
     {
       "attribute": {
@@ -133,18 +216,40 @@
       "disposition": "managed",
       "structural_name": "next_hop",
       "terraform_name": "next_hop"
+    },
+    {
+      "attribute": {
+        "description": "The ID of the object this route originates from, as the controller records it."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "origin_id",
+      "terraform_name": "origin_id"
+    },
+    {
+      "attribute": {
+        "description": "The kind of object this route originates from."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "origin_type",
+      "terraform_name": "origin_type"
+    },
+    {
+      "attribute": {
+        "description": "Whether the controller predefines this route."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "predefined",
+      "terraform_name": "predefined"
     }
   ],
   "omitted": [
     "attr_hidden",
     "attr_no_delete",
     "attr_no_edit",
-    "cloud_template",
-    "hidden_id",
     "matching_target",
-    "origin_id",
-    "origin_type",
-    "predefined",
     "site_id"
   ],
   "format_version": 1,
