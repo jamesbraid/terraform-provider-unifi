@@ -75,3 +75,12 @@ func cloudTemplateObject(v cloudTemplateValues) (types.Object, diag.Diagnostics)
 		"template_id":      m.TemplateID,
 	})
 }
+
+// cloudTemplateObjectOrNull reads a data source's cloud_template, null when
+// the controller sent none.
+func cloudTemplateObjectOrNull(v *cloudTemplateValues) (types.Object, diag.Diagnostics) {
+	if v == nil {
+		return types.ObjectNull(cloudTemplateAttrTypes), nil
+	}
+	return cloudTemplateObject(*v)
+}

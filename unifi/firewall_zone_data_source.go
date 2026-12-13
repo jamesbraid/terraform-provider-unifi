@@ -32,6 +32,8 @@ type firewallZoneDataSourceModel struct {
 	ZoneKey    types.String `tfsdk:"zone_key"`
 	NetworkIDs types.List   `tfsdk:"network_ids"`
 
+	CloudTemplate types.Object `tfsdk:"cloud_template"`
+
 	Timeouts timeouts.Value `tfsdk:"timeouts"`
 }
 
@@ -121,6 +123,16 @@ func (d *firewallZoneDataSource) Read(
 		return
 	}
 	data.NetworkIDs = networkIDs
+	var tmpl *cloudTemplateValues
+	if zone.CloudTemplate != nil {
+		v := cloudTemplateValues(*zone.CloudTemplate)
+		tmpl = &v
+	}
+	cloudTemplate, diags := cloudTemplateObjectOrNull(tmpl)
+	if resp.Diagnostics.Append(diags...); resp.Diagnostics.HasError() {
+		return
+	}
+	data.CloudTemplate = cloudTemplate
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

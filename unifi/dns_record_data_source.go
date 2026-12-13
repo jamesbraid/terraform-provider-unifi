@@ -34,6 +34,8 @@ type dnsRecordDataSourceModel struct {
 	TTL     timetypes.GoDuration `tfsdk:"ttl"`
 	Enabled types.Bool           `tfsdk:"enabled"`
 
+	CloudTemplate types.Object `tfsdk:"cloud_template"`
+
 	Timeouts timeouts.Value `tfsdk:"timeouts"`
 }
 
@@ -117,6 +119,16 @@ func (d *dnsRecordDataSource) Read(
 		data.TTL = timetypes.NewGoDurationNull()
 	}
 	data.Enabled = types.BoolValue(dnsRecord.Enabled)
+	var tmpl *cloudTemplateValues
+	if dnsRecord.CloudTemplate != nil {
+		v := cloudTemplateValues(*dnsRecord.CloudTemplate)
+		tmpl = &v
+	}
+	cloudTemplate, diags := cloudTemplateObjectOrNull(tmpl)
+	if resp.Diagnostics.Append(diags...); resp.Diagnostics.HasError() {
+		return
+	}
+	data.CloudTemplate = cloudTemplate
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

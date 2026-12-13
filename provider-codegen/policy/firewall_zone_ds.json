@@ -12,6 +12,80 @@
     },
     {
       "attribute": {
+        "computed_optional_required": "computed",
+        "description": "The cloud template this zone was deployed from, as the controller records it."
+      },
+      "disposition": "managed",
+      "structural_name": "cloud_template",
+      "terraform_name": "cloud_template",
+      "fields": [
+        {
+          "attribute": {
+            "computed_optional_required": "computed",
+            "description": "Whether the template allows local overrides."
+          },
+          "disposition": "managed",
+          "structural_name": "allow_overrides",
+          "terraform_name": "allow_overrides"
+        },
+        {
+          "attribute": {
+            "computed_optional_required": "computed",
+            "description": "The template configuration ID."
+          },
+          "disposition": "managed",
+          "structural_name": "config_id",
+          "terraform_name": "config_id"
+        },
+        {
+          "attribute": {
+            "computed_optional_required": "computed",
+            "description": "Whether the object is detached from the template."
+          },
+          "disposition": "managed",
+          "structural_name": "detached",
+          "terraform_name": "detached"
+        },
+        {
+          "attribute": {
+            "computed_optional_required": "computed",
+            "description": "The orchestration ID."
+          },
+          "disposition": "managed",
+          "structural_name": "orchestration_id",
+          "terraform_name": "orchestration_id"
+        },
+        {
+          "attribute": {
+            "computed_optional_required": "computed",
+            "description": "The organization ID."
+          },
+          "disposition": "managed",
+          "structural_name": "organization_id",
+          "terraform_name": "organization_id"
+        },
+        {
+          "attribute": {
+            "computed_optional_required": "computed",
+            "description": "The template revision ID."
+          },
+          "disposition": "managed",
+          "structural_name": "revision_id",
+          "terraform_name": "revision_id"
+        },
+        {
+          "attribute": {
+            "computed_optional_required": "computed",
+            "description": "The template ID."
+          },
+          "disposition": "managed",
+          "structural_name": "template_id",
+          "terraform_name": "template_id"
+        }
+      ]
+    },
+    {
+      "attribute": {
         "computed_optional_required": "required",
         "description": "The display name of the firewall zone (e.g. `Internal`, `External`)."
       },
@@ -47,7 +121,6 @@
     "attr_hidden_id",
     "attr_no_delete",
     "attr_no_edit",
-    "cloud_template",
     "default_zone",
     "external_id",
     "site_id"

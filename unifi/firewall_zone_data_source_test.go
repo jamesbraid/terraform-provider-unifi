@@ -50,6 +50,8 @@ func firewallZoneDataSourceConfigFor(t *testing.T, s dsschema.Schema, name strin
 		ZoneKey:    types.StringNull(),
 		NetworkIDs: types.ListNull(types.StringType),
 		Timeouts:   timeouts.Value{Object: types.ObjectNull(firewallZoneDataSourceTimeoutTypes)},
+
+		CloudTemplate: types.ObjectNull(cloudTemplateAttrTypes),
 	}
 	if diags := staging.Set(ctx, model); diags.HasError() {
 		t.Fatalf("set the data source config: %v", diags)
@@ -88,7 +90,10 @@ func TestFirewallZoneDataSourceRejectsAnAmbiguousName(t *testing.T) {
 // unambiguous name must still resolve.
 func TestFirewallZoneDataSourceReadsTheSingleMatch(t *testing.T) {
 	server := &zoneServer{zones: []map[string]any{
-		{"_id": "zone-1", "name": "Trusted", "zone_key": "trusted", "network_ids": []string{"net-a"}},
+		{
+			"_id": "zone-1", "name": "Trusted", "zone_key": "trusted", "network_ids": []string{"net-a"},
+			"cloud_template": map[string]any{"template_id": "tmpl", "detached": true},
+		},
 	}}
 	d, s := firewallZoneDataSourceHarness(t, server.start(t))
 	cfg := firewallZoneDataSourceConfigFor(t, s, "Trusted")
@@ -107,6 +112,10 @@ func TestFirewallZoneDataSourceReadsTheSingleMatch(t *testing.T) {
 	}
 	if got.ZoneKey.ValueString() != "trusted" {
 		t.Errorf("zone_key = %q, want trusted", got.ZoneKey.ValueString())
+	}
+	tmpl := got.CloudTemplate.Attributes()
+	if tmpl["template_id"] != types.StringValue("tmpl") || tmpl["detached"] != types.BoolValue(true) {
+		t.Errorf("cloud_template = %v, want template_id tmpl and detached", got.CloudTemplate)
 	}
 }
 

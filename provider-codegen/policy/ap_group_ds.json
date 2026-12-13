@@ -25,6 +25,15 @@
     },
     {
       "attribute": {
+        "computed_optional_required": "computed",
+        "description": "The controller's `external_id` for this AP group."
+      },
+      "disposition": "managed",
+      "structural_name": "external_id",
+      "terraform_name": "external_id"
+    },
+    {
+      "attribute": {
         "computed_optional_required": "required",
         "description": "The name of the AP group to look up."
       },
@@ -38,7 +47,6 @@
     "attr_hidden_id",
     "attr_no_delete",
     "attr_no_edit",
-    "external_id",
     "for_wlanconf",
     "site_id"
   ],

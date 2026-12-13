@@ -13,6 +13,13 @@
       "disposition": "managed"
     },
     {
+      "structural_name": "cloud_template",
+      "terraform_name": "cloud_template",
+      "structural_type": "object",
+      "terraform_type": "single_nested",
+      "disposition": "managed"
+    },
+    {
       "structural_name": "enabled",
       "terraform_name": "enabled",
       "structural_type": "bool",
@@ -62,7 +69,7 @@
     }
   ],
   "omitted_reasons": {
-    "unmeasured": 9
+    "unmeasured": 8
   },
   "omitted": [
     {
@@ -79,10 +86,6 @@
     },
     {
       "structural_name": "attr_no_edit",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "cloud_template",
       "reason": "unmeasured"
     },
     {

@@ -20,6 +20,11 @@ func ApGroupDsDataSourceSchema(ctx context.Context) schema.Schema {
 				Description:         "List of device MAC addresses in the AP group.",
 				MarkdownDescription: "List of device MAC addresses in the AP group.",
 			},
+			"external_id": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The controller's `external_id` for this AP group.",
+				MarkdownDescription: "The controller's `external_id` for this AP group.",
+			},
 			"id": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The ID of this AP group.",

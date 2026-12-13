@@ -45,6 +45,7 @@ output "ap_group_device_macs" {
 ### Read-Only
 
 - `device_macs` (List of String) List of device MAC addresses in the AP group.
+- `external_id` (String) The controller's `external_id` for this AP group.
 - `id` (String) The ID of this AP group.
 
 <a id="nestedatt--timeouts"></a>

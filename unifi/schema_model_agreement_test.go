@@ -128,11 +128,13 @@ func TestServedSchemaAgreesWithItsRuntimeModel(t *testing.T) {
 		"data.unifi_network.dhcp_relay":       "dhcpGuardingModel dhcpRelayModel vpnServerDNSModel",
 		// go-unifi gives every templated type the same cloud_template members,
 		// and the emitter writes one model per surface.
-		"unifi_content_filtering.cloud_template": cloudTemplateModels,
-		"unifi_dns_record.cloud_template":        cloudTemplateModels,
-		"unifi_firewall_policy.cloud_template":   cloudTemplateModels,
-		"unifi_firewall_zone.cloud_template":     cloudTemplateModels,
-		"unifi_traffic_route.cloud_template":     cloudTemplateModels,
+		"unifi_content_filtering.cloud_template":  cloudTemplateModels,
+		"unifi_dns_record.cloud_template":         cloudTemplateModels,
+		"unifi_firewall_policy.cloud_template":    cloudTemplateModels,
+		"unifi_firewall_zone.cloud_template":      cloudTemplateModels,
+		"unifi_traffic_route.cloud_template":      cloudTemplateModels,
+		"data.unifi_dns_record.cloud_template":    cloudTemplateModels,
+		"data.unifi_firewall_zone.cloud_template": cloudTemplateModels,
 		// A content filtering schedule now carries the firewall policy
 		// schedule's members.
 		"unifi_content_filtering.schedule": scheduleModels,

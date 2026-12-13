@@ -20,6 +20,13 @@
       "disposition": "managed"
     },
     {
+      "structural_name": "external_id",
+      "terraform_name": "external_id",
+      "structural_type": "string",
+      "terraform_type": "string",
+      "disposition": "managed"
+    },
+    {
       "structural_name": "name",
       "terraform_name": "name",
       "structural_type": "string",
@@ -41,7 +48,7 @@
     }
   ],
   "omitted_reasons": {
-    "unmeasured": 7
+    "unmeasured": 6
   },
   "omitted": [
     {
@@ -58,10 +65,6 @@
     },
     {
       "structural_name": "attr_no_edit",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "external_id",
       "reason": "unmeasured"
     },
     {

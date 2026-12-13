@@ -3,6 +3,7 @@ package unifi
 import (
 	"context"
 	"fmt"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/util"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/datasource/timeouts"
@@ -28,6 +29,7 @@ type apGroupDataSourceModel struct {
 	Site       types.String   `tfsdk:"site"`
 	Name       types.String   `tfsdk:"name"`
 	DeviceMacs types.List     `tfsdk:"device_macs"`
+	ExternalID types.String   `tfsdk:"external_id"`
 	Timeouts   timeouts.Value `tfsdk:"timeouts"`
 }
 
@@ -113,6 +115,7 @@ func (d *apGroupDataSource) Read(
 		return
 	}
 	data.DeviceMacs = deviceMacs
+	data.ExternalID = util.StringValueOrNull(apGroup.ExternalID)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

@@ -56,6 +56,7 @@ data "unifi_dns_record" "site_specific" {
 
 ### Read-Only
 
+- `cloud_template` (Attributes) The cloud template this record was deployed from, as the controller records it. (see [below for nested schema](#nestedatt--cloud_template))
 - `enabled` (Boolean) Whether the DNS record is enabled.
 - `id` (String) The ID of this DNS record.
 - `ttl` (String) The TTL of the DNS record, as a Go duration string.
@@ -68,3 +69,17 @@ data "unifi_dns_record" "site_specific" {
 Optional:
 
 - `read` (String) A string that can be [parsed as a duration](https://pkg.go.dev/time#ParseDuration) consisting of numbers and unit suffixes, such as "30s" or "2h45m". Valid time units are "s" (seconds), "m" (minutes), "h" (hours).
+
+
+<a id="nestedatt--cloud_template"></a>
+### Nested Schema for `cloud_template`
+
+Read-Only:
+
+- `allow_overrides` (Boolean) Whether the template allows local overrides.
+- `config_id` (String) The template configuration ID.
+- `detached` (Boolean) Whether the object is detached from the template.
+- `orchestration_id` (String) The orchestration ID.
+- `organization_id` (String) The organization ID.
+- `revision_id` (String) The template revision ID.
+- `template_id` (String) The template ID.
