@@ -153,7 +153,6 @@
     }
   ],
   "omitted_reasons": {
-    "absent_on_release": 2,
     "unmeasured": 7
   },
   "omitted": [
@@ -174,13 +173,6 @@
       "reason": "unmeasured"
     },
     {
-      "structural_name": "destination_filter.address_matching_type",
-      "reason": "absent_on_release",
-      "releases": [
-        "10.6.109"
-      ]
-    },
-    {
       "structural_name": "destination_filter.iid",
       "reason": "unmeasured"
     },
@@ -189,15 +181,18 @@
       "reason": "unmeasured"
     },
     {
-      "structural_name": "source_filter.address_matching_type",
-      "reason": "absent_on_release",
-      "releases": [
-        "10.6.109"
-      ]
-    },
-    {
       "structural_name": "source_filter.iid",
       "reason": "unmeasured"
+    }
+  ],
+  "computed_only": [
+    {
+      "structural_name": "destination_filter.address_matching_type",
+      "reason": "settability unmeasured"
+    },
+    {
+      "structural_name": "source_filter.address_matching_type",
+      "reason": "settability unmeasured"
     }
   ]
 }

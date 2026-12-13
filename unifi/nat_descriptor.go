@@ -43,13 +43,14 @@ import (
 // natFilterValues is the member set both SDK filter types share, converted
 // separately since Go cannot reach a struct field generically.
 type natFilterValues struct {
-	Address          string
-	FilterType       string
-	FirewallGroupIDs []string
-	InvertAddress    bool
-	InvertPort       bool
-	NetworkConfID    string
-	Port             string
+	Address             string
+	AddressMatchingType string
+	FilterType          string
+	FirewallGroupIDs    []string
+	InvertAddress       bool
+	InvertPort          bool
+	NetworkConfID       string
+	Port                string
 }
 
 // natFilterValuesFrom reads a filter object. firewall_group_ids is guarded
@@ -63,12 +64,13 @@ func natFilterValuesFrom(ctx context.Context, object types.Object) (natFilterVal
 		return natFilterValues{}, diags
 	}
 	values := natFilterValues{
-		Address:       m.Address.ValueString(),
-		FilterType:    m.FilterType.ValueString(),
-		InvertAddress: m.InvertAddress.ValueBool(),
-		InvertPort:    m.InvertPort.ValueBool(),
-		NetworkConfID: m.NetworkConfID.ValueString(),
-		Port:          m.Port.ValueString(),
+		Address:             m.Address.ValueString(),
+		AddressMatchingType: m.AddressMatchingType.ValueString(),
+		FilterType:          m.FilterType.ValueString(),
+		InvertAddress:       m.InvertAddress.ValueBool(),
+		InvertPort:          m.InvertPort.ValueBool(),
+		NetworkConfID:       m.NetworkConfID.ValueString(),
+		Port:                m.Port.ValueString(),
 	}
 	if !m.FirewallGroupIDs.IsNull() && !m.FirewallGroupIDs.IsUnknown() {
 		diags.Append(m.FirewallGroupIDs.ElementsAs(ctx, &values.FirewallGroupIDs, false)...)
@@ -81,13 +83,14 @@ func natFilterObjectFrom(ctx context.Context, values natFilterValues) (types.Obj
 	groups, d := types.ListValueFrom(ctx, types.StringType, values.FirewallGroupIDs)
 	diags.Append(d...)
 	object, d := types.ObjectValueFrom(ctx, natFilterModel{}.AttributeTypes(), natFilterModel{
-		Address:          types.StringValue(values.Address),
-		FilterType:       types.StringValue(values.FilterType),
-		FirewallGroupIDs: groups,
-		InvertAddress:    types.BoolValue(values.InvertAddress),
-		InvertPort:       types.BoolValue(values.InvertPort),
-		NetworkConfID:    types.StringValue(values.NetworkConfID),
-		Port:             util.StringValueOrNull(values.Port),
+		Address:             types.StringValue(values.Address),
+		AddressMatchingType: util.StringValueOrNull(values.AddressMatchingType),
+		FilterType:          types.StringValue(values.FilterType),
+		FirewallGroupIDs:    groups,
+		InvertAddress:       types.BoolValue(values.InvertAddress),
+		InvertPort:          types.BoolValue(values.InvertPort),
+		NetworkConfID:       types.StringValue(values.NetworkConfID),
+		Port:                util.StringValueOrNull(values.Port),
 	})
 	diags.Append(d...)
 	return object, diags
@@ -149,24 +152,26 @@ func natKitSpec() resourcekit.Spec[natKitModel, ui.Nat] {
 						return nil, diags
 					}
 					return &ui.NatSourceFilter{
-						Address:          v.Address,
-						FilterType:       v.FilterType,
-						FirewallGroupIDs: v.FirewallGroupIDs,
-						InvertAddress:    v.InvertAddress,
-						InvertPort:       v.InvertPort,
-						NetworkConfID:    v.NetworkConfID,
-						Port:             v.Port,
+						Address:             v.Address,
+						AddressMatchingType: v.AddressMatchingType,
+						FilterType:          v.FilterType,
+						FirewallGroupIDs:    v.FirewallGroupIDs,
+						InvertAddress:       v.InvertAddress,
+						InvertPort:          v.InvertPort,
+						NetworkConfID:       v.NetworkConfID,
+						Port:                v.Port,
 					}, diags
 				},
 				Decode: func(ctx context.Context, sdk *ui.NatSourceFilter) (types.Object, diag.Diagnostics) {
 					return natFilterObjectFrom(ctx, natFilterValues{
-						Address:          sdk.Address,
-						FilterType:       sdk.FilterType,
-						FirewallGroupIDs: sdk.FirewallGroupIDs,
-						InvertAddress:    sdk.InvertAddress,
-						InvertPort:       sdk.InvertPort,
-						NetworkConfID:    sdk.NetworkConfID,
-						Port:             sdk.Port,
+						Address:             sdk.Address,
+						AddressMatchingType: sdk.AddressMatchingType,
+						FilterType:          sdk.FilterType,
+						FirewallGroupIDs:    sdk.FirewallGroupIDs,
+						InvertAddress:       sdk.InvertAddress,
+						InvertPort:          sdk.InvertPort,
+						NetworkConfID:       sdk.NetworkConfID,
+						Port:                sdk.Port,
 					})
 				},
 				Elide: resourcekit.KeepZero,
@@ -182,24 +187,26 @@ func natKitSpec() resourcekit.Spec[natKitModel, ui.Nat] {
 						return nil, diags
 					}
 					return &ui.NatDestinationFilter{
-						Address:          v.Address,
-						FilterType:       v.FilterType,
-						FirewallGroupIDs: v.FirewallGroupIDs,
-						InvertAddress:    v.InvertAddress,
-						InvertPort:       v.InvertPort,
-						NetworkConfID:    v.NetworkConfID,
-						Port:             v.Port,
+						Address:             v.Address,
+						AddressMatchingType: v.AddressMatchingType,
+						FilterType:          v.FilterType,
+						FirewallGroupIDs:    v.FirewallGroupIDs,
+						InvertAddress:       v.InvertAddress,
+						InvertPort:          v.InvertPort,
+						NetworkConfID:       v.NetworkConfID,
+						Port:                v.Port,
 					}, diags
 				},
 				Decode: func(ctx context.Context, sdk *ui.NatDestinationFilter) (types.Object, diag.Diagnostics) {
 					return natFilterObjectFrom(ctx, natFilterValues{
-						Address:          sdk.Address,
-						FilterType:       sdk.FilterType,
-						FirewallGroupIDs: sdk.FirewallGroupIDs,
-						InvertAddress:    sdk.InvertAddress,
-						InvertPort:       sdk.InvertPort,
-						NetworkConfID:    sdk.NetworkConfID,
-						Port:             sdk.Port,
+						Address:             sdk.Address,
+						AddressMatchingType: sdk.AddressMatchingType,
+						FilterType:          sdk.FilterType,
+						FirewallGroupIDs:    sdk.FirewallGroupIDs,
+						InvertAddress:       sdk.InvertAddress,
+						InvertPort:          sdk.InvertPort,
+						NetworkConfID:       sdk.NetworkConfID,
+						Port:                sdk.Port,
 					})
 				},
 				Elide: resourcekit.KeepZero,

@@ -2,6 +2,7 @@ package unifi
 
 import (
 	"context"
+	"github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_nat"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -121,5 +122,43 @@ func TestContentFilteringScheduleUpdateKeepsComputedOnlyMembers(t *testing.T) {
 		sent.TimeAllDay != want.TimeAllDay || sent.Mode != want.Mode ||
 		len(sent.RepeatOnDays) != 2 {
 		t.Errorf("sent %+v, want %+v", *sent, want)
+	}
+}
+
+// A NAT filter's address_matching_type, set in the controller's UI, survives
+// an update that changes only the filter's port.
+func TestNatFilterUpdateKeepsAddressMatchingType(t *testing.T) {
+	ctx := context.Background()
+	prior, diags := natFilterObjectFrom(ctx, natFilterValues{
+		Address: "192.0.2.1", AddressMatchingType: "INTERFACE_ADDRESS", FilterType: "ADDRESS_AND_PORT", Port: "80",
+	})
+	if diags.HasError() {
+		t.Fatalf("decode: %v", diags)
+	}
+	attributes := resource_nat.NatResourceSchema(ctx).Attributes
+	for _, side := range []string{"source_filter", "destination_filter"} {
+		t.Run(side, func(t *testing.T) {
+			members := attributes[side].(schema.SingleNestedAttribute).Attributes
+			config := map[string]attr.Value{}
+			for name, value := range prior.Attributes() {
+				config[name] = value
+			}
+			delete(config, "address_matching_type")
+			config["port"] = types.StringValue("8080")
+			plan := planWithPrior(t, members, natFilterModel{}.AttributeTypes(), prior, config)
+
+			model := natKitModel{SourceFilter: plan, DestinationFilter: plan}
+			sdk, diags := natKitSpec().ToSDK(ctx, &model)
+			if diags.HasError() {
+				t.Fatalf("encode: %v", diags)
+			}
+			got := sdk.SourceFilter.AddressMatchingType
+			if side == "destination_filter" {
+				got = sdk.DestinationFilter.AddressMatchingType
+			}
+			if got != "INTERFACE_ADDRESS" {
+				t.Errorf("address_matching_type sent as %q, want the prior INTERFACE_ADDRESS", got)
+			}
+		})
 	}
 }

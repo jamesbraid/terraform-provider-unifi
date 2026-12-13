@@ -4786,6 +4786,19 @@
             "createdefault.stringModifier: Defaults to  when the resource is created; otherwise keeps the state's value."
           ]
         },
+        "destination_filter.address_matching_type": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "How the filter matches an address: `SPECIFIC`, `INTERFACE_ADDRESS` or `INTERFACE_MAIN`. UniFi Network 11.0 and later only. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ],
+          "validators": [
+            "stringvalidator.oneOfValidator: value must be one of: [\"INTERFACE_ADDRESS\" \"INTERFACE_MAIN\" \"SPECIFIC\"]"
+          ]
+        },
         "destination_filter.filter_type": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -5020,6 +5033,16 @@
           "description_kind": "markdown",
           "plan_modifiers": [
             "createdefault.stringModifier: Defaults to  when the resource is created; otherwise keeps the state's value."
+          ]
+        },
+        "source_filter.address_matching_type": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "How the filter matches an address: `SPECIFIC`, `INTERFACE_ADDRESS` or `INTERFACE_MAIN`. UniFi Network 11.0 and later only. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
           ]
         },
         "source_filter.filter_type": {

@@ -37,24 +37,26 @@ func NewNatResource() resource.Resource { return newNatKitResource() }
 // controller-internal iid member is left unmodeled (omitted in the policy),
 // so it round-trips as the SDK zero.
 type natFilterModel struct {
-	Address          types.String `tfsdk:"address"`
-	FilterType       types.String `tfsdk:"filter_type"`
-	FirewallGroupIDs types.List   `tfsdk:"firewall_group_ids"`
-	InvertAddress    types.Bool   `tfsdk:"invert_address"`
-	InvertPort       types.Bool   `tfsdk:"invert_port"`
-	NetworkConfID    types.String `tfsdk:"network_conf_id"`
-	Port             types.String `tfsdk:"port"`
+	Address             types.String `tfsdk:"address"`
+	AddressMatchingType types.String `tfsdk:"address_matching_type"`
+	FilterType          types.String `tfsdk:"filter_type"`
+	FirewallGroupIDs    types.List   `tfsdk:"firewall_group_ids"`
+	InvertAddress       types.Bool   `tfsdk:"invert_address"`
+	InvertPort          types.Bool   `tfsdk:"invert_port"`
+	NetworkConfID       types.String `tfsdk:"network_conf_id"`
+	Port                types.String `tfsdk:"port"`
 }
 
 func (m natFilterModel) AttributeTypes() map[string]attr.Type {
 	return map[string]attr.Type{
-		"address":            types.StringType,
-		"filter_type":        types.StringType,
-		"firewall_group_ids": types.ListType{ElemType: types.StringType},
-		"invert_address":     types.BoolType,
-		"invert_port":        types.BoolType,
-		"network_conf_id":    types.StringType,
-		"port":               types.StringType,
+		"address":               types.StringType,
+		"address_matching_type": types.StringType,
+		"filter_type":           types.StringType,
+		"firewall_group_ids":    types.ListType{ElemType: types.StringType},
+		"invert_address":        types.BoolType,
+		"invert_port":           types.BoolType,
+		"network_conf_id":       types.StringType,
+		"port":                  types.StringType,
 	}
 }
 

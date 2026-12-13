@@ -56,6 +56,10 @@ Optional:
 - `network_conf_id` (String) ID of the `unifi_network` to match when `filter_type` is `NETWORK_CONF`.
 - `port` (String) The destination port to match when `filter_type` is `ADDRESS_AND_PORT`.
 
+Read-Only:
+
+- `address_matching_type` (String) How the filter matches an address: `SPECIFIC`, `INTERFACE_ADDRESS` or `INTERFACE_MAIN`. UniFi Network 11.0 and later only. Read-only: go-unifi has not measured whether the controller accepts a written value.
+
 
 <a id="nestedatt--source_filter"></a>
 ### Nested Schema for `source_filter`
@@ -69,6 +73,10 @@ Optional:
 - `invert_port` (Boolean) Match every source port except the one described, rather than only it.
 - `network_conf_id` (String) ID of the `unifi_network` to match when `filter_type` is `NETWORK_CONF`.
 - `port` (String) The source port to match when `filter_type` is `ADDRESS_AND_PORT`.
+
+Read-Only:
+
+- `address_matching_type` (String) How the filter matches an address: `SPECIFIC`, `INTERFACE_ADDRESS` or `INTERFACE_MAIN`. UniFi Network 11.0 and later only. Read-only: go-unifi has not measured whether the controller accepts a written value.
 
 
 <a id="nestedatt--timeouts"></a>

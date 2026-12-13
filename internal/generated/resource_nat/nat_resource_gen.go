@@ -42,6 +42,17 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 							createdefault.String(""),
 						},
 					},
+					"address_matching_type": schema.StringAttribute{
+						Computed:            true,
+						Description:         "How the filter matches an address: `SPECIFIC`, `INTERFACE_ADDRESS` or `INTERFACE_MAIN`. UniFi Network 11.0 and later only. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "How the filter matches an address: `SPECIFIC`, `INTERFACE_ADDRESS` or `INTERFACE_MAIN`. UniFi Network 11.0 and later only. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseNonNullStateForUnknown(),
+						},
+						Validators: []validator.String{
+							stringvalidator.OneOf("INTERFACE_ADDRESS", "INTERFACE_MAIN", "SPECIFIC"),
+						},
+					},
 					"filter_type": schema.StringAttribute{
 						Optional:            true,
 						Computed:            true,
@@ -233,6 +244,14 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 						MarkdownDescription: "The source address or CIDR to match when `filter_type` is `ADDRESS_AND_PORT`.",
 						PlanModifiers: []planmodifier.String{
 							createdefault.String(""),
+						},
+					},
+					"address_matching_type": schema.StringAttribute{
+						Computed:            true,
+						Description:         "How the filter matches an address: `SPECIFIC`, `INTERFACE_ADDRESS` or `INTERFACE_MAIN`. UniFi Network 11.0 and later only. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						MarkdownDescription: "How the filter matches an address: `SPECIFIC`, `INTERFACE_ADDRESS` or `INTERFACE_MAIN`. UniFi Network 11.0 and later only. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseNonNullStateForUnknown(),
 						},
 					},
 					"filter_type": schema.StringAttribute{

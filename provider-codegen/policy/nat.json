@@ -62,9 +62,13 @@
           }
         },
         {
+          "attribute": {
+            "description": "How the filter matches an address: `SPECIFIC`, `INTERFACE_ADDRESS` or `INTERFACE_MAIN`. UniFi Network 11.0 and later only."
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "address_matching_type",
-          "terraform_name": "address_matching_type",
-          "disposition": "omitted"
+          "terraform_name": "address_matching_type"
         },
         {
           "structural_name": "filter_type",
@@ -363,9 +367,13 @@
           }
         },
         {
+          "attribute": {
+            "description": "How the filter matches an address: `SPECIFIC`, `INTERFACE_ADDRESS` or `INTERFACE_MAIN`. UniFi Network 11.0 and later only."
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "address_matching_type",
-          "terraform_name": "address_matching_type",
-          "disposition": "omitted"
+          "terraform_name": "address_matching_type"
         },
         {
           "structural_name": "filter_type",
