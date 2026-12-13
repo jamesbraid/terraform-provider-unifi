@@ -297,6 +297,13 @@
             "createdefault.stringModifier: Defaults to BGP Configuration when the resource is created; otherwise keeps the state's value."
           ]
         },
+        "device_mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The MAC address of the device the controller associates with this BGP configuration. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown"
+        },
         "enabled": {
           "kind": "attribute",
           "type": "\"bool\"",
@@ -308,6 +315,13 @@
             "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
           ]
         },
+        "error": {
+          "kind": "attribute",
+          "type": "\"bool\"",
+          "computed": true,
+          "description": "Whether the controller reports an error with this BGP configuration. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown"
+        },
         "id": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -317,6 +331,13 @@
           "plan_modifiers": [
             "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
           ]
+        },
+        "last_error": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The most recent error the controller reports for this BGP configuration. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown"
         },
         "peers": {
           "kind": "attribute",
@@ -355,6 +376,20 @@
           "validators": [
             "int64validator.betweenValidator: value must be between 1 and 4294967295"
           ]
+        },
+        "redistribute_to_sd_wan": {
+          "kind": "attribute",
+          "type": "\"bool\"",
+          "computed": true,
+          "description": "Whether the controller redistributes BGP routes to SD-WAN. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown"
+        },
+        "redistribute_to_sd_wan_type": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "How the controller redistributes BGP routes to SD-WAN. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown"
         },
         "router_id": {
           "kind": "attribute",

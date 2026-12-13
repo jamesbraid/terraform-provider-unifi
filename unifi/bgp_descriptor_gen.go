@@ -11,16 +11,21 @@ import (
 )
 
 type bgpKitModel struct {
-	ID             types.String   `tfsdk:"id"`
-	Site           types.String   `tfsdk:"site"`
-	Description    types.String   `tfsdk:"description"`
-	Enabled        types.Bool     `tfsdk:"enabled"`
-	Config         types.String   `tfsdk:"config"`
-	UploadFileName types.String   `tfsdk:"upload_file_name"`
-	ASN            types.Int64    `tfsdk:"asn"`
-	Peers          types.List     `tfsdk:"peers"`
-	RouterID       types.String   `tfsdk:"router_id"`
-	Timeouts       timeouts.Value `tfsdk:"timeouts"`
+	ID                      types.String   `tfsdk:"id"`
+	Site                    types.String   `tfsdk:"site"`
+	Description             types.String   `tfsdk:"description"`
+	DeviceMAC               types.String   `tfsdk:"device_mac"`
+	Enabled                 types.Bool     `tfsdk:"enabled"`
+	Error                   types.Bool     `tfsdk:"error"`
+	Config                  types.String   `tfsdk:"config"`
+	LastError               types.String   `tfsdk:"last_error"`
+	RedistributeToSdWAN     types.Bool     `tfsdk:"redistribute_to_sd_wan"`
+	RedistributeToSdWANType types.String   `tfsdk:"redistribute_to_sd_wan_type"`
+	UploadFileName          types.String   `tfsdk:"upload_file_name"`
+	ASN                     types.Int64    `tfsdk:"asn"`
+	Peers                   types.List     `tfsdk:"peers"`
+	RouterID                types.String   `tfsdk:"router_id"`
+	Timeouts                timeouts.Value `tfsdk:"timeouts"`
 }
 
 type bgpPeersModel struct {
@@ -48,11 +53,44 @@ func bgpGenFields() []resourcekit.Field[bgpKitModel, ui.BGPConfig] {
 			SDK:   func(s *ui.BGPConfig) *string { return &s.Description },
 			Elide: resourcekit.KeepZero,
 		},
+		resourcekit.ReadOnly[bgpKitModel, ui.BGPConfig](
+			resourcekit.StringField[bgpKitModel, ui.BGPConfig]{
+				Wire:  "device_mac",
+				Model: func(m *bgpKitModel) *types.String { return &m.DeviceMAC },
+				SDK:   func(s *ui.BGPConfig) *string { return &s.DeviceMAC },
+				Elide: resourcekit.KeepZero,
+			}),
 		resourcekit.BoolField[bgpKitModel, ui.BGPConfig]{
 			Wire:  "enabled",
 			Model: func(m *bgpKitModel) *types.Bool { return &m.Enabled },
 			SDK:   func(s *ui.BGPConfig) *bool { return &s.Enabled },
 		},
+		resourcekit.ReadOnly[bgpKitModel, ui.BGPConfig](
+			resourcekit.BoolField[bgpKitModel, ui.BGPConfig]{
+				Wire:  "error",
+				Model: func(m *bgpKitModel) *types.Bool { return &m.Error },
+				SDK:   func(s *ui.BGPConfig) *bool { return &s.Error },
+			}),
+		resourcekit.ReadOnly[bgpKitModel, ui.BGPConfig](
+			resourcekit.StringField[bgpKitModel, ui.BGPConfig]{
+				Wire:  "last_error",
+				Model: func(m *bgpKitModel) *types.String { return &m.LastError },
+				SDK:   func(s *ui.BGPConfig) *string { return &s.LastError },
+				Elide: resourcekit.KeepZero,
+			}),
+		resourcekit.ReadOnly[bgpKitModel, ui.BGPConfig](
+			resourcekit.BoolField[bgpKitModel, ui.BGPConfig]{
+				Wire:  "redistribute_to_sd_wan",
+				Model: func(m *bgpKitModel) *types.Bool { return &m.RedistributeToSdWAN },
+				SDK:   func(s *ui.BGPConfig) *bool { return &s.RedistributeToSdWAN },
+			}),
+		resourcekit.ReadOnly[bgpKitModel, ui.BGPConfig](
+			resourcekit.StringField[bgpKitModel, ui.BGPConfig]{
+				Wire:  "redistribute_to_sd_wan_type",
+				Model: func(m *bgpKitModel) *types.String { return &m.RedistributeToSdWANType },
+				SDK:   func(s *ui.BGPConfig) *string { return &s.RedistributeToSdWANType },
+				Elide: resourcekit.KeepZero,
+			}),
 		resourcekit.StringField[bgpKitModel, ui.BGPConfig]{
 			Wire:  "uploaded_file_name",
 			Model: func(m *bgpKitModel) *types.String { return &m.UploadFileName },

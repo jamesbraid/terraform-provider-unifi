@@ -46,6 +46,15 @@
     },
     {
       "attribute": {
+        "description": "The MAC address of the device the controller associates with this BGP configuration."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "device_mac",
+      "terraform_name": "device_mac"
+    },
+    {
+      "attribute": {
         "computed_optional_required": "computed_optional",
         "default": {
           "static": false
@@ -55,6 +64,15 @@
       "disposition": "managed",
       "structural_name": "enabled",
       "terraform_name": "enabled"
+    },
+    {
+      "attribute": {
+        "description": "Whether the controller reports an error with this BGP configuration."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "error",
+      "terraform_name": "error"
     },
     {
       "attribute": {
@@ -82,6 +100,33 @@
     },
     {
       "attribute": {
+        "description": "The most recent error the controller reports for this BGP configuration."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "last_error",
+      "terraform_name": "last_error"
+    },
+    {
+      "attribute": {
+        "description": "Whether the controller redistributes BGP routes to SD-WAN."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "redistribute_to_sd_wan",
+      "terraform_name": "redistribute_to_sd_wan"
+    },
+    {
+      "attribute": {
+        "description": "How the controller redistributes BGP routes to SD-WAN."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "redistribute_to_sd_wan_type",
+      "terraform_name": "redistribute_to_sd_wan_type"
+    },
+    {
+      "attribute": {
         "computed_optional_required": "computed_optional",
         "default": {
           "static": "frr.conf"
@@ -98,11 +143,6 @@
     "attr_hidden_id",
     "attr_no_delete",
     "attr_no_edit",
-    "device_mac",
-    "error",
-    "last_error",
-    "redistribute_to_sd_wan",
-    "redistribute_to_sd_wan_type",
     "site_id"
   ],
   "format_version": 1,

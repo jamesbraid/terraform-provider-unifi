@@ -20,8 +20,22 @@
       "disposition": "managed"
     },
     {
+      "structural_name": "device_mac",
+      "terraform_name": "device_mac",
+      "structural_type": "string",
+      "terraform_type": "string",
+      "disposition": "managed"
+    },
+    {
       "structural_name": "enabled",
       "terraform_name": "enabled",
+      "structural_type": "bool",
+      "terraform_type": "bool",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "error",
+      "terraform_name": "error",
       "structural_type": "bool",
       "terraform_type": "bool",
       "disposition": "managed"
@@ -33,6 +47,27 @@
       "terraform_type": "string",
       "disposition": "managed",
       "provider_fills_required_wire": true
+    },
+    {
+      "structural_name": "last_error",
+      "terraform_name": "last_error",
+      "structural_type": "string",
+      "terraform_type": "string",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "redistribute_to_sd_wan",
+      "terraform_name": "redistribute_to_sd_wan",
+      "structural_type": "bool",
+      "terraform_type": "bool",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "redistribute_to_sd_wan_type",
+      "terraform_name": "redistribute_to_sd_wan_type",
+      "structural_type": "string",
+      "terraform_type": "string",
+      "disposition": "managed"
     },
     {
       "structural_name": "uploaded_file_name",
@@ -75,7 +110,7 @@
     }
   ],
   "omitted_reasons": {
-    "unmeasured": 10
+    "unmeasured": 5
   },
   "omitted": [
     {
@@ -95,28 +130,30 @@
       "reason": "unmeasured"
     },
     {
-      "structural_name": "device_mac",
+      "structural_name": "site_id",
       "reason": "unmeasured"
+    }
+  ],
+  "computed_only": [
+    {
+      "structural_name": "device_mac",
+      "reason": "settability unmeasured"
     },
     {
       "structural_name": "error",
-      "reason": "unmeasured"
+      "reason": "settability unmeasured"
     },
     {
       "structural_name": "last_error",
-      "reason": "unmeasured"
+      "reason": "settability unmeasured"
     },
     {
       "structural_name": "redistribute_to_sd_wan",
-      "reason": "unmeasured"
+      "reason": "settability unmeasured"
     },
     {
       "structural_name": "redistribute_to_sd_wan_type",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "site_id",
-      "reason": "unmeasured"
+      "reason": "settability unmeasured"
     }
   ]
 }

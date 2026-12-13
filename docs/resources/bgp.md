@@ -105,7 +105,12 @@ resource "unifi_bgp" "structured" {
 
 ### Read-Only
 
+- `device_mac` (String) The MAC address of the device the controller associates with this BGP configuration. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `error` (Boolean) Whether the controller reports an error with this BGP configuration. Read-only: go-unifi has not measured whether the controller accepts a written value.
 - `id` (String) The ID of the BGP configuration.
+- `last_error` (String) The most recent error the controller reports for this BGP configuration. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `redistribute_to_sd_wan` (Boolean) Whether the controller redistributes BGP routes to SD-WAN. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `redistribute_to_sd_wan_type` (String) How the controller redistributes BGP routes to SD-WAN. Read-only: go-unifi has not measured whether the controller accepts a written value.
 
 <a id="nestedatt--peers"></a>
 ### Nested Schema for `peers`

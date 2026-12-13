@@ -48,6 +48,11 @@ func BgpResourceSchema(ctx context.Context) schema.Schema {
 					createdefault.String("BGP Configuration"),
 				},
 			},
+			"device_mac": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The MAC address of the device the controller associates with this BGP configuration. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "The MAC address of the device the controller associates with this BGP configuration. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+			},
 			"enabled": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
@@ -57,6 +62,11 @@ func BgpResourceSchema(ctx context.Context) schema.Schema {
 					createdefault.Bool(false),
 				},
 			},
+			"error": schema.BoolAttribute{
+				Computed:            true,
+				Description:         "Whether the controller reports an error with this BGP configuration. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "Whether the controller reports an error with this BGP configuration. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+			},
 			"id": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The ID of the BGP configuration.",
@@ -64,6 +74,11 @@ func BgpResourceSchema(ctx context.Context) schema.Schema {
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
+			},
+			"last_error": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The most recent error the controller reports for this BGP configuration. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "The most recent error the controller reports for this BGP configuration. Read-only: go-unifi has not measured whether the controller accepts a written value.",
 			},
 			"peers": schema.ListNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{
@@ -97,6 +112,16 @@ func BgpResourceSchema(ctx context.Context) schema.Schema {
 				Optional:            true,
 				Description:         "List of BGP peer groups. Conflicts with `config`.",
 				MarkdownDescription: "List of BGP peer groups. Conflicts with `config`.",
+			},
+			"redistribute_to_sd_wan": schema.BoolAttribute{
+				Computed:            true,
+				Description:         "Whether the controller redistributes BGP routes to SD-WAN. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "Whether the controller redistributes BGP routes to SD-WAN. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+			},
+			"redistribute_to_sd_wan_type": schema.StringAttribute{
+				Computed:            true,
+				Description:         "How the controller redistributes BGP routes to SD-WAN. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "How the controller redistributes BGP routes to SD-WAN. Read-only: go-unifi has not measured whether the controller accepts a written value.",
 			},
 			"router_id": schema.StringAttribute{
 				Optional:            true,
