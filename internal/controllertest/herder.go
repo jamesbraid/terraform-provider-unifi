@@ -13,9 +13,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/jamesbraid/unifi-emu/herder"
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/ubiquiti-community/go-unifi/unifi"
+	"oddparts.dev/unifi-emu/herder"
 )
 
 // unifi-emu-herder is a foreground process that starts fake UniFi devices

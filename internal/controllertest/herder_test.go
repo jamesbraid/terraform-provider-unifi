@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/jamesbraid/unifi-emu/herder"
+	"oddparts.dev/unifi-emu/herder"
 )
 
 func TestInformEndpoint(t *testing.T) {

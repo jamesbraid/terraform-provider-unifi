@@ -333,8 +333,6 @@ github.com/inhies/go-bytesize v0.0.0-20220417184213-4913239db9cf h1:FtEj8sfIcaaB
 github.com/inhies/go-bytesize v0.0.0-20220417184213-4913239db9cf/go.mod h1:yrqSXGoD/4EKfF26AOGzscPOgTTJcyAwM2rpixWT+t4=
 github.com/jamesbraid/go-unifi v1.117.0 h1:ghrNoyyNDO/1tNkYnVtjh50sRaQilWjl1vz56NYcf/g=
 github.com/jamesbraid/go-unifi v1.117.0/go.mod h1:Gh1IBG5TN5Zw6WB31SARu3BOQ7LmMaQpeeywsE2quII=
-github.com/jamesbraid/unifi-emu v0.6.1 h1:WQmMgSIgTaMAaRJUAnUEJTYGLa80yxe4cFzU1XVEx/g=
-github.com/jamesbraid/unifi-emu v0.6.1/go.mod h1:nYcpu/Zf16WaKkfRFZ/3F2DYOOmTdqre+TV9sJOM7IY=
 github.com/jbenet/go-context v0.0.0-20150711004518-d14ea06fba99 h1:BQSFePA1RWJOlocH6Fxy8MmwDt+yVQYULKfN0RoTN8A=
 github.com/jbenet/go-context v0.0.0-20150711004518-d14ea06fba99/go.mod h1:1lJo3i6rXxKeerYnT8Nvf0QmHCRC1n8sfWVwXF2Frvo=
 github.com/jhump/protoreflect v1.17.0 h1:qOEr613fac2lOuTgWN4tPAtLL7fUSbuJL5X5XumQh94=
@@ -727,6 +725,8 @@ gotest.tools/v3 v3.5.2 h1:7koQfIKdy+I8UTetycgUqXWSDwpgv193Ka+qRsmBY8Q=
 gotest.tools/v3 v3.5.2/go.mod h1:LtdLGcnqToBH83WByAAi/wiwSFCArdFIUV/xxN4pcjA=
 k8s.io/klog/v2 v2.140.0 h1:Tf+J3AH7xnUzZyVVXhTgGhEKnFqye14aadWv7bzXdzc=
 k8s.io/klog/v2 v2.140.0/go.mod h1:o+/RWfJ6PwpnFn7OyAG3QnO47BFsymfEfrz6XyYSSp0=
+oddparts.dev/unifi-emu v0.7.0 h1:0ss0Ci5ma33mGaAdePhGwSr4+E7oFHP3XjydSEp6YWY=
+oddparts.dev/unifi-emu v0.7.0/go.mod h1:dSHr0PQW5n+62niDMFbGZ3JFK/vAHL/Hy7ZfQzvzw/o=
 pgregory.net/rapid v1.2.0 h1:keKAYRcjm+e1F0oAuU5F5+YPAWcyxNNRK2wud503Gnk=
 pgregory.net/rapid v1.2.0/go.mod h1:PY5XlDGj0+V1FCq0o192FdRhpKHGTRIWBgqjDBTrq04=
 tags.cncf.io/container-device-interface v1.1.0 h1:RnxNhxF1JOu6CJUVpetTYvrXHdxw9j9jFYgZpI+anSY=
