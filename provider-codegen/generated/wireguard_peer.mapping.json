@@ -27,6 +27,20 @@
       "disposition": "managed"
     },
     {
+      "structural_name": "interface_ipv6",
+      "terraform_name": "interface_ipv6",
+      "structural_type": "string",
+      "terraform_type": "string",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "legacy_id",
+      "terraform_name": "legacy_id",
+      "structural_type": "string",
+      "terraform_type": "string",
+      "disposition": "managed"
+    },
+    {
       "structural_name": "name",
       "terraform_name": "name",
       "structural_type": "string",
@@ -41,8 +55,22 @@
       "disposition": "managed"
     },
     {
+      "structural_name": "preshared_key",
+      "terraform_name": "preshared_key",
+      "structural_type": "string",
+      "terraform_type": "string",
+      "disposition": "managed"
+    },
+    {
       "structural_name": "public_key",
       "terraform_name": "public_key",
+      "structural_type": "string",
+      "terraform_type": "string",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "ulp_user_id",
+      "terraform_name": "ulp_user_id",
       "structural_type": "string",
       "terraform_type": "string",
       "disposition": "managed"
@@ -61,29 +89,18 @@
       "generated": false
     }
   ],
-  "omitted_reasons": {
-    "absent_on_release": 1,
-    "unmeasured": 3
-  },
-  "omitted": [
+  "computed_only": [
     {
       "structural_name": "interface_ipv6",
-      "reason": "unmeasured"
+      "reason": "settability unmeasured"
     },
     {
       "structural_name": "legacy_id",
-      "reason": "absent_on_release",
-      "releases": [
-        "10.6.109"
-      ]
-    },
-    {
-      "structural_name": "preshared_key",
-      "reason": "unmeasured"
+      "reason": "settability unmeasured"
     },
     {
       "structural_name": "ulp_user_id",
-      "reason": "unmeasured"
+      "reason": "settability unmeasured"
     }
   ]
 }

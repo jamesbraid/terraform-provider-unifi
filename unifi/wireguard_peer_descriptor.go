@@ -5,6 +5,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/listresource_wireguard_peer"
 	resource_wireguard_peer "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_wireguard_peer"
@@ -20,7 +21,17 @@ func wireguardPeerKitSpec() resourcekit.Spec[wireguardPeerKitModel, ui.WireGuard
 		ID:       func(m *wireguardPeerKitModel) *types.String { return &m.ID },
 		Site:     func(m *wireguardPeerKitModel) *types.String { return &m.Site },
 		Timeouts: func(m *wireguardPeerKitModel) *timeouts.Value { return &m.Timeouts },
-		Fields:   wireguardPeerGenFields(),
+		Fields: resourcekit.Override(wireguardPeerGenFields(), []resourcekit.Field[wireguardPeerKitModel, ui.WireGuardPeer]{
+			// The SDK carries the key as a pointer so a write can leave it
+			// out, and the controller drops it from a read while none is set.
+			// No generated kind maps a plain string to a pointer.
+			resourcekit.StringLikePtrField[wireguardPeerKitModel, ui.WireGuardPeer, types.String]{
+				Wire:  "preshared_key",
+				Model: func(m *wireguardPeerKitModel) *types.String { return &m.PresharedKey },
+				SDK:   func(s *ui.WireGuardPeer) **string { return &s.PresharedKey },
+				New:   func(v basetypes.StringValue) types.String { return v },
+			},
+		}),
 		// Seeded here as well as in wireguardPeerKitBackend, so a unit test
 		// calling ToModel on an unconfigured spec does not dereference nil.
 		Backend: resourcekit.Backend[ui.WireGuardPeer]{

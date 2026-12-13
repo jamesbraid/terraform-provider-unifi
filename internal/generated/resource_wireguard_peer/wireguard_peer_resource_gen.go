@@ -50,6 +50,16 @@ func WireguardPeerResourceSchema(ctx context.Context) schema.Schema {
 					validators.IPv4Validator(),
 				},
 			},
+			"interface_ipv6": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The peer's IPv6 tunnel address, as the controller reports it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "The peer's IPv6 tunnel address, as the controller reports it. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+			},
+			"legacy_id": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The controller's `legacy_id` for this peer. UniFi Network 11.0 and later only. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "The controller's `legacy_id` for this peer. UniFi Network 11.0 and later only. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+			},
 			"name": schema.StringAttribute{
 				Required:            true,
 				Description:         "The name of the WireGuard peer.",
@@ -61,6 +71,16 @@ func WireguardPeerResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The ID of the WireGuard server network the peer connects to.",
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplace(),
+				},
+			},
+			"preshared_key": schema.StringAttribute{
+				Optional:            true,
+				Computed:            true,
+				Sensitive:           true,
+				Description:         "The WireGuard pre-shared key for this peer, base64-encoded. Leave unset to keep whatever key the controller holds.",
+				MarkdownDescription: "The WireGuard pre-shared key for this peer, base64-encoded. Leave unset to keep whatever key the controller holds.",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
 			"public_key": schema.StringAttribute{
@@ -77,6 +97,11 @@ func WireguardPeerResourceSchema(ctx context.Context) schema.Schema {
 					stringplanmodifier.RequiresReplace(),
 					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
+			},
+			"ulp_user_id": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The controller's `ulp_user_id` for this peer. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "The controller's `ulp_user_id` for this peer. Read-only: go-unifi has not measured whether the controller accepts a written value.",
 			},
 		},
 		MarkdownDescription: "Manages a WireGuard peer (client) of a WireGuard VPN server. The server is a `unifi_vpn_server` resource (or a network with `vpn_type = \"wireguard-server\"`); its network ID is referenced via `network_id`.",

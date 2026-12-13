@@ -10,14 +10,18 @@ import (
 )
 
 type wireguardPeerKitModel struct {
-	ID          types.String   `tfsdk:"id"`
-	Site        types.String   `tfsdk:"site"`
-	AllowedIPs  types.List     `tfsdk:"allowed_ips"`
-	InterfaceIP types.String   `tfsdk:"interface_ip"`
-	Name        types.String   `tfsdk:"name"`
-	NetworkID   types.String   `tfsdk:"network_id"`
-	PublicKey   types.String   `tfsdk:"public_key"`
-	Timeouts    timeouts.Value `tfsdk:"timeouts"`
+	ID            types.String   `tfsdk:"id"`
+	Site          types.String   `tfsdk:"site"`
+	AllowedIPs    types.List     `tfsdk:"allowed_ips"`
+	InterfaceIP   types.String   `tfsdk:"interface_ip"`
+	InterfaceIPv6 types.String   `tfsdk:"interface_ipv6"`
+	LegacyID      types.String   `tfsdk:"legacy_id"`
+	Name          types.String   `tfsdk:"name"`
+	NetworkID     types.String   `tfsdk:"network_id"`
+	PresharedKey  types.String   `tfsdk:"preshared_key"`
+	PublicKey     types.String   `tfsdk:"public_key"`
+	UlpUserID     types.String   `tfsdk:"ulp_user_id"`
+	Timeouts      timeouts.Value `tfsdk:"timeouts"`
 }
 
 // wireguardPeerGenFields is every unifi_wireguard_peer attribute whose mapping the pipeline's
@@ -37,6 +41,20 @@ func wireguardPeerGenFields() []resourcekit.Field[wireguardPeerKitModel, ui.Wire
 			SDK:   func(s *ui.WireGuardPeer) *string { return &s.InterfaceIP },
 			Elide: resourcekit.KeepZero,
 		},
+		resourcekit.ReadOnly[wireguardPeerKitModel, ui.WireGuardPeer](
+			resourcekit.StringField[wireguardPeerKitModel, ui.WireGuardPeer]{
+				Wire:  "interface_ipv6",
+				Model: func(m *wireguardPeerKitModel) *types.String { return &m.InterfaceIPv6 },
+				SDK:   func(s *ui.WireGuardPeer) *string { return &s.InterfaceIPV6 },
+				Elide: resourcekit.KeepZero,
+			}),
+		resourcekit.ReadOnly[wireguardPeerKitModel, ui.WireGuardPeer](
+			resourcekit.StringField[wireguardPeerKitModel, ui.WireGuardPeer]{
+				Wire:  "legacy_id",
+				Model: func(m *wireguardPeerKitModel) *types.String { return &m.LegacyID },
+				SDK:   func(s *ui.WireGuardPeer) *string { return &s.LegacyID },
+				Elide: resourcekit.KeepZero,
+			}),
 		resourcekit.StringField[wireguardPeerKitModel, ui.WireGuardPeer]{
 			Wire:  "name",
 			Model: func(m *wireguardPeerKitModel) *types.String { return &m.Name },
@@ -55,5 +73,12 @@ func wireguardPeerGenFields() []resourcekit.Field[wireguardPeerKitModel, ui.Wire
 			SDK:   func(s *ui.WireGuardPeer) *string { return &s.PublicKey },
 			Elide: resourcekit.KeepZero,
 		},
+		resourcekit.ReadOnly[wireguardPeerKitModel, ui.WireGuardPeer](
+			resourcekit.StringField[wireguardPeerKitModel, ui.WireGuardPeer]{
+				Wire:  "ulp_user_id",
+				Model: func(m *wireguardPeerKitModel) *types.String { return &m.UlpUserID },
+				SDK:   func(s *ui.WireGuardPeer) *string { return &s.UlpUserID },
+				Elide: resourcekit.KeepZero,
+			}),
 	}
 }

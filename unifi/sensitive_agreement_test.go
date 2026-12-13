@@ -31,7 +31,17 @@ import (
 // be served by no surface, so an entry cannot outlive what it describes.
 var unservedSensitiveCollections = map[string]string{
 	"teleport_token": "no provider surface serves teleport tokens",
-	"wireguardpeer":  "the peer's preshared_key is the collection's secret, and the provider omits it",
+}
+
+// v2SensitiveCollections links a surface whose mapping report records no
+// collection to the collection go-unifi declares its secrets under. A v2-API
+// type has no rest collection for the bootstrap to read, but go-unifi still
+// keys its secrets by the type's lowercased name. Until the bootstrap can
+// carry that key, the policy hand-marks the attribute Sensitive and this
+// check holds it to the declaration. Each entry is cross-checked: the report
+// must still record no collection, and the SDK must still declare this one.
+var v2SensitiveCollections = map[string]string{
+	"wireguard_peer": "wireguardpeer",
 }
 
 // providerOpinionSensitive is the ledger of Sensitive attributes the
@@ -343,11 +353,23 @@ func loadSensitiveAgreementSurfaces(t *testing.T) []sensitiveAgreementSurface {
 		if err := json.Unmarshal(policyRaw, &policy); err != nil {
 			t.Fatalf("parse %s: %v", policyPath, err)
 		}
+		collection := header.Collection
+		if linked, ok := v2SensitiveCollections[prefix]; ok {
+			if collection != "" {
+				t.Errorf("v2SensitiveCollections links %s to %q, but its mapping report now "+
+					"records collection %q; remove the entry", prefix, linked, collection)
+			}
+			if _, declared := ui.SensitiveFieldsByCollection[linked]; !declared {
+				t.Errorf("v2SensitiveCollections links %s to %q, which the SDK no longer "+
+					"declares secrets in; remove the entry", prefix, linked)
+			}
+			collection = linked
+		}
 		surfaces = append(surfaces, sensitiveAgreementSurface{
 			prefix:     prefix,
 			kind:       header.SurfaceKind,
 			resource:   header.Resource,
-			collection: header.Collection,
+			collection: collection,
 			policy:     policy,
 		})
 	}

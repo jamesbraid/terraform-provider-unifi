@@ -89,6 +89,24 @@
     },
     {
       "attribute": {
+        "description": "The peer's IPv6 tunnel address, as the controller reports it."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "interface_ipv6",
+      "terraform_name": "interface_ipv6"
+    },
+    {
+      "attribute": {
+        "description": "The controller's `legacy_id` for this peer. UniFi Network 11.0 and later only."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "legacy_id",
+      "terraform_name": "legacy_id"
+    },
+    {
+      "attribute": {
         "computed_optional_required": "required",
         "description": "The name of the WireGuard peer."
       },
@@ -119,22 +137,35 @@
     },
     {
       "attribute": {
+        "description": "The WireGuard pre-shared key for this peer, base64-encoded. Leave unset to keep whatever key the controller holds.",
+        "sensitive": true
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "preshared_key",
+      "terraform_name": "preshared_key"
+    },
+    {
+      "attribute": {
         "computed_optional_required": "required",
         "description": "The WireGuard public key of the peer."
       },
       "disposition": "managed",
       "structural_name": "public_key",
       "terraform_name": "public_key"
+    },
+    {
+      "attribute": {
+        "description": "The controller's `ulp_user_id` for this peer."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "ulp_user_id",
+      "terraform_name": "ulp_user_id"
     }
   ],
   "format_version": 1,
   "generator_name": "wireguard_peer",
-  "omitted": [
-    "interface_ipv6",
-    "legacy_id",
-    "preshared_key",
-    "ulp_user_id"
-  ],
   "provider_owned": [
     {
       "attribute": {

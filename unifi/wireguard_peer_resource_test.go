@@ -107,6 +107,64 @@ func TestAccWireguardPeer_update(t *testing.T) {
 	})
 }
 
+// A peer created with a pre-shared key keeps it through an update that does
+// not touch the key, and through one whose configuration drops it: the key is
+// Optional+Computed and left out of a write that does not name it.
+func TestAccWireguardPeer_presharedKey(t *testing.T) {
+	const psk = "dGZhY2Mtd2lyZWd1YXJkLXByZXNoYXJlZC1rZXktMzI="
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { preCheck(t) },
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccWireguardPeerConfig_presharedKey("192.0.2.10", true),
+				Check: resource.TestCheckResourceAttr(
+					"unifi_wireguard_peer.test", "preshared_key", psk),
+			},
+			{
+				Config: testAccWireguardPeerConfig_presharedKey("192.0.2.20", true),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("unifi_wireguard_peer.test", "interface_ip", "192.0.2.20"),
+					resource.TestCheckResourceAttr("unifi_wireguard_peer.test", "preshared_key", psk),
+				),
+			},
+			{
+				Config: testAccWireguardPeerConfig_presharedKey("192.0.2.30", false),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("unifi_wireguard_peer.test", "interface_ip", "192.0.2.30"),
+					resource.TestCheckResourceAttr("unifi_wireguard_peer.test", "preshared_key", psk),
+				),
+			},
+		},
+	})
+}
+
+func testAccWireguardPeerConfig_presharedKey(interfaceIP string, withKey bool) string {
+	key := ""
+	if withKey {
+		key = `preshared_key = "dGZhY2Mtd2lyZWd1YXJkLXByZXNoYXJlZC1rZXktMzI="`
+	}
+	return fmt.Sprintf(`
+resource "unifi_vpn_server" "test" {
+  name   = "tfacc-wg-peer-server"
+  subnet = "192.0.2.1/24"
+
+  wireguard = {
+    private_key = "WPiBa/Ak1W+8Sp8L5yvbyhHeRO2o5kJvihq2VtJ+kFg="
+    port        = 51822
+  }
+}
+
+resource "unifi_wireguard_peer" "test" {
+  network_id   = unifi_vpn_server.test.id
+  name         = "tfacc-wg-peer"
+  interface_ip = %q
+  public_key   = "ZmFrZS10ZXN0LXdpcmVndWFyZC1wdWJrZXkAAAAAAAA="
+  %s
+}
+`, interfaceIP, key)
+}
+
 func testAccWireguardPeerConfig_basic() string {
 	return `
 resource "unifi_vpn_server" "test" {
