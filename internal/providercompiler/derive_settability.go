@@ -1,0 +1,317 @@
+package providercompiler
+
+import (
+	"encoding/json"
+	"fmt"
+	"slices"
+	"strings"
+)
+
+// settabilityDerived is the one value a policy field's settability may take:
+// whether the attribute is Optional+Computed or Computed-only is then the
+// compiler's to decide from the behaviour artifact, never the policy's.
+const settabilityDerived = "derived"
+
+// reasonSettabilityUnmeasured is the mapping report's reason for an attribute
+// served Computed-only because go-unifi publishes no evidence that the
+// controller takes a written value for it.
+const reasonSettabilityUnmeasured = "settability unmeasured"
+
+// settabilityUnmeasuredNote ends the description of every attribute derived
+// Computed-only, so the documentation says why it cannot be set.
+const settabilityUnmeasuredNote = "Read-only: go-unifi has not measured whether the controller accepts a written value."
+
+// settabilityEvidence is, per release, the wire paths go-unifi publishes
+// evidence of a written value for: a measured accepted spelling, a value
+// verdict, an absent-when-unset fact, a measured range, or a create refused
+// without the field. Paths are the artifact's own: dotted into an object
+// member, "[]" after an array of objects (interfaces[].authentication_type).
+type settabilityEvidence struct {
+	release string
+	paths   map[string]bool
+}
+
+// behaviorSettabilityEvidence collects the evidence for the surface's lead
+// struct on every release that serves it.
+func behaviorSettabilityEvidence(behavior []byte, source bootstrap) ([]settabilityEvidence, error) {
+	releases, err := decodeBehaviorReleases(behavior)
+	if err != nil {
+		return nil, err
+	}
+	var out []settabilityEvidence
+	for _, release := range servingReleases(releases, source) {
+		writes := release.facts.Writes[source.Resource.Struct]
+		paths := map[string]bool{}
+		for path, vocabulary := range writes.Enums {
+			if len(vocabulary.Accepted) > 0 {
+				paths[path] = true
+			}
+		}
+		for path := range writes.Ranges {
+			paths[path] = true
+		}
+		for path := range writes.ValueVerdicts {
+			paths[path] = true
+		}
+		for _, path := range writes.AbsentWhenUnset {
+			paths[path] = true
+		}
+		for _, path := range writes.RequiredOnCreate {
+			paths[path] = true
+		}
+		for _, branch := range writes.RequiredOnCreateWhen {
+			for _, path := range branch {
+				paths[path] = true
+			}
+		}
+		out = append(out, settabilityEvidence{release: release.release, paths: paths})
+	}
+	return out, nil
+}
+
+// settableEverywhere reports whether every serving release carries evidence
+// for path. A field writable on only some releases is Computed-only: one
+// configuration has to work against every release the SDK serves. No serving
+// release at all is no evidence.
+func settableEverywhere(evidence []settabilityEvidence, path string) bool {
+	if len(evidence) == 0 {
+		return false
+	}
+	for _, release := range evidence {
+		if !release.paths[path] {
+			return false
+		}
+	}
+	return true
+}
+
+// settabilityWalk carries what deriving one field needs from its ancestors.
+type settabilityWalk struct {
+	surface  string
+	evidence []settabilityEvidence
+	// readOnly collects the outermost Computed-only attribute of each
+	// derivation, keyed as the mapping report keys an omitted member.
+	readOnly *[]omittedMapping
+}
+
+// applyDerivedSettability rewrites the attribute body of every policy field
+// marked settability "derived": Optional+Computed where every serving release
+// carries evidence that the controller takes a written value, Computed-only
+// otherwise. It recurses into object members.
+//
+// Two plan modifiers come with the disposition. A settable attribute keeps
+// its prior value when the configuration leaves it out, so the plan carries
+// what the controller holds rather than an unknown. A Computed-only member of
+// an object the provider writes keeps its prior value too, because the
+// object is written whole: the encoder sends the plan's copy back, and an
+// unknown would clear it. A top-level Computed-only attribute is never
+// written and may change between reads (a hit counter), so it plans unknown.
+func applyDerivedSettability(
+	walk settabilityWalk,
+	fields []fieldPolicy,
+	observed []bootstrapField,
+	artifactPrefix, reportPrefix string,
+	nested, underReadOnly bool,
+) error {
+	for i := range fields {
+		field := &fields[i]
+		structural, found := structuralMemberField(observed, field.StructuralName)
+		artifactPath, reportPath := field.StructuralName, field.StructuralName
+		if nested {
+			artifactPath = artifactPrefix + "." + field.StructuralName
+			reportPath = reportPrefix + "." + field.StructuralName
+		}
+		readOnly := underReadOnly
+		if field.Settability != "" {
+			if !found {
+				return fmt.Errorf("%s.%s derives its settability but the catalog does not observe it",
+					walk.surface, reportPath)
+			}
+			settable, err := deriveFieldSettability(walk, field, structural, artifactPath, reportPath, nested, underReadOnly)
+			if err != nil {
+				return err
+			}
+			readOnly = !settable
+		}
+		if len(field.Fields) == 0 || !found {
+			continue
+		}
+		childArtifact := artifactPath
+		if structural.Type == structuralObjectArray {
+			childArtifact += "[]"
+		}
+		if err := applyDerivedSettability(walk, field.Fields, structural.Fields,
+			childArtifact, reportPath, true, readOnly); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// deriveFieldSettability decides one field and rewrites its attribute body.
+func deriveFieldSettability(
+	walk settabilityWalk,
+	field *fieldPolicy,
+	structural bootstrapField,
+	artifactPath, reportPath string,
+	nested, underReadOnly bool,
+) (bool, error) {
+	owner := walk.surface + "." + reportPath
+	if field.Settability != settabilityDerived {
+		return false, fmt.Errorf("%s declares settability %q; the only value is %q",
+			owner, field.Settability, settabilityDerived)
+	}
+	if field.Disposition != "managed" {
+		return false, fmt.Errorf("%s derives its settability but has disposition %q; only a managed field is served",
+			owner, field.Disposition)
+	}
+	if field.StructuralSource != "" {
+		return false, fmt.Errorf("%s derives its settability from a companion struct; the behaviour artifact is read for the lead struct only",
+			owner)
+	}
+	if blockNesting(field.TerraformType) != "" {
+		return false, fmt.Errorf("%s derives its settability but is declared as a block, which has no disposition", owner)
+	}
+	body := map[string]json.RawMessage{}
+	if len(field.Attribute) > 0 {
+		if err := json.Unmarshal(field.Attribute, &body); err != nil {
+			return false, fmt.Errorf("%s attribute: %w", owner, err)
+		}
+	}
+	for _, derived := range []string{"computed_optional_required", "plan_modifiers", "default"} {
+		if _, present := body[derived]; present {
+			return false, fmt.Errorf("%s hand-sets %q, but its settability is derived from the behaviour artifact; "+
+				"delete the hand entry", owner, derived)
+		}
+	}
+
+	settable := !underReadOnly && settableEverywhere(walk.evidence, artifactPath)
+	disposition := `"computed"`
+	if settable {
+		disposition = `"computed_optional"`
+	}
+	body["computed_optional_required"] = json.RawMessage(disposition)
+
+	if !settable && !underReadOnly {
+		description := settabilityUnmeasuredNote
+		if raw, present := body["description"]; present {
+			var text string
+			if err := json.Unmarshal(raw, &text); err != nil {
+				return false, fmt.Errorf("%s description: %w", owner, err)
+			}
+			if text = strings.TrimSpace(text); text != "" {
+				description = text + " " + settabilityUnmeasuredNote
+			}
+		}
+		encoded, err := json.Marshal(description)
+		if err != nil {
+			return false, err
+		}
+		body["description"] = encoded
+		*walk.readOnly = append(*walk.readOnly, omittedMapping{
+			StructuralName: reportPath,
+			Reason:         reasonSettabilityUnmeasured,
+		})
+	}
+
+	if settable || (nested && !underReadOnly) {
+		modifier, err := keepPriorModifier(field, structural)
+		if err != nil {
+			return false, fmt.Errorf("%s: %w", owner, err)
+		}
+		body["plan_modifiers"] = modifier
+	}
+
+	encoded, err := json.Marshal(body)
+	if err != nil {
+		return false, err
+	}
+	field.Attribute = encoded
+	return settable, nil
+}
+
+// keepPriorPackages names the plan modifier package for each specification
+// attribute type.
+var keepPriorPackages = map[string]string{
+	"string":        "stringplanmodifier",
+	"bool":          "boolplanmodifier",
+	"int64":         "int64planmodifier",
+	"float64":       "float64planmodifier",
+	"number":        "numberplanmodifier",
+	"list":          "listplanmodifier",
+	"set":           "setplanmodifier",
+	"single_nested": "objectplanmodifier",
+	"list_nested":   "listplanmodifier",
+	"set_nested":    "setplanmodifier",
+}
+
+// keepPriorModifier renders the UseNonNullStateForUnknown modifier for the
+// field's specification type. The non-null form, not UseStateForUnknown: a
+// null prior stays unknown, so a value the controller fills on write is
+// accepted (see TestNoSchemaPlansANullStateAsNull).
+func keepPriorModifier(field *fieldPolicy, structural bootstrapField) (json.RawMessage, error) {
+	attributeType := field.TerraformType
+	switch {
+	case structuralIsObject(structural.Type):
+		resolved, err := objectTerraformType(*field, structural.Type)
+		if err != nil {
+			return nil, err
+		}
+		attributeType = resolved
+	case attributeType == "":
+		attributeType = structural.Type
+	}
+	pkg, ok := keepPriorPackages[attributeType]
+	if !ok {
+		return nil, fmt.Errorf("no plan modifier package for attribute type %q", attributeType)
+	}
+	return json.Marshal([]map[string]any{{
+		"custom": map[string]any{
+			"imports": []map[string]string{
+				{"path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/" + pkg},
+			},
+			"schema_definition": pkg + ".UseNonNullStateForUnknown()",
+		},
+	}})
+}
+
+// deriveSurfaceSettability runs the derivation over a policy's top-level
+// fields, which are keyed by the lead struct's observed fields. It returns
+// the Computed-only rows for the mapping report, sorted.
+func deriveSurfaceSettability(
+	behavior []byte,
+	kind SurfaceKind,
+	surface string,
+	source bootstrap,
+	fields []fieldPolicy,
+) ([]omittedMapping, error) {
+	if !policyDerivesSettability(fields) {
+		return nil, nil
+	}
+	if kind != ManagedResource {
+		return nil, fmt.Errorf("%s derives settability, but a %s has nothing to write; "+
+			"declare its attributes computed", surface, kind)
+	}
+	evidence, err := behaviorSettabilityEvidence(behavior, source)
+	if err != nil {
+		return nil, err
+	}
+	var readOnly []omittedMapping
+	walk := settabilityWalk{surface: surface, evidence: evidence, readOnly: &readOnly}
+	if err := applyDerivedSettability(walk, fields, source.Resource.Fields, "", "", false, false); err != nil {
+		return nil, err
+	}
+	slices.SortFunc(readOnly, func(a, b omittedMapping) int {
+		return strings.Compare(a.StructuralName, b.StructuralName)
+	})
+	return readOnly, nil
+}
+
+func policyDerivesSettability(fields []fieldPolicy) bool {
+	for _, field := range fields {
+		if field.Settability != "" || policyDerivesSettability(field.Fields) {
+			return true
+		}
+	}
+	return false
+}

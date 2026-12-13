@@ -205,6 +205,12 @@ type fieldPolicy struct {
 	// invented member must also declare its own terraform_type, since there's
 	// no observed field to take one from.
 	Invented string `json:"invented,omitempty"`
+	// Settability "derived" hands the attribute's disposition to the
+	// compiler: Optional+Computed where go-unifi publishes evidence that the
+	// controller takes a written value, Computed-only otherwise. The policy
+	// then sets no computed_optional_required, plan_modifiers or default of
+	// its own. See applyDerivedSettability.
+	Settability string `json:"settability,omitempty"`
 }
 
 // groupingPolicy declares a nested Terraform attribute invented over flat
@@ -461,6 +467,11 @@ type mappingReport struct {
 	// deriveOmissionReason). The policy only lists what is omitted; the
 	// reason is never typed by hand.
 	Omitted []omittedMapping `json:"omitted,omitempty"`
+	// ComputedOnly lists every attribute whose settability the compiler
+	// derived as Computed-only, with the reason: go-unifi publishes no
+	// evidence the controller takes a written value. Only the outermost such
+	// attribute is listed; its members are Computed-only with it.
+	ComputedOnly []omittedMapping `json:"computed_only,omitempty"`
 }
 
 type mappingField struct {

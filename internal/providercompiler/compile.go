@@ -188,6 +188,14 @@ func Compile(input CompileInput) (Result, error) {
 		}
 	}
 
+	// Whether a field the policy marks settability "derived" can be written
+	// follows the published evidence, laid into its attribute body before the
+	// build reads it, as the min_items validators are.
+	computedOnly, err := deriveSurfaceSettability(input.Behavior, rules.SurfaceKind, rules.Resource, source, rules.Fields)
+	if err != nil {
+		return Result{}, err
+	}
+
 	claimedFields, claimedMembers, err := claimedStructuralFields(rules.SurfaceKind, rules.Claims)
 	if err != nil {
 		return Result{}, err
@@ -369,6 +377,7 @@ func Compile(input CompileInput) (Result, error) {
 		SDKStruct:     source.Resource.Struct,
 		Fields:        make([]mappingField, 0, len(fieldNames)),
 		ProviderOwned: make([]providerOwnedMapping, 0, len(providerOwned)),
+		ComputedOnly:  computedOnly,
 	}
 	attributes := make([]codeAttribute, 0, len(fieldNames)+len(providerOwned))
 	blocks := make([]codeAttribute, 0, len(fieldNames))

@@ -179,6 +179,22 @@ type behaviorWrites struct {
 	AppliesWhen         map[string][]string          `json:"applies_when,omitempty"`
 	FieldOutcomes       map[string]map[string]string `json:"field_outcomes,omitempty"`
 	ControllerPopulates map[string][]string          `json:"controller_populates,omitempty"`
+
+	// The evidence family a derived settability reads: each names wire paths
+	// the controller was measured taking a written value for. See
+	// behaviorSettabilityEvidence.
+	Enums                map[string]behaviorEnum    `json:"enums,omitempty"`
+	Ranges               map[string]json.RawMessage `json:"ranges,omitempty"`
+	ValueVerdicts        map[string]json.RawMessage `json:"value_verdicts,omitempty"`
+	AbsentWhenUnset      []string                   `json:"absent_when_unset,omitempty"`
+	RequiredOnCreateWhen map[string][]string        `json:"required_on_create_when,omitempty"`
+}
+
+// behaviorEnum is one enum-typed field's measured vocabulary. Accepted maps
+// each spelling a create stored to what a read returned; only whether it is
+// empty is read here.
+type behaviorEnum struct {
+	Accepted map[string]string `json:"accepted,omitempty"`
 }
 
 // behaviorEmptyDisposition is one field's measured empty-write behaviour: what
