@@ -5,23 +5,45 @@ package unifi
 import (
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
+	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
 )
 
 type dnsRecordKitModel struct {
-	ID         types.String         `tfsdk:"id"`
-	Site       types.String         `tfsdk:"site"`
-	Enabled    types.Bool           `tfsdk:"enabled"`
-	Name       types.String         `tfsdk:"name"`
-	Port       types.Int64          `tfsdk:"port"`
-	Priority   types.Int64          `tfsdk:"priority"`
-	RecordType types.String         `tfsdk:"record_type"`
-	TTL        timetypes.GoDuration `tfsdk:"ttl"`
-	Value      types.String         `tfsdk:"value"`
-	Weight     types.Int64          `tfsdk:"weight"`
-	Timeouts   timeouts.Value       `tfsdk:"timeouts"`
+	ID            types.String         `tfsdk:"id"`
+	Site          types.String         `tfsdk:"site"`
+	CloudTemplate types.Object         `tfsdk:"cloud_template"`
+	Enabled       types.Bool           `tfsdk:"enabled"`
+	Name          types.String         `tfsdk:"name"`
+	Port          types.Int64          `tfsdk:"port"`
+	Priority      types.Int64          `tfsdk:"priority"`
+	RecordType    types.String         `tfsdk:"record_type"`
+	TTL           timetypes.GoDuration `tfsdk:"ttl"`
+	Value         types.String         `tfsdk:"value"`
+	Weight        types.Int64          `tfsdk:"weight"`
+	Timeouts      timeouts.Value       `tfsdk:"timeouts"`
+}
+
+type dnsRecordCloudTemplateModel struct {
+	AllowOverrides  types.Bool   `tfsdk:"allow_overrides"`
+	ConfigID        types.String `tfsdk:"config_id"`
+	Detached        types.Bool   `tfsdk:"detached"`
+	OrchestrationID types.String `tfsdk:"orchestration_id"`
+	OrganizationID  types.String `tfsdk:"organization_id"`
+	RevisionID      types.String `tfsdk:"revision_id"`
+	TemplateID      types.String `tfsdk:"template_id"`
+}
+
+var dnsRecordCloudTemplateAttrTypes = map[string]attr.Type{
+	"allow_overrides":  types.BoolType,
+	"config_id":        types.StringType,
+	"detached":         types.BoolType,
+	"orchestration_id": types.StringType,
+	"organization_id":  types.StringType,
+	"revision_id":      types.StringType,
+	"template_id":      types.StringType,
 }
 
 // dnsRecordGenFields is every unifi_dns_record attribute whose mapping the pipeline's

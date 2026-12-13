@@ -1,0 +1,68 @@
+package unifi
+
+import (
+	"context"
+	"slices"
+	"testing"
+
+	"github.com/hashicorp/terraform-plugin-framework/types"
+	ui "github.com/ubiquiti-community/go-unifi/unifi"
+)
+
+var populatedCloudTemplate = cloudTemplateValues{
+	AllowOverrides: true, ConfigID: "cfg", Detached: true, OrchestrationID: "orch",
+	OrganizationID: "org", RevisionID: "rev", TemplateID: "tmpl",
+}
+
+// cloudTemplateCase drives one surface's cloud_template through its spec:
+// read from a populated SDK object, then encoded and masked from that state.
+type cloudTemplateCase struct {
+	read func(t *testing.T) (types.Object, []string, bool)
+}
+
+func cloudTemplateSurfaces() map[string]cloudTemplateCase {
+	return map[string]cloudTemplateCase{
+		"dns_record": {read: func(t *testing.T) (types.Object, []string, bool) {
+			ctx := context.Background()
+			spec := dnsRecordKitSpec()
+			tmpl := ui.DNSRecordCloudTemplate(populatedCloudTemplate)
+			var model dnsRecordKitModel
+			if diags := spec.ToModel(ctx, &ui.DNSRecord{ID: "x", CloudTemplate: &tmpl}, &model, "default"); diags.HasError() {
+				t.Fatalf("ToModel() errors: %v", diags)
+			}
+			sdk, diags := spec.ToSDK(ctx, &model)
+			if diags.HasError() {
+				t.Fatalf("ToSDK() errors: %v", diags)
+			}
+			mask, err := spec.WireFields(&model)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return model.CloudTemplate, mask, sdk.CloudTemplate != nil
+		}},
+	}
+}
+
+// Every surface reads cloud_template whole and never writes it: the
+// attribute is Computed-only, so a value in state must not reach the wire.
+func TestCloudTemplateIsReadAndNeverWritten(t *testing.T) {
+	for surface, test := range cloudTemplateSurfaces() {
+		t.Run(surface, func(t *testing.T) {
+			object, mask, encoded := test.read(t)
+			if object.IsNull() {
+				t.Fatal("cloud_template read as null from a populated object")
+			}
+			for name, value := range object.Attributes() {
+				if value.IsNull() {
+					t.Errorf("cloud_template.%s read as null", name)
+				}
+			}
+			if encoded {
+				t.Error("cloud_template was encoded for a write")
+			}
+			if slices.Contains(mask, "cloud_template") {
+				t.Errorf("mask %v names cloud_template", mask)
+			}
+		})
+	}
+}

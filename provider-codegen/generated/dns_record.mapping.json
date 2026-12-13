@@ -6,6 +6,13 @@
   "sdk_struct": "DNSRecord",
   "fields": [
     {
+      "structural_name": "cloud_template",
+      "terraform_name": "cloud_template",
+      "structural_type": "object",
+      "terraform_type": "single_nested",
+      "disposition": "managed"
+    },
+    {
       "structural_name": "enabled",
       "terraform_name": "enabled",
       "structural_type": "bool",
@@ -82,7 +89,7 @@
     }
   ],
   "omitted_reasons": {
-    "unmeasured": 7
+    "unmeasured": 6
   },
   "omitted": [
     {
@@ -106,12 +113,14 @@
       "reason": "unmeasured"
     },
     {
-      "structural_name": "cloud_template",
-      "reason": "unmeasured"
-    },
-    {
       "structural_name": "site_id",
       "reason": "unmeasured"
+    }
+  ],
+  "computed_only": [
+    {
+      "structural_name": "cloud_template",
+      "reason": "settability unmeasured"
     }
   ]
 }

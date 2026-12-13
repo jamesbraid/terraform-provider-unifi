@@ -3,6 +3,7 @@ package unifi
 import (
 	"context"
 	"fmt"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
@@ -28,6 +29,22 @@ func dnsRecordKitSpec() resourcekit.Spec[dnsRecordKitModel, ui.DNSRecord] {
 		Site:     func(m *dnsRecordKitModel) *types.String { return &m.Site },
 		Timeouts: func(m *dnsRecordKitModel) *timeouts.Value { return &m.Timeouts },
 		Fields: resourcekit.Override(dnsRecordGenFields(), []resourcekit.Field[dnsRecordKitModel, ui.DNSRecord]{
+			// Computed-only: go-unifi publishes no write evidence for it.
+			resourcekit.ReadOnly[dnsRecordKitModel, ui.DNSRecord](
+				resourcekit.ObjectField[dnsRecordKitModel, ui.DNSRecord, ui.DNSRecordCloudTemplate]{
+					Wire:      "cloud_template",
+					Model:     func(m *dnsRecordKitModel) *types.Object { return &m.CloudTemplate },
+					SDK:       func(s *ui.DNSRecord) **ui.DNSRecordCloudTemplate { return &s.CloudTemplate },
+					AttrTypes: dnsRecordCloudTemplateAttrTypes,
+					Encode: func(context.Context, types.Object) (*ui.DNSRecordCloudTemplate, diag.Diagnostics) {
+						return nil, nil
+					},
+					Decode: func(ctx context.Context, e *ui.DNSRecordCloudTemplate) (types.Object, diag.Diagnostics) {
+						return types.ObjectValueFrom(ctx, dnsRecordCloudTemplateAttrTypes,
+							dnsRecordCloudTemplateModel(cloudTemplateModelOf(cloudTemplateValues(*e))))
+					},
+					Elide: resourcekit.KeepZero,
+				}),
 			resourcekit.DurationPtrField[dnsRecordKitModel, ui.DNSRecord]{
 				Wire:  "ttl",
 				Model: func(m *dnsRecordKitModel) *timetypes.GoDuration { return &m.TTL },
