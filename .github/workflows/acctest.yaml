@@ -11,6 +11,12 @@ on:
         required: false
         default: ""
 
+# Repeated dispatches for the same ref and stale daily runs cancel superseded
+# runs. Releases group on their tag ref, so distinct releases run to the end.
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.ref || github.ref }}
+  cancel-in-progress: true
+
 # OIDC token is needed to authenticate uploads to Codecov.
 permissions:
   contents: read
