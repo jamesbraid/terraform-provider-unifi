@@ -15,9 +15,11 @@ type ospfRouterKitModel struct {
 	Site                                  types.String   `tfsdk:"site"`
 	AnnounceDefaultRoute                  types.Bool     `tfsdk:"announce_default_route"`
 	Areas                                 types.List     `tfsdk:"areas"`
+	DeviceMAC                             types.String   `tfsdk:"device_mac"`
 	Enabled                               types.Bool     `tfsdk:"enabled"`
 	Interfaces                            types.List     `tfsdk:"interfaces"`
 	RedistributeBgpRoutes                 types.Bool     `tfsdk:"redistribute_bgp_routes"`
+	RedistributeBgpRoutesMetricType       types.String   `tfsdk:"redistribute_bgp_routes_metric_type"`
 	RedistributeConnectedRoutes           types.Bool     `tfsdk:"redistribute_connected_routes"`
 	RedistributeConnectedRoutesMetricType types.String   `tfsdk:"redistribute_connected_routes_metric_type"`
 	RedistributeStaticRoutes              types.Bool     `tfsdk:"redistribute_static_routes"`
@@ -40,24 +42,38 @@ var ospfRouterAreasAttrTypes = map[string]attr.Type{
 	"network_ids": types.ListType{ElemType: types.StringType},
 }
 
+type ospfRouterInterfacesMd5AuthenticationKeysModel struct {
+	ID  types.Int64  `tfsdk:"id"`
+	Key types.String `tfsdk:"key"`
+}
+
+var ospfRouterInterfacesMd5AuthenticationKeysAttrTypes = map[string]attr.Type{
+	"id":  types.Int64Type,
+	"key": types.StringType,
+}
+
 type ospfRouterInterfacesModel struct {
-	AuthenticationType types.String `tfsdk:"authentication_type"`
-	Cost               types.Int64  `tfsdk:"cost"`
-	DeadInterval       types.Int64  `tfsdk:"dead_interval"`
-	HelloInterval      types.Int64  `tfsdk:"hello_interval"`
-	NetworkID          types.String `tfsdk:"network_id"`
-	PassiveInterface   types.Bool   `tfsdk:"passive_interface"`
-	Priority           types.Int64  `tfsdk:"priority"`
+	AuthenticationType         types.String `tfsdk:"authentication_type"`
+	Cost                       types.Int64  `tfsdk:"cost"`
+	DeadInterval               types.Int64  `tfsdk:"dead_interval"`
+	HelloInterval              types.Int64  `tfsdk:"hello_interval"`
+	Md5AuthenticationKeys      types.List   `tfsdk:"md5_authentication_keys"`
+	NetworkID                  types.String `tfsdk:"network_id"`
+	PassiveInterface           types.Bool   `tfsdk:"passive_interface"`
+	PlainTextAuthenticationKey types.String `tfsdk:"plain_text_authentication_key"`
+	Priority                   types.Int64  `tfsdk:"priority"`
 }
 
 var ospfRouterInterfacesAttrTypes = map[string]attr.Type{
-	"authentication_type": types.StringType,
-	"cost":                types.Int64Type,
-	"dead_interval":       types.Int64Type,
-	"hello_interval":      types.Int64Type,
-	"network_id":          types.StringType,
-	"passive_interface":   types.BoolType,
-	"priority":            types.Int64Type,
+	"authentication_type":           types.StringType,
+	"cost":                          types.Int64Type,
+	"dead_interval":                 types.Int64Type,
+	"hello_interval":                types.Int64Type,
+	"md5_authentication_keys":       types.ListType{ElemType: types.ObjectType{AttrTypes: ospfRouterInterfacesMd5AuthenticationKeysAttrTypes}},
+	"network_id":                    types.StringType,
+	"passive_interface":             types.BoolType,
+	"plain_text_authentication_key": types.StringType,
+	"priority":                      types.Int64Type,
 }
 
 // ospfRouterGenFields is every unifi_ospf_router attribute whose mapping the pipeline's
@@ -70,6 +86,13 @@ func ospfRouterGenFields() []resourcekit.Field[ospfRouterKitModel, ui.OSPFRouter
 			Model: func(m *ospfRouterKitModel) *types.Bool { return &m.AnnounceDefaultRoute },
 			SDK:   func(s *ui.OSPFRouter) *bool { return &s.AnnounceDefaultRoute },
 		},
+		resourcekit.ReadOnly[ospfRouterKitModel, ui.OSPFRouter](
+			resourcekit.StringField[ospfRouterKitModel, ui.OSPFRouter]{
+				Wire:  "device_mac",
+				Model: func(m *ospfRouterKitModel) *types.String { return &m.DeviceMAC },
+				SDK:   func(s *ui.OSPFRouter) *string { return &s.DeviceMAC },
+				Elide: resourcekit.KeepZero,
+			}),
 		resourcekit.BoolField[ospfRouterKitModel, ui.OSPFRouter]{
 			Wire:  "enabled",
 			Model: func(m *ospfRouterKitModel) *types.Bool { return &m.Enabled },
@@ -79,6 +102,12 @@ func ospfRouterGenFields() []resourcekit.Field[ospfRouterKitModel, ui.OSPFRouter
 			Wire:  "redistribute_bgp_routes",
 			Model: func(m *ospfRouterKitModel) *types.Bool { return &m.RedistributeBgpRoutes },
 			SDK:   func(s *ui.OSPFRouter) *bool { return &s.RedistributeBgpRoutes },
+		},
+		resourcekit.StringField[ospfRouterKitModel, ui.OSPFRouter]{
+			Wire:  "redistribute_bgp_routes_metric_type",
+			Model: func(m *ospfRouterKitModel) *types.String { return &m.RedistributeBgpRoutesMetricType },
+			SDK:   func(s *ui.OSPFRouter) *string { return &s.RedistributeBgpRoutesMetricType },
+			Elide: resourcekit.NullZero,
 		},
 		resourcekit.BoolField[ospfRouterKitModel, ui.OSPFRouter]{
 			Wire:  "redistribute_connected_routes",

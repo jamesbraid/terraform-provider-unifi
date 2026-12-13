@@ -27,6 +27,13 @@
       "disposition": "managed"
     },
     {
+      "structural_name": "device_mac",
+      "terraform_name": "device_mac",
+      "structural_type": "string",
+      "terraform_type": "string",
+      "disposition": "managed"
+    },
+    {
       "structural_name": "enabled",
       "terraform_name": "enabled",
       "structural_type": "bool",
@@ -45,6 +52,13 @@
       "terraform_name": "redistribute_bgp_routes",
       "structural_type": "bool",
       "terraform_type": "bool",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "redistribute_bgp_routes_metric_type",
+      "terraform_name": "redistribute_bgp_routes_metric_type",
+      "structural_type": "string",
+      "terraform_type": "string",
       "disposition": "managed"
     },
     {
@@ -97,7 +111,7 @@
     }
   ],
   "omitted_reasons": {
-    "unmeasured": 9
+    "unmeasured": 5
   },
   "omitted": [
     {
@@ -117,24 +131,22 @@
       "reason": "unmeasured"
     },
     {
-      "structural_name": "device_mac",
+      "structural_name": "site_id",
       "reason": "unmeasured"
+    }
+  ],
+  "computed_only": [
+    {
+      "structural_name": "device_mac",
+      "reason": "settability unmeasured"
     },
     {
       "structural_name": "interfaces.md5_authentication_keys",
-      "reason": "unmeasured"
+      "reason": "settability unmeasured"
     },
     {
       "structural_name": "interfaces.plain_text_authentication_key",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "redistribute_bgp_routes_metric_type",
-      "reason": "unmeasured"
-    },
-    {
-      "structural_name": "site_id",
-      "reason": "unmeasured"
+      "reason": "settability unmeasured"
     }
   ]
 }

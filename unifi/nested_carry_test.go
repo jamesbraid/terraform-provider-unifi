@@ -3,6 +3,7 @@ package unifi
 import (
 	"context"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_nat"
+	"github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_ospf_router"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -160,5 +161,46 @@ func TestNatFilterUpdateKeepsAddressMatchingType(t *testing.T) {
 				t.Errorf("address_matching_type sent as %q, want the prior INTERFACE_ADDRESS", got)
 			}
 		})
+	}
+}
+
+// An OSPF interface's authentication keys, set in the controller's UI,
+// survive an update that changes only the interface's cost.
+func TestOspfInterfaceUpdateKeepsAuthenticationKeys(t *testing.T) {
+	ctx := context.Background()
+	keyID, cost := int64(7), int64(10)
+	stored := ui.OSPFRouterInterfaces{
+		NetworkID: "net-1", AuthenticationType: "md5", Cost: &cost,
+		Md5AuthenticationKeys:      []ui.OSPFRouterMd5AuthenticationKeys{{ID: &keyID, Key: "md5-secret"}},
+		PlainTextAuthenticationKey: "plain-secret",
+	}
+	prior, diags := ospfInterfaceFromAPI(ctx, stored)
+	if diags.HasError() {
+		t.Fatalf("decode: %v", diags)
+	}
+	members := resource_ospf_router.OspfRouterResourceSchema(ctx).
+		Attributes["interfaces"].(schema.ListNestedAttribute).NestedObject.Attributes
+	config := map[string]attr.Value{}
+	for name, value := range prior.Attributes() {
+		config[name] = value
+	}
+	delete(config, "md5_authentication_keys")
+	delete(config, "plain_text_authentication_key")
+	config["cost"] = types.Int64Value(20)
+	plan := planWithPrior(t, members, ospfRouterInterfacesAttrTypes, prior, config)
+
+	sent, diags := ospfInterfaceToAPI(ctx, plan)
+	if diags.HasError() {
+		t.Fatalf("encode: %v", diags)
+	}
+	if sent.PlainTextAuthenticationKey != "plain-secret" {
+		t.Errorf("plain_text_authentication_key sent as %q, want the prior key", sent.PlainTextAuthenticationKey)
+	}
+	if len(sent.Md5AuthenticationKeys) != 1 || sent.Md5AuthenticationKeys[0].Key != "md5-secret" ||
+		sent.Md5AuthenticationKeys[0].ID == nil || *sent.Md5AuthenticationKeys[0].ID != keyID {
+		t.Errorf("md5_authentication_keys sent as %+v, want the prior key 7", sent.Md5AuthenticationKeys)
+	}
+	if sent.Cost == nil || *sent.Cost != 20 {
+		t.Errorf("cost sent as %v, want the configured 20", sent.Cost)
 	}
 }

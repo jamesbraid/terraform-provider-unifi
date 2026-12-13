@@ -86,7 +86,13 @@ func ospfAreaFromAPI(ctx context.Context, e ui.OSPFRouterAreas) (types.Object, d
 	return object, diags
 }
 
-// ospfInterfaceToAPI encodes one interfaces element.
+// ospfInterfaceToAPI encodes one interfaces element. The whole interfaces
+// list is written on every update that carries it, so every member goes out,
+// the Computed-only authentication keys included. Their plan value is the
+// prior state's (UseNonNullStateForUnknown), so keys set in the controller's
+// UI are sent back unchanged rather than cleared. Terraform pairs a list's
+// elements with prior state by position, so the keys follow the interface's
+// place in the list.
 func ospfInterfaceToAPI(ctx context.Context, object types.Object) (ui.OSPFRouterInterfaces, diag.Diagnostics) {
 	var diags diag.Diagnostics
 	var m ospfRouterInterfacesModel
@@ -94,30 +100,62 @@ func ospfInterfaceToAPI(ctx context.Context, object types.Object) (ui.OSPFRouter
 	if diags.HasError() {
 		return ui.OSPFRouterInterfaces{}, diags
 	}
-	return ui.OSPFRouterInterfaces{
-		AuthenticationType: m.AuthenticationType.ValueString(),
-		Cost:               m.Cost.ValueInt64Pointer(),
-		DeadInterval:       m.DeadInterval.ValueInt64Pointer(),
-		HelloInterval:      m.HelloInterval.ValueInt64Pointer(),
-		NetworkID:          m.NetworkID.ValueString(),
-		PassiveInterface:   m.PassiveInterface.ValueBool(),
-		Priority:           m.Priority.ValueInt64Pointer(),
-	}, diags
+	out := ui.OSPFRouterInterfaces{
+		AuthenticationType:         m.AuthenticationType.ValueString(),
+		Cost:                       m.Cost.ValueInt64Pointer(),
+		DeadInterval:               m.DeadInterval.ValueInt64Pointer(),
+		HelloInterval:              m.HelloInterval.ValueInt64Pointer(),
+		NetworkID:                  m.NetworkID.ValueString(),
+		PassiveInterface:           m.PassiveInterface.ValueBool(),
+		PlainTextAuthenticationKey: m.PlainTextAuthenticationKey.ValueString(),
+		Priority:                   m.Priority.ValueInt64Pointer(),
+	}
+	if !m.Md5AuthenticationKeys.IsNull() && !m.Md5AuthenticationKeys.IsUnknown() {
+		var keys []ospfRouterInterfacesMd5AuthenticationKeysModel
+		diags.Append(m.Md5AuthenticationKeys.ElementsAs(ctx, &keys, false)...)
+		for _, key := range keys {
+			out.Md5AuthenticationKeys = append(out.Md5AuthenticationKeys, ui.OSPFRouterMd5AuthenticationKeys{
+				ID:  key.ID.ValueInt64Pointer(),
+				Key: key.Key.ValueString(),
+			})
+		}
+	}
+	return out, diags
 }
 
 // ospfInterfaceFromAPI decodes one interfaces element. passive_interface is a
 // concrete bool both ways: it carries a schema default, so a false is a value
-// rather than an absence.
-func ospfInterfaceFromAPI(_ context.Context, e ui.OSPFRouterInterfaces) (types.Object, diag.Diagnostics) {
-	return types.ObjectValue(ospfRouterInterfacesAttrTypes, map[string]attr.Value{
-		"authentication_type": ospfElideEmptyString(e.AuthenticationType),
-		"cost":                ospfInt64(e.Cost),
-		"dead_interval":       ospfInt64(e.DeadInterval),
-		"hello_interval":      ospfInt64(e.HelloInterval),
-		"network_id":          ospfElideEmptyString(e.NetworkID),
-		"passive_interface":   types.BoolValue(e.PassiveInterface),
-		"priority":            ospfInt64(e.Priority),
+// rather than an absence. An interface with no MD5 keys reads them as null,
+// as the wire's omitempty leaves them out.
+func ospfInterfaceFromAPI(ctx context.Context, e ui.OSPFRouterInterfaces) (types.Object, diag.Diagnostics) {
+	var diags diag.Diagnostics
+	keys := types.ListNull(types.ObjectType{AttrTypes: ospfRouterInterfacesMd5AuthenticationKeysAttrTypes})
+	if len(e.Md5AuthenticationKeys) > 0 {
+		models := make([]ospfRouterInterfacesMd5AuthenticationKeysModel, 0, len(e.Md5AuthenticationKeys))
+		for _, key := range e.Md5AuthenticationKeys {
+			models = append(models, ospfRouterInterfacesMd5AuthenticationKeysModel{
+				ID:  ospfInt64(key.ID),
+				Key: ospfElideEmptyString(key.Key),
+			})
+		}
+		var d diag.Diagnostics
+		keys, d = types.ListValueFrom(ctx,
+			types.ObjectType{AttrTypes: ospfRouterInterfacesMd5AuthenticationKeysAttrTypes}, models)
+		diags.Append(d...)
+	}
+	object, d := types.ObjectValue(ospfRouterInterfacesAttrTypes, map[string]attr.Value{
+		"authentication_type":           ospfElideEmptyString(e.AuthenticationType),
+		"cost":                          ospfInt64(e.Cost),
+		"dead_interval":                 ospfInt64(e.DeadInterval),
+		"hello_interval":                ospfInt64(e.HelloInterval),
+		"md5_authentication_keys":       keys,
+		"network_id":                    ospfElideEmptyString(e.NetworkID),
+		"passive_interface":             types.BoolValue(e.PassiveInterface),
+		"plain_text_authentication_key": ospfElideEmptyString(e.PlainTextAuthenticationKey),
+		"priority":                      ospfInt64(e.Priority),
 	})
+	diags.Append(d...)
+	return object, diags
 }
 
 func ospfRouterKitSpec() resourcekit.Spec[ospfRouterKitModel, ui.OSPFRouter] {

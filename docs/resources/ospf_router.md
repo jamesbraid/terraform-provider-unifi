@@ -25,6 +25,7 @@ Manages an OSPF router in the UniFi controller. An OSPF router announces the net
 - `enabled` (Boolean) Whether the OSPF router is enabled.
 - `interfaces` (Attributes List) Per-interface OSPF settings, keyed by the network the interface serves. (see [below for nested schema](#nestedatt--interfaces))
 - `redistribute_bgp_routes` (Boolean) Whether routes learned over BGP are redistributed into OSPF.
+- `redistribute_bgp_routes_metric_type` (String) The OSPF metric type for redistributed BGP routes: `e1` or `e2`.
 - `redistribute_connected_routes` (Boolean) Whether directly connected routes are redistributed into OSPF.
 - `redistribute_connected_routes_metric_type` (String) The OSPF metric type used when redistributing connected routes.
 - `redistribute_static_routes` (Boolean) Whether static routes are redistributed into OSPF.
@@ -34,6 +35,7 @@ Manages an OSPF router in the UniFi controller. An OSPF router announces the net
 
 ### Read-Only
 
+- `device_mac` (String) The MAC address of the device the controller runs this OSPF router on. Read-only: go-unifi has not measured whether the controller accepts a written value.
 - `id` (String) The ID of the OSPF router.
 
 <a id="nestedatt--areas"></a>
@@ -62,6 +64,20 @@ Optional:
 - `network_id` (String) The ID of the network whose interface these settings apply to.
 - `passive_interface` (Boolean) Whether the interface is passive: its networks are announced but no OSPF packets are sent on it.
 - `priority` (Number) The router's priority in designated-router election on this interface.
+
+Read-Only:
+
+- `md5_authentication_keys` (Attributes List) The MD5 authentication keys configured on the interface. Read-only: go-unifi has not measured whether the controller accepts a written value. (see [below for nested schema](#nestedatt--interfaces--md5_authentication_keys))
+- `plain_text_authentication_key` (String, Sensitive) The plain-text authentication key configured on the interface. Read-only: go-unifi has not measured whether the controller accepts a written value.
+
+<a id="nestedatt--interfaces--md5_authentication_keys"></a>
+### Nested Schema for `interfaces.md5_authentication_keys`
+
+Read-Only:
+
+- `id` (Number) The key ID.
+- `key` (String, Sensitive) The key.
+
 
 
 <a id="nestedatt--timeouts"></a>

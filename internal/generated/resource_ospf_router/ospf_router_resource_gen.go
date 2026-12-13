@@ -8,6 +8,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -65,6 +66,11 @@ func OspfRouterResourceSchema(ctx context.Context) schema.Schema {
 				Description:         "OSPF areas this router participates in. The controller refuses a router with no areas.",
 				MarkdownDescription: "OSPF areas this router participates in. The controller refuses a router with no areas.",
 			},
+			"device_mac": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The MAC address of the device the controller runs this OSPF router on. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "The MAC address of the device the controller runs this OSPF router on. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+			},
 			"enabled": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
@@ -105,6 +111,29 @@ func OspfRouterResourceSchema(ctx context.Context) schema.Schema {
 							Description:         "Seconds between hello packets on this interface.",
 							MarkdownDescription: "Seconds between hello packets on this interface.",
 						},
+						"md5_authentication_keys": schema.ListNestedAttribute{
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"id": schema.Int64Attribute{
+										Computed:            true,
+										Description:         "The key ID.",
+										MarkdownDescription: "The key ID.",
+									},
+									"key": schema.StringAttribute{
+										Computed:            true,
+										Sensitive:           true,
+										Description:         "The key.",
+										MarkdownDescription: "The key.",
+									},
+								},
+							},
+							Computed:            true,
+							Description:         "The MD5 authentication keys configured on the interface. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+							MarkdownDescription: "The MD5 authentication keys configured on the interface. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+							PlanModifiers: []planmodifier.List{
+								listplanmodifier.UseNonNullStateForUnknown(),
+							},
+						},
 						"network_id": schema.StringAttribute{
 							Optional:            true,
 							Description:         "The ID of the network whose interface these settings apply to.",
@@ -117,6 +146,15 @@ func OspfRouterResourceSchema(ctx context.Context) schema.Schema {
 							MarkdownDescription: "Whether the interface is passive: its networks are announced but no OSPF packets are sent on it.",
 							PlanModifiers: []planmodifier.Bool{
 								createdefault.Bool(false),
+							},
+						},
+						"plain_text_authentication_key": schema.StringAttribute{
+							Computed:            true,
+							Sensitive:           true,
+							Description:         "The plain-text authentication key configured on the interface. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+							MarkdownDescription: "The plain-text authentication key configured on the interface. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+							PlanModifiers: []planmodifier.String{
+								stringplanmodifier.UseNonNullStateForUnknown(),
 							},
 						},
 						"priority": schema.Int64Attribute{
@@ -137,6 +175,18 @@ func OspfRouterResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "Whether routes learned over BGP are redistributed into OSPF.",
 				PlanModifiers: []planmodifier.Bool{
 					createdefault.Bool(false),
+				},
+			},
+			"redistribute_bgp_routes_metric_type": schema.StringAttribute{
+				Optional:            true,
+				Computed:            true,
+				Description:         "The OSPF metric type for redistributed BGP routes: `e1` or `e2`.",
+				MarkdownDescription: "The OSPF metric type for redistributed BGP routes: `e1` or `e2`.",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseNonNullStateForUnknown(),
+				},
+				Validators: []validator.String{
+					stringvalidator.OneOf("e1", "e2"),
 				},
 			},
 			"redistribute_connected_routes": schema.BoolAttribute{

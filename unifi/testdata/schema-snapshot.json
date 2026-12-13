@@ -6094,6 +6094,13 @@
             "listvalidator.sizeAtLeastValidator: list must contain at least 1 elements"
           ]
         },
+        "device_mac": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The MAC address of the device the controller runs this OSPF router on. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown"
+        },
         "enabled": {
           "kind": "attribute",
           "type": "\"bool\"",
@@ -6150,6 +6157,31 @@
           "description": "Seconds between hello packets on this interface.",
           "description_kind": "markdown"
         },
+        "interfaces.md5_authentication_keys": {
+          "kind": "attribute",
+          "nesting_mode": "list",
+          "computed": true,
+          "description": "The MD5 authentication keys configured on the interface. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "listplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ]
+        },
+        "interfaces.md5_authentication_keys.id": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The key ID.",
+          "description_kind": "markdown"
+        },
+        "interfaces.md5_authentication_keys.key": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "sensitive": true,
+          "description": "The key.",
+          "description_kind": "markdown"
+        },
         "interfaces.network_id": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -6168,6 +6200,17 @@
             "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
           ]
         },
+        "interfaces.plain_text_authentication_key": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "sensitive": true,
+          "description": "The plain-text authentication key configured on the interface. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ]
+        },
         "interfaces.priority": {
           "kind": "attribute",
           "type": "\"number\"",
@@ -6184,6 +6227,20 @@
           "description_kind": "markdown",
           "plan_modifiers": [
             "createdefault.boolModifier: Defaults to false when the resource is created; otherwise keeps the state's value."
+          ]
+        },
+        "redistribute_bgp_routes_metric_type": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "optional": true,
+          "computed": true,
+          "description": "The OSPF metric type for redistributed BGP routes: `e1` or `e2`.",
+          "description_kind": "markdown",
+          "plan_modifiers": [
+            "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
+          ],
+          "validators": [
+            "stringvalidator.oneOfValidator: value must be one of: [\"e1\" \"e2\"]"
           ]
         },
         "redistribute_connected_routes": {

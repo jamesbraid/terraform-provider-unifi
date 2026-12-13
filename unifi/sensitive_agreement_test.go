@@ -88,6 +88,12 @@ var providerOpinionSensitive = map[string]map[string]bool{
 		"wireguard.peer.public_key":       true,
 		"wireguard.configuration.content": true,
 	},
+	// OSPF interface authentication keys are not in the controller's
+	// declaration, and go-unifi marks no v2 OSPF field secret.
+	"ospf_router": {
+		"interfaces.md5_authentication_keys.key":   true,
+		"interfaces.plain_text_authentication_key": true,
+	},
 	// Certificates, unlike their keys, are not declared by the controller;
 	// the provider masks them anyway.
 	"vpn_server": {

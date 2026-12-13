@@ -88,6 +88,15 @@
     },
     {
       "attribute": {
+        "description": "The MAC address of the device the controller runs this OSPF router on."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "device_mac",
+      "terraform_name": "device_mac"
+    },
+    {
+      "attribute": {
         "computed_optional_required": "computed_optional",
         "default": {
           "static": true
@@ -142,9 +151,35 @@
           "terraform_name": "hello_interval"
         },
         {
+          "attribute": {
+            "description": "The MD5 authentication keys configured on the interface."
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "md5_authentication_keys",
           "terraform_name": "md5_authentication_keys",
-          "disposition": "omitted"
+          "terraform_type": "list_nested",
+          "fields": [
+            {
+              "attribute": {
+                "description": "The key ID."
+              },
+              "disposition": "managed",
+              "settability": "derived",
+              "structural_name": "id",
+              "terraform_name": "id"
+            },
+            {
+              "attribute": {
+                "description": "The key.",
+                "sensitive": true
+              },
+              "disposition": "managed",
+              "settability": "derived",
+              "structural_name": "key",
+              "terraform_name": "key"
+            }
+          ]
         },
         {
           "attribute": {
@@ -168,9 +203,14 @@
           "terraform_name": "passive_interface"
         },
         {
+          "attribute": {
+            "description": "The plain-text authentication key configured on the interface.",
+            "sensitive": true
+          },
+          "disposition": "managed",
+          "settability": "derived",
           "structural_name": "plain_text_authentication_key",
-          "terraform_name": "plain_text_authentication_key",
-          "disposition": "omitted"
+          "terraform_name": "plain_text_authentication_key"
         },
         {
           "attribute": {
@@ -197,6 +237,15 @@
       "disposition": "managed",
       "structural_name": "redistribute_bgp_routes",
       "terraform_name": "redistribute_bgp_routes"
+    },
+    {
+      "attribute": {
+        "description": "The OSPF metric type for redistributed BGP routes: `e1` or `e2`."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "redistribute_bgp_routes_metric_type",
+      "terraform_name": "redistribute_bgp_routes_metric_type"
     },
     {
       "attribute": {
@@ -255,8 +304,6 @@
     "attr_hidden_id",
     "attr_no_delete",
     "attr_no_edit",
-    "device_mac",
-    "redistribute_bgp_routes_metric_type",
     "site_id"
   ],
   "format_version": 1,
