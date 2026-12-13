@@ -235,8 +235,10 @@ func TestCompileDerivesSettabilityFromEvidence(t *testing.T) {
 		"dropped": {"computed", "", true},
 		// Inside an object the provider writes whole, a Computed-only member
 		// keeps its prior value so the write carries it.
-		"endpoint.mac":  {"computed", "stringplanmodifier.UseNonNullStateForUnknown()", true},
-		"links.secrets": {"computed", "listplanmodifier.UseNonNullStateForUnknown()", true},
+		"endpoint.mac": {"computed", "stringplanmodifier.UseNonNullStateForUnknown()", true},
+		// Inside a list element, prior state pairs by position, so a
+		// Computed-only member plans unknown and the descriptor carries it.
+		"links.secrets": {"computed", "", true},
 		// A member of a Computed-only object is Computed-only with it and is
 		// never written, so it needs neither the note nor a modifier.
 		"links.secrets.id": {"computed", "", false},

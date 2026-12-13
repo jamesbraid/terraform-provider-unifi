@@ -95,6 +95,10 @@ type derivedField struct {
 	// whole; a Computed-only member there must carry its prior value.
 	parentWritten bool
 	topLevel      bool
+	// inList is set for a member of a list element. Terraform pairs list
+	// elements with prior state by position, so such a member must not plan
+	// its prior value: the descriptor carries it by key instead.
+	inList bool
 }
 
 // settabilityEvidenceOn reports whether one release publishes evidence that
@@ -163,7 +167,12 @@ func settabilityFinding(resource string, field derivedField, settable bool, fact
 			keepsPrior = true
 		}
 	}
-	if !want && field.parentWritten && !field.underReadOnly && !keepsPrior {
+	if !want && field.inList && keepsPrior {
+		return fmt.Sprintf("%s.%s is a Computed-only member of a list element that plans its prior value; "+
+			"Terraform pairs list elements by position, so a reorder would move it to another element",
+			resource, field.schemaPath)
+	}
+	if !want && field.parentWritten && !field.inList && !field.underReadOnly && !keepsPrior {
 		return fmt.Sprintf("%s.%s is a Computed-only member of an object written whole, but plans no prior "+
 			"value; an update would send it as zero", resource, field.schemaPath)
 	}
@@ -210,6 +219,7 @@ func collectDerivedFields(
 			underReadOnly: underReadOnly,
 			parentWritten: parentWritten,
 			topLevel:      policyPrefix == "",
+			inList:        strings.Contains(artifactPrefix, "[]"),
 		}
 		fact, served := facts[entry.schemaPath]
 		if !served {
@@ -381,7 +391,19 @@ func TestSettabilityFindingDetectsEachMismatch(t *testing.T) {
 			nested, false, schemaSnapshotFact{Computed: true, Description: note}, "plans no prior value",
 		},
 		"read-only without its note": {field, false, schemaSnapshotFact{Computed: true}, "does not say why"},
-		"settable agrees":            {field, true, schemaSnapshotFact{Optional: true, Computed: true}, ""},
+		"list member plans by position": {
+			derivedField{schemaPath: "l.f", artifactPath: "l[].f", parentWritten: true, inList: true},
+			false,
+			schemaSnapshotFact{Computed: true, Description: note, PlanModifiers: keep},
+			"pairs list elements by position",
+		},
+		"list member plans unknown": {
+			derivedField{schemaPath: "l.f", artifactPath: "l[].f", parentWritten: true, inList: true},
+			false,
+			schemaSnapshotFact{Computed: true, Description: note},
+			"",
+		},
+		"settable agrees": {field, true, schemaSnapshotFact{Optional: true, Computed: true}, ""},
 		"read-only agrees": {
 			nested, false, schemaSnapshotFact{Computed: true, Description: note, PlanModifiers: keep}, "",
 		},

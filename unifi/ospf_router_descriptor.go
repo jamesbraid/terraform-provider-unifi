@@ -87,12 +87,10 @@ func ospfAreaFromAPI(ctx context.Context, e ui.OSPFRouterAreas) (types.Object, d
 }
 
 // ospfInterfaceToAPI encodes one interfaces element. The whole interfaces
-// list is written on every update that carries it, so every member goes out,
-// the Computed-only authentication keys included. Their plan value is the
-// prior state's (UseNonNullStateForUnknown), so keys set in the controller's
-// UI are sent back unchanged rather than cleared. Terraform pairs a list's
-// elements with prior state by position, so the keys follow the interface's
-// place in the list.
+// list is written on every update that carries it, so every member goes out.
+// The Computed-only authentication keys plan unknown and encode as nothing
+// here; ospfCarryInterfaceKeys fills them from the stored interface serving
+// the same network before the write.
 func ospfInterfaceToAPI(ctx context.Context, object types.Object) (ui.OSPFRouterInterfaces, diag.Diagnostics) {
 	var diags diag.Diagnostics
 	var m ospfRouterInterfacesModel
@@ -158,15 +156,76 @@ func ospfInterfaceFromAPI(ctx context.Context, e ui.OSPFRouterInterfaces) (types
 	return object, diags
 }
 
+// ospfCarryInterfaceKeys sends each interface's stored authentication keys
+// back with it. The keys are Computed-only, and the interfaces list is
+// written whole, so a write that left them out would clear keys set in the
+// controller's UI. Terraform pairs list elements with prior state by
+// position, which would move keys between interfaces when the list is
+// reordered, so the keys plan unknown and are matched here by network_id,
+// the key the list is documented by. An interface whose network had no
+// stored interface carries nothing; one whose plan already holds a value
+// keeps it.
+func ospfCarryInterfaceKeys(
+	ctx context.Context,
+	_, effective *ospfRouterKitModel,
+	prior ospfRouterKitModel,
+	sdk *ui.OSPFRouter,
+	_ any,
+) diag.Diagnostics {
+	var diags diag.Diagnostics
+	if len(sdk.Interfaces) == 0 || prior.Interfaces.IsNull() || prior.Interfaces.IsUnknown() ||
+		effective.Interfaces.IsNull() || effective.Interfaces.IsUnknown() {
+		return diags
+	}
+	var stored, planned []ospfRouterInterfacesModel
+	diags.Append(prior.Interfaces.ElementsAs(ctx, &stored, false)...)
+	diags.Append(effective.Interfaces.ElementsAs(ctx, &planned, false)...)
+	if diags.HasError() || len(planned) != len(sdk.Interfaces) {
+		return diags
+	}
+	byNetwork := make(map[string]ospfRouterInterfacesModel, len(stored))
+	for _, element := range stored {
+		if network := element.NetworkID.ValueString(); network != "" {
+			byNetwork[network] = element
+		}
+	}
+	for i := range sdk.Interfaces {
+		match, ok := byNetwork[sdk.Interfaces[i].NetworkID]
+		if !ok || sdk.Interfaces[i].NetworkID == "" {
+			continue
+		}
+		if ospfUnset(planned[i].PlainTextAuthenticationKey) {
+			sdk.Interfaces[i].PlainTextAuthenticationKey = match.PlainTextAuthenticationKey.ValueString()
+		}
+		if ospfUnset(planned[i].Md5AuthenticationKeys) && !match.Md5AuthenticationKeys.IsNull() &&
+			!match.Md5AuthenticationKeys.IsUnknown() {
+			var keys []ospfRouterInterfacesMd5AuthenticationKeysModel
+			diags.Append(match.Md5AuthenticationKeys.ElementsAs(ctx, &keys, false)...)
+			sdk.Interfaces[i].Md5AuthenticationKeys = nil
+			for _, key := range keys {
+				sdk.Interfaces[i].Md5AuthenticationKeys = append(sdk.Interfaces[i].Md5AuthenticationKeys,
+					ui.OSPFRouterMd5AuthenticationKeys{ID: key.ID.ValueInt64Pointer(), Key: key.Key.ValueString()})
+			}
+		}
+	}
+	return diags
+}
+
+// ospfUnset reports whether a planned value carries nothing to send.
+func ospfUnset(value attr.Value) bool {
+	return value.IsNull() || value.IsUnknown()
+}
+
 func ospfRouterKitSpec() resourcekit.Spec[ospfRouterKitModel, ui.OSPFRouter] {
 	return resourcekit.Spec[ospfRouterKitModel, ui.OSPFRouter]{
-		TypeName: "ospf_router",
-		Subject:  "OSPF Router",
-		IDWire:   "_id",
-		New:      func() *ui.OSPFRouter { return &ui.OSPFRouter{} },
-		ID:       func(m *ospfRouterKitModel) *types.String { return &m.ID },
-		Site:     func(m *ospfRouterKitModel) *types.String { return &m.Site },
-		Timeouts: func(m *ospfRouterKitModel) *timeouts.Value { return &m.Timeouts },
+		TypeName:   "ospf_router",
+		Subject:    "OSPF Router",
+		IDWire:     "_id",
+		New:        func() *ui.OSPFRouter { return &ui.OSPFRouter{} },
+		ID:         func(m *ospfRouterKitModel) *types.String { return &m.ID },
+		Site:       func(m *ospfRouterKitModel) *types.String { return &m.Site },
+		Timeouts:   func(m *ospfRouterKitModel) *timeouts.Value { return &m.Timeouts },
+		BeforeSend: ospfCarryInterfaceKeys,
 		Fields: resourcekit.Override(ospfRouterGenFields(), []resourcekit.Field[ospfRouterKitModel, ui.OSPFRouter]{
 			resourcekit.ObjectListField[ospfRouterKitModel, ui.OSPFRouter, ui.OSPFRouterAreas]{
 				Wire:      "areas",

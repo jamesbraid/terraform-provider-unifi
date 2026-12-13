@@ -119,8 +119,10 @@ fields the controller doesn't store.
   `source.match_opposite_iid`, `destination.match_opposite_iid` and
   `schedule.time_all_day` were forced to false. Those members are now
   attributes, and a write sends back the value the controller holds.
-  OSPF interfaces are matched to their stored keys by position in the
-  list, so reordering `interfaces` moves the keys with the position.
+  An OSPF interface takes its keys from the stored interface serving the
+  same `network_id`, so reordering `interfaces` keeps each interface's
+  keys, and an interface for a new network carries none. Those keys show
+  as "(known after apply)" in a plan that changes the router.
 
 ## [v0.116.1] - 2026-12-02
 

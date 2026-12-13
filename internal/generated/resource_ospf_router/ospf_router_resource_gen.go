@@ -8,7 +8,6 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
-	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
@@ -130,9 +129,6 @@ func OspfRouterResourceSchema(ctx context.Context) schema.Schema {
 							Computed:            true,
 							Description:         "The MD5 authentication keys configured on the interface. Read-only: go-unifi has not measured whether the controller accepts a written value.",
 							MarkdownDescription: "The MD5 authentication keys configured on the interface. Read-only: go-unifi has not measured whether the controller accepts a written value.",
-							PlanModifiers: []planmodifier.List{
-								listplanmodifier.UseNonNullStateForUnknown(),
-							},
 						},
 						"network_id": schema.StringAttribute{
 							Optional:            true,
@@ -153,9 +149,6 @@ func OspfRouterResourceSchema(ctx context.Context) schema.Schema {
 							Sensitive:           true,
 							Description:         "The plain-text authentication key configured on the interface. Read-only: go-unifi has not measured whether the controller accepts a written value.",
 							MarkdownDescription: "The plain-text authentication key configured on the interface. Read-only: go-unifi has not measured whether the controller accepts a written value.",
-							PlanModifiers: []planmodifier.String{
-								stringplanmodifier.UseNonNullStateForUnknown(),
-							},
 						},
 						"priority": schema.Int64Attribute{
 							Optional:            true,

@@ -123,6 +123,11 @@ type settabilityWalk struct {
 // object is written whole: the encoder sends the plan's copy back, and an
 // unknown would clear it. A top-level Computed-only attribute is never
 // written and may change between reads (a hit counter), so it plans unknown.
+//
+// A Computed-only member of a list element plans unknown too. Terraform pairs
+// a list's elements with prior state by position, so a prior-value modifier
+// would hand one element's value to whichever element now sits in its place.
+// The descriptor carries such a member itself, matching elements by key.
 func applyDerivedSettability(
 	walk settabilityWalk,
 	fields []fieldPolicy,
@@ -231,7 +236,8 @@ func deriveFieldSettability(
 		})
 	}
 
-	if settable || (nested && !underReadOnly) {
+	inList := strings.Contains(artifactPath, "[]")
+	if settable || (nested && !underReadOnly && !inList) {
 		modifier, err := keepPriorModifier(field, structural)
 		if err != nil {
 			return false, fmt.Errorf("%s: %w", owner, err)

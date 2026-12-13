@@ -167,44 +167,102 @@ func TestNatFilterUpdateKeepsAddressMatchingType(t *testing.T) {
 }
 
 // An OSPF interface's authentication keys, set in the controller's UI,
-// survive an update that changes only the interface's cost.
+// survive an update that changes only the interfaces' cost, and stay with
+// their network when the list is reordered. Each planned element is planned
+// through the served schema against the prior element at the same position,
+// as Terraform pairs list elements; the keys must still reach the interface
+// serving their network.
 func TestOspfInterfaceUpdateKeepsAuthenticationKeys(t *testing.T) {
 	ctx := context.Background()
-	keyID, cost := int64(7), int64(10)
-	stored := ui.OSPFRouterInterfaces{
-		NetworkID: "net-1", AuthenticationType: "md5", Cost: &cost,
-		Md5AuthenticationKeys:      []ui.OSPFRouterMd5AuthenticationKeys{{ID: &keyID, Key: "md5-secret"}},
-		PlainTextAuthenticationKey: "plain-secret",
-	}
-	prior, diags := ospfInterfaceFromAPI(ctx, stored)
-	if diags.HasError() {
-		t.Fatalf("decode: %v", diags)
-	}
 	members := checkedAs[schema.ListNestedAttribute](t,
 		resource_ospf_router.OspfRouterResourceSchema(ctx).Attributes["interfaces"]).NestedObject.Attributes
-	config := map[string]attr.Value{}
-	for name, value := range prior.Attributes() {
-		config[name] = value
-	}
-	delete(config, "md5_authentication_keys")
-	delete(config, "plain_text_authentication_key")
-	config["cost"] = types.Int64Value(20)
-	plan := planWithPrior(t, members, ospfRouterInterfacesAttrTypes, prior, config)
+	elementType := types.ObjectType{AttrTypes: ospfRouterInterfacesAttrTypes}
 
-	sent, diags := ospfInterfaceToAPI(ctx, plan)
-	if diags.HasError() {
-		t.Fatalf("encode: %v", diags)
+	stored := func(network, plain string, keyID int64, key string) types.Object {
+		cost := int64(10)
+		object, diags := ospfInterfaceFromAPI(ctx, ui.OSPFRouterInterfaces{
+			NetworkID: network, AuthenticationType: "md5", Cost: &cost,
+			Md5AuthenticationKeys:      []ui.OSPFRouterMd5AuthenticationKeys{{ID: &keyID, Key: key}},
+			PlainTextAuthenticationKey: plain,
+		})
+		if diags.HasError() {
+			t.Fatalf("decode: %v", diags)
+		}
+		return object
 	}
-	if sent.PlainTextAuthenticationKey != "plain-secret" {
-		t.Errorf("plain_text_authentication_key sent as %q, want the prior key", sent.PlainTextAuthenticationKey)
+	priorA := stored("net-a", "plain-a", 1, "md5-a")
+	priorB := stored("net-b", "plain-b", 2, "md5-b")
+	prior := ospfRouterKitModel{Interfaces: types.ListValueMust(elementType, []attr.Value{priorA, priorB})}
+
+	// planned configures every member but the keys, from the interface it
+	// stands for, against the prior element at its position.
+	planned := func(configured, positional types.Object) attr.Value {
+		config := map[string]attr.Value{}
+		for name, value := range configured.Attributes() {
+			config[name] = value
+		}
+		delete(config, "md5_authentication_keys")
+		delete(config, "plain_text_authentication_key")
+		config["cost"] = types.Int64Value(20)
+		return planWithPrior(t, members, ospfRouterInterfacesAttrTypes, positional, config)
 	}
-	if len(sent.Md5AuthenticationKeys) != 1 || sent.Md5AuthenticationKeys[0].Key != "md5-secret" ||
-		sent.Md5AuthenticationKeys[0].ID == nil || *sent.Md5AuthenticationKeys[0].ID != keyID {
-		t.Errorf("md5_authentication_keys sent as %+v, want the prior key 7", sent.Md5AuthenticationKeys)
+
+	tests := map[string][]attr.Value{
+		"same order": {planned(priorA, priorA), planned(priorB, priorB)},
+		"reordered":  {planned(priorB, priorA), planned(priorA, priorB)},
 	}
-	if sent.Cost == nil || *sent.Cost != 20 {
-		t.Errorf("cost sent as %v, want the configured 20", sent.Cost)
+	want := map[string]struct {
+		plain string
+		id    int64
+		key   string
+	}{"net-a": {"plain-a", 1, "md5-a"}, "net-b": {"plain-b", 2, "md5-b"}}
+	for name, elements := range tests {
+		t.Run(name, func(t *testing.T) {
+			spec := ospfRouterKitSpec()
+			effective := ospfRouterKitModel{Interfaces: types.ListValueMust(elementType, elements)}
+			sdk, diags := spec.ToSDK(ctx, &effective)
+			if diags.HasError() {
+				t.Fatalf("encode: %v", diags)
+			}
+			if diags := spec.BeforeSend(ctx, &effective, &effective, prior, sdk, nil); diags.HasError() {
+				t.Fatalf("BeforeSend: %v", diags)
+			}
+			for _, sent := range sdk.Interfaces {
+				w := want[sent.NetworkID]
+				if sent.PlainTextAuthenticationKey != w.plain {
+					t.Errorf("%s: plain_text_authentication_key sent as %q, want %q",
+						sent.NetworkID, sent.PlainTextAuthenticationKey, w.plain)
+				}
+				if len(sent.Md5AuthenticationKeys) != 1 || sent.Md5AuthenticationKeys[0].Key != w.key ||
+					sent.Md5AuthenticationKeys[0].ID == nil || *sent.Md5AuthenticationKeys[0].ID != w.id {
+					t.Errorf("%s: md5_authentication_keys sent as %+v, want key %d %q",
+						sent.NetworkID, sent.Md5AuthenticationKeys, w.id, w.key)
+				}
+				if sent.Cost == nil || *sent.Cost != 20 {
+					t.Errorf("%s: cost sent as %v, want the configured 20", sent.NetworkID, sent.Cost)
+				}
+			}
+		})
 	}
+
+	// An interface whose network had no stored interface carries nothing.
+	t.Run("new network", func(t *testing.T) {
+		spec := ospfRouterKitSpec()
+		fresh := stored("net-c", "", 3, "")
+		effective := ospfRouterKitModel{Interfaces: types.ListValueMust(elementType,
+			[]attr.Value{planned(fresh, priorA)})}
+		sdk, diags := spec.ToSDK(ctx, &effective)
+		if diags.HasError() {
+			t.Fatalf("encode: %v", diags)
+		}
+		if diags := spec.BeforeSend(ctx, &effective, &effective, prior, sdk, nil); diags.HasError() {
+			t.Fatalf("BeforeSend: %v", diags)
+		}
+		sent := sdk.Interfaces[0]
+		if sent.PlainTextAuthenticationKey != "" || len(sent.Md5AuthenticationKeys) != 0 {
+			t.Errorf("net-c carried %q and %+v, want nothing", sent.PlainTextAuthenticationKey, sent.Md5AuthenticationKeys)
+		}
+	})
 }
 
 // A firewall policy endpoint's v1.117 members, set in the controller's UI,

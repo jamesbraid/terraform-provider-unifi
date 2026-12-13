@@ -6411,10 +6411,7 @@
           "nesting_mode": "list",
           "computed": true,
           "description": "The MD5 authentication keys configured on the interface. Read-only: go-unifi has not measured whether the controller accepts a written value.",
-          "description_kind": "markdown",
-          "plan_modifiers": [
-            "listplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
-          ]
+          "description_kind": "markdown"
         },
         "interfaces.md5_authentication_keys.id": {
           "kind": "attribute",
@@ -6455,10 +6452,7 @@
           "computed": true,
           "sensitive": true,
           "description": "The plain-text authentication key configured on the interface. Read-only: go-unifi has not measured whether the controller accepts a written value.",
-          "description_kind": "markdown",
-          "plan_modifiers": [
-            "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
-          ]
+          "description_kind": "markdown"
         },
         "interfaces.priority": {
           "kind": "attribute",
