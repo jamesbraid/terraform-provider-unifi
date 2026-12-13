@@ -4,7 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-The provider is now built on go-unifi's v1.117 code, which corrects
+## [v0.117.0] - 2026-12-13
+
+The provider is now built on go-unifi v1.117.0, which corrects
 several field types to what the controller stores and sends, and drops
 fields the controller doesn't store.
 
@@ -39,12 +41,14 @@ fields the controller doesn't store.
   `unifi_ospf_router`'s `redistribute_connected_routes_metric_type` and
   `redistribute_static_routes_metric_type` (`e1` or `e2`). Constraints
   go-unifi no longer publishes are gone, so these now leave the check to
-  the controller: `unifi_dns_record`'s `name` and `value` lengths and
-  `port` range, `unifi_bgp`'s `description` and `uploaded_file_name`
-  lengths, `unifi_traffic_route.description`'s length, `unifi_nat`'s
-  `protocol` and `setting_preference`, and `unifi_firewall_policy`'s
-  `protocol` and the endpoints' `matching_target`, `matching_target_type`
-  and `port_matching_type`.
+  the controller: `unifi_dns_record`'s `name` and `value` lengths,
+  `unifi_bgp`'s `description` and `uploaded_file_name` lengths,
+  `unifi_traffic_route.description`'s length, `unifi_nat`'s `protocol`
+  and `setting_preference`, and `unifi_firewall_policy`'s `protocol` and
+  the endpoints' `matching_target`, `matching_target_type` and
+  `port_matching_type`. `unifi_dns_record`'s `port` range check is gone
+  too: go-unifi now publishes it as a measured range (0 to 65535), which
+  the provider doesn't yet turn into a validator.
 - **`unifi_firewall_policy` refuses `source.matching_target =
   "EXTERNAL_SOURCE"` at plan time.** On UniFi Network 10.6.109 and
   11.0.104, creating such a policy answers HTTP 500 with no id, and the
