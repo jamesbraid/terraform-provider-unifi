@@ -85,6 +85,10 @@ Counted on main at the time of writing. Each item is debt to remove.
   of the 2,408 at the time of writing. The envelope of a non-settings type
   (`attr_hidden`, `site_id` and the rest) is among it, because go-unifi
   keeps that key list inside its generator rather than publishing it.
+  On the surfaces that project the polymorphic `Network` type (network,
+  wan, vpn_client, vpn_server, site_to_site_vpn) the same gap is reported
+  as `belongs: unmeasured`: go-unifi's data cannot show whether the field
+  belongs to that kind of network at all.
 - Invented attributes (64). No wire field carries these, for example a
   file-upload alternative to a set of fields. Each one's policy entry states
   why it exists.

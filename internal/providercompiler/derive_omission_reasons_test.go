@@ -329,3 +329,35 @@ func TestCompileWritesOmissionReasonsDeterministically(t *testing.T) {
 		}
 	}
 }
+
+// On a surface whose lead struct is the polymorphic Network, a field no fact
+// explains is reported as not known to belong to that kind of network. A field
+// a fact does explain keeps that reason, and a companion's unmeasured field is
+// not the networkconf's to qualify.
+func TestNetworkSurfaceReportsUnmeasuredAsBelongsUnmeasured(t *testing.T) {
+	source := bootstrap{
+		Resource: bootstrapSchema{Struct: polymorphicNetworkStruct, Fields: []bootstrapField{
+			{Name: "plain", Type: "string"},
+			{Name: "dropped", Type: "string"},
+		}},
+		Companions: []bootstrapCompanion{{Struct: "Gadget", Fields: []bootstrapField{{Name: "loose", Type: "string"}}}},
+	}
+	releases := []behaviorRelease{{
+		release: "11.0.104",
+		facts:   behaviorFacts{Discarded: map[string][]string{polymorphicNetworkStruct: {"dropped"}}},
+	}}
+	got := deriveOmissionReasons([]string{"plain", "dropped", "Gadget.loose"}, source, releases)
+	want := []omittedMapping{
+		{StructuralName: "Gadget.loose", Reason: reasonUnmeasured},
+		{StructuralName: "dropped", Reason: reasonDiscarded},
+		{StructuralName: "plain", Reason: reasonBelongsUnmeasured},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("deriveOmissionReasons() =\n%+v\nwant\n%+v", got, want)
+	}
+
+	source.Resource.Struct = "Widget"
+	if got := deriveOmissionReasons([]string{"plain"}, source, nil); got[0].Reason != reasonUnmeasured {
+		t.Errorf("a non-network surface reports %q, want %q", got[0].Reason, reasonUnmeasured)
+	}
+}

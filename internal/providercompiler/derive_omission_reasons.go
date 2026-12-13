@@ -40,7 +40,17 @@ const (
 	// reasonUnmeasured: go-unifi publishes no fact that explains the
 	// omission. Reported, never dropped: it is the gap left to measure.
 	reasonUnmeasured = "unmeasured"
+	// reasonBelongsUnmeasured replaces reasonUnmeasured on a surface whose
+	// lead struct is the polymorphic Network: one networkconf type carries
+	// every network purpose, and go-unifi publishes nothing that says whether
+	// the field belongs to the kind of network the surface projects. The gap
+	// there is applicability, not only behaviour.
+	reasonBelongsUnmeasured = "belongs: unmeasured"
 )
+
+// polymorphicNetworkStruct is the SDK type every networkconf surface (network,
+// wan, vpn_client, vpn_server, site_to_site_vpn) projects.
+const polymorphicNetworkStruct = "Network"
 
 // omittedMapping is one omitted field's row in the mapping report.
 type omittedMapping struct {
@@ -105,6 +115,9 @@ func deriveOmissionReasons(names []string, source bootstrap, releases []behavior
 		}
 		row := deriveOmissionReason(owners[qualifier], path, releases)
 		row.StructuralName = name
+		if row.Reason == reasonUnmeasured && qualifier == "" && source.Resource.Struct == polymorphicNetworkStruct {
+			row.Reason = reasonBelongsUnmeasured
+		}
 		rows = append(rows, row)
 	}
 	sort.Slice(rows, func(i, j int) bool { return rows[i].StructuralName < rows[j].StructuralName })
