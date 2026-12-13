@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### 🔒 Fixed
+
+- **`unifi_dns_record.port` and `unifi_nat.rule_index` are range-checked
+  at plan time.** The bounds come from the ranges go-unifi measured on
+  UniFi Network 10.6.109 and 11.0.104: `port` takes 0 to 65535 and
+  `rule_index` 0 to 2147483647. A value outside them now fails at plan
+  instead of at apply. `port` had a check until v0.117.0, which dropped it
+  when go-unifi moved the fact from a pattern to a measured range;
+  `rule_index` had none. go-unifi also measures ranges for `unifi_nat`'s
+  `port`, `source_filter.port` and `destination_filter.port` and
+  `unifi_firewall_policy`'s `source.port` and `destination.port`, but
+  those are strings that can hold a list or span such as `80,443` or
+  `8000-8010`, so they get no numeric bound.
+
 ## [v0.117.0] - 2026-12-13
 
 The provider is now built on go-unifi v1.117.0, which corrects
