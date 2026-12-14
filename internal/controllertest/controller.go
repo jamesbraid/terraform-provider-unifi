@@ -115,14 +115,26 @@ func composeEnv() map[string]string {
 // got, once there is a logged-in client to ask.
 func verifyControllerVersion(logger Logger, reported string) error {
 	logger.Printf("UniFi controller version: %s", reported)
-	if !releaseInRange(reported, unifi.FloorVersion, unifi.UnifiVersion) {
-		return fmt.Errorf(
-			"controller reported version %q, outside the releases the SDK serves (%s to %s): "+
-				"the running image does not match its tag",
-			reported, unifi.FloorVersion, unifi.UnifiVersion,
-		)
+	if releaseInRange(reported, unifi.FloorVersion, unifi.UnifiVersion) {
+		return nil
 	}
-	return nil
+	// The gate compares the report with the SDK's span, not with the image
+	// tag, so it says which side of the span the release falls on and no more.
+	served := fmt.Sprintf("the releases this SDK serves (%s to %s)", unifi.FloorVersion, unifi.UnifiVersion)
+	parsed, ok := parseRelease(reported)
+	low, _ := parseRelease(unifi.FloorVersion)
+	switch {
+	case !ok:
+		return fmt.Errorf("controller reported version %q, which is not a release number; "+
+			"cannot check it against %s", reported, served)
+	case slices.Compare(parsed, low) < 0:
+		return fmt.Errorf("controller reported version %q, older than %s: "+
+			"pin a controller image at or above %s", reported, served, unifi.FloorVersion)
+	default:
+		return fmt.Errorf("controller reported version %q, newer than %s: "+
+			"move go-unifi to a release that serves it, or pin an older controller image",
+			reported, served)
+	}
 }
 
 // releaseInRange reports whether a dotted numeric release lies between floor

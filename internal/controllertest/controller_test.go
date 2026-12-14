@@ -148,6 +148,20 @@ func TestVerifyControllerVersion(t *testing.T) {
 					t.Errorf("verifyControllerVersion() error = %q, want it to name %q", err, named)
 				}
 			}
+			if strings.Contains(err.Error(), "tag") {
+				t.Errorf("verifyControllerVersion() error = %q blames the image tag, which the gate never compares", err)
+			}
+		})
+	}
+
+	// The error says which side of the span the release falls on, so a newer
+	// console is not mistaken for a mislabelled image.
+	for release, want := range map[string]string{"99.0.0": "newer than", "1.2.3": "older than", "10.x.1": "not a release number"} {
+		t.Run("direction for "+release, func(t *testing.T) {
+			err := verifyControllerVersion(&fakeLogger{}, release)
+			if err == nil || !strings.Contains(err.Error(), want) {
+				t.Errorf("verifyControllerVersion(%q) error = %v, want it to say %q", release, err, want)
+			}
 		})
 	}
 
