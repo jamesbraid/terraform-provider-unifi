@@ -67,7 +67,7 @@ func TestEffectiveControllerImageHonoursTheOverride(t *testing.T) {
 
 func TestDefaultControllerImageTracksTheSDK(t *testing.T) {
 	got := DefaultControllerImage()
-	want := regexp.MustCompile(`^ghcr\.io/jamesbraid/unifi-network:` + regexp.QuoteMeta(unifi.FloorVersion) + `-sim@sha256:[0-9a-f]{64}$`)
+	want := regexp.MustCompile(`^ghcr\.io/oddparts/unifi-network:` + regexp.QuoteMeta(unifi.FloorVersion) + `-sim@sha256:[0-9a-f]{64}$`)
 	if !want.MatchString(got) {
 		t.Errorf("DefaultControllerImage() = %q, want the %s -sim tag pinned by digest", got, unifi.FloorVersion)
 	}

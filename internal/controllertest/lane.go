@@ -20,24 +20,25 @@ const (
 	LaneUOS        = "uos"
 )
 
-// DefaultUOSConsoleImage is UniFi OS Server 6.0.21 with its setup completed
-// and an owner seeded, running Network 11.0.104. Pinned by digest: the tag
-// slides. Every UniFi OS image this package names is the same build
-// (unifi-containers 2a87966), so the lanes differ only in their state.
-const DefaultUOSConsoleImage = "ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-seeded" +
-	"@sha256:6f3277296df59ee35ad12aa8c5aca079a7347459c919376fb2974ff0e9a7f81e"
+// DefaultUOSConsoleImage is UniFi OS Server 6.0.24 with its setup completed
+// and an owner seeded, running Network 11.1.61. Pinned by digest: the tag
+// slides. Every UniFi OS image this package names is the same release
+// (unifi-containers uos-network11/6.0.24-2), so the lanes differ only in
+// their state.
+const DefaultUOSConsoleImage = "ghcr.io/oddparts/unifi-os-server:11.1.61-uos6.0.24-seeded" +
+	"@sha256:56199c44b76d9f2139602271b013cfd17fdb5cc1b7698e3632a53dc942f0fa50"
 
 // UOSMigratedImage is the seeded console with a fixture site written on
-// Network 10.6.109, on the legacy firewall, and already upgraded to 11.0.104.
+// Network 10.6.109, on the legacy firewall, and already upgraded to 11.1.61.
 // Its site holds an adopted access point, switch and gateway, re-keyed by the
 // upgrade and offline until something informs as them again.
-const UOSMigratedImage = "ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-migrated" +
-	"@sha256:ed6313196aa5afddbf4081e0d37ee793e1c740f2ee4c8ee845d77b7e79836f28"
+const UOSMigratedImage = "ghcr.io/oddparts/unifi-os-server:11.1.61-uos6.0.24-migrated" +
+	"@sha256:e7d63d3f90e7a3354ea29c8740afe5c999e3e28be532e8ce6c9b20e2841f4e1c"
 
 // UOSMigratedZBFImage is UOSMigratedImage with the site switched to the
 // zone-based firewall on 10.6.109, before the upgrade.
-const UOSMigratedZBFImage = "ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-migrated-zbf" +
-	"@sha256:14d7f76cb42bae189c3e0bb2414357c0cf49c2cb5d8dbd005c6a1797ebe5fd06"
+const UOSMigratedZBFImage = "ghcr.io/oddparts/unifi-os-server:11.1.61-uos6.0.24-migrated-zbf" +
+	"@sha256:3a5bd97a41d3bf0d8d7db5360e48045e67ed09766043cada7da09ffb74a4abc7"
 
 // UNIFI_TEST_UOS_FIXTURE picks the state the UniFi OS lane starts from. The
 // seeded console is an empty site, so the device tests need one of the

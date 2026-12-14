@@ -118,7 +118,7 @@ go test ./unifi ./internal/resourcekit
 A controller bump also needs a new controller image. The acceptance suite runs
 against a pinned, emulated controller instead of a live one. The harness takes
 the image tag from the SDK (`internal/controllertest.DefaultControllerImage`,
-`ghcr.io/jamesbraid/unifi-network:<unifi.FloorVersion>-sim`), pinned by
+`ghcr.io/oddparts/unifi-network:<unifi.FloorVersion>-sim`), pinned by
 the digest in `controllerImageDigests`. A floor release with no digest
 fails the run, and `UNIFI_TEST_CONTROLLER_IMAGE` overrides it. CI
 separately pins the version of `unifi-emu-herder`, which drives the

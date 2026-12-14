@@ -34,27 +34,27 @@ jobs:
       matrix:
         include:
           - name: standalone
-            controller_image: ghcr.io/jamesbraid/unifi-network:10.6.109-sim@sha256:d80a24228de03f9d301dfbb845ebec9d641cff7b9a52645b2c6abd4540cd50a6
-            marker: "UniFi controller image: ghcr.io/jamesbraid/unifi-network:10.6.109-sim@sha256:d80a24228de03f9d301dfbb845ebec9d641cff7b9a52645b2c6abd4540cd50a6"
+            controller_image: ghcr.io/oddparts/unifi-network:10.6.109-sim@sha256:a02e0a01da9868895efdeff6398f31e9110f91eaeacf3dd6a3f14a93c724e002
+            marker: "UniFi controller image: ghcr.io/oddparts/unifi-network:10.6.109-sim@sha256:a02e0a01da9868895efdeff6398f31e9110f91eaeacf3dd6a3f14a93c724e002"
           - name: uos-seeded
             lane: uos
             fixture: seeded
-            uos_image: ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-seeded@sha256:6f3277296df59ee35ad12aa8c5aca079a7347459c919376fb2974ff0e9a7f81e
+            uos_image: ghcr.io/oddparts/unifi-os-server:11.1.61-uos6.0.24-seeded@sha256:56199c44b76d9f2139602271b013cfd17fdb5cc1b7698e3632a53dc942f0fa50
           - name: uos-migrated
             lane: uos
             fixture: migrated
-            uos_image: ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-migrated@sha256:ed6313196aa5afddbf4081e0d37ee793e1c740f2ee4c8ee845d77b7e79836f28
+            uos_image: ghcr.io/oddparts/unifi-os-server:11.1.61-uos6.0.24-migrated@sha256:e7d63d3f90e7a3354ea29c8740afe5c999e3e28be532e8ce6c9b20e2841f4e1c
           - name: uos-migrated-zbf
             lane: uos
             fixture: migrated-zbf
-            uos_image: ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-migrated-zbf@sha256:14d7f76cb42bae189c3e0bb2414357c0cf49c2cb5d8dbd005c6a1797ebe5fd06
+            uos_image: ghcr.io/oddparts/unifi-os-server:11.1.61-uos6.0.24-migrated-zbf@sha256:3a5bd97a41d3bf0d8d7db5360e48045e67ed09766043cada7da09ffb74a4abc7
           # The in-place 10.6 to 11 upgrade. The test boots its own console,
           # so the lane runs that one test.
           - name: uos-upgrade
             upgrade: "1"
             make_args: TEST=./unifi TESTARGS=-run=TestAccNetwork11UpgradeRehomesEveryObject
             marker: '"Test":"TestAccNetwork11UpgradeRehomesEveryObject"'
-            uos_image: ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-upgrade@sha256:a0f24d1ddb152ffb0de3a6cd3e179258d146142995128c27aa7d621ff48b074d
+            uos_image: ghcr.io/oddparts/unifi-os-server:11.1.61-uos6.0.24-upgrade@sha256:8daca7ad434b30487857389b4667c1a93b5cc5f0a74fc326c3cbeb86c1f5d3df
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:

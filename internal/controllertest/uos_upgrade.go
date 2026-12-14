@@ -14,11 +14,11 @@ import (
 	"github.com/testcontainers/testcontainers-go/wait"
 )
 
-// DefaultUOSUpgradeImage is UniFi OS Server 6.0.21 seeded on Network
-// 10.6.109 with 11.0.104 staged for an offline in-place upgrade. Pinned by
+// DefaultUOSUpgradeImage is UniFi OS Server 6.0.24 seeded on Network
+// 10.6.109 with 11.1.61 staged for an offline in-place upgrade. Pinned by
 // digest: the tag slides.
-const DefaultUOSUpgradeImage = "ghcr.io/jamesbraid/unifi-os-server:6.0.21-rc-upgrade" +
-	"@sha256:a0f24d1ddb152ffb0de3a6cd3e179258d146142995128c27aa7d621ff48b074d"
+const DefaultUOSUpgradeImage = "ghcr.io/oddparts/unifi-os-server:11.1.61-uos6.0.24-upgrade" +
+	"@sha256:8daca7ad434b30487857389b4667c1a93b5cc5f0a74fc326c3cbeb86c1f5d3df"
 
 const (
 	uosConsolePort  = "443/tcp"
@@ -90,8 +90,8 @@ type IDMapping struct {
 }
 
 // UOSConsole is a running UniFi OS console. The upgrade image starts on
-// Network 10.6.109 and can be upgraded in place to 11.0.104; the seeded image
-// starts on 11.0.104.
+// Network 10.6.109 and can be upgraded in place to 11.1.61; the seeded image
+// starts on 11.1.61.
 type UOSConsole struct {
 	container testcontainers.Container
 	// APIURL is the console root the provider is pointed at; it changes if a

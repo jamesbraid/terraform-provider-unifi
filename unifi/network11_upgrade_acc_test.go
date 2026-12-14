@@ -81,7 +81,7 @@ resource "unifi_wireguard_peer" "b" {
 `
 
 // TestAccNetwork11UpgradeRehomesEveryObject builds state on Network 10.6.109,
-// upgrades the console in place to 11.0.104, and requires the next refresh
+// upgrades the console in place to 11.1.61, and requires the next refresh
 // to move every resource to exactly the UUID the controller's own migration
 // recorded for it, with a plan that changes nothing afterwards.
 //

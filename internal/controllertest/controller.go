@@ -71,7 +71,7 @@ func DefaultControllerImage() string {
 	if !ok {
 		panic("controllertest: no pinned controller image digest for floor release " + unifi.FloorVersion)
 	}
-	return "ghcr.io/jamesbraid/unifi-network:" + unifi.FloorVersion + "-sim@" + digest
+	return "ghcr.io/oddparts/unifi-network:" + unifi.FloorVersion + "-sim@" + digest
 }
 
 // controllerImageDigests pins the -sim tag of each floor release by digest.
@@ -79,8 +79,8 @@ func DefaultControllerImage() string {
 // tests whichever build it cached first. A floor release with no entry fails
 // the run instead of falling back to the tag.
 var controllerImageDigests = map[string]string{
-	// 10.6.109-2, unifi-containers e016b11.
-	"10.6.109": "sha256:d80a24228de03f9d301dfbb845ebec9d641cff7b9a52645b2c6abd4540cd50a6",
+	// unifi-containers network/10.6.109-5.
+	"10.6.109": "sha256:a02e0a01da9868895efdeff6398f31e9110f91eaeacf3dd6a3f14a93c724e002",
 }
 
 // composeEnv fills UNIFI_TEST_CONTROLLER_IMAGE for compose only when the
