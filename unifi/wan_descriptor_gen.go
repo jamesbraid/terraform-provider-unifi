@@ -5,6 +5,7 @@ package unifi
 import (
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
 )
@@ -48,10 +49,34 @@ func wanGenFields() []resourcekit.Field[wanKitModel, ui.Network] {
 			Model: func(m *wanKitModel) *types.Bool { return &m.Enabled },
 			SDK:   func(s *ui.Network) *bool { return &s.Enabled },
 		},
+		resourcekit.StringLikePtrField[wanKitModel, ui.Network, types.String]{
+			Wire:  "ipv6_setting_preference",
+			Model: func(m *wanKitModel) *types.String { return &m.IPv6SettingPreference },
+			SDK:   func(s *ui.Network) **string { return &s.IPV6SettingPreference },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
+		resourcekit.StringLikePtrField[wanKitModel, ui.Network, types.String]{
+			Wire:  "name",
+			Model: func(m *wanKitModel) *types.String { return &m.Name },
+			SDK:   func(s *ui.Network) **string { return &s.Name },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
 		resourcekit.BoolField[wanKitModel, ui.Network]{
 			Wire:  "report_wan_event",
 			Model: func(m *wanKitModel) *types.Bool { return &m.ReportWANEvent },
 			SDK:   func(s *ui.Network) *bool { return &s.ReportWANEvent },
+		},
+		resourcekit.StringLikePtrField[wanKitModel, ui.Network, types.String]{
+			Wire:  "setting_preference",
+			Model: func(m *wanKitModel) *types.String { return &m.SettingPreference },
+			SDK:   func(s *ui.Network) **string { return &s.SettingPreference },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
+		resourcekit.StringLikePtrField[wanKitModel, ui.Network, types.String]{
+			Wire:  "wan_dslite_remote_host",
+			Model: func(m *wanKitModel) *types.String { return &m.WANDsliteRemoteHost },
+			SDK:   func(s *ui.Network) **string { return &s.WANDsliteRemoteHost },
+			New:   func(v basetypes.StringValue) types.String { return v },
 		},
 		resourcekit.BoolField[wanKitModel, ui.Network]{
 			Wire:  "wan_dslite_remote_host_auto",
@@ -63,6 +88,18 @@ func wanGenFields() []resourcekit.Field[wanKitModel, ui.Network] {
 			Model: func(m *wanKitModel) *types.List { return &m.IPAliases },
 			SDK:   func(s *ui.Network) *[]string { return &s.WANIPAliases },
 			Elide: resourcekit.NullZero,
+		},
+		resourcekit.StringLikePtrField[wanKitModel, ui.Network, types.String]{
+			Wire:  "wan_type",
+			Model: func(m *wanKitModel) *types.String { return &m.Type },
+			SDK:   func(s *ui.Network) **string { return &s.WANType },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
+		resourcekit.StringLikePtrField[wanKitModel, ui.Network, types.String]{
+			Wire:  "wan_type_v6",
+			Model: func(m *wanKitModel) *types.String { return &m.TypeV6 },
+			SDK:   func(s *ui.Network) **string { return &s.WANTypeV6 },
+			New:   func(v basetypes.StringValue) types.String { return v },
 		},
 	}
 }

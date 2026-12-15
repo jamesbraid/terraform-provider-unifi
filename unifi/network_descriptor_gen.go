@@ -7,6 +7,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
 )
@@ -62,10 +63,28 @@ func networkGenFields() []resourcekit.Field[networkKitModel, ui.Network] {
 			Model: func(m *networkKitModel) *types.Bool { return &m.AutoScale },
 			SDK:   func(s *ui.Network) *bool { return &s.AutoScaleEnabled },
 		},
+		resourcekit.StringLikePtrField[networkKitModel, ui.Network, types.String]{
+			Wire:  "domain_name",
+			Model: func(m *networkKitModel) *types.String { return &m.DomainName },
+			SDK:   func(s *ui.Network) **string { return &s.DomainName },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
 		resourcekit.BoolField[networkKitModel, ui.Network]{
 			Wire:  "enabled",
 			Model: func(m *networkKitModel) *types.Bool { return &m.Enabled },
 			SDK:   func(s *ui.Network) *bool { return &s.Enabled },
+		},
+		resourcekit.StringLikePtrField[networkKitModel, ui.Network, types.String]{
+			Wire:  "firewall_zone_id",
+			Model: func(m *networkKitModel) *types.String { return &m.FirewallZoneID },
+			SDK:   func(s *ui.Network) **string { return &s.FirewallZoneID },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
+		resourcekit.StringLikePtrField[networkKitModel, ui.Network, types.String]{
+			Wire:  "gateway_type",
+			Model: func(m *networkKitModel) *types.String { return &m.GatewayType },
+			SDK:   func(s *ui.Network) **string { return &s.GatewayType },
+			New:   func(v basetypes.StringValue) types.String { return v },
 		},
 		resourcekit.BoolField[networkKitModel, ui.Network]{
 			Wire:  "igmp_snooping",
@@ -89,10 +108,28 @@ func networkGenFields() []resourcekit.Field[networkKitModel, ui.Network] {
 			SDK:   func(s *ui.Network) *[]string { return &s.IPV6Aliases },
 			Elide: resourcekit.KeepZero,
 		},
+		resourcekit.StringLikePtrField[networkKitModel, ui.Network, types.String]{
+			Wire:  "ipv6_client_address_assignment",
+			Model: func(m *networkKitModel) *types.String { return &m.IPv6ClientAddressAssignment },
+			SDK:   func(s *ui.Network) **string { return &s.IPV6ClientAddressAssignment },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
+		resourcekit.StringLikePtrField[networkKitModel, ui.Network, types.String]{
+			Wire:  "ipv6_interface_type",
+			Model: func(m *networkKitModel) *types.String { return &m.IPv6InterfaceType },
+			SDK:   func(s *ui.Network) **string { return &s.IPV6InterfaceType },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
 		resourcekit.BoolField[networkKitModel, ui.Network]{
 			Wire:  "ipv6_pd_auto_prefixid_enabled",
 			Model: func(m *networkKitModel) *types.Bool { return &m.IPv6PDAutoPrefixidEnabled },
 			SDK:   func(s *ui.Network) *bool { return &s.IPV6PDAutoPrefixidEnabled },
+		},
+		resourcekit.StringLikePtrField[networkKitModel, ui.Network, types.String]{
+			Wire:  "ipv6_pd_interface",
+			Model: func(m *networkKitModel) *types.String { return &m.IPv6PDInterface },
+			SDK:   func(s *ui.Network) **string { return &s.IPV6PDInterface },
+			New:   func(v basetypes.StringValue) types.String { return v },
 		},
 		resourcekit.StringField[networkKitModel, ui.Network]{
 			Wire:  "ipv6_pd_prefixid",
@@ -100,20 +137,56 @@ func networkGenFields() []resourcekit.Field[networkKitModel, ui.Network] {
 			SDK:   func(s *ui.Network) *string { return &s.IPV6PDPrefixid },
 			Elide: resourcekit.KeepZero,
 		},
+		resourcekit.StringLikePtrField[networkKitModel, ui.Network, types.String]{
+			Wire:  "ipv6_pd_start",
+			Model: func(m *networkKitModel) *types.String { return &m.IPv6PDStart },
+			SDK:   func(s *ui.Network) **string { return &s.IPV6PDStart },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
+		resourcekit.StringLikePtrField[networkKitModel, ui.Network, types.String]{
+			Wire:  "ipv6_pd_stop",
+			Model: func(m *networkKitModel) *types.String { return &m.IPv6PDStop },
+			SDK:   func(s *ui.Network) **string { return &s.IPV6PDStop },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
 		resourcekit.BoolField[networkKitModel, ui.Network]{
 			Wire:  "ipv6_ra_enabled",
 			Model: func(m *networkKitModel) *types.Bool { return &m.IPv6RA },
 			SDK:   func(s *ui.Network) *bool { return &s.IPV6RaEnabled },
+		},
+		resourcekit.StringLikePtrField[networkKitModel, ui.Network, types.String]{
+			Wire:  "ipv6_ra_priority",
+			Model: func(m *networkKitModel) *types.String { return &m.IPv6RAPriority },
+			SDK:   func(s *ui.Network) **string { return &s.IPV6RaPriority },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
+		resourcekit.StringLikePtrField[networkKitModel, ui.Network, types.String]{
+			Wire:  "ipv6_subnet",
+			Model: func(m *networkKitModel) *types.String { return &m.IPv6StaticSubnet },
+			SDK:   func(s *ui.Network) **string { return &s.IPV6Subnet },
+			New:   func(v basetypes.StringValue) types.String { return v },
 		},
 		resourcekit.BoolField[networkKitModel, ui.Network]{
 			Wire:  "lte_lan_enabled",
 			Model: func(m *networkKitModel) *types.Bool { return &m.LteLAN },
 			SDK:   func(s *ui.Network) *bool { return &s.LteLanEnabled },
 		},
+		resourcekit.StringLikePtrField[networkKitModel, ui.Network, types.String]{
+			Wire:  "name",
+			Model: func(m *networkKitModel) *types.String { return &m.Name },
+			SDK:   func(s *ui.Network) **string { return &s.Name },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
 		resourcekit.BoolField[networkKitModel, ui.Network]{
 			Wire:  "network_isolation_enabled",
 			Model: func(m *networkKitModel) *types.Bool { return &m.NetworkIsolation },
 			SDK:   func(s *ui.Network) *bool { return &s.NetworkIsolationEnabled },
+		},
+		resourcekit.StringLikePtrField[networkKitModel, ui.Network, types.String]{
+			Wire:  "setting_preference",
+			Model: func(m *networkKitModel) *types.String { return &m.SettingPreference },
+			SDK:   func(s *ui.Network) **string { return &s.SettingPreference },
+			New:   func(v basetypes.StringValue) types.String { return v },
 		},
 	}
 }

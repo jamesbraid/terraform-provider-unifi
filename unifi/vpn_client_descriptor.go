@@ -14,17 +14,6 @@ import (
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
 )
 
-func vpnClientPtr(
-	wire string,
-	model func(*vpnClientKitModel) *types.String,
-	sdk func(*ui.Network) **string,
-) resourcekit.StringLikePtrField[vpnClientKitModel, ui.Network, types.String] {
-	return resourcekit.StringLikePtrField[vpnClientKitModel, ui.Network, types.String]{
-		Wire: wire, Model: model, SDK: sdk,
-		New: func(v basetypes.StringValue) types.String { return v },
-	}
-}
-
 // vpnClientAfterReceive carries forward what the controller cannot report.
 //
 // prior is the plan on create, the state on read, and the state with the
@@ -146,8 +135,6 @@ func vpnClientKitSpec() resourcekit.Spec[vpnClientKitModel, ui.Network] {
 		AfterReceive:    vpnClientAfterReceive,
 		UnwritableWires: vpnClientUnwritableWires,
 		Fields: resourcekit.Override(vpnClientGenFields(), []resourcekit.Field[vpnClientKitModel, ui.Network]{
-			vpnClientPtr("name", func(m *vpnClientKitModel) *types.String { return &m.Name },
-				func(s *ui.Network) **string { return &s.Name }),
 			resourcekit.StringLikePtrField[vpnClientKitModel, ui.Network, cidrtypes.IPv4Prefix]{
 				Wire:  "ip_subnet",
 				Model: func(m *vpnClientKitModel) *cidrtypes.IPv4Prefix { return &m.Subnet },

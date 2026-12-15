@@ -325,19 +325,6 @@ func networkDescriptorWiresAndHooks(t *testing.T) (map[string]bool, []ast.Node) 
 			return true
 		})
 	}
-	// The netPtr/netBool helpers pass the wire name as their first argument.
-	ast.Inspect(file, func(n ast.Node) bool {
-		call, ok := n.(*ast.CallExpr)
-		if !ok || len(call.Args) == 0 {
-			return true
-		}
-		if ident, ok := call.Fun.(*ast.Ident); ok &&
-			(ident.Name == "netPtr" || ident.Name == "netBool") {
-			addLit(call.Args[0])
-		}
-		return true
-	})
-
 	var hooks []ast.Node
 	for _, decl := range file.Decls {
 		if fn, ok := decl.(*ast.FuncDecl); ok &&

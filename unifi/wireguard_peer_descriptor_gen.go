@@ -5,6 +5,7 @@ package unifi
 import (
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
 )
@@ -66,6 +67,12 @@ func wireguardPeerGenFields() []resourcekit.Field[wireguardPeerKitModel, ui.Wire
 			Model: func(m *wireguardPeerKitModel) *types.String { return &m.NetworkID },
 			SDK:   func(s *ui.WireGuardPeer) *string { return &s.NetworkID },
 			Elide: resourcekit.KeepZero,
+		},
+		resourcekit.StringLikePtrField[wireguardPeerKitModel, ui.WireGuardPeer, types.String]{
+			Wire:  "preshared_key",
+			Model: func(m *wireguardPeerKitModel) *types.String { return &m.PresharedKey },
+			SDK:   func(s *ui.WireGuardPeer) **string { return &s.PresharedKey },
+			New:   func(v basetypes.StringValue) types.String { return v },
 		},
 		resourcekit.StringField[wireguardPeerKitModel, ui.WireGuardPeer]{
 			Wire:  "public_key",

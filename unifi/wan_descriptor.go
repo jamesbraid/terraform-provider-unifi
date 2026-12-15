@@ -187,20 +187,8 @@ func wanKitSpec() resourcekit.Spec[wanKitModel, ui.Network] {
 		AlwaysWire: []string{"purpose", "wan_networkgroup", "attr_hidden_id"},
 
 		Fields: resourcekit.Override(wanGenFields(), []resourcekit.Field[wanKitModel, ui.Network]{
-			wanPtr("name", func(m *wanKitModel) *types.String { return &m.Name },
-				func(s *ui.Network) **string { return &s.Name }),
-			wanPtr("wan_type", func(m *wanKitModel) *types.String { return &m.Type },
-				func(s *ui.Network) **string { return &s.WANType }),
-			wanPtr("wan_type_v6", func(m *wanKitModel) *types.String { return &m.TypeV6 },
-				func(s *ui.Network) **string { return &s.WANTypeV6 }),
 			wanPtr("wan_networkgroup", func(m *wanKitModel) *types.String { return &m.Networkgroup },
 				func(s *ui.Network) **string { return &s.WANNetworkGroup }),
-			wanPtr("setting_preference",
-				func(m *wanKitModel) *types.String { return &m.SettingPreference },
-				func(s *ui.Network) **string { return &s.SettingPreference }),
-			wanPtr("ipv6_setting_preference",
-				func(m *wanKitModel) *types.String { return &m.IPv6SettingPreference },
-				func(s *ui.Network) **string { return &s.IPV6SettingPreference }),
 			// ReadOnly, and not because the controller owns them: the WAN
 			// purpose's encoder drops both wires, so the hand resource's
 			// masked writes never carried them either (networkMaskFor
@@ -213,9 +201,6 @@ func wanKitSpec() resourcekit.Spec[wanKitModel, ui.Network] {
 			resourcekit.ReadOnly(wanBool("mac_override_enabled",
 				func(m *wanKitModel) *types.Bool { return &m.MACOverrideEnabled },
 				func(s *ui.Network) *bool { return &s.MACOverrideEnabled })),
-			wanPtr("wan_dslite_remote_host",
-				func(m *wanKitModel) *types.String { return &m.WANDsliteRemoteHost },
-				func(s *ui.Network) **string { return &s.WANDsliteRemoteHost }),
 			resourcekit.ScatteredObjectField[wanKitModel, ui.Network]{
 				Wires:     []string{"wan_vlan_enabled", "wan_vlan"},
 				Model:     func(m *wanKitModel) *types.Object { return &m.VLAN },

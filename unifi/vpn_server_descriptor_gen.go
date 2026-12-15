@@ -6,6 +6,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-nettypes/cidrtypes"
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
 )
@@ -34,6 +35,18 @@ func vpnServerGenFields() []resourcekit.Field[vpnServerKitModel, ui.Network] {
 			Wire:  "enabled",
 			Model: func(m *vpnServerKitModel) *types.Bool { return &m.Enabled },
 			SDK:   func(s *ui.Network) *bool { return &s.Enabled },
+		},
+		resourcekit.StringLikePtrField[vpnServerKitModel, ui.Network, types.String]{
+			Wire:  "name",
+			Model: func(m *vpnServerKitModel) *types.String { return &m.Name },
+			SDK:   func(s *ui.Network) **string { return &s.Name },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
+		resourcekit.StringLikePtrField[vpnServerKitModel, ui.Network, types.String]{
+			Wire:  "radiusprofile_id",
+			Model: func(m *vpnServerKitModel) *types.String { return &m.RadiusprofileID },
+			SDK:   func(s *ui.Network) **string { return &s.RADIUSProfileID },
+			New:   func(v basetypes.StringValue) types.String { return v },
 		},
 	}
 }

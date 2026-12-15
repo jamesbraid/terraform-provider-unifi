@@ -530,12 +530,6 @@ func vpnServerKitSpec() resourcekit.Spec[vpnServerKitModel, ui.Network] {
 		AfterReceive:    vpnServerAfterReceive,
 		UnwritableWires: vpnServerUnwritableWires,
 		Fields: resourcekit.Override(vpnServerGenFields(), []resourcekit.Field[vpnServerKitModel, ui.Network]{
-			resourcekit.StringLikePtrField[vpnServerKitModel, ui.Network, types.String]{
-				Wire:  "name",
-				Model: func(m *vpnServerKitModel) *types.String { return &m.Name },
-				SDK:   func(s *ui.Network) **string { return &s.Name },
-				New:   func(v basetypes.StringValue) types.String { return v },
-			},
 			resourcekit.StringLikePtrField[vpnServerKitModel, ui.Network, cidrtypes.IPv4Prefix]{
 				Wire:  "ip_subnet",
 				Model: func(m *vpnServerKitModel) *cidrtypes.IPv4Prefix { return &m.Subnet },
@@ -543,12 +537,6 @@ func vpnServerKitSpec() resourcekit.Spec[vpnServerKitModel, ui.Network] {
 				New: func(v basetypes.StringValue) cidrtypes.IPv4Prefix {
 					return cidrtypes.IPv4Prefix{StringValue: v}
 				},
-			},
-			resourcekit.StringLikePtrField[vpnServerKitModel, ui.Network, types.String]{
-				Wire:  "radiusprofile_id",
-				Model: func(m *vpnServerKitModel) *types.String { return &m.RadiusprofileID },
-				SDK:   func(s *ui.Network) **string { return &s.RADIUSProfileID },
-				New:   func(v basetypes.StringValue) types.String { return v },
 			},
 			// dhcpd_dns_enabled has no omitempty in the UserVPN alias and
 			// always travels. The four slots share ONE predicate --

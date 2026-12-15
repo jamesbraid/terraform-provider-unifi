@@ -42,6 +42,12 @@ func vpnClientGenFields() []resourcekit.Field[vpnClientKitModel, ui.Network] {
 				SDK:   func(s *ui.Network) **string { return &s.MssClampIPV6 },
 				New:   func(v basetypes.StringValue) types.String { return v },
 			}),
+		resourcekit.StringLikePtrField[vpnClientKitModel, ui.Network, types.String]{
+			Wire:  "name",
+			Model: func(m *vpnClientKitModel) *types.String { return &m.Name },
+			SDK:   func(s *ui.Network) **string { return &s.Name },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
 		resourcekit.BoolField[vpnClientKitModel, ui.Network]{
 			Wire:  "vpn_client_default_route",
 			Model: func(m *vpnClientKitModel) *types.Bool { return &m.DefaultRoute },

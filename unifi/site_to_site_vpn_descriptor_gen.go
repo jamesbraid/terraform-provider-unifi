@@ -4,6 +4,7 @@ package unifi
 
 import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
 )
@@ -30,6 +31,12 @@ func siteToSiteVpnGenFields() []resourcekit.Field[siteToSiteVpnKitModel, ui.Netw
 			Model: func(m *siteToSiteVpnKitModel) *types.Bool { return &m.DynamicRouting },
 			SDK:   func(s *ui.Network) *bool { return &s.IPSecDynamicRouting },
 		},
+		resourcekit.StringLikePtrField[siteToSiteVpnKitModel, ui.Network, types.String]{
+			Wire:  "ipsec_encryption",
+			Model: func(m *siteToSiteVpnKitModel) *types.String { return &m.IKEEncryption },
+			SDK:   func(s *ui.Network) **string { return &s.IPSecEncryption },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
 		resourcekit.Int64PtrField[siteToSiteVpnKitModel, ui.Network]{
 			Wire:     "ipsec_esp_dh_group",
 			Model:    func(m *siteToSiteVpnKitModel) *types.Int64 { return &m.ESPDhGroup },
@@ -37,10 +44,52 @@ func siteToSiteVpnGenFields() []resourcekit.Field[siteToSiteVpnKitModel, ui.Netw
 			Elide:    resourcekit.KeepZero,
 			OmitZero: true,
 		},
+		resourcekit.StringLikePtrField[siteToSiteVpnKitModel, ui.Network, types.String]{
+			Wire:  "ipsec_esp_encryption",
+			Model: func(m *siteToSiteVpnKitModel) *types.String { return &m.ESPEncryption },
+			SDK:   func(s *ui.Network) **string { return &s.IPSecEspEncryption },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
+		resourcekit.StringLikePtrField[siteToSiteVpnKitModel, ui.Network, types.String]{
+			Wire:  "ipsec_esp_hash",
+			Model: func(m *siteToSiteVpnKitModel) *types.String { return &m.ESPHash },
+			SDK:   func(s *ui.Network) **string { return &s.IPSecEspHash },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
+		resourcekit.StringLikePtrField[siteToSiteVpnKitModel, ui.Network, types.String]{
+			Wire:  "ipsec_hash",
+			Model: func(m *siteToSiteVpnKitModel) *types.String { return &m.IKEHash },
+			SDK:   func(s *ui.Network) **string { return &s.IPSecHash },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
+		resourcekit.StringLikePtrField[siteToSiteVpnKitModel, ui.Network, types.String]{
+			Wire:  "ipsec_interface",
+			Model: func(m *siteToSiteVpnKitModel) *types.String { return &m.Interface },
+			SDK:   func(s *ui.Network) **string { return &s.IPSecInterface },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
+		resourcekit.StringLikePtrField[siteToSiteVpnKitModel, ui.Network, types.String]{
+			Wire:  "ipsec_key_exchange",
+			Model: func(m *siteToSiteVpnKitModel) *types.String { return &m.KeyExchange },
+			SDK:   func(s *ui.Network) **string { return &s.IPSecKeyExchange },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
 		resourcekit.BoolField[siteToSiteVpnKitModel, ui.Network]{
 			Wire:  "ipsec_pfs",
 			Model: func(m *siteToSiteVpnKitModel) *types.Bool { return &m.PFS },
 			SDK:   func(s *ui.Network) *bool { return &s.IPSecPfs },
+		},
+		resourcekit.StringLikePtrField[siteToSiteVpnKitModel, ui.Network, types.String]{
+			Wire:  "ipsec_profile",
+			Model: func(m *siteToSiteVpnKitModel) *types.String { return &m.Profile },
+			SDK:   func(s *ui.Network) **string { return &s.IPSecProfile },
+			New:   func(v basetypes.StringValue) types.String { return v },
+		},
+		resourcekit.StringLikePtrField[siteToSiteVpnKitModel, ui.Network, types.String]{
+			Wire:  "name",
+			Model: func(m *siteToSiteVpnKitModel) *types.String { return &m.Name },
+			SDK:   func(s *ui.Network) **string { return &s.Name },
+			New:   func(v basetypes.StringValue) types.String { return v },
 		},
 		resourcekit.StringListField[siteToSiteVpnKitModel, ui.Network]{
 			Wire:  "remote_vpn_subnets",

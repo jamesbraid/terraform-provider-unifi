@@ -22,21 +22,6 @@ import (
 
 type netModel = networkKitModel
 
-// netPtr is the shape most of unifi.Network's scalars have: a *string the model
-// carries as a plain types.String. Same helper, same reason, as s2sPtr.
-func netPtr(
-	wire string,
-	model func(*netModel) *types.String,
-	sdk func(*ui.Network) **string,
-) resourcekit.StringLikePtrField[netModel, ui.Network, types.String] {
-	// StringLikePtrField carries no Elide: a nil pointer is null and there is
-	// nothing else it could mean, so there is no decision to record.
-	return resourcekit.StringLikePtrField[netModel, ui.Network, types.String]{
-		Wire: wire, Model: model, SDK: sdk,
-		New: func(v basetypes.StringValue) types.String { return v },
-	}
-}
-
 // emptyIfUnset sends "" rather than omitting, for a field whose omitempty would
 // otherwise leave the controller's old value in place when clearing it.
 func emptyIfUnset(v types.String) *string {
@@ -373,8 +358,6 @@ func networkKitSpec() resourcekit.Spec[netModel, ui.Network] {
 		// than running it; a list built via helper calls would be invisible to
 		// it, and every field in it would read as missing.
 		Fields: resourcekit.Override(networkGenFields(), []resourcekit.Field[networkKitModel, ui.Network]{
-			netPtr("name", func(m *netModel) *types.String { return &m.Name },
-				func(s *ui.Network) **string { return &s.Name }),
 			resourcekit.StringLikePtrField[netModel, ui.Network, cidrtypes.IPv4Prefix]{
 				Wire:  "ip_subnet",
 				Model: func(m *netModel) *cidrtypes.IPv4Prefix { return &m.Subnet },
@@ -383,25 +366,6 @@ func networkKitSpec() resourcekit.Spec[netModel, ui.Network] {
 					return cidrtypes.IPv4Prefix{StringValue: v}
 				},
 			},
-			netPtr("domain_name", func(m *netModel) *types.String { return &m.DomainName },
-				func(s *ui.Network) **string { return &s.DomainName }),
-			netPtr("setting_preference",
-				func(m *netModel) *types.String { return &m.SettingPreference },
-				func(s *ui.Network) **string { return &s.SettingPreference }),
-			netPtr("firewall_zone_id", func(m *netModel) *types.String { return &m.FirewallZoneID },
-				func(s *ui.Network) **string { return &s.FirewallZoneID }),
-			netPtr("gateway_type", func(m *netModel) *types.String { return &m.GatewayType },
-				func(s *ui.Network) **string { return &s.GatewayType }),
-			netPtr("ipv6_interface_type",
-				func(m *netModel) *types.String { return &m.IPv6InterfaceType },
-				func(s *ui.Network) **string { return &s.IPV6InterfaceType }),
-			netPtr("ipv6_client_address_assignment",
-				func(m *netModel) *types.String { return &m.IPv6ClientAddressAssignment },
-				func(s *ui.Network) **string { return &s.IPV6ClientAddressAssignment }),
-			netPtr("ipv6_subnet", func(m *netModel) *types.String { return &m.IPv6StaticSubnet },
-				func(s *ui.Network) **string { return &s.IPV6Subnet }),
-			netPtr("ipv6_ra_priority", func(m *netModel) *types.String { return &m.IPv6RAPriority },
-				func(s *ui.Network) **string { return &s.IPV6RaPriority }),
 			resourcekit.DurationPtrField[netModel, ui.Network]{
 				Wire:  "ipv6_ra_preferred_lifetime",
 				Model: func(m *netModel) *timetypes.GoDuration { return &m.IPv6RAPreferredLifetime },
@@ -416,12 +380,6 @@ func networkKitSpec() resourcekit.Spec[netModel, ui.Network] {
 				Units: time.Second,
 				Elide: resourcekit.KeepZero,
 			},
-			netPtr("ipv6_pd_interface", func(m *netModel) *types.String { return &m.IPv6PDInterface },
-				func(s *ui.Network) **string { return &s.IPV6PDInterface }),
-			netPtr("ipv6_pd_start", func(m *netModel) *types.String { return &m.IPv6PDStart },
-				func(s *ui.Network) **string { return &s.IPV6PDStart }),
-			netPtr("ipv6_pd_stop", func(m *netModel) *types.String { return &m.IPv6PDStop },
-				func(s *ui.Network) **string { return &s.IPV6PDStop }),
 			resourcekit.ScatteredObjectField[netModel, ui.Network]{
 				Wires: []string{
 					"dhcpguard_enabled", "dhcpd_ip_1", "dhcpd_ip_2", "dhcpd_ip_3",

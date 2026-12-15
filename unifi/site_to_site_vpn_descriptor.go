@@ -48,17 +48,6 @@ type siteToSiteVpnKitModel struct {
 
 type s2sModel = siteToSiteVpnKitModel
 
-func s2sPtr(
-	wire string,
-	model func(*s2sModel) *types.String,
-	sdk func(*ui.Network) **string,
-) resourcekit.StringLikePtrField[s2sModel, ui.Network, types.String] {
-	return resourcekit.StringLikePtrField[s2sModel, ui.Network, types.String]{
-		Wire: wire, Model: model, SDK: sdk,
-		New: func(v basetypes.StringValue) types.String { return v },
-	}
-}
-
 func siteToSiteVPNKitSpec() resourcekit.Spec[s2sModel, ui.Network] {
 	return resourcekit.Spec[s2sModel, ui.Network]{
 		TypeName: "site_to_site_vpn",
@@ -79,10 +68,6 @@ func siteToSiteVPNKitSpec() resourcekit.Spec[s2sModel, ui.Network] {
 		AlwaysWire: []string{"x_ipsec_pre_shared_key"},
 
 		Fields: resourcekit.Override(siteToSiteVpnGenFields(), []resourcekit.Field[siteToSiteVpnKitModel, ui.Network]{
-			s2sPtr("name", func(m *s2sModel) *types.String { return &m.Name },
-				func(s *ui.Network) **string { return &s.Name }),
-			s2sPtr("ipsec_interface", func(m *s2sModel) *types.String { return &m.Interface },
-				func(s *ui.Network) **string { return &s.IPSecInterface }),
 			resourcekit.StringLikePtrField[s2sModel, ui.Network, iptypes.IPv4Address]{
 				Wire:  "ipsec_peer_ip",
 				Model: func(m *s2sModel) *iptypes.IPv4Address { return &m.PeerIP },
@@ -99,16 +84,6 @@ func siteToSiteVPNKitSpec() resourcekit.Spec[s2sModel, ui.Network] {
 					return iptypes.IPv4Address{StringValue: v}
 				},
 			},
-			s2sPtr("ipsec_key_exchange", func(m *s2sModel) *types.String { return &m.KeyExchange },
-				func(s *ui.Network) **string { return &s.IPSecKeyExchange }),
-			s2sPtr("ipsec_profile", func(m *s2sModel) *types.String { return &m.Profile },
-				func(s *ui.Network) **string { return &s.IPSecProfile }),
-			// NOT IPSecIkeEncryption. Both exist; only this one is emitted for
-			// a site-vpn, and a mask naming the other is refused by the SDK.
-			s2sPtr("ipsec_encryption", func(m *s2sModel) *types.String { return &m.IKEEncryption },
-				func(s *ui.Network) **string { return &s.IPSecEncryption }),
-			s2sPtr("ipsec_hash", func(m *s2sModel) *types.String { return &m.IKEHash },
-				func(s *ui.Network) **string { return &s.IPSecHash }),
 			resourcekit.DurationPtrField[s2sModel, ui.Network]{
 				Wire:  "ipsec_ike_lifetime",
 				Model: func(m *s2sModel) *timetypes.GoDuration { return &m.IKELifetime },
@@ -118,13 +93,6 @@ func siteToSiteVPNKitSpec() resourcekit.Spec[s2sModel, ui.Network] {
 				// util.DurationPtrValue produced.
 				Elide: resourcekit.KeepZero,
 			},
-			s2sPtr(
-				"ipsec_esp_encryption",
-				func(m *s2sModel) *types.String { return &m.ESPEncryption },
-				func(s *ui.Network) **string { return &s.IPSecEspEncryption },
-			),
-			s2sPtr("ipsec_esp_hash", func(m *s2sModel) *types.String { return &m.ESPHash },
-				func(s *ui.Network) **string { return &s.IPSecEspHash }),
 			resourcekit.DurationPtrField[s2sModel, ui.Network]{
 				Wire:  "ipsec_esp_lifetime",
 				Model: func(m *s2sModel) *timetypes.GoDuration { return &m.ESPLifetime },
