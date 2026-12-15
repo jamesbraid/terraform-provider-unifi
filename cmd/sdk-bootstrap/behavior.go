@@ -31,6 +31,9 @@ type behaviorRelease struct {
 	// UISendsWhen is the release's unifi.ReleaseBehavior.UISendsWhen: read
 	// from the controller's UI bundle, so the measured artifact never holds it.
 	UISendsWhen map[string]map[string][]map[string]string `json:"ui_sends_when,omitempty"`
+	// ReadOnly is the release's unifi.ReleaseBehavior.ReadOnly: the measured
+	// read-only fields and those the controller's classes declare read-only.
+	ReadOnly map[string][]string `json:"read_only,omitempty"`
 }
 
 // releaseArtifact names one release's artifact inside the SDK module, as the
@@ -40,6 +43,7 @@ type releaseArtifact struct {
 	Release     string
 	Artifact    string
 	UISendsWhen map[string]map[string][]map[string]string
+	ReadOnly    map[string][]string
 }
 
 // writeBehaviorArtifact copies every release's artifact out of the resolved
@@ -73,6 +77,7 @@ func writeBehaviorArtifact(source bootstrapSource, moduleDir string, releases []
 			SHA256:      digest,
 			Behavior:    raw,
 			UISendsWhen: release.UISendsWhen,
+			ReadOnly:    release.ReadOnly,
 		})
 	}
 	sum := sha256.Sum256([]byte(digests.String()))

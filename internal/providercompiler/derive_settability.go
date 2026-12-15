@@ -21,6 +21,16 @@ const reasonSettabilityUnmeasured = "settability unmeasured"
 // Computed-only, so the documentation says why it cannot be set.
 const settabilityUnmeasuredNote = "Read-only: go-unifi has not measured whether the controller accepts a written value."
 
+// reasonReadOnly is the mapping report's reason for an attribute served
+// Computed-only because go-unifi's ReadOnly lists it: the controller keeps
+// its own value whatever a write sends. Releases names where it holds when
+// not every serving release lists it. Also an omission reason.
+const reasonReadOnly = "read_only"
+
+// readOnlyNote takes settabilityUnmeasuredNote's place where go-unifi says
+// the field is read-only.
+const readOnlyNote = "Read-only: go-unifi records that the controller does not take a written value."
+
 // settabilityEvidence is, per release, the wire paths go-unifi publishes
 // evidence of a written value for: a measured accepted spelling that reads
 // back as a value, a value verdict, an absent-when-unset fact, a measured
@@ -29,6 +39,9 @@ const settabilityUnmeasuredNote = "Read-only: go-unifi has not measured whether 
 type settabilityEvidence struct {
 	release string
 	paths   map[string]bool
+	// readOnly is the release's ReadOnly for the type, which outranks any
+	// evidence in paths.
+	readOnly map[string]bool
 }
 
 // behaviorSettabilityEvidence collects the evidence for the surface's lead
@@ -64,7 +77,11 @@ func behaviorSettabilityEvidence(behavior []byte, source bootstrap) ([]settabili
 				paths[path] = true
 			}
 		}
-		out = append(out, settabilityEvidence{release: release.release, paths: paths})
+		readOnly := map[string]bool{}
+		for _, path := range release.facts.ReadOnly[source.Resource.Struct] {
+			readOnly[path] = true
+		}
+		out = append(out, settabilityEvidence{release: release.release, paths: paths, readOnly: readOnly})
 	}
 	return out, nil
 }
@@ -100,6 +117,19 @@ func settableEverywhere(evidence []settabilityEvidence, path string) bool {
 		}
 	}
 	return true
+}
+
+// readOnlyOn names the serving releases whose ReadOnly lists path. One is
+// enough to serve the field Computed-only: a configuration has to work
+// against every release.
+func readOnlyOn(evidence []settabilityEvidence, path string) []string {
+	var releases []string
+	for _, release := range evidence {
+		if release.readOnly[path] {
+			releases = append(releases, release.release)
+		}
+	}
+	return releases
 }
 
 // settabilityWalk carries what deriving one field needs from its ancestors.
@@ -207,7 +237,8 @@ func deriveFieldSettability(
 		}
 	}
 
-	settable := !underReadOnly && settableEverywhere(walk.evidence, artifactPath)
+	readOnlyReleases := readOnlyOn(walk.evidence, artifactPath)
+	settable := !underReadOnly && len(readOnlyReleases) == 0 && settableEverywhere(walk.evidence, artifactPath)
 	disposition := `"computed"`
 	if settable {
 		disposition = `"computed_optional"`
@@ -215,14 +246,21 @@ func deriveFieldSettability(
 	body["computed_optional_required"] = json.RawMessage(disposition)
 
 	if !settable && !underReadOnly {
-		description := settabilityUnmeasuredNote
+		note, row := settabilityUnmeasuredNote, omittedMapping{StructuralName: reportPath, Reason: reasonSettabilityUnmeasured}
+		if len(readOnlyReleases) > 0 {
+			note, row.Reason = readOnlyNote, reasonReadOnly
+			if len(readOnlyReleases) < len(walk.evidence) {
+				row.Releases = readOnlyReleases
+			}
+		}
+		description := note
 		if raw, present := body["description"]; present {
 			var text string
 			if err := json.Unmarshal(raw, &text); err != nil {
 				return false, fmt.Errorf("%s description: %w", owner, err)
 			}
 			if text = strings.TrimSpace(text); text != "" {
-				description = text + " " + settabilityUnmeasuredNote
+				description = text + " " + note
 			}
 		}
 		encoded, err := json.Marshal(description)
@@ -230,10 +268,7 @@ func deriveFieldSettability(
 			return false, err
 		}
 		body["description"] = encoded
-		*walk.readOnly = append(*walk.readOnly, omittedMapping{
-			StructuralName: reportPath,
-			Reason:         reasonSettabilityUnmeasured,
-		})
+		*walk.readOnly = append(*walk.readOnly, row)
 	}
 
 	inList := strings.Contains(artifactPath, "[]")
@@ -337,4 +372,87 @@ func policyDerivesSettability(fields []fieldPolicy) bool {
 		}
 	}
 	return false
+}
+
+// refuseWritableReadOnly refuses a field the policy hand-declares writable
+// although go-unifi lists it read-only on a serving release: the provider
+// would plan a value the controller keeps its own over. Mark it derived and
+// the compiler serves it Computed-only.
+func refuseWritableReadOnly(behavior []byte, kind SurfaceKind, surface string, source bootstrap, rules policy) error {
+	if kind != ManagedResource {
+		return nil
+	}
+	evidence, err := behaviorSettabilityEvidence(behavior, source)
+	if err != nil || len(evidence) == 0 {
+		return err
+	}
+	check := func(path string, field fieldPolicy) error {
+		if field.Disposition != "managed" || field.Settability != "" || field.StructuralSource != "" {
+			return nil
+		}
+		releases := readOnlyOn(evidence, path)
+		if len(releases) == 0 {
+			return nil
+		}
+		body := map[string]json.RawMessage{}
+		if len(field.Attribute) > 0 {
+			if err := json.Unmarshal(field.Attribute, &body); err != nil {
+				return fmt.Errorf("%s.%s attribute: %w", surface, path, err)
+			}
+		}
+		var disposition string
+		if raw, present := body["computed_optional_required"]; present {
+			if err := json.Unmarshal(raw, &disposition); err != nil {
+				return fmt.Errorf("%s.%s computed_optional_required: %w", surface, path, err)
+			}
+		}
+		if disposition == "" || disposition == "computed" {
+			return nil
+		}
+		return fmt.Errorf("%s.%s is declared %s, but go-unifi lists it read-only on %s; "+
+			"mark it \"settability\": \"derived\"", surface, path, disposition, strings.Join(releases, ", "))
+	}
+	var walk func(fields []fieldPolicy, observed []bootstrapField, prefix string) error
+	walk = func(fields []fieldPolicy, observed []bootstrapField, prefix string) error {
+		for _, field := range fields {
+			structural, found := structuralMemberField(observed, field.StructuralName)
+			if field.StructuralName == "" || !found {
+				continue
+			}
+			path := field.StructuralName
+			if prefix != "" {
+				path = prefix + "." + field.StructuralName
+			}
+			if err := check(path, field); err != nil {
+				return err
+			}
+			child := path
+			if structural.Type == structuralObjectArray {
+				child += "[]"
+			}
+			if err := walk(field.Fields, structural.Fields, child); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	if err := walk(rules.Fields, source.Resource.Fields, ""); err != nil {
+		return err
+	}
+	for _, grouping := range rules.Groupings {
+		for _, member := range grouping.Members {
+			if member.StructuralName == "" {
+				continue
+			}
+			if err := check(member.StructuralName, fieldPolicy{
+				StructuralName:   member.StructuralName,
+				StructuralSource: member.StructuralSource,
+				Disposition:      member.Disposition,
+				Attribute:        member.Attribute,
+			}); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }

@@ -165,6 +165,7 @@ func run(args []string, stderr io.Writer) int {
 				Release:     release.Release,
 				Artifact:    release.Artifact,
 				UISendsWhen: release.UISendsWhen,
+				ReadOnly:    release.ReadOnly,
 			})
 		}
 		if err := writeBehaviorArtifact(source, moduleDir, releases, *behaviorOutput); err != nil {

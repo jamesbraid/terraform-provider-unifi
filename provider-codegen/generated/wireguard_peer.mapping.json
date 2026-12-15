@@ -96,7 +96,10 @@
     },
     {
       "structural_name": "legacy_id",
-      "reason": "settability unmeasured"
+      "reason": "read_only",
+      "releases": [
+        "11.0.104"
+      ]
     },
     {
       "structural_name": "ulp_user_id",

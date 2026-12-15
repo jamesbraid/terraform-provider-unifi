@@ -32,6 +32,7 @@ func widgetOwner() omissionOwner {
 func widgetFacts() behaviorFacts {
 	return behaviorFacts{
 		Discarded: map[string][]string{"Widget": {"dropped"}},
+		ReadOnly:  map[string][]string{"Widget": {"status"}},
 		Ownership: map[string]map[string][]string{"Widget": {
 			"setting_preference":     {"owned"},
 			"dns.setting_preference": {"domain"},
@@ -64,6 +65,7 @@ func TestDeriveOmissionReasonGivesEachPublishedFactItsReason(t *testing.T) {
 		"removed":    {Reason: reasonAbsentOnRelease, Releases: []string{"11.0.104"}},
 		"dropped":    {Reason: reasonDiscarded},
 		"owned":      {Reason: reasonOwnedByPreference, Detail: "setting_preference"},
+		"status":     {Reason: reasonReadOnly},
 		"dns.domain": {Reason: reasonOwnedByPreference, Detail: "dns.setting_preference"},
 		"nowhere":    {Reason: reasonStoredOnNoBranch},
 		"refused":    {Reason: reasonRefusedOnEveryBranch},

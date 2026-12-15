@@ -130,9 +130,24 @@ func settabilityEvidenceOn(release ui.ReleaseBehavior, sdkType, path string) boo
 	return false
 }
 
+// readOnlyOnAnyRelease reports whether a release serving the type lists path
+// in ReadOnly, which outranks any write evidence.
+func readOnlyOnAnyRelease(releases []ui.ReleaseBehavior, sdkType, path string) bool {
+	for _, release := range releases {
+		if release.NotServed[sdkType] == "" && slices.Contains(release.ReadOnly[sdkType], path) {
+			return true
+		}
+	}
+	return false
+}
+
 // settableOnEveryRelease applies the stricter-release rule: evidence on every
-// release serving the type, and at least one such release.
+// release serving the type, at least one such release, and none listing the
+// field read-only.
 func settableOnEveryRelease(releases []ui.ReleaseBehavior, sdkType, path string) bool {
+	if readOnlyOnAnyRelease(releases, sdkType, path) {
+		return false
+	}
 	serving := 0
 	for _, release := range releases {
 		if release.NotServed[sdkType] != "" {
@@ -186,7 +201,8 @@ func settabilityFinding(resource string, field derivedField, settable bool, fact
 // description reports whether a Computed-only field's description carries the
 // read-only note. Only the outermost Computed-only attribute carries it.
 func (f derivedField) description(fact schemaSnapshotFact) bool {
-	return f.underReadOnly || strings.Contains(fact.Description, "go-unifi has not measured")
+	return f.underReadOnly || strings.Contains(fact.Description, "go-unifi has not measured") ||
+		strings.Contains(fact.Description, "go-unifi records that the controller does not take a written value")
 }
 
 // collectDerivedFields walks a policy's fields, joining each derived one to
@@ -328,8 +344,12 @@ func TestDerivedSettabilityFollowsTheEvidence(t *testing.T) {
 			continue
 		}
 		for _, row := range mapping.ComputedOnly {
-			if row.Reason != "settability unmeasured" {
-				t.Errorf("%s computed_only %s carries reason %q", prefix, row.StructuralName, row.Reason)
+			want := "settability unmeasured"
+			if readOnlyOnAnyRelease(ui.BehaviorByRelease, mapping.SDKStruct, row.StructuralName) {
+				want = "read_only"
+			}
+			if row.Reason != want {
+				t.Errorf("%s computed_only %s carries reason %q, want %q", prefix, row.StructuralName, row.Reason, want)
 			}
 			if strings.Contains(row.StructuralName, ".") {
 				continue

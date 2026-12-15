@@ -211,6 +211,9 @@ func Compile(input CompileInput) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
+	if err := refuseWritableReadOnly(input.Behavior, rules.SurfaceKind, rules.Resource, source, rules); err != nil {
+		return Result{}, err
+	}
 
 	claimedFields, claimedMembers, err := claimedStructuralFields(rules.SurfaceKind, rules.Claims)
 	if err != nil {

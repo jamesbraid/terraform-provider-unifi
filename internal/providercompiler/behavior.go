@@ -27,6 +27,7 @@ type behaviorReleaseWrapper struct {
 	SHA256      string                                    `json:"sha256"`
 	Behavior    json.RawMessage                           `json:"behavior"`
 	UISendsWhen map[string]map[string][]map[string]string `json:"ui_sends_when,omitempty"`
+	ReadOnly    map[string][]string                       `json:"read_only,omitempty"`
 }
 
 // behaviorRelease is one release's decoded facts.
@@ -64,6 +65,7 @@ func decodeBehaviorReleases(behavior []byte) ([]behaviorRelease, error) {
 			return nil, err
 		}
 		facts.UISendsWhen = entry.UISendsWhen
+		facts.ReadOnly = entry.ReadOnly
 		releases = append(releases, behaviorRelease{release: entry.Release, facts: facts})
 	}
 	return releases, nil
@@ -151,6 +153,11 @@ type behaviorFacts struct {
 	// that all hold. Positive only: a field not listed says nothing. Carried
 	// beside the artifact in the wrapper, not inside it.
 	UISendsWhen map[string]map[string][]map[string]string `json:"-"`
+	// ReadOnly lists, per SDK type, the wire paths the controller does not
+	// take a written value for: measured (a second write left the value
+	// unchanged) or declared read-only by the controller's own classes.
+	// Carried beside the artifact in the wrapper.
+	ReadOnly map[string][]string `json:"-"`
 }
 
 // behaviorWrites is one SDK type's measured write behaviour. required_on_create,

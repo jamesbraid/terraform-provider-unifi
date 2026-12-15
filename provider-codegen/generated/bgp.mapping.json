@@ -141,11 +141,11 @@
     },
     {
       "structural_name": "error",
-      "reason": "settability unmeasured"
+      "reason": "read_only"
     },
     {
       "structural_name": "last_error",
-      "reason": "settability unmeasured"
+      "reason": "read_only"
     },
     {
       "structural_name": "redistribute_to_sd_wan",

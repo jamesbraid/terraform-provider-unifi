@@ -64,8 +64,13 @@ don't fill it in here by hand: measure it in go-unifi, publish it, then use it.
   accepted spelling that reads back as a value, a value verdict, `absent_when_unset`, a measured range,
   or a create refused without the field. Otherwise it is Computed-only, its
   description says so, and the mapping report lists it under
-  `computed_only` with the reason `settability unmeasured`. The policy sets
-  no disposition, plan modifier or default for such a field.
+  `computed_only` with the reason `settability unmeasured`. A field
+  go-unifi's `ReadOnly` lists on any serving release (measured, or
+  declared read-only by the controller's own classes) is Computed-only
+  whatever other evidence says, and is reported as `read_only`, naming the
+  releases when not all of them list it. A hand-written Optional or
+  Required on such a field is refused. The policy sets no disposition,
+  plan modifier or default for a derived field.
   `TestDerivedSettabilityFollowsTheEvidence` checks the served schema
   against go-unifi's own tables from the other end.
 
@@ -84,7 +89,8 @@ Counted on main at the time of writing. Each item is debt to remove.
   groupings and objects) from what go-unifi publishes and writes it to the
   surface's mapping report (`omitted` and the `omitted_reasons` counts): a
   field promoted from an embedded envelope struct, absent on a served
-  release, discarded by the controller, owned by a preference setting, or,
+  release, discarded by the controller, owned by a preference setting,
+  read-only, or,
   for an object measured per branch (each network purpose), stored on no
   branch, refused on every branch, stored only on some branches, or filled
   in by the controller. A reason holds on every release that serves the

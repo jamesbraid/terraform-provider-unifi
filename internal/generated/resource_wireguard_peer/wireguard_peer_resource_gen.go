@@ -57,8 +57,8 @@ func WireguardPeerResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"legacy_id": schema.StringAttribute{
 				Computed:            true,
-				Description:         "The controller's `legacy_id` for this peer. UniFi Network 11.0 and later only. Read-only: go-unifi has not measured whether the controller accepts a written value.",
-				MarkdownDescription: "The controller's `legacy_id` for this peer. UniFi Network 11.0 and later only. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				Description:         "The controller's `legacy_id` for this peer. UniFi Network 11.0 and later only. Read-only: go-unifi records that the controller does not take a written value.",
+				MarkdownDescription: "The controller's `legacy_id` for this peer. UniFi Network 11.0 and later only. Read-only: go-unifi records that the controller does not take a written value.",
 			},
 			"name": schema.StringAttribute{
 				Required:            true,

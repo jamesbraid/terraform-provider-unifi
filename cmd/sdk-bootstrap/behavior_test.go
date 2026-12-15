@@ -161,7 +161,7 @@ func Test_runRefusesBehaviorOutputAlongsideAStructBootstrap(t *testing.T) {
 	}
 }
 
-// The UI facts live only in the SDK's Go table, so the wrapper carries them
+// The UI and read-only facts live only in the SDK's Go table, so the wrapper carries them
 // per release beside the artifact rather than inside it.
 func Test_writeBehaviorArtifactCarriesTheGoTableFacts(t *testing.T) {
 	moduleDir := behaviorModuleDir(t, floorArtifact, newestArtifact)
@@ -171,6 +171,8 @@ func Test_writeBehaviorArtifactCarriesTheGoTableFacts(t *testing.T) {
 	}
 	releases := []releaseArtifact{testReleases[0], testReleases[1]}
 	releases[1].UISendsWhen = sends
+	readOnly := map[string][]string{"BGPConfig": {"error", "last_error"}}
+	releases[1].ReadOnly = readOnly
 
 	if err := writeBehaviorArtifact(bootstrapSource{}, moduleDir, releases, output); err != nil {
 		t.Fatal(err)
@@ -188,5 +190,8 @@ func Test_writeBehaviorArtifactCarriesTheGoTableFacts(t *testing.T) {
 	}
 	if got := document.Releases[1].UISendsWhen; !reflect.DeepEqual(got, sends) {
 		t.Errorf("releases[1].ui_sends_when = %v, want %v", got, sends)
+	}
+	if got := document.Releases[1].ReadOnly; !reflect.DeepEqual(got, readOnly) {
+		t.Errorf("releases[1].read_only = %v, want %v", got, readOnly)
 	}
 }

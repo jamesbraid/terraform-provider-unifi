@@ -13237,6 +13237,12 @@
             }
           ]
         }
+      },
+      "read_only": {
+        "BGPConfig": [
+          "error",
+          "last_error"
+        ]
       }
     },
     {
@@ -26266,6 +26272,18 @@
             }
           ]
         }
+      },
+      "read_only": {
+        "BGPConfig": [
+          "error",
+          "last_error"
+        ],
+        "FirewallPolicy": [
+          "report_flow_supported"
+        ],
+        "WireGuardPeer": [
+          "legacy_id"
+        ]
       }
     }
   ]

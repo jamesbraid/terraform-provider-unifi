@@ -354,3 +354,68 @@ func TestCompileRefusesAHandDecisionOnADerivedField(t *testing.T) {
 		})
 	}
 }
+
+// withReadOnly lays one ReadOnly list per release into a behaviour wrapper,
+// oldest release first, as cmd/sdk-bootstrap carries the SDK's table.
+func withReadOnly(t *testing.T, behavior []byte, perRelease ...[]string) []byte {
+	t.Helper()
+	var document behaviorDocument
+	if err := json.Unmarshal(behavior, &document); err != nil {
+		t.Fatal(err)
+	}
+	for i, paths := range perRelease {
+		if paths != nil {
+			document.Releases[i].ReadOnly = map[string][]string{"Widget": paths}
+		}
+	}
+	return mustJSON(t, document)
+}
+
+// go-unifi's ReadOnly outranks write evidence: a field it lists on any
+// serving release is Computed-only, says why, and is reported as read_only
+// with the releases named when not all of them list it.
+func TestCompileServesAReadOnlyFieldComputedOnly(t *testing.T) {
+	input := settabilityInput(t, ManagedResource, settabilityFields(), settabilityReleases()...)
+	input.Behavior = withReadOnly(t, input.Behavior, []string{"hits"}, []string{"hits", "mode"})
+	result, err := Compile(input)
+	if err != nil {
+		t.Fatalf("Compile() error = %v", err)
+	}
+	attributes := specAttributes(t, result.ProviderCodeSpec)
+	for _, name := range []string{"mode", "hits"} {
+		body := attributes[name]
+		if body["computed_optional_required"] != "computed" {
+			t.Errorf("%s is %v, want computed: go-unifi lists it read-only", name, body["computed_optional_required"])
+		}
+		if description, _ := body["description"].(string); !strings.HasSuffix(description, readOnlyNote) {
+			t.Errorf("%s description = %q, want it to end with the read-only note", name, description)
+		}
+	}
+	var report mappingReport
+	if err := json.Unmarshal(result.MappingReport, &report); err != nil {
+		t.Fatal(err)
+	}
+	rows := map[string]omittedMapping{}
+	for _, row := range report.ComputedOnly {
+		rows[row.StructuralName] = row
+	}
+	if want := (omittedMapping{StructuralName: "hits", Reason: reasonReadOnly}); !reflect.DeepEqual(rows["hits"], want) {
+		t.Errorf("hits row = %+v, want %+v", rows["hits"], want)
+	}
+	want := omittedMapping{StructuralName: "mode", Reason: reasonReadOnly, Releases: []string{"11.0.104"}}
+	if !reflect.DeepEqual(rows["mode"], want) {
+		t.Errorf("mode row = %+v, want %+v", rows["mode"], want)
+	}
+	if rows["half"].Reason != reasonSettabilityUnmeasured {
+		t.Errorf("half row = %+v, want the unmeasured reason kept where ReadOnly says nothing", rows["half"])
+	}
+}
+
+func TestCompileRefusesAHandWritableReadOnlyField(t *testing.T) {
+	input := settabilityInput(t, ManagedResource, settabilityFields(), settabilityReleases()...)
+	input.Behavior = withReadOnly(t, input.Behavior, nil, []string{"name"})
+	_, err := Compile(input)
+	if err == nil || !strings.Contains(err.Error(), "unifi_widget.name") || !strings.Contains(err.Error(), "read-only on 11.0.104") {
+		t.Fatalf("Compile() error = %v, want a refusal naming the field and the release", err)
+	}
+}

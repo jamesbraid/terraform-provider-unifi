@@ -37,6 +37,9 @@ const (
 	// reasonControllerPopulates: on the branches in Branches the controller
 	// fills the field in itself on a fresh object.
 	reasonControllerPopulates = "controller_populates"
+	// reasonReadOnly (derive_settability.go) sits here in the order: go-unifi's
+	// ReadOnly lists the field, so the controller keeps its own value.
+	//
 	// reasonUnmeasured: go-unifi publishes no fact that explains the
 	// omission. Reported, never dropped: it is the gap left to measure.
 	reasonUnmeasured = "unmeasured"
@@ -164,6 +167,7 @@ type releaseFact struct {
 var releaseFacts = []releaseFact{
 	{reasonDiscarded, discardedOn},
 	{reasonOwnedByPreference, ownedOn},
+	{reasonReadOnly, readOnlyFactOn},
 	{reasonStoredOnNoBranch, storedOnNoBranchOn},
 	{reasonRefusedOnEveryBranch, refusedOnEveryBranchOn},
 	{reasonStoredOnSomeBranches, storedOnSomeBranchesOn},
@@ -309,6 +313,10 @@ func compareReleases(a, b string) int {
 		}
 	}
 	return 0
+}
+
+func readOnlyFactOn(facts behaviorFacts, key, path string) (string, []string, bool) {
+	return "", nil, slices.Contains(facts.ReadOnly[key], path)
 }
 
 func discardedOn(facts behaviorFacts, key, path string) (string, []string, bool) {

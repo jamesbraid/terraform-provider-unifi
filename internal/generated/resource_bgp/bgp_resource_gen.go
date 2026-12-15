@@ -64,8 +64,8 @@ func BgpResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"error": schema.BoolAttribute{
 				Computed:            true,
-				Description:         "Whether the controller reports an error with this BGP configuration. Read-only: go-unifi has not measured whether the controller accepts a written value.",
-				MarkdownDescription: "Whether the controller reports an error with this BGP configuration. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				Description:         "Whether the controller reports an error with this BGP configuration. Read-only: go-unifi records that the controller does not take a written value.",
+				MarkdownDescription: "Whether the controller reports an error with this BGP configuration. Read-only: go-unifi records that the controller does not take a written value.",
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
@@ -77,8 +77,8 @@ func BgpResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"last_error": schema.StringAttribute{
 				Computed:            true,
-				Description:         "The most recent error the controller reports for this BGP configuration. Read-only: go-unifi has not measured whether the controller accepts a written value.",
-				MarkdownDescription: "The most recent error the controller reports for this BGP configuration. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				Description:         "The most recent error the controller reports for this BGP configuration. Read-only: go-unifi records that the controller does not take a written value.",
+				MarkdownDescription: "The most recent error the controller reports for this BGP configuration. Read-only: go-unifi records that the controller does not take a written value.",
 			},
 			"peers": schema.ListNestedAttribute{
 				NestedObject: schema.NestedAttributeObject{
