@@ -248,21 +248,18 @@ func Start(ctx context.Context, logger Logger, composePath string) (*Controller,
 
 	for _, member := range herderFleet {
 		device := fleet.devices[member.Env]
-		if err := waitForHerderDevice(ctx, logger, client, device.MAC); err != nil {
+		if err := readyHerderDevice(ctx, logger, client, member, device.MAC); err != nil {
 			return c, err
-		}
-		if member.Adopt {
-			if err := adoptHerderDevice(ctx, logger, client, device.MAC); err != nil {
-				return c, err
-			}
 		}
 		if err := os.Setenv(member.Env, device.MAC); err != nil {
 			return c, fmt.Errorf("publish %s: %w", member.Env, err)
 		}
 	}
-	if err := MigrateZoneBasedFirewall(ctx, c.Endpoint, "default", controllerUser, controllerPassword); err != nil {
-		return c, fmt.Errorf("migrate zone-based firewall: %w", err)
+	zones, err := client.MigrateZoneBasedFirewall(ctx, "default")
+	if err != nil {
+		return c, err
 	}
+	logger.Printf("✓ zone-based firewall on, %d zones", len(zones))
 	return c, nil
 }
 
@@ -381,6 +378,20 @@ type apiCredentials struct {
 	endpoint, user, password, apiKey string
 }
 
+// newAPIClient logs in the client the harness drives everything through.
+// Controller images serve self-signed certificates, hence AllowInsecure.
+func newAPIClient(ctx context.Context, credentials apiCredentials) (*unifi.ApiClient, error) {
+	return unifi.New(ctx, &unifi.Config{
+		BaseURL:        credentials.endpoint,
+		Username:       credentials.user,
+		Password:       credentials.password,
+		APIKey:         credentials.apiKey,
+		AllowInsecure:  true,
+		TimeoutSeconds: util.Ptr(30),
+		CloudConnector: false,
+	})
+}
+
 // waitForAPI waits for the controller API to be ready and accepting JSON
 // requests. This is the fixture's readiness gate: it proves the API the tests
 // drive is initialized, which the container healthcheck alone never did.
@@ -404,15 +415,7 @@ func waitForAPI(
 	var loginSuccessful bool
 	for i := range maxRetries {
 		// Step 1: log in.
-		client, err = unifi.New(ctx, &unifi.Config{
-			BaseURL:        credentials.endpoint,
-			Username:       credentials.user,
-			Password:       credentials.password,
-			APIKey:         credentials.apiKey,
-			AllowInsecure:  true,
-			TimeoutSeconds: util.Ptr(30),
-			CloudConnector: false,
-		})
+		client, err = newAPIClient(ctx, credentials)
 		if err != nil {
 			var limited *unifi.RateLimitError
 			if errors.As(err, &limited) {

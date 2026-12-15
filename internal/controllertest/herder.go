@@ -11,7 +11,6 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
-	"time"
 
 	"github.com/testcontainers/testcontainers-go"
 	"github.com/ubiquiti-community/go-unifi/unifi"
@@ -85,14 +84,6 @@ var herderFleet = []herderFleetMember{
 // controllerInformPort is the port devices inform the controller on. The
 // Compose controller reports it as inform_port and publishes it.
 const controllerInformPort = 8080
-
-const (
-	// herderInformTimeout is how long a started device gets to reach the
-	// controller before the run is called off.
-	herderInformTimeout = 2 * time.Minute
-	// herderAdoptTimeout bounds a precondition adoption reaching connected.
-	herderAdoptTimeout = 3 * time.Minute
-)
 
 // herderRun is the part of *herder.Run the harness drives, so the glue
 // around it can be tested without a herder process.
@@ -295,64 +286,37 @@ func fleetDevices(
 	return out
 }
 
-// waitForHerderDevice blocks until the controller has seen the started device.
-// The ready event only says the container is healthy; this is what proves the
-// inform URL it was given is one the controller actually answers on, and it
-// runs before any test so a mis-derived address fails here instead of inside
-// an acceptance test.
-func waitForHerderDevice(
-	ctx context.Context,
-	logger Logger,
-	client *unifi.ApiClient,
-	mac string,
-) error {
-	ctx, cancel := context.WithTimeout(ctx, herderInformTimeout)
-	defer cancel()
-
-	logger.Printf("Waiting for the controller to see %s...", mac)
-	for {
-		device, err := client.GetDeviceByMAC(ctx, "default", mac)
-		if err == nil && device != nil {
-			logger.Printf("✓ controller sees %s (state %d)", mac, device.State)
-			return nil
-		}
-		select {
-		case <-ctx.Done():
-			return fmt.Errorf("the controller never saw device %s: %w", mac, ctx.Err())
-		case <-time.After(3 * time.Second):
-		}
-	}
-}
-
-// adoptHerderDevice adopts a device and waits for it to reach connected.
+// readyHerderDevice waits for the controller to list a started device and,
+// for a fleet member marked Adopt, adopts it and waits for it to connect.
 //
-// This runs only for fleet members marked Adopt: a device that some test
-// adopts itself must be left pending, or the test measures nothing. Adoption
-// belongs to the caller either way — the herder starts devices and stops
-// there.
-func adoptHerderDevice(
+// The ready event only says the container is healthy; seeing the device is
+// what proves its inform URL reaches the controller, so a mis-derived address
+// fails here instead of inside an acceptance test. A device some test adopts
+// itself must be left pending, or the test measures nothing.
+func readyHerderDevice(
 	ctx context.Context,
 	logger Logger,
 	client *unifi.ApiClient,
+	member herderFleetMember,
 	mac string,
 ) error {
-	ctx, cancel := context.WithTimeout(ctx, herderAdoptTimeout)
-	defer cancel()
+	logger.Printf("Waiting for the controller to see %s...", mac)
+	device, err := client.WaitForDeviceSeen(ctx, "default", mac)
+	if err != nil {
+		return err
+	}
+	logger.Printf("✓ controller sees %s (state %s)", mac, device.State)
+	if !member.Adopt {
+		return nil
+	}
 
 	logger.Printf("Adopting %s as a test precondition...", mac)
-	if err := client.AdoptDevice(ctx, "default", mac); err != nil {
-		return fmt.Errorf("adopt device %s: %w", mac, err)
+	if err := client.AdoptDeviceWithRetry(ctx, "default", mac); err != nil {
+		return err
 	}
-	for {
-		device, err := client.GetDeviceByMAC(ctx, "default", mac)
-		if err == nil && device != nil && device.State == unifi.DeviceStateConnected {
-			logger.Printf("✓ %s adopted and connected", mac)
-			return nil
-		}
-		select {
-		case <-ctx.Done():
-			return fmt.Errorf("device %s never reached connected: %w", mac, ctx.Err())
-		case <-time.After(3 * time.Second):
-		}
+	if _, err := client.WaitForDeviceConnected(ctx, "default", mac); err != nil {
+		return err
 	}
+	logger.Printf("✓ %s adopted and connected", mac)
+	return nil
 }

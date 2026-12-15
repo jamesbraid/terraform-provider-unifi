@@ -1,7 +1,10 @@
 package controllertest
 
 import (
+	"context"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"reflect"
 	"regexp"
@@ -207,5 +210,51 @@ func TestDefaultWANCarriesALoadBalanceTypeOnlyWhereRequired(t *testing.T) {
 		if got != want {
 			t.Errorf("defaultWAN(%q) load balance type %q, want %q", version, got, want)
 		}
+	}
+}
+
+// TestHarnessClientMigratesAStandaloneController drives the client Start
+// migrates with against a standalone controller behind a self-signed
+// certificate: the migration must ride that client's session and path style,
+// with no second login.
+func TestHarnessClientMigratesAStandaloneController(t *testing.T) {
+	var logins, migrates int
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Method == http.MethodGet && r.URL.Path == "/":
+			http.Redirect(w, r, "/manage", http.StatusFound)
+		case r.Method == http.MethodPost && r.URL.Path == "/api/login":
+			logins++
+			http.SetCookie(w, &http.Cookie{Name: "unifises", Value: "session", Path: "/"})
+			_, _ = w.Write([]byte(`{"meta":{"rc":"ok"},"data":[]}`))
+		case r.URL.Path == "/status":
+			_, _ = w.Write([]byte(`{"meta":{"rc":"ok","server_version":"10.6.109"}}`))
+		case r.Method == http.MethodPost && r.URL.Path == "/v2/api/site/default/firewall/migrate":
+			if _, err := r.Cookie("unifises"); err != nil {
+				t.Errorf("migrate carried no session cookie")
+			}
+			migrates++
+			w.WriteHeader(http.StatusOK)
+		case r.Method == http.MethodGet && r.URL.Path == "/v2/api/site/default/firewall/zone":
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`[{"_id":"z1","name":"Internal","zone_key":"internal"}]`))
+		default:
+			t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(server.Close)
+
+	client, err := newAPIClient(context.Background(), apiCredentials{
+		endpoint: server.URL, user: controllerUser, password: controllerPassword,
+	})
+	if err != nil {
+		t.Fatalf("newAPIClient: %v", err)
+	}
+	if _, err := client.MigrateZoneBasedFirewall(context.Background(), "default"); err != nil {
+		t.Fatalf("MigrateZoneBasedFirewall: %v", err)
+	}
+	if migrates != 1 || logins != 1 {
+		t.Errorf("migrates = %d, logins = %d, want one each", migrates, logins)
 	}
 }
