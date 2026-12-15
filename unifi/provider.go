@@ -301,6 +301,7 @@ func (p *unifiProvider) Resources(ctx context.Context) []func() resource.Resourc
 		NewFirewallPolicyResource,
 		NewFirewallRuleResource,
 		NewFirewallZoneResource,
+		NewGlobalConfigNetworkResource,
 		NewHotspotOpResource,
 		NewHotspotPackageResource,
 		NewNatResource,

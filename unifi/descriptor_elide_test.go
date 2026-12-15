@@ -23,6 +23,7 @@ import (
 	resource_firewall_policy "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_firewall_policy"
 	resource_firewall_rule "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_firewall_rule"
 	resource_firewall_zone "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_firewall_zone"
+	resource_global_config_network "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_global_config_network"
 	resource_hotspot_op "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_hotspot_op"
 	resource_hotspot_package "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_hotspot_package"
 	resource_nat "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_nat"
@@ -106,6 +107,16 @@ func TestEveryDescriptorAgreesWithItsSchemaAndItsSDK(t *testing.T) {
 			}
 			problems := resourcekit.ElideProblems(
 				dhcpOptionKitSpec(), resource_dhcp_option.DhcpOptionResourceSchema(ctx))
+			for _, problem := range problems {
+				t.Error(problem)
+			}
+		},
+		"global_config_network": func(t *testing.T) {
+			for _, problem := range resourcekit.WireNameProblems(globalConfigNetworkKitSpec()) {
+				t.Error(problem)
+			}
+			problems := resourcekit.ElideProblems(
+				globalConfigNetworkKitSpec(), resource_global_config_network.GlobalConfigNetworkResourceSchema(ctx))
 			for _, problem := range problems {
 				t.Error(problem)
 			}

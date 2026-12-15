@@ -240,6 +240,11 @@ func render(
 			return nil, err
 		}
 	}
+	if s.singleton {
+		if err := renderSingleton(&b, s, doc, sdk, modelName, sdkType, imports); err != nil {
+			return nil, err
+		}
+	}
 
 	// The import block is rendered last, once the body has declared every
 	// package it needs, then spliced ahead of the body.

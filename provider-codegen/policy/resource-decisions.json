@@ -178,6 +178,11 @@
       },
       "schema_version": 0
     },
+    "unifi_global_config_network": {
+      "sdk_type": "GlobalConfigNetwork",
+      "duration_units": {},
+      "schema_version": 0
+    },
     "unifi_hotspot_op": {
       "sdk_type": "HotspotOp",
       "duration_units": {},

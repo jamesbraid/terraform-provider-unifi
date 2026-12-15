@@ -19,6 +19,7 @@ import (
 	resource_firewall_policy "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_firewall_policy"
 	resource_firewall_rule "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_firewall_rule"
 	resource_firewall_zone "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_firewall_zone"
+	resource_global_config_network "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_global_config_network"
 	resource_hotspot_op "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_hotspot_op"
 	resource_hotspot_package "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_hotspot_package"
 	resource_nat "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_nat"
@@ -74,8 +75,12 @@ type surface struct {
 	// crud is the managed-resource counterpart: the Spec, schema, list and
 	// Backend of a resource whose whole life is the SDK's five site-scoped
 	// methods over the generated field list, listed and filtered by name.
-	mirror bool
-	crud   bool
+	//
+	// singleton is the resource counterpart for an object the controller
+	// holds one of per site, with no create, delete or list in the SDK.
+	mirror    bool
+	crud      bool
+	singleton bool
 	// subject names the surface in diagnostics ("NetFlow Setting"). The one
 	// token no artifact spells: the schema carries the wire name, not the
 	// capitalisation a practitioner reads in an error.
@@ -134,6 +139,10 @@ var surfaces = []surface{
 	{name: "dynamic_dns", schema: resource_dynamic_dns.DynamicDnsResourceSchema},
 	{name: "firewall_group", schema: resource_firewall_group.FirewallGroupResourceSchema},
 	{name: "firewall_zone", schema: resource_firewall_zone.FirewallZoneResourceSchema},
+	{
+		name: "global_config_network", schema: resource_global_config_network.GlobalConfigNetworkResourceSchema,
+		singleton: true, subject: "Global Network Configuration",
+	},
 	{name: "hotspot_op", schema: resource_hotspot_op.HotspotOpResourceSchema, crud: true, subject: "Hotspot Operator"},
 	// hotspot_package: amount and trial_reset are float64 on the wire, a
 	// shape no generated field kind covers, so the hand descriptor lays a

@@ -7,7 +7,9 @@
 // Where a surface has no judgment half at all the emitter writes the whole
 // descriptor and there is no hand file: a settings section that mirrors its
 // document (registry flag mirror), and a resource whose life is the SDK's
-// five site-scoped methods over the generated field list (flag crud).
+// five site-scoped methods over the generated field list (flag crud), and a
+// resource over a site singleton the SDK only reads and patches (flag
+// singleton).
 // Membership is a registry decision, not a derivation -- the emitter checks
 // only that the SDK has what the emitted source names.
 //

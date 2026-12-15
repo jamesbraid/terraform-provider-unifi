@@ -63,6 +63,10 @@ package providercodegen
 //go:generate speccompile -bootstrap bootstrap/go-unifi-v1.103.0-bgp.json -policy policy/bgp.json -artifact-prefix bgp -output-dir generated
 //go:generate go tool tfplugingen-framework generate resources --input generated/bgp.provider-code-spec.json --output ../internal/generated/resource_bgp --package resource_bgp
 //go:generate gofmt -w ../internal/generated/resource_bgp/bgp_resource_gen.go
+//go:generate sdkbootstrap -struct GlobalConfigNetwork -resource unifi_global_config_network -output bootstrap/go-unifi-v1.103.0-global-config-network.json
+//go:generate speccompile -bootstrap bootstrap/go-unifi-v1.103.0-global-config-network.json -policy policy/global_config_network.json -artifact-prefix global_config_network -output-dir generated
+//go:generate go tool tfplugingen-framework generate resources --input generated/global_config_network.provider-code-spec.json --output ../internal/generated/resource_global_config_network --package resource_global_config_network
+//go:generate gofmt -w ../internal/generated/resource_global_config_network/global_config_network_resource_gen.go
 //go:generate sdkbootstrap -struct Routing -resource unifi_static_route -output bootstrap/go-unifi-v1.103.0-static-route.json
 //go:generate speccompile -bootstrap bootstrap/go-unifi-v1.103.0-static-route.json -policy policy/static_route.json -artifact-prefix static_route -output-dir generated
 //go:generate go tool tfplugingen-framework generate resources --input generated/static_route.provider-code-spec.json --output ../internal/generated/resource_static_route --package resource_static_route

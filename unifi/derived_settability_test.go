@@ -58,6 +58,10 @@ var derivedSettabilityFields = map[string][]string{
 		"cloud_template.detached", "cloud_template.orchestration_id", "cloud_template.organization_id",
 		"cloud_template.revision_id", "cloud_template.template_id",
 	},
+	"unifi_global_config_network": {
+		"default_security_posture", "flood_unknown_multicast_for_network_ids", "igmp_fastleave_for_network_ids",
+		"igmp_snooping_for", "igmp_snooping_for_network_ids", "mdns_enabled_for", "mdns_enabled_for_network_ids",
+	},
 	"unifi_nat": {"destination_filter.address_matching_type", "source_filter.address_matching_type"},
 	"unifi_ospf_router": {
 		"device_mac", "interfaces.md5_authentication_keys", "interfaces.md5_authentication_keys.id",
