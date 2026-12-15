@@ -178,10 +178,20 @@ func render(
 		if f.ReadOnly {
 			fmt.Fprintf(&b, "\t\tresourcekit.ReadOnly[%s, %s](\n", modelName, sdkType)
 		}
-		fmt.Fprintf(&b, "\t\tresourcekit.%s[%s, %s]{\n", f.Kind, modelName, sdkType)
+		if f.Kind == "StringPtrField" {
+			// A plain types.String over a *string is StringLikePtrField
+			// instantiated at types.String, the shape the hand descriptors use.
+			imports["github.com/hashicorp/terraform-plugin-framework/types/basetypes"] = "basetypes"
+			fmt.Fprintf(&b, "\t\tresourcekit.StringLikePtrField[%s, %s, types.String]{\n", modelName, sdkType)
+		} else {
+			fmt.Fprintf(&b, "\t\tresourcekit.%s[%s, %s]{\n", f.Kind, modelName, sdkType)
+		}
 		fmt.Fprintf(&b, "\t\t\tWire:  %q,\n", f.Wire)
 		fmt.Fprintf(&b, "\t\t\tModel: func(m *%s) %s { return &m.%s },\n", modelName, modelValueType[f.Kind], f.Model)
 		fmt.Fprintf(&b, "\t\t\tSDK:   func(s *%s) %s { return &s.%s },\n", sdkType, sdkValueType[f.Kind], f.SDK)
+		if f.Kind == "StringPtrField" {
+			fmt.Fprintf(&b, "\t\t\tNew:   func(v basetypes.StringValue) types.String { return v },\n")
+		}
 		if f.Elide != "" {
 			fmt.Fprintf(&b, "\t\t\tElide: resourcekit.%s,\n", f.Elide)
 		}

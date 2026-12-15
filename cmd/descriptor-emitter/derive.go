@@ -314,6 +314,7 @@ type conditionalOmit struct {
 // the build instead of masking a type change.
 var sdkValueType = map[string]string{
 	"StringField":     "*string",
+	"StringPtrField":  "**string",
 	"BoolField":       "*bool",
 	"BoolPtrField":    "**bool",
 	"Int64Field":      "*int64",
@@ -326,6 +327,7 @@ var sdkValueType = map[string]string{
 // modelValueType is the model accessor's pointee per kind.
 var modelValueType = map[string]string{
 	"StringField":     "*types.String",
+	"StringPtrField":  "*types.String",
 	"BoolField":       "*types.Bool",
 	"BoolPtrField":    "*types.Bool",
 	"Int64Field":      "*types.Int64",
@@ -342,6 +344,8 @@ func deriveKind(f mappingField, pointer bool) string {
 	switch {
 	case f.StructuralType == "string" && f.TerraformType == "string" && !pointer:
 		return "StringField"
+	case f.StructuralType == "string" && f.TerraformType == "string" && pointer:
+		return "StringPtrField"
 	case f.StructuralType == "bool" && f.TerraformType == "bool" && !pointer:
 		return "BoolField"
 	case f.StructuralType == "bool" && f.TerraformType == "bool" && pointer:
@@ -420,6 +424,9 @@ func deriveFields(
 		switch kind {
 		case "BoolField", "BoolPtrField":
 			// No elision claim; a false is a value. See the kinds' own doc.
+		case "StringPtrField":
+			// No elision claim: nil and "" both read back as null. See
+			// resourcekit.StringLikePtrField.
 		default:
 			elide, ok := resourcekit.DerivedElide(built, f.TerraformName, kind == "StringField")
 			if !ok {

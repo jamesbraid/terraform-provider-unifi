@@ -6,6 +6,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-nettypes/cidrtypes"
 	"github.com/hashicorp/terraform-plugin-framework-timeouts/resource/timeouts"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
 )
@@ -34,6 +35,13 @@ func vpnClientGenFields() []resourcekit.Field[vpnClientKitModel, ui.Network] {
 			Model: func(m *vpnClientKitModel) *types.Bool { return &m.Enabled },
 			SDK:   func(s *ui.Network) *bool { return &s.Enabled },
 		},
+		resourcekit.ReadOnly[vpnClientKitModel, ui.Network](
+			resourcekit.StringLikePtrField[vpnClientKitModel, ui.Network, types.String]{
+				Wire:  "mss_clamp_ipv6",
+				Model: func(m *vpnClientKitModel) *types.String { return &m.MssClampIPv6 },
+				SDK:   func(s *ui.Network) **string { return &s.MssClampIPV6 },
+				New:   func(v basetypes.StringValue) types.String { return v },
+			}),
 		resourcekit.BoolField[vpnClientKitModel, ui.Network]{
 			Wire:  "vpn_client_default_route",
 			Model: func(m *vpnClientKitModel) *types.Bool { return &m.DefaultRoute },
@@ -44,5 +52,12 @@ func vpnClientGenFields() []resourcekit.Field[vpnClientKitModel, ui.Network] {
 			Model: func(m *vpnClientKitModel) *types.Bool { return &m.PullDNS },
 			SDK:   func(s *ui.Network) *bool { return &s.VPNClientPullDNS },
 		},
+		resourcekit.ReadOnly[vpnClientKitModel, ui.Network](
+			resourcekit.StringLikePtrField[vpnClientKitModel, ui.Network, types.String]{
+				Wire:  "wireguard_public_key",
+				Model: func(m *vpnClientKitModel) *types.String { return &m.WireguardPublicKey },
+				SDK:   func(s *ui.Network) **string { return &s.WireguardPublicKey },
+				New:   func(v basetypes.StringValue) types.String { return v },
+			}),
 	}
 }
