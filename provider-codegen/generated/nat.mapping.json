@@ -3,6 +3,7 @@
   "surface_kind": "managed_resource",
   "surface_name": "unifi_nat",
   "resource": "unifi_nat",
+  "collection": "nat",
   "sdk_struct": "Nat",
   "fields": [
     {
@@ -153,24 +154,25 @@
     }
   ],
   "omitted_reasons": {
-    "unmeasured": 7
+    "envelope": 5,
+    "unmeasured": 2
   },
   "omitted": [
     {
       "structural_name": "attr_hidden",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_hidden_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_delete",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_edit",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "destination_filter.iid",
@@ -178,7 +180,7 @@
     },
     {
       "structural_name": "site_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "source_filter.iid",

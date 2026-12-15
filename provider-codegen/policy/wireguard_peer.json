@@ -137,8 +137,7 @@
     },
     {
       "attribute": {
-        "description": "The WireGuard pre-shared key for this peer, base64-encoded. Leave unset to keep whatever key the controller holds.",
-        "sensitive": true
+        "description": "The WireGuard pre-shared key for this peer, base64-encoded. Leave unset to keep whatever key the controller holds."
       },
       "disposition": "managed",
       "settability": "derived",

@@ -20,30 +20,55 @@ type lifecycle struct {
 	Until string `json:"until,omitempty"`
 }
 
-// schemaResources is the SDK's own name for each type, from the wire
-// contract it publishes: the key unifi.FieldLifecycle and the behaviour
-// artifact use. It differs from the Go type name for a settings section
-// (settings.Usg is SettingUsg), which is why it is read rather than assumed.
-type schemaResources map[string]string
+// contractType is what the SDK's published wire contract says about one type.
+type contractType struct {
+	// SchemaResource is the SDK's own name for the type: the key
+	// unifi.FieldLifecycle and the behaviour artifact use. It differs from
+	// the Go type name for a settings section (settings.Usg is SettingUsg),
+	// which is why it is read rather than assumed.
+	SchemaResource string
+	// Collection is the controller collection a generated resource type
+	// belongs to, v1 or v2: the key unifi.SensitiveFieldsByCollection uses.
+	Collection string
+	// Envelope is the set of wires the contract marks as the document
+	// envelope the controller adds to every stored object.
+	Envelope map[string]bool
+}
+
+// schemaResources indexes the wire contract by package-qualified Go type.
+type schemaResources map[string]contractType
 
 func loadSchemaResources() (schemaResources, error) {
 	contract, err := wirecontract.Load()
 	if err != nil {
 		return nil, err
 	}
-	names := make(schemaResources, len(contract.Types))
+	types := make(schemaResources, len(contract.Types))
 	for key, entry := range contract.Types {
-		if entry.SchemaResource != "" {
-			names[key] = entry.SchemaResource
+		facts := contractType{SchemaResource: entry.SchemaResource, Collection: entry.Collection}
+		for _, field := range entry.Fields {
+			if field.Envelope {
+				if facts.Envelope == nil {
+					facts.Envelope = map[string]bool{}
+				}
+				facts.Envelope[field.Wire] = true
+			}
 		}
+		types[key] = facts
 	}
-	return names, nil
+	return types, nil
+}
+
+// entry returns the contract's facts for goType in pkgPath, zero when the
+// contract does not describe it.
+func (s schemaResources) entry(pkgPath, goType string) contractType {
+	return s[strings.TrimPrefix(pkgPath, sdkModulePath)+"."+goType]
 }
 
 // lookup returns the schema resource for goType in pkgPath, or "" when the
 // wire contract does not name one.
 func (s schemaResources) lookup(pkgPath, goType string) string {
-	return s[strings.TrimPrefix(pkgPath, sdkModulePath)+"."+goType]
+	return s.entry(pkgPath, goType).SchemaResource
 }
 
 // fieldLifecycles is unifi.FieldLifecycle's entry for one type, keyed by the

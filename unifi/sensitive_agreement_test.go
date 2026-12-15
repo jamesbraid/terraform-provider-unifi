@@ -18,6 +18,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -31,17 +32,6 @@ import (
 // be served by no surface, so an entry cannot outlive what it describes.
 var unservedSensitiveCollections = map[string]string{
 	"teleport_token": "no provider surface serves teleport tokens",
-}
-
-// v2SensitiveCollections links a surface whose mapping report records no
-// collection to the collection go-unifi declares its secrets under. A v2-API
-// type has no rest collection for the bootstrap to read, but go-unifi still
-// keys its secrets by the type's lowercased name. Until the bootstrap can
-// carry that key, the policy hand-marks the attribute Sensitive and this
-// check holds it to the declaration. Each entry is cross-checked: the report
-// must still record no collection, and the SDK must still declare this one.
-var v2SensitiveCollections = map[string]string{
-	"wireguard_peer": "wireguardpeer",
 }
 
 // providerOpinionSensitive is the ledger of Sensitive attributes the
@@ -360,17 +350,6 @@ func loadSensitiveAgreementSurfaces(t *testing.T) []sensitiveAgreementSurface {
 			t.Fatalf("parse %s: %v", policyPath, err)
 		}
 		collection := header.Collection
-		if linked, ok := v2SensitiveCollections[prefix]; ok {
-			if collection != "" {
-				t.Errorf("v2SensitiveCollections links %s to %q, but its mapping report now "+
-					"records collection %q; remove the entry", prefix, linked, collection)
-			}
-			if _, declared := ui.SensitiveFieldsByCollection[linked]; !declared {
-				t.Errorf("v2SensitiveCollections links %s to %q, which the SDK no longer "+
-					"declares secrets in; remove the entry", prefix, linked)
-			}
-			collection = linked
-		}
 		surfaces = append(surfaces, sensitiveAgreementSurface{
 			prefix:     prefix,
 			kind:       header.SurfaceKind,
@@ -599,4 +578,86 @@ func TestSensitiveAgreementSeesTheRadiusSharedSecret(t *testing.T) {
 		return
 	}
 	t.Fatal("no radius_profile surface loaded; the positive control has nothing to stand on")
+}
+
+// policySetsSensitive reports whether a policy hand-sets "sensitive" on the
+// attribute of any field, member or nested field naming wire.
+func policySetsSensitive(raw []byte, wire string) (bool, error) {
+	var document any
+	if err := json.Unmarshal(raw, &document); err != nil {
+		return false, err
+	}
+	var walk func(node any) bool
+	walk = func(node any) bool {
+		switch value := node.(type) {
+		case map[string]any:
+			if value["structural_name"] == wire {
+				if attribute, ok := value["attribute"].(map[string]any); ok {
+					if _, set := attribute["sensitive"]; set {
+						return true
+					}
+				}
+			}
+			for _, child := range value {
+				if walk(child) {
+					return true
+				}
+			}
+		case []any:
+			for _, child := range value {
+				if walk(child) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	return walk(document), nil
+}
+
+// TestWireguardPeerPresharedKeyIsSensitiveFromTheDeclaration pins the v2
+// case end to end: go-unifi's wire contract names WireGuardPeer's collection,
+// so the mapping report records it, the SDK's secret list covers
+// preshared_key, and the served attribute is Sensitive with no hand flag in
+// the policy to carry it.
+func TestWireguardPeerPresharedKeyIsSensitiveFromTheDeclaration(t *testing.T) {
+	var surface *sensitiveAgreementSurface
+	for _, candidate := range loadSensitiveAgreementSurfaces(t) {
+		if candidate.prefix == "wireguard_peer" {
+			surface = &candidate
+		}
+	}
+	if surface == nil {
+		t.Fatal("no wireguard_peer surface loaded")
+	}
+	if surface.collection != "wireguardpeer" {
+		t.Fatalf("wireguard_peer's mapping report records collection %q, want wireguardpeer", surface.collection)
+	}
+	if !slices.Contains(ui.SensitiveFieldsByCollection[surface.collection], "preshared_key") {
+		t.Fatalf("go-unifi no longer declares preshared_key secret in %q", surface.collection)
+	}
+	raw, err := os.ReadFile(filepath.Join("..", "provider-codegen", "policy", "wireguard_peer.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if set, err := policySetsSensitive(raw, "preshared_key"); err != nil || set {
+		t.Fatalf("wireguard_peer's policy hand-sets sensitive on preshared_key (err %v); the flag must come from go-unifi", err)
+	}
+	fact, ok := loadCommittedSchemaSnapshot(t).Resources["unifi_wireguard_peer"].Attributes["preshared_key"]
+	if !ok || !fact.Sensitive {
+		t.Fatalf("unifi_wireguard_peer.preshared_key in the schema snapshot = %+v (present %v), want Sensitive", fact, ok)
+	}
+}
+
+// The walk above has to see a hand flag where there is one.
+func TestPolicySetsSensitiveFindsAHandFlag(t *testing.T) {
+	raw := []byte(`{"fields":[{"structural_name":"other","attribute":{"sensitive":true}},` +
+		`{"structural_name":"key","attribute":{"description":"x"}}],` +
+		`"groupings":[{"members":[{"structural_name":"key","attribute":{"sensitive":true}}]}]}`)
+	if set, err := policySetsSensitive(raw, "key"); err != nil || !set {
+		t.Errorf("policySetsSensitive(key) = %v, %v; want the grouping member's flag found", set, err)
+	}
+	if set, _ := policySetsSensitive(raw, "absent"); set {
+		t.Error("policySetsSensitive(absent) found a flag on a wire no field names")
+	}
 }

@@ -588,9 +588,10 @@
   ],
   "omitted_reasons": {
     "absent_on_release": 4,
-    "belongs: unmeasured": 167,
+    "belongs: unmeasured": 162,
     "controller_populates": 1,
     "discarded": 1,
+    "envelope": 5,
     "refused_on_every_branch": 3,
     "stored_on_no_branch": 2,
     "stored_on_some_branches": 21
@@ -598,19 +599,19 @@
   "omitted": [
     {
       "structural_name": "attr_hidden",
-      "reason": "belongs: unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_hidden_id",
-      "reason": "belongs: unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_delete",
-      "reason": "belongs: unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_edit",
-      "reason": "belongs: unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "dhcpd_gateway",
@@ -1182,7 +1183,7 @@
     },
     {
       "structural_name": "site_id",
-      "reason": "belongs: unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "uid_policy_enabled",

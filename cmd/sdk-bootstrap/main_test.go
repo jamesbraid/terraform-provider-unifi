@@ -3,6 +3,7 @@ package main
 import (
 	"go/token"
 	"go/types"
+	"strings"
 	"testing"
 )
 
@@ -138,5 +139,64 @@ func Test_walkRecordsLifecycleAndEnvelope(t *testing.T) {
 	nested := got["vbms_override"].Fields
 	if len(nested) != 1 || nested[0].Lifecycle == nil || nested[0].Lifecycle.Since != "11.0.104" {
 		t.Errorf("vbms_override.rated_voltage = %+v, want since 11.0.104 from its dotted path", nested)
+	}
+}
+
+// The wire contract's envelope marks only the walked type's own top level:
+// a nested member that happens to share an envelope wire name is content.
+func Test_walkMarksTheContractEnvelopeAtTheTopOnly(t *testing.T) {
+	inner := types.NewStruct([]*types.Var{tagged("SiteID", types.String)}, []string{`json:"site_id"`})
+	outer := types.NewStruct(
+		[]*types.Var{
+			tagged("SiteID", types.String),
+			types.NewField(token.NoPos, nil, "Nested", named("Nested", inner), false),
+			tagged("Name", types.String),
+		},
+		[]string{`json:"site_id"`, `json:"nested"`, `json:"name"`},
+	)
+	w := walker{envelope: map[string]bool{"site_id": true}}
+	got := map[string]field{}
+	for _, f := range w.walk(outer, "Outer", "") {
+		got[f.Name] = f
+	}
+	if !got["site_id"].Envelope || got["name"].Envelope {
+		t.Errorf("site_id.Envelope = %v, name.Envelope = %v; want only site_id marked", got["site_id"].Envelope, got["name"].Envelope)
+	}
+	if nested := got["nested"].Fields; len(nested) != 1 || nested[0].Envelope {
+		t.Errorf("nested.site_id = %+v, want it unmarked", nested)
+	}
+}
+
+// The real contract names a v2 type's collection, which its client file
+// cannot, and marks the envelope a rest type carries.
+func TestContractNamesCollectionsAndEnvelopes(t *testing.T) {
+	contract, err := loadSchemaResources()
+	if err != nil {
+		t.Fatal(err)
+	}
+	unifiPackage := sdkModulePath + "unifi"
+	if got := contract.entry(unifiPackage, "WireGuardPeer").Collection; got != "wireguardpeer" {
+		t.Errorf("WireGuardPeer collection = %q, want wireguardpeer", got)
+	}
+	network := contract.entry(unifiPackage, "Network")
+	if network.Collection != "networkconf" || !network.Envelope["site_id"] || network.Envelope["name"] {
+		t.Errorf("Network = %+v, want collection networkconf with site_id, not name, in its envelope", network)
+	}
+}
+
+func Test_resolveCollection(t *testing.T) {
+	tests := []struct{ contract, rest, want string }{
+		{"wireguardpeer", "", "wireguardpeer"},
+		{"networkconf", "networkconf", "networkconf"},
+		{"", "setting", "setting"},
+		{"", "", ""},
+	}
+	for _, test := range tests {
+		if got, err := resolveCollection("T", test.contract, test.rest); err != nil || got != test.want {
+			t.Errorf("resolveCollection(%q, %q) = %q, %v; want %q", test.contract, test.rest, got, err, test.want)
+		}
+	}
+	if _, err := resolveCollection("T", "user", "account"); err == nil || !strings.Contains(err.Error(), `"user"`) {
+		t.Errorf("resolveCollection() with disagreeing sources error = %v, want a refusal naming both", err)
 	}
 }

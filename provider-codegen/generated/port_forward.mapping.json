@@ -125,32 +125,32 @@
     }
   ],
   "omitted_reasons": {
-    "unmeasured": 6
+    "envelope": 6
   },
   "omitted": [
     {
       "structural_name": "_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_hidden",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_hidden_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_delete",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_edit",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "site_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     }
   ]
 }

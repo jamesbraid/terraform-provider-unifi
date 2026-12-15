@@ -519,19 +519,19 @@ func releaseConditionalOmitWires(facts behaviorFacts, source bootstrap) (map[str
 	return rules, nil
 }
 
-// emptyFamilyCollection resolves the controller collection the empty family
-// keys a surface by. A REST-API surface carries it in the bootstrap; a v2-API
-// surface (nat) carries none there, so fall back to the collection segment of
-// the lead struct's measured update path.
+// emptyFamilyCollection resolves the key the empty family files a surface
+// under: the collection segment of the lead struct's measured update path,
+// which is what the measurement wrote to. For a v2-API type that segment
+// (trafficroutes, static-dns) is not the bootstrap's collection
+// (trafficroute, dnsrecord), so the bootstrap's is only the fallback for a
+// type with no measured writes.
 func emptyFamilyCollection(source bootstrap, writes map[string]behaviorWrites) string {
-	if source.Resource.Collection != "" {
-		return source.Resource.Collection
+	if entry, measured := writes[source.Resource.Struct]; measured {
+		if segment := pathCollection(entry.UpdatePath); segment != "" {
+			return segment
+		}
 	}
-	entry, measured := writes[source.Resource.Struct]
-	if !measured {
-		return ""
-	}
-	return pathCollection(entry.UpdatePath)
+	return source.Resource.Collection
 }
 
 // pathCollection is the collection segment of a controller path: the last

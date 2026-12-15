@@ -412,8 +412,9 @@
     }
   ],
   "omitted_reasons": {
+    "envelope": 5,
     "owned_by_preference": 2,
-    "unmeasured": 53
+    "unmeasured": 48
   },
   "omitted": [
     {
@@ -422,19 +423,19 @@
     },
     {
       "structural_name": "attr_hidden",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_hidden_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_delete",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_edit",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "auth_cache",
@@ -612,7 +613,7 @@
     },
     {
       "structural_name": "site_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "tdls_prohibit",

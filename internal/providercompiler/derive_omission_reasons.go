@@ -11,9 +11,10 @@ import (
 // publishes. Listed in the order deriveOmissionReason tries them: the first
 // that holds wins, so a field is described by its strongest fact.
 const (
-	// reasonEnvelope: the SDK promotes the field from an embedded struct
-	// shared by every type of its kind (settings.BaseSetting), so it is the
-	// record's envelope rather than the resource's own content.
+	// reasonEnvelope: the field is the record's envelope rather than the
+	// resource's own content: the SDK promotes it from an embedded struct
+	// shared by every type of its kind (settings.BaseSetting, named in
+	// Detail), or its wire contract marks it an envelope field.
 	reasonEnvelope = "envelope"
 	// reasonAbsentOnRelease: unifi.FieldLifecycle says a served release does
 	// not define the field. Releases names which.
@@ -186,7 +187,7 @@ var releaseFacts = []releaseFact{
 // does not publish a fact family at all simply never holds it.
 func deriveOmissionReason(owner omissionOwner, path string, releases []behaviorRelease) omittedMapping {
 	field, observed := structuralFieldAt(owner.fields, path)
-	if observed && field.EmbeddedFrom != "" {
+	if observed && (field.EmbeddedFrom != "" || field.Envelope) {
 		return omittedMapping{Reason: reasonEnvelope, Detail: field.EmbeddedFrom}
 	}
 	serving := servingOwnerReleases(owner, releases)

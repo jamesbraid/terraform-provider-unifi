@@ -307,24 +307,25 @@
     }
   ],
   "omitted_reasons": {
-    "unmeasured": 17
+    "envelope": 5,
+    "unmeasured": 12
   },
   "omitted": [
     {
       "structural_name": "attr_hidden",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_hidden_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_delete",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_edit",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "eee_enabled",
@@ -360,7 +361,7 @@
     },
     {
       "structural_name": "site_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "stable_port_enabled",

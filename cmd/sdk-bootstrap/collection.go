@@ -53,6 +53,23 @@ func structCollection(pkgPath, filename string) (string, error) {
 	return collection, nil
 }
 
+// resolveCollection settles a struct's collection between the SDK's wire
+// contract, which names it for every generated resource type including the
+// v2 ones, and the rest path its client file addresses. The contract wins
+// where it speaks; a rest path that names a different collection means one
+// of the two is wrong, so that refuses rather than picking.
+func resolveCollection(goType, contract, rest string) (string, error) {
+	switch {
+	case contract == "":
+		return rest, nil
+	case rest != "" && rest != contract:
+		return "", fmt.Errorf(
+			"go-unifi's wire contract puts %s in collection %q, but its client addresses %q",
+			goType, contract, rest)
+	}
+	return contract, nil
+}
+
 // sensitiveLeaves is the controller's own sensitivity declaration for one
 // collection, as a set of leaf wire names -- a nested declaration like
 // auth_servers.x_secret is recorded by the SDK as x_secret, the key a

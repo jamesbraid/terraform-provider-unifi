@@ -21,7 +21,8 @@ the provider reads them. The provider reads only what go-unifi publishes.
 | --- | --- | --- |
 | Which fields an object has, their wire names, Go types and pointer-ness | the SDK structs | `cmd/sdk-bootstrap`, which walks them with the Go type checker and writes `provider-codegen/bootstrap/<surface>.json` |
 | Accepted values (enums, patterns, ranges) | `unifi.FieldConstraints`, built from the controller's field definitions | the bootstrap; the compiler turns them into validators |
-| Which fields are secrets | `unifi.SensitiveFieldsByCollection`, go-unifi's secret list | the bootstrap; the attribute is marked `Sensitive` |
+| Which fields are secrets | `unifi.SensitiveFieldsByCollection`, go-unifi's secret list, keyed by the collection the wire contract names for each type (v2 types included) | the bootstrap; the attribute is marked `Sensitive` |
+| Which fields are a stored object's envelope (`_id`, `site_id`, the `attr_*` flags) | the `envelope` flag in `wirecontract/wire_contract.json` (`unifi.EnvelopeFields`) | the bootstrap; an omitted envelope field is reported as `envelope` |
 | What the controller does with a write: required on create, minimum list sizes, measured integer ranges, what `""` and a left-out field do, per discriminator (for example NAT type) where that varies | `schemas/behavior.json` and `behavior.floor.json`, one per served release | `provider-codegen/bootstrap/behavior.json`, read by the compiler |
 | When the controller's own web UI sends a field, as a set of wire values (`vpn_type=wireguard-client`) | `UISendsWhen` in `unifi.BehaviorByRelease`, read from each release's UI bundle | `cmd/sdk-bootstrap`, which copies it per release into `provider-codegen/bootstrap/behavior.json` |
 
@@ -85,20 +86,19 @@ Counted on main at the time of writing. Each item is debt to remove.
   resources write no mapping report. For every other surface the list of
   what is omitted is still a hand decision, but why each field is omitted
   is not typed anywhere. The compiler derives a reason for each of those
-  2,408 omitted fields (the policy lists plus members omitted inside
+  2,403 omitted fields (the policy lists plus members omitted inside
   groupings and objects) from what go-unifi publishes and writes it to the
   surface's mapping report (`omitted` and the `omitted_reasons` counts): a
-  field promoted from an embedded envelope struct, absent on a served
+  field of the object's envelope (promoted from an embedded struct, or
+  marked envelope by go-unifi's wire contract), absent on a served
   release, discarded by the controller, owned by a preference setting,
   read-only, or,
   for an object measured per branch (each network purpose), stored on no
   branch, refused on every branch, stored only on some branches, or filled
   in by the controller. A reason holds on every release that serves the
   type, or names the releases it holds on. A field no published fact
-  explains is reported as `unmeasured`: that is the remaining gap, 2,066
-  of the 2,408 at the time of writing. The envelope of a non-settings type
-  (`attr_hidden`, `site_id` and the rest) is among it, because go-unifi
-  keeps that key list inside its generator rather than publishing it.
+  explains is reported as `unmeasured`: that is the remaining gap, 1,619
+  of the 2,403 at the time of writing.
   On the surfaces that project the polymorphic `Network` type (network,
   wan, vpn_client, vpn_server, site_to_site_vpn) the same gap is reported
   as `belongs: unmeasured`: go-unifi's data cannot show whether the field

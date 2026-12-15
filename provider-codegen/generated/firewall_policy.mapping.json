@@ -3,6 +3,7 @@
   "surface_kind": "managed_resource",
   "surface_name": "unifi_firewall_policy",
   "resource": "unifi_firewall_policy",
+  "collection": "firewallpolicy",
   "sdk_struct": "FirewallPolicy",
   "fields": [
     {
@@ -181,28 +182,29 @@
   ],
   "omitted_reasons": {
     "absent_on_release": 2,
-    "unmeasured": 11
+    "envelope": 6,
+    "unmeasured": 5
   },
   "omitted": [
     {
       "structural_name": "_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_hidden",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_hidden_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_delete",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_edit",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "destination.app_category_ids",
@@ -240,7 +242,7 @@
     },
     {
       "structural_name": "site_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     }
   ],
   "computed_only": [

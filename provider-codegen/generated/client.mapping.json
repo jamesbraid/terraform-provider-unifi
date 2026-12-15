@@ -152,48 +152,49 @@
     }
   ],
   "omitted_reasons": {
-    "unmeasured": 17
+    "envelope": 11,
+    "unmeasured": 6
   },
   "omitted": [
     {
       "structural_name": "ClientGroup._id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "ClientGroup.attr_hidden",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "ClientGroup.attr_hidden_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "ClientGroup.attr_no_delete",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "ClientGroup.attr_no_edit",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "ClientGroup.site_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_hidden",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_hidden_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_delete",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_edit",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "fixed_ap_enabled",
@@ -213,7 +214,7 @@
     },
     {
       "structural_name": "site_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "use_fixedip",

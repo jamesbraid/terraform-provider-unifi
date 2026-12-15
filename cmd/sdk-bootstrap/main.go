@@ -60,8 +60,9 @@ type bootstrapResource struct {
 	// recorded rather than re-derived from a resource name it cannot map back.
 	Struct string `json:"struct"`
 	// Collection is the controller collection the struct's records live in,
-	// derived by structCollection -- the key unifi.SensitiveFieldsByCollection
-	// uses. Empty for a struct served outside the rest API.
+	// from the wire contract or else the client's rest path (see
+	// resolveCollection) -- the key unifi.SensitiveFieldsByCollection uses.
+	// Empty for a type neither names.
 	Collection string `json:"collection,omitempty"`
 	// SchemaResource is the SDK's own name for the type, from its published
 	// wire contract: the key unifi.FieldLifecycle and the behaviour artifact
@@ -110,6 +111,10 @@ type field struct {
 	// from, such as the BaseSetting every settings section embeds: the
 	// shared envelope, not the type's own content.
 	EmbeddedFrom string `json:"embedded_from,omitempty"`
+	// Envelope is set where the SDK's wire contract marks the field part of
+	// the document envelope (_id, site_id, the attr_* flags) of a generated
+	// resource type, rather than the resource's own content.
+	Envelope bool `json:"envelope,omitempty"`
 }
 
 // stringList collects a flag given more than once, in the order given, because
@@ -191,6 +196,11 @@ func run(args []string, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "import %s: %v\n", *pkgPath, err)
 		return 1
 	}
+	names, err := loadSchemaResources()
+	if err != nil {
+		fmt.Fprintf(stderr, "read the SDK's wire contract: %v\n", err)
+		return 1
+	}
 	// Each struct's own declaration -- not the whole file it's declared in,
 	// which the struct doesn't own, and not a filename guessed from the
 	// resource, which can differ from where the type actually lives.
@@ -219,7 +229,12 @@ func run(args []string, stderr io.Writer) int {
 			fmt.Fprintf(stderr, "%v\n", err)
 			return 1
 		}
-		collection, err := structCollection(*pkgPath, fset.Position(object.Pos()).Filename)
+		rest, err := structCollection(*pkgPath, fset.Position(object.Pos()).Filename)
+		if err != nil {
+			fmt.Fprintf(stderr, "%v\n", err)
+			return 1
+		}
+		collection, err := resolveCollection(name, names.entry(*pkgPath, name).Collection, rest)
 		if err != nil {
 			fmt.Fprintf(stderr, "%v\n", err)
 			return 1
@@ -251,14 +266,14 @@ func run(args []string, stderr io.Writer) int {
 	// ungated settings.FieldConstraints fallback would be ambiguous for a
 	// non-settings invocation.
 	lookup := newSDKConstraints(*pkgPath)
-	names, err := loadSchemaResources()
-	if err != nil {
-		fmt.Fprintf(stderr, "read the SDK's wire contract: %v\n", err)
-		return 1
-	}
 	walkStruct := func(index int) (string, *lifecycle, []field) {
 		schemaResource, lifecycles, own := structFacts(names, *pkgPath, structNames[index])
-		w := walker{lookup: lookup, sensitive: sensitiveLeaves(collections[index]), lifecycles: lifecycles}
+		w := walker{
+			lookup:     lookup,
+			sensitive:  sensitiveLeaves(collections[index]),
+			lifecycles: lifecycles,
+			envelope:   names.entry(*pkgPath, structNames[index]).Envelope,
+		}
 		return schemaResource, own, w.walk(structures[index], structNames[index], "")
 	}
 	leadSchema, leadLifecycle, leadFields := walkStruct(0)
@@ -311,6 +326,9 @@ type walker struct {
 	lookup     constraintLookup
 	sensitive  map[string]bool
 	lifecycles fieldLifecycles
+	// envelope is the walked type's envelope wires from the wire contract,
+	// which marks only the type's own top level.
+	envelope map[string]bool
 }
 
 // walk records each field's wire name and shape, sorted so the output does
@@ -354,6 +372,7 @@ func (w walker) walk(s *types.Struct, goType, prefix string) []field {
 			GoName:          member.Name(),
 			Pointer:         isPointer,
 			Lifecycle:       w.lifecycles.at(prefix + name),
+			Envelope:        prefix == "" && w.envelope[name],
 		}
 		if lookup != nil {
 			if constraint, ok := lookup(goType, name); ok {

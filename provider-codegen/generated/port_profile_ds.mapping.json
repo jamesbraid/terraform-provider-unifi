@@ -70,25 +70,26 @@
   ],
   "omitted_reasons": {
     "discarded": 1,
+    "envelope": 5,
     "owned_by_preference": 9,
-    "unmeasured": 41
+    "unmeasured": 36
   },
   "omitted": [
     {
       "structural_name": "attr_hidden",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_hidden_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_delete",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_edit",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "autoneg",
@@ -213,7 +214,7 @@
     },
     {
       "structural_name": "site_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "speed",

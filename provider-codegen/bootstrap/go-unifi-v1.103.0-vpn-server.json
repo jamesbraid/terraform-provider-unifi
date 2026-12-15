@@ -15,27 +15,32 @@
       {
         "name": "_id",
         "type": "string",
-        "go_name": "ID"
+        "go_name": "ID",
+        "envelope": true
       },
       {
         "name": "attr_hidden",
         "type": "bool",
-        "go_name": "Hidden"
+        "go_name": "Hidden",
+        "envelope": true
       },
       {
         "name": "attr_hidden_id",
         "type": "string",
-        "go_name": "HiddenID"
+        "go_name": "HiddenID",
+        "envelope": true
       },
       {
         "name": "attr_no_delete",
         "type": "bool",
-        "go_name": "NoDelete"
+        "go_name": "NoDelete",
+        "envelope": true
       },
       {
         "name": "attr_no_edit",
         "type": "bool",
-        "go_name": "NoEdit"
+        "go_name": "NoEdit",
+        "envelope": true
       },
       {
         "name": "auto_scale_enabled",
@@ -1538,7 +1543,8 @@
       {
         "name": "site_id",
         "type": "string",
-        "go_name": "SiteID"
+        "go_name": "SiteID",
+        "envelope": true
       },
       {
         "name": "uid_policy_enabled",

@@ -3,6 +3,7 @@
   "surface_kind": "data_source",
   "surface_name": "unifi_firewall_zone",
   "resource": "unifi_firewall_zone",
+  "collection": "firewallzone",
   "sdk_struct": "FirewallZone",
   "fields": [
     {
@@ -55,24 +56,25 @@
     }
   ],
   "omitted_reasons": {
-    "unmeasured": 7
+    "envelope": 5,
+    "unmeasured": 2
   },
   "omitted": [
     {
       "structural_name": "attr_hidden",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_hidden_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_delete",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_edit",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "default_zone",
@@ -84,7 +86,7 @@
     },
     {
       "structural_name": "site_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     }
   ]
 }

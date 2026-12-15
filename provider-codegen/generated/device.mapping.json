@@ -278,12 +278,13 @@
   ],
   "omitted_reasons": {
     "absent_on_release": 1,
-    "unmeasured": 91
+    "envelope": 6,
+    "unmeasured": 85
   },
   "omitted": [
     {
       "structural_name": "_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "afc_enabled",
@@ -302,19 +303,19 @@
     },
     {
       "structural_name": "attr_hidden",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_hidden_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_delete",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_edit",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "audio_info",
@@ -618,7 +619,7 @@
     },
     {
       "structural_name": "site_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "sma_port_config",

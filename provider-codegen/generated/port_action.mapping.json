@@ -34,12 +34,13 @@
   "omitted_reasons": {
     "absent_on_release": 1,
     "discarded": 1,
-    "unmeasured": 107
+    "envelope": 7,
+    "unmeasured": 100
   },
   "omitted": [
     {
       "structural_name": "_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "adopted",
@@ -62,19 +63,19 @@
     },
     {
       "structural_name": "attr_hidden",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_hidden_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_delete",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_edit",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "audio_info",
@@ -294,7 +295,7 @@
     },
     {
       "structural_name": "mac",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "mbb_overrides",
@@ -414,7 +415,7 @@
     },
     {
       "structural_name": "site_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "sma_port_config",

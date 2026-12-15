@@ -239,9 +239,10 @@
   ],
   "omitted_reasons": {
     "absent_on_release": 4,
-    "belongs: unmeasured": 192,
+    "belongs: unmeasured": 187,
     "controller_populates": 3,
     "discarded": 7,
+    "envelope": 5,
     "owned_by_preference": 8,
     "refused_on_every_branch": 4,
     "stored_on_no_branch": 4,
@@ -250,19 +251,19 @@
   "omitted": [
     {
       "structural_name": "attr_hidden",
-      "reason": "belongs: unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_hidden_id",
-      "reason": "belongs: unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_delete",
-      "reason": "belongs: unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_edit",
-      "reason": "belongs: unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "auto_scale_enabled",
@@ -1096,7 +1097,7 @@
     },
     {
       "structural_name": "site_id",
-      "reason": "belongs: unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "uid_policy_enabled",

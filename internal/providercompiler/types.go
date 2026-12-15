@@ -89,9 +89,9 @@ type bootstrapSchema struct {
 	// artifact has writes to match.
 	Struct string `json:"struct,omitempty"`
 	// Collection is the controller collection the struct's records live in,
-	// derived by cmd/sdk-bootstrap from the SDK's own client -- the key
-	// unifi.SensitiveFieldsByCollection is indexed by. Empty for a struct
-	// served outside the rest API, and on old bootstraps.
+	// from go-unifi's wire contract or else its client's rest path -- the key
+	// unifi.SensitiveFieldsByCollection is indexed by. Empty for a type
+	// neither names, and on old bootstraps.
 	Collection string `json:"collection,omitempty"`
 	// SchemaResource is the SDK's own name for the struct, from its wire
 	// contract: the key unifi.FieldLifecycle and the behaviour artifact use.
@@ -143,6 +143,9 @@ type bootstrapField struct {
 	// EmbeddedFrom names the embedded SDK struct the field is promoted from
 	// (BaseSetting, for every settings section): the shared envelope.
 	EmbeddedFrom string `json:"embedded_from,omitempty"`
+	// Envelope is set where go-unifi's wire contract marks the field part of
+	// a resource type's document envelope (_id, site_id, the attr_* flags).
+	Envelope bool `json:"envelope,omitempty"`
 }
 
 // bootstrapFieldConstraint mirrors cmd/sdk-bootstrap's own wire shape for

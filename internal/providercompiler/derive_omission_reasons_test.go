@@ -17,6 +17,7 @@ func release(name string, facts behaviorFacts) behaviorRelease {
 func widgetOwner() omissionOwner {
 	return newOmissionOwner("Widget", "", nil, []bootstrapField{
 		{Name: "_id", Type: "string", EmbeddedFrom: "BaseSetting"},
+		{Name: "site_id", Type: "string", Envelope: true},
 		{Name: "added", Type: "string", Lifecycle: &bootstrapLifecycle{Since: "11.0.104"}},
 		{Name: "removed", Type: "string", Lifecycle: &bootstrapLifecycle{Until: "11.0.104"}},
 		{Name: "plain", Type: "string"},
@@ -61,6 +62,7 @@ func TestDeriveOmissionReasonGivesEachPublishedFactItsReason(t *testing.T) {
 	both := []behaviorRelease{release("10.6.109", widgetFacts()), release("11.0.104", widgetFacts())}
 	tests := map[string]omittedMapping{
 		"_id":        {Reason: reasonEnvelope, Detail: "BaseSetting"},
+		"site_id":    {Reason: reasonEnvelope},
 		"added":      {Reason: reasonAbsentOnRelease, Releases: []string{"10.6.109"}},
 		"removed":    {Reason: reasonAbsentOnRelease, Releases: []string{"11.0.104"}},
 		"dropped":    {Reason: reasonDiscarded},
