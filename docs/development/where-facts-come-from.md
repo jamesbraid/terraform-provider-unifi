@@ -104,9 +104,11 @@ Counted on main at the time of writing. Each item is debt to remove.
   as `belongs: unmeasured`: go-unifi's data cannot show whether the field
   belongs to that kind of network at all. A policy may name the branch its
   surface writes (`"branch": {"purpose": "vpn-client", "vpn_type":
-  "wireguard-client"}`, checked against the descriptor by
-  `TestPolicyBranchMatchesTheDescriptor` and against go-unifi's measured
-  branches by the compiler). On such a surface a field the controller's UI
+  "wireguard-client"}`, checked against go-unifi's measured branches by
+  the compiler). The descriptor emitter generates the surface's
+  discriminator wires and the values a create starts from out of the same
+  branch, and `TestPolicyBranchMatchesTheDescriptor` checks the hand
+  `New` still applies them. On such a surface a field the controller's UI
   sends on one of the surface's branches, on any served release, is
   reported as `belongs: ui_sends_when` instead, with the matching UI
   conditions, and every compile prints a notice for it: the field belongs

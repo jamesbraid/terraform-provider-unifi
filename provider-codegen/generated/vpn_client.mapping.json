@@ -5,6 +5,10 @@
   "resource": "unifi_vpn_client",
   "collection": "networkconf",
   "sdk_struct": "Network",
+  "branch": {
+    "purpose": "vpn-client",
+    "vpn_type": "wireguard-client"
+  },
   "fields": [
     {
       "structural_name": "_id",

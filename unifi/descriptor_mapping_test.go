@@ -399,6 +399,9 @@ func loadDescriptors(t *testing.T) map[string]descriptor {
 	// keyed by name; package-level uniqueness makes the flat maps safe.
 	modelTags := map[string]map[string]string{}
 	genFields := map[string][]descriptorField{}
+	// String-list variables the generated halves declare (a surface's branch
+	// wires), which a hand AlwaysWire may name instead of spelling out.
+	genLists := map[string][]string{}
 	for _, path := range genPaths {
 		fset := token.NewFileSet()
 		file, err := parser.ParseFile(fset, path, nil, 0)
@@ -407,6 +410,9 @@ func loadDescriptors(t *testing.T) map[string]descriptor {
 		}
 		for name, tags := range modelTagsIn(file) {
 			modelTags[name] = tags
+		}
+		for name, wires := range stringListVarsIn(file) {
+			genLists[name] = wires
 		}
 		for _, decl := range file.Decls {
 			fn, ok := decl.(*ast.FuncDecl)
@@ -472,6 +478,16 @@ func loadDescriptors(t *testing.T) map[string]descriptor {
 						desc.TypeName, _ = strconv.Unquote(bl.Value)
 					}
 				case "AlwaysWire":
+					if id, ok := kv.Value.(*ast.Ident); ok {
+						wires, known := genLists[id.Name]
+						if !known {
+							t.Fatalf("%s: AlwaysWire names %s, which no generated file declares", path, id.Name)
+						}
+						for _, wire := range wires {
+							desc.AlwaysWire[wire] = true
+						}
+						continue
+					}
 					lit, ok := kv.Value.(*ast.CompositeLit)
 					if !ok {
 						t.Fatalf("%s: AlwaysWire is %T, not a composite literal", path, kv.Value)
@@ -969,4 +985,35 @@ func TestLoadDescriptorsIsComplete(t *testing.T) {
 				"the reader skipped it and every assertion keyed on it is silently absent", path, name)
 		}
 	}
+}
+
+// stringListVarsIn reads every package-level var initialised to a literal
+// []string.
+func stringListVarsIn(file *ast.File) map[string][]string {
+	out := map[string][]string{}
+	for _, decl := range file.Decls {
+		gen, ok := decl.(*ast.GenDecl)
+		if !ok || gen.Tok != token.VAR {
+			continue
+		}
+		for _, spec := range gen.Specs {
+			value, ok := spec.(*ast.ValueSpec)
+			if !ok || len(value.Names) != 1 || len(value.Values) != 1 {
+				continue
+			}
+			lit, ok := value.Values[0].(*ast.CompositeLit)
+			if !ok {
+				continue
+			}
+			var wires []string
+			for _, item := range lit.Elts {
+				if bl, ok := item.(*ast.BasicLit); ok {
+					wire, _ := strconv.Unquote(bl.Value)
+					wires = append(wires, wire)
+				}
+			}
+			out[value.Names[0].Name] = wires
+		}
+	}
+	return out
 }

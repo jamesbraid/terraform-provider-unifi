@@ -394,6 +394,7 @@ func Compile(input CompileInput) (Result, error) {
 		Resource:      rules.Resource,
 		Collection:    source.Resource.Collection,
 		SDKStruct:     source.Resource.Struct,
+		Branch:        rules.Branch,
 		Fields:        make([]mappingField, 0, len(fieldNames)),
 		ProviderOwned: make([]providerOwnedMapping, 0, len(providerOwned)),
 		ComputedOnly:  computedOnly,

@@ -12,7 +12,6 @@ import (
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/listresource_vpn_client"
 	resource_vpn_client "github.com/ubiquiti-community/terraform-provider-unifi/internal/generated/resource_vpn_client"
 	"github.com/ubiquiti-community/terraform-provider-unifi/internal/resourcekit"
-	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/util"
 )
 
 func vpnClientPtr(
@@ -133,17 +132,16 @@ func vpnClientKitSpec() resourcekit.Spec[vpnClientKitModel, ui.Network] {
 		TypeName: "vpn_client",
 		Subject:  "VPN Client",
 		New: func() *ui.Network {
-			return &ui.Network{
-				Purpose: ui.PurposeVPNClient,
-				VPNType: util.Ptr("wireguard-client"),
-			}
+			network := &ui.Network{}
+			vpnClientBranch(network)
+			return network
 		},
 		ID:       func(m *vpnClientKitModel) *types.String { return &m.ID },
 		Site:     func(m *vpnClientKitModel) *types.String { return &m.Site },
 		Timeouts: func(m *vpnClientKitModel) *timeouts.Value { return &m.Timeouts },
 		// AlwaysWire is required: no attribute carries purpose/vpn_type, so
 		// without it an update omits them and the controller picks the wrong encoder.
-		AlwaysWire:      []string{"purpose", "vpn_type"},
+		AlwaysWire:      vpnClientBranchWires,
 		BeforeSend:      vpnClientBeforeSend,
 		AfterReceive:    vpnClientAfterReceive,
 		UnwritableWires: vpnClientUnwritableWires,

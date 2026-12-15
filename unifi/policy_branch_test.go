@@ -10,16 +10,16 @@ import (
 )
 
 // branchSurfaceObjects builds the object each branch-declaring surface's
-// descriptor starts a create from, keyed by policy file prefix. The compiler
-// reads a surface's branch from its policy to decide which go-unifi facts
-// apply; the descriptor is what actually puts those values on the wire.
+// descriptor starts a create from, keyed by policy file prefix. The emitter
+// generates the branch values from the policy, but the hand Spec's New is
+// what a create starts from, and it can stop applying them.
 var branchSurfaceObjects = map[string]func() any{
 	"vpn_client": func() any { return vpnClientKitSpec().New() },
 }
 
 // TestPolicyBranchMatchesTheDescriptor holds every policy's declared branch
-// to what its descriptor writes, so the facts the compiler applies are the
-// facts of the objects the provider creates.
+// to what its descriptor's New actually builds, so the facts the compiler
+// applies are the facts of the objects the provider creates.
 func TestPolicyBranchMatchesTheDescriptor(t *testing.T) {
 	policies, err := filepath.Glob(filepath.Join("..", "provider-codegen", "policy", "*.json"))
 	if err != nil || len(policies) == 0 {

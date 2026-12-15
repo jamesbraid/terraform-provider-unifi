@@ -65,6 +65,9 @@ type Member struct {
 	// Pointer reports whether the field is a pointer, which distinguishes a
 	// field that can be absent from one that is merely zero.
 	Pointer bool
+	// String reports whether the field, through any pointer, holds a value
+	// whose underlying type is string, so a string literal can be assigned.
+	String bool
 }
 
 // Load resolves one or more packages from source into a single Package. It
@@ -192,8 +195,17 @@ func (p *Package) record(pkgName, name string, structure *types.Struct) {
 		member := jsonMember(structure.Tag(index))
 		if member != "" {
 			members[member] = true
-			_, pointer := field.Type().(*types.Pointer)
-			resolved[member] = Member{GoName: field.Name(), Pointer: pointer}
+			value := field.Type()
+			target, pointer := value.(*types.Pointer)
+			if pointer {
+				value = target.Elem()
+			}
+			basic, isBasic := value.Underlying().(*types.Basic)
+			resolved[member] = Member{
+				GoName:  field.Name(),
+				Pointer: pointer,
+				String:  isBasic && basic.Info()&types.IsString != 0,
+			}
 		}
 		referenced := namedStruct(field.Type())
 		if referenced == "" {

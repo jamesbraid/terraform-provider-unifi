@@ -7,6 +7,7 @@ import (
 	"go/format"
 	"reflect"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
@@ -225,6 +226,10 @@ func render(
 	}
 	fmt.Fprintf(&b, "\t}\n}\n")
 
+	if err := renderBranch(&b, s, doc, members, sdkType); err != nil {
+		return nil, err
+	}
+
 	if s.mirror {
 		if err := renderMirrorSection(&b, s, modelName, sdkType, imports); err != nil {
 			return nil, err
@@ -275,4 +280,60 @@ func renderImports(b *bytes.Buffer, imports map[string]string) {
 		fmt.Fprintf(b, "\t%s %q\n", alias, path)
 	}
 	fmt.Fprintf(b, ")\n\n")
+}
+
+// renderBranch emits, for a surface whose policy names a branch, the wires
+// that select it and a function setting their values on a fresh SDK object,
+// so the hand descriptor's New and AlwaysWire read the policy's one copy.
+func renderBranch(b *bytes.Buffer, s surface, doc *mapping, members map[string]sdkshape.Member, sdkType string) error {
+	if len(doc.Branch) == 0 {
+		return nil
+	}
+	name := lowerCamelNaive(s.name)
+	wires := branchWires(doc)
+	quoted := make([]string, len(wires))
+	for i, wire := range wires {
+		quoted[i] = strconv.Quote(wire)
+	}
+	fmt.Fprintf(b, "\n// %sBranchWires names the discriminator wires every %s object\n", name, surfaceLabel(s))
+	fmt.Fprintf(b, "// carries, from its policy's branch.\n")
+	fmt.Fprintf(b, "var %sBranchWires = []string{%s}\n", name, strings.Join(quoted, ", "))
+	fmt.Fprintf(b, "\n// %sBranch sets the discriminator values every %s object carries,\n", name, surfaceLabel(s))
+	fmt.Fprintf(b, "// from its policy's branch.\n")
+	fmt.Fprintf(b, "func %sBranch(s *%s) {\n", name, sdkType)
+	for _, wire := range wires {
+		member, ok := members[wire]
+		if !ok {
+			return fmt.Errorf("%s: branch names %q, which %s does not carry", s.name, wire, sdkType)
+		}
+		if !member.String {
+			return fmt.Errorf("%s: branch wire %q is not a string field of %s", s.name, wire, sdkType)
+		}
+		value := strconv.Quote(doc.Branch[wire])
+		if member.Pointer {
+			fmt.Fprintf(b, "\ts.%s = new(%s)\n", member.GoName, value)
+			continue
+		}
+		fmt.Fprintf(b, "\ts.%s = %s\n", member.GoName, value)
+	}
+	fmt.Fprintf(b, "}\n")
+	return nil
+}
+
+// branchWires is the policy branch's wires, sorted.
+func branchWires(doc *mapping) []string {
+	wires := make([]string, 0, len(doc.Branch))
+	for wire := range doc.Branch {
+		wires = append(wires, wire)
+	}
+	sort.Strings(wires)
+	return wires
+}
+
+// generatedLists names the string-list variables renderBranch writes for s.
+func generatedLists(s surface, doc *mapping) map[string][]string {
+	if len(doc.Branch) == 0 {
+		return nil
+	}
+	return map[string][]string{lowerCamelNaive(s.name) + "BranchWires": branchWires(doc)}
 }

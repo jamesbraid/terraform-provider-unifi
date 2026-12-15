@@ -61,3 +61,14 @@ func vpnClientGenFields() []resourcekit.Field[vpnClientKitModel, ui.Network] {
 			}),
 	}
 }
+
+// vpnClientBranchWires names the discriminator wires every unifi_vpn_client object
+// carries, from its policy's branch.
+var vpnClientBranchWires = []string{"purpose", "vpn_type"}
+
+// vpnClientBranch sets the discriminator values every unifi_vpn_client object carries,
+// from its policy's branch.
+func vpnClientBranch(s *ui.Network) {
+	s.Purpose = "vpn-client"
+	s.VPNType = new("wireguard-client")
+}

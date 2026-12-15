@@ -52,6 +52,9 @@ type mapping struct {
 	SurfaceKind string         `json:"surface_kind"`
 	SDKStruct   string         `json:"sdk_struct"`
 	Fields      []mappingField `json:"fields"`
+	// Branch is the discriminator values every object of the surface
+	// carries, from its policy. See renderBranch.
+	Branch map[string]string `json:"branch"`
 	// ComputedOnly is the compiler's verdict, from the behaviour artifact,
 	// that these attributes have no published evidence of a write: a field
 	// emitted for one is wrapped in resourcekit.ReadOnly so it is never sent.
@@ -103,7 +106,10 @@ type handFacts struct {
 	Mentions map[string]bool
 }
 
-func scanHandDescriptor(path string) (handFacts, error) {
+// generated names the string-list variables the emitter writes for the
+// surface (its branch wires), which a hand list may name instead of
+// spelling the wires again.
+func scanHandDescriptor(path string, generated map[string][]string) (handFacts, error) {
 	facts := handFacts{
 		AlwaysWire:            map[string]bool{},
 		MappedElsewhere:       map[string]bool{},
@@ -181,6 +187,17 @@ func scanHandDescriptor(path string) (handFacts, error) {
 		into := facts.AlwaysWire
 		if key.Name == "MappedElsewhere" {
 			into = facts.MappedElsewhere
+		}
+		if id, ok := kv.Value.(*ast.Ident); ok {
+			wires, known := generated[id.Name]
+			if !known {
+				bad = fmt.Errorf("%s: %s names %s, which the emitter does not generate", path, key.Name, id.Name)
+				return false
+			}
+			for _, wire := range wires {
+				into[wire] = true
+			}
+			return true
 		}
 		lit, ok := kv.Value.(*ast.CompositeLit)
 		if !ok {

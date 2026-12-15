@@ -463,7 +463,10 @@ type mappingReport struct {
 	// unifi.FieldConstraints by Go type, and committed bytes must carry
 	// that key. Companion members carry structural_source in policy, so
 	// only the lead needs recording here.
-	SDKStruct     string                 `json:"sdk_struct,omitempty"`
+	SDKStruct string `json:"sdk_struct,omitempty"`
+	// Branch is the policy's surface branch, copied so the descriptor emitter
+	// can generate the discriminator values the surface writes from it.
+	Branch        map[string]string      `json:"branch,omitempty"`
 	Fields        []mappingField         `json:"fields"`
 	ProviderOwned []providerOwnedMapping `json:"provider_owned"`
 	// OmittedReasons counts Omitted by reason, so a reviewer sees at the top
