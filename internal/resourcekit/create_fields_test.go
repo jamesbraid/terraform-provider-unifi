@@ -46,6 +46,46 @@ func TestCreateFieldsSendsOnlyTheFieldsThePlanSet(t *testing.T) {
 	}
 }
 
+// An adopting create whose plan sets nothing has nothing to send. It reads
+// the object it adopts rather than refusing the create or sending an empty
+// patch.
+func TestCreateFieldsWithNothingToWriteReadsTheObject(t *testing.T) {
+	patched, read := 0, 0
+	r := kitResource(Backend[kitSDK]{
+		CreateFields: func(_ context.Context, _ string, in *kitSDK, _ ...string) (*kitSDK, error) {
+			patched++
+			return in, nil
+		},
+		Read: func(_ context.Context, site, _ string) (*kitSDK, error) {
+			read++
+			return &kitSDK{ID: "held-by-controller", Name: "stored on " + site}, nil
+		},
+	})
+	plan := kitStateWith(t, kitModel{
+		ID: types.StringUnknown(), Site: types.StringValue("default"), Name: types.StringUnknown(),
+	})
+	resp := &resource.CreateResponse{
+		State:    tfsdk.State{Schema: kitSchema(context.Background())},
+		Identity: func() *tfsdk.ResourceIdentity { id := kitIdentity(t); return &id }(),
+	}
+	r.Create(context.Background(), resource.CreateRequest{Plan: tfsdk.Plan(plan)}, resp)
+
+	if resp.Diagnostics.HasError() {
+		t.Fatalf("Create: %v", resp.Diagnostics)
+	}
+	if patched != 0 {
+		t.Errorf("Backend.CreateFields ran %d time(s) with nothing to write", patched)
+	}
+	if read != 1 {
+		t.Fatalf("Backend.Read ran %d time(s), want exactly 1", read)
+	}
+	var state kitModel
+	resp.Diagnostics.Append(resp.State.Get(context.Background(), &state)...)
+	if state.ID.ValueString() != "held-by-controller" || state.Name.ValueString() != "stored on default" {
+		t.Errorf("state = %+v, want the object as read", state)
+	}
+}
+
 func TestCreateRefusesADescriptorThatDeclaresNoWriter(t *testing.T) {
 	r := kitResource(Backend[kitSDK]{})
 	plan := kitStateWith(t, kitModel{

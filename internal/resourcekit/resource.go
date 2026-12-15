@@ -33,8 +33,9 @@ type Backend[S any] struct {
 	// gets asserted to zero over the object's live config.
 	Create func(ctx context.Context, site string, in *S) (*S, error)
 	// CreateFields is the field-masked create, for a surface whose "create" is
-	// a PATCH of an object the controller already holds (unifi_device, so
-	// far the only one). Exactly one of Create and CreateFields must be set.
+	// a PATCH of an object the controller already holds (unifi_device, or a
+	// site singleton). Exactly one of Create and CreateFields must be set. A
+	// plan that sets nothing reads the object instead of patching it.
 	CreateFields func(ctx context.Context, site string, in *S, fields ...string) (*S, error)
 	Read         func(ctx context.Context, site, id string) (*S, error)
 	// ReadByName resolves the human handle an import supplies, for the
@@ -948,9 +949,15 @@ func (r *Resource[M, S]) createObject(
 			"%s declares both Backend.Create and Backend.CreateFields; "+
 				"exactly one of them writes the new object", r.Spec.TypeName)
 	}
-	fields, err := r.Spec.WireFields(plan)
+	fields, err := r.Spec.maskFields(plan)
 	if err != nil {
 		return nil, err
+	}
+	// Adopting an object with nothing to write reaches the goal state
+	// without a write: the object already exists. An empty patch would
+	// look like success while sending nothing.
+	if len(fields) == 0 {
+		return r.Spec.Backend.Read(ctx, site, (*r.Spec.ID(plan)).ValueString())
 	}
 	return r.Spec.Backend.CreateFields(ctx, site, sdk, fields...)
 }
