@@ -175,7 +175,11 @@ func StartUOSLane(ctx context.Context, logger Logger) (*UOSLane, error) {
 	if err != nil {
 		return lane, err
 	}
-	if err := verifyControllerVersion(logger, client.Version()); err != nil {
+	config, err := imageConfig(ctx, fixture.image)
+	if err != nil {
+		return lane, err
+	}
+	if err := verifyControllerVersion(logger, fixture.image, declaredRelease(config, uosReleaseLabels), client.Version()); err != nil {
 		return lane, err
 	}
 	if err := exportControllerVersion(client.Version()); err != nil {

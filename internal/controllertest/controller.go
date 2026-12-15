@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/docker/compose/v2/pkg/api"
+	dockerspec "github.com/moby/docker-image-spec/specs-go/v1"
 	"github.com/testcontainers/testcontainers-go/modules/compose"
 	"github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/util"
@@ -106,20 +107,64 @@ func composeEnv() map[string]string {
 	return map[string]string{"UNIFI_TEST_CONTROLLER_IMAGE": effectiveControllerImage()}
 }
 
-// verifyControllerVersion fails the run when the version the controller
-// itself reports falls outside the releases the SDK serves,
-// [unifi.FloorVersion, unifi.UnifiVersion]. The image tags derive from those
-// pins and cannot drift, but nothing else checks that the image that actually
-// booted agrees with its tag. Start logs what it asked for
-// (effectiveControllerImage) before it starts anything; this logs what it
-// got, once there is a logged-in client to ask.
-func verifyControllerVersion(logger Logger, reported string) error {
+// The OCI labels an image declares its Network release in. UniFi OS images,
+// and unifi-network images from 10.6.109-5, carry the first; older
+// unifi-network images only the second.
+const (
+	labelNetworkVersion = "org.unifi-containers.network-version"
+	labelImageVersion   = "org.opencontainers.image.version"
+)
+
+// On a UniFi OS image the OCI version is the console release (6.0.21-8), not
+// Network's, so only a standalone unifi-network image may fall back to it.
+var (
+	standaloneReleaseLabels = []string{labelNetworkVersion, labelImageVersion}
+	uosReleaseLabels        = []string{labelNetworkVersion}
+)
+
+// declaredRelease is the Network release the first set label in labels
+// declares, without its build suffix ("10.6.109-5" declares 10.6.109), or ""
+// when none is set.
+func declaredRelease(config *dockerspec.DockerOCIImageConfig, labels []string) string {
+	if config == nil {
+		return ""
+	}
+	for _, label := range labels {
+		if value := config.Labels[label]; value != "" {
+			return releasePart(value)
+		}
+	}
+	return ""
+}
+
+func releasePart(version string) string {
+	release, _, _ := strings.Cut(version, "-")
+	return release
+}
+
+// verifyControllerVersion fails the run when the booted image is not the
+// release it declares, or when the version the controller itself reports
+// falls outside the releases the SDK serves, [unifi.FloorVersion,
+// unifi.UnifiVersion]. Start logs what it asked for (effectiveControllerImage)
+// before it starts anything; this logs what it got, once there is a
+// logged-in client to ask.
+//
+// An image that declares no release is allowed: a caller may override the
+// image with one this project did not build.
+func verifyControllerVersion(logger Logger, image, declared, reported string) error {
 	logger.Printf("UniFi controller version: %s", reported)
+	switch {
+	case declared == "":
+		logger.Printf("image %s declares no Network release label", image)
+	case declared != releasePart(reported):
+		return fmt.Errorf("image %s declares Network release %s, but the controller it booted "+
+			"reports %q: the image is mislabelled", image, declared, reported)
+	}
 	if releaseInRange(reported, unifi.FloorVersion, unifi.UnifiVersion) {
 		return nil
 	}
-	// The gate compares the report with the SDK's span, not with the image
-	// tag, so it says which side of the span the release falls on and no more.
+	// The range gate compares the report with the SDK's span, so it says
+	// which side of the span the release falls on and no more.
 	served := fmt.Sprintf("the releases this SDK serves (%s to %s)", unifi.FloorVersion, unifi.UnifiVersion)
 	parsed, ok := parseRelease(reported)
 	low, _ := parseRelease(unifi.FloorVersion)
@@ -194,7 +239,12 @@ func Start(ctx context.Context, logger Logger, composePath string) (*Controller,
 		return c, fmt.Errorf("compose up: %w", err)
 	}
 
-	budget, err := imageHealthBudget(ctx, effectiveControllerImage())
+	image := effectiveControllerImage()
+	config, err := imageConfig(ctx, image)
+	if err != nil {
+		return c, err
+	}
+	budget, err := healthBudget(image, config)
 	if err != nil {
 		return c, err
 	}
@@ -230,7 +280,7 @@ func Start(ctx context.Context, logger Logger, composePath string) (*Controller,
 		return c, err
 	}
 	c.Client = client
-	if err := verifyControllerVersion(logger, client.Version()); err != nil {
+	if err := verifyControllerVersion(logger, image, declaredRelease(config, standaloneReleaseLabels), client.Version()); err != nil {
 		return c, err
 	}
 	if err := exportControllerVersion(client.Version()); err != nil {

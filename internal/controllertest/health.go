@@ -45,16 +45,25 @@ func healthBudget(image string, config *dockerspec.DockerOCIImageConfig) (time.D
 
 // imageHealthBudget is healthBudget for a local image, read through Docker.
 func imageHealthBudget(ctx context.Context, image string) (time.Duration, error) {
+	config, err := imageConfig(ctx, image)
+	if err != nil {
+		return 0, err
+	}
+	return healthBudget(image, config)
+}
+
+// imageConfig reads a local image's config through Docker.
+func imageConfig(ctx context.Context, image string) (*dockerspec.DockerOCIImageConfig, error) {
 	client, err := testcontainers.NewDockerClientWithOpts(ctx)
 	if err != nil {
-		return 0, fmt.Errorf("docker client: %w", err)
+		return nil, fmt.Errorf("docker client: %w", err)
 	}
 	defer client.Close()
 	inspect, err := client.ImageInspect(ctx, image)
 	if err != nil {
-		return 0, fmt.Errorf("inspect %s (pull it first): %w", image, err)
+		return nil, fmt.Errorf("inspect %s (pull it first): %w", image, err)
 	}
-	return healthBudget(image, inspect.Config)
+	return inspect.Config, nil
 }
 
 // healthVerdict reads one container state: ready, keep waiting, or give up.

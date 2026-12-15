@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	dockerspec "github.com/moby/docker-image-spec/specs-go/v1"
 	"github.com/ubiquiti-community/go-unifi/unifi"
 )
 
@@ -130,7 +131,7 @@ func TestVerifyControllerVersion(t *testing.T) {
 	for _, served := range []string{unifi.FloorVersion, unifi.UnifiVersion} {
 		t.Run("served release "+served, func(t *testing.T) {
 			logger := &fakeLogger{}
-			if err := verifyControllerVersion(logger, served); err != nil {
+			if err := verifyControllerVersion(logger, testImage, served, served); err != nil {
 				t.Fatalf("verifyControllerVersion() = %v, want nil for a served release", err)
 			}
 			if len(logger.lines) != 1 || !strings.Contains(logger.lines[0], served) {
@@ -142,7 +143,7 @@ func TestVerifyControllerVersion(t *testing.T) {
 	for _, outside := range []string{"1.2.3", "99.0.0", "10.x.1"} {
 		t.Run("release outside the SDK's span "+outside, func(t *testing.T) {
 			logger := &fakeLogger{}
-			err := verifyControllerVersion(logger, outside)
+			err := verifyControllerVersion(logger, testImage, outside, outside)
 			if err == nil {
 				t.Fatal("verifyControllerVersion() = nil, want an error for a release the SDK does not serve")
 			}
@@ -161,7 +162,7 @@ func TestVerifyControllerVersion(t *testing.T) {
 	// console is not mistaken for a mislabelled image.
 	for release, want := range map[string]string{"99.0.0": "newer than", "1.2.3": "older than", "10.x.1": "not a release number"} {
 		t.Run("direction for "+release, func(t *testing.T) {
-			err := verifyControllerVersion(&fakeLogger{}, release)
+			err := verifyControllerVersion(&fakeLogger{}, testImage, release, release)
 			if err == nil || !strings.Contains(err.Error(), want) {
 				t.Errorf("verifyControllerVersion(%q) error = %v, want it to say %q", release, err, want)
 			}
@@ -170,10 +171,116 @@ func TestVerifyControllerVersion(t *testing.T) {
 
 	t.Run("empty report counts as a mismatch", func(t *testing.T) {
 		logger := &fakeLogger{}
-		if err := verifyControllerVersion(logger, ""); err == nil {
+		if err := verifyControllerVersion(logger, testImage, "", ""); err == nil {
 			t.Fatal("verifyControllerVersion() = nil, want an error when the controller reported no version")
 		}
 	})
+}
+
+const testImage = "example.test/unifi:pinned"
+
+func TestVerifyControllerVersionChecksTheImageLabel(t *testing.T) {
+	served := unifi.FloorVersion
+	cases := map[string]struct {
+		declared, reported string
+		// wantErr lists what the error must name; nil means no error.
+		wantErr []string
+		wantLog string
+	}{
+		"declared release matches the report": {declared: served, reported: served},
+		"a different declared release is a mislabelled image": {
+			declared: "9.9.9", reported: served,
+			wantErr: []string{testImage, "9.9.9", served, "mislabelled"},
+		},
+		"no declared release is logged, not refused": {
+			reported: served,
+			wantLog:  "declares no Network release",
+		},
+		"no declared release still gets the range check": {
+			reported: "99.0.0",
+			wantErr:  []string{"99.0.0", "newer than"},
+			wantLog:  "declares no Network release",
+		},
+		"a matching label does not excuse a release outside the span": {
+			declared: "99.0.0", reported: "99.0.0",
+			wantErr: []string{"99.0.0", "newer than"},
+		},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			logger := &fakeLogger{}
+			err := verifyControllerVersion(logger, testImage, tc.declared, tc.reported)
+			if (err != nil) != (tc.wantErr != nil) {
+				t.Fatalf("verifyControllerVersion() = %v, want error %t", err, tc.wantErr != nil)
+			}
+			for _, named := range tc.wantErr {
+				if !strings.Contains(err.Error(), named) {
+					t.Errorf("verifyControllerVersion() error = %q, want it to name %q", err, named)
+				}
+			}
+			logged := strings.Join(logger.lines, "\n")
+			if tc.wantLog != "" && !strings.Contains(logged, tc.wantLog) {
+				t.Errorf("verifyControllerVersion() logged %q, want %q", logged, tc.wantLog)
+			}
+		})
+	}
+}
+
+func TestDeclaredRelease(t *testing.T) {
+	cases := map[string]struct {
+		labels map[string]string
+		uos    bool
+		want   string
+	}{
+		"network label, build suffix dropped": {
+			labels: map[string]string{labelNetworkVersion: "11.0.104-37279-1"},
+			want:   "11.0.104",
+		},
+		"network label wins over the image version, which is the UniFi OS release": {
+			labels: map[string]string{labelNetworkVersion: "11.0.104-37279-1", labelImageVersion: "6.0.21-8"},
+			want:   "11.0.104",
+		},
+		"image version is the fallback": {
+			labels: map[string]string{labelImageVersion: "10.6.109-2"},
+			want:   "10.6.109",
+		},
+		"an empty network label falls back": {
+			labels: map[string]string{labelNetworkVersion: "", labelImageVersion: "10.6.109-5"},
+			want:   "10.6.109",
+		},
+		"a release with no suffix is kept whole": {
+			labels: map[string]string{labelNetworkVersion: "10.6.109"},
+			want:   "10.6.109",
+		},
+		"a UniFi OS image never falls back to the console release": {
+			labels: map[string]string{labelImageVersion: "6.0.21-8"},
+			uos:    true,
+			want:   "",
+		},
+		"a UniFi OS image reads its network label": {
+			labels: map[string]string{labelNetworkVersion: "11.0.104-37279-1", labelImageVersion: "6.0.21-8"},
+			uos:    true,
+			want:   "11.0.104",
+		},
+		"neither label":    {labels: map[string]string{"org.unifi-containers.runtime": "{}"}, want: ""},
+		"no labels at all": {labels: nil, want: ""},
+	}
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			config := &dockerspec.DockerOCIImageConfig{}
+			config.Labels = tc.labels
+			labels := standaloneReleaseLabels
+			if tc.uos {
+				labels = uosReleaseLabels
+			}
+			if got := declaredRelease(config, labels); got != tc.want {
+				t.Errorf("declaredRelease() = %q, want %q", got, tc.want)
+			}
+		})
+	}
+	if got := declaredRelease(nil, standaloneReleaseLabels); got != "" {
+		t.Errorf("declaredRelease(nil) = %q, want \"\"", got)
+	}
 }
 
 func TestReleaseInRangeComparesNumerically(t *testing.T) {
