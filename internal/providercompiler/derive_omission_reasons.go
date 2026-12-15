@@ -42,9 +42,10 @@ const (
 	reasonUnmeasured = "unmeasured"
 	// reasonBelongsUnmeasured replaces reasonUnmeasured on a surface whose
 	// lead struct is the polymorphic Network: one networkconf type carries
-	// every network purpose, and go-unifi publishes nothing that says whether
-	// the field belongs to the kind of network the surface projects. The gap
-	// there is applicability, not only behaviour.
+	// every network purpose, and nothing go-unifi publishes says the field
+	// belongs to the kind of network the surface projects. The gap there is
+	// applicability, not only behaviour. reasonBelongsUISends takes its
+	// place where the controller's UI says the field does belong.
 	reasonBelongsUnmeasured = "belongs: unmeasured"
 )
 
@@ -102,8 +103,14 @@ func omissionOwners(source bootstrap) map[string]omissionOwner {
 
 // deriveOmissionReasons gives every omitted structural name a reason. Each
 // name is qualified as the mapping report qualifies it: bare or dotted for the
-// lead struct, Struct.path for a companion. The rows come back sorted by name.
-func deriveOmissionReasons(names []string, source bootstrap, releases []behaviorRelease) []omittedMapping {
+// lead struct, Struct.path for a companion. branch is the policy's surface
+// branch, empty when it declares none. The rows come back sorted by name.
+func deriveOmissionReasons(
+	names []string,
+	source bootstrap,
+	branch map[string]string,
+	releases []behaviorRelease,
+) ([]omittedMapping, error) {
 	owners := omissionOwners(source)
 	rows := make([]omittedMapping, 0, len(names))
 	for _, name := range names {
@@ -114,14 +121,23 @@ func deriveOmissionReasons(names []string, source bootstrap, releases []behavior
 			}
 		}
 		row := deriveOmissionReason(owners[qualifier], path, releases)
-		row.StructuralName = name
-		if row.Reason == reasonUnmeasured && qualifier == "" && source.Resource.Struct == polymorphicNetworkStruct {
-			row.Reason = reasonBelongsUnmeasured
+		if row.Reason == reasonUnmeasured && qualifier == "" {
+			belongs, ok, err := belongsByUI(owners[qualifier], branch, path, releases)
+			if err != nil {
+				return nil, err
+			}
+			switch {
+			case ok:
+				row = belongs
+			case source.Resource.Struct == polymorphicNetworkStruct:
+				row.Reason = reasonBelongsUnmeasured
+			}
 		}
+		row.StructuralName = name
 		rows = append(rows, row)
 	}
 	sort.Slice(rows, func(i, j int) bool { return rows[i].StructuralName < rows[j].StructuralName })
-	return rows
+	return rows, nil
 }
 
 // omissionReasonCounts tallies rows by reason for the report's summary.

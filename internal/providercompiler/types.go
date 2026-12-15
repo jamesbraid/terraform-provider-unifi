@@ -183,6 +183,11 @@ type policy struct {
 	// named the field.
 	Omitted       []string              `json:"omitted,omitempty"`
 	ProviderOwned []providerOwnedPolicy `json:"provider_owned"`
+	// Branch names the discriminator values every object the surface writes
+	// carries ({"purpose": "vpn-client", "vpn_type": "wireguard-client"}), as
+	// its descriptor sets them. It ties a surface over a polymorphic SDK type
+	// to the branches go-unifi publishes facts for; see checkSurfaceBranch.
+	Branch map[string]string `json:"branch,omitempty"`
 }
 
 type fieldPolicy struct {

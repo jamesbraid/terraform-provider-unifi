@@ -161,7 +161,11 @@ func run(args []string, stderr io.Writer) int {
 		// tool builds against the go.mod that pins it.
 		releases := make([]releaseArtifact, 0, len(unifi.BehaviorByRelease))
 		for _, release := range unifi.BehaviorByRelease {
-			releases = append(releases, releaseArtifact{Release: release.Release, Artifact: release.Artifact})
+			releases = append(releases, releaseArtifact{
+				Release:     release.Release,
+				Artifact:    release.Artifact,
+				UISendsWhen: release.UISendsWhen,
+			})
 		}
 		if err := writeBehaviorArtifact(source, moduleDir, releases, *behaviorOutput); err != nil {
 			fmt.Fprintf(stderr, "%v\n", err)

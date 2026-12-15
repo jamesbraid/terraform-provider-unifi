@@ -617,13 +617,20 @@ func Compile(input CompileInput) (Result, error) {
 	// omitted row leaves fields only once its reason is recorded. A list
 	// resource omits its whole lead struct by design, so a per-field reason
 	// would describe the surface kind, not the controller; it gets none.
+	releases, err := decodeBehaviorReleases(input.Behavior)
+	if err != nil {
+		return Result{}, err
+	}
+	if err := checkSurfaceBranch(rules.Branch, source, releases); err != nil {
+		return Result{}, err
+	}
 	if rules.SurfaceKind != ListResource {
-		releases, err := decodeBehaviorReleases(input.Behavior)
+		mapping.Omitted, err = deriveOmissionReasons(omittedStructuralNames(mapping.Fields, rules), source, rules.Branch, releases)
 		if err != nil {
 			return Result{}, err
 		}
-		mapping.Omitted = deriveOmissionReasons(omittedStructuralNames(mapping.Fields, rules), source, releases)
 		mapping.OmittedReasons = omissionReasonCounts(mapping.Omitted)
+		notices = append(notices, belongingNotices(rules.Resource, mapping.Omitted)...)
 	}
 	// The completeness check above runs against every row, omitted included;
 	// only the artifact a reviewer reads is slimmed, once that's settled.

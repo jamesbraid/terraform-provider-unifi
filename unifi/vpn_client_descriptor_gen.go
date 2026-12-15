@@ -11,15 +11,17 @@ import (
 )
 
 type vpnClientKitModel struct {
-	ID           types.String         `tfsdk:"id"`
-	Site         types.String         `tfsdk:"site"`
-	Enabled      types.Bool           `tfsdk:"enabled"`
-	Subnet       cidrtypes.IPv4Prefix `tfsdk:"subnet"`
-	Name         types.String         `tfsdk:"name"`
-	DefaultRoute types.Bool           `tfsdk:"default_route"`
-	PullDNS      types.Bool           `tfsdk:"pull_dns"`
-	Wireguard    types.Object         `tfsdk:"wireguard"`
-	Timeouts     timeouts.Value       `tfsdk:"timeouts"`
+	ID                 types.String         `tfsdk:"id"`
+	Site               types.String         `tfsdk:"site"`
+	Enabled            types.Bool           `tfsdk:"enabled"`
+	Subnet             cidrtypes.IPv4Prefix `tfsdk:"subnet"`
+	MssClampIPv6       types.String         `tfsdk:"mss_clamp_ipv6"`
+	Name               types.String         `tfsdk:"name"`
+	DefaultRoute       types.Bool           `tfsdk:"default_route"`
+	PullDNS            types.Bool           `tfsdk:"pull_dns"`
+	WireguardPublicKey types.String         `tfsdk:"wireguard_public_key"`
+	Wireguard          types.Object         `tfsdk:"wireguard"`
+	Timeouts           timeouts.Value       `tfsdk:"timeouts"`
 }
 
 // vpnClientGenFields is every unifi_vpn_client attribute whose mapping the pipeline's

@@ -28,6 +28,13 @@
       "disposition": "managed"
     },
     {
+      "structural_name": "mss_clamp_ipv6",
+      "terraform_name": "mss_clamp_ipv6",
+      "structural_type": "string",
+      "terraform_type": "string",
+      "disposition": "managed"
+    },
+    {
       "structural_name": "name",
       "terraform_name": "name",
       "structural_type": "string",
@@ -46,6 +53,13 @@
       "terraform_name": "pull_dns",
       "structural_type": "bool",
       "terraform_type": "bool",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "wireguard_public_key",
+      "terraform_name": "wireguard_public_key",
+      "structural_type": "string",
+      "terraform_type": "string",
       "disposition": "managed"
     },
     {
@@ -141,13 +155,14 @@
   ],
   "omitted_reasons": {
     "absent_on_release": 4,
-    "belongs: unmeasured": 205,
+    "belongs: ui_sends_when": 2,
+    "belongs: unmeasured": 202,
     "controller_populates": 3,
     "discarded": 8,
     "owned_by_preference": 8,
     "refused_on_every_branch": 4,
     "stored_on_no_branch": 4,
-    "stored_on_some_branches": 27
+    "stored_on_some_branches": 26
   },
   "omitted": [
     {
@@ -843,10 +858,6 @@
       "reason": "belongs: unmeasured"
     },
     {
-      "structural_name": "mss_clamp_ipv6",
-      "reason": "belongs: unmeasured"
-    },
-    {
       "structural_name": "mss_clamp_mss",
       "reason": "belongs: unmeasured"
     },
@@ -1379,11 +1390,17 @@
     },
     {
       "structural_name": "wireguard_client_configuration_file",
-      "reason": "belongs: unmeasured"
+      "reason": "belongs: ui_sends_when",
+      "branches": [
+        "vpn_type=wireguard-client,wireguard_client_mode=file"
+      ]
     },
     {
       "structural_name": "wireguard_client_configuration_filename",
-      "reason": "belongs: unmeasured"
+      "reason": "belongs: ui_sends_when",
+      "branches": [
+        "vpn_type=wireguard-client,wireguard_client_mode=file"
+      ]
     },
     {
       "structural_name": "wireguard_interface_binding_mode_ip_version",
@@ -1392,24 +1409,6 @@
     {
       "structural_name": "wireguard_local_wan_ip",
       "reason": "stored_on_some_branches",
-      "branches": [
-        "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
-        "purpose=corporate",
-        "purpose=guest",
-        "purpose=remote-user-vpn,vpn_type=openvpn-server",
-        "purpose=site-vpn,vpn_type=ipsec-vpn",
-        "purpose=vlan-only",
-        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=file",
-        "purpose=vpn-client,vpn_type=wireguard-client,wireguard_client_mode=manual",
-        "purpose=wan"
-      ]
-    },
-    {
-      "structural_name": "wireguard_public_key",
-      "reason": "stored_on_some_branches",
-      "releases": [
-        "11.0.104"
-      ],
       "branches": [
         "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
         "purpose=corporate",
@@ -1484,6 +1483,16 @@
     {
       "structural_name": "x_wan_password",
       "reason": "belongs: unmeasured"
+    }
+  ],
+  "computed_only": [
+    {
+      "structural_name": "mss_clamp_ipv6",
+      "reason": "settability unmeasured"
+    },
+    {
+      "structural_name": "wireguard_public_key",
+      "reason": "settability unmeasured"
     }
   ]
 }

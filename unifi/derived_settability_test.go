@@ -70,6 +70,7 @@ var derivedSettabilityFields = map[string][]string{
 		"cloud_template.revision_id", "cloud_template.template_id",
 		"hidden_id", "origin_id", "origin_type", "predefined",
 	},
+	"unifi_vpn_client":     {"mss_clamp_ipv6", "wireguard_public_key"},
 	"unifi_wireguard_peer": {"interface_ipv6", "legacy_id", "preshared_key", "ulp_user_id"},
 }
 

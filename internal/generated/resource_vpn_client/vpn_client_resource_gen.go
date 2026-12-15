@@ -50,6 +50,14 @@ func VpnClientResourceSchema(ctx context.Context) schema.Schema {
 					stringplanmodifier.UseNonNullStateForUnknown(),
 				},
 			},
+			"mss_clamp_ipv6": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The controller's `mss_clamp_ipv6` for this VPN client. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "The controller's `mss_clamp_ipv6` for this VPN client. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				Validators: []validator.String{
+					stringvalidator.OneOf("auto", "custom", "disabled"),
+				},
+			},
 			"name": schema.StringAttribute{
 				Required:            true,
 				Description:         "The name of the VPN client.",
@@ -178,6 +186,11 @@ func VpnClientResourceSchema(ctx context.Context) schema.Schema {
 				Required:            true,
 				Description:         "WireGuard VPN configuration. Specify either `configuration` for file upload mode or `peer` for manual configuration.",
 				MarkdownDescription: "WireGuard VPN configuration. Specify either `configuration` for file upload mode or `peer` for manual configuration.",
+			},
+			"wireguard_public_key": schema.StringAttribute{
+				Computed:            true,
+				Description:         "The controller's `wireguard_public_key` for this VPN client. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "The controller's `wireguard_public_key` for this VPN client. Read-only: go-unifi has not measured whether the controller accepts a written value.",
 			},
 		},
 		MarkdownDescription: "`unifi_vpn_client` manages WireGuard VPN client connections in the UniFi controller.",

@@ -346,7 +346,10 @@ func TestNetworkSurfaceReportsUnmeasuredAsBelongsUnmeasured(t *testing.T) {
 		release: "11.0.104",
 		facts:   behaviorFacts{Discarded: map[string][]string{polymorphicNetworkStruct: {"dropped"}}},
 	}}
-	got := deriveOmissionReasons([]string{"plain", "dropped", "Gadget.loose"}, source, releases)
+	got, err := deriveOmissionReasons([]string{"plain", "dropped", "Gadget.loose"}, source, nil, releases)
+	if err != nil {
+		t.Fatal(err)
+	}
 	want := []omittedMapping{
 		{StructuralName: "Gadget.loose", Reason: reasonUnmeasured},
 		{StructuralName: "dropped", Reason: reasonDiscarded},
@@ -357,7 +360,7 @@ func TestNetworkSurfaceReportsUnmeasuredAsBelongsUnmeasured(t *testing.T) {
 	}
 
 	source.Resource.Struct = "Widget"
-	if got := deriveOmissionReasons([]string{"plain"}, source, nil); got[0].Reason != reasonUnmeasured {
+	if got, _ := deriveOmissionReasons([]string{"plain"}, source, nil, nil); got[0].Reason != reasonUnmeasured {
 		t.Errorf("a non-network surface reports %q, want %q", got[0].Reason, reasonUnmeasured)
 	}
 }

@@ -12514,6 +12514,16 @@
             "stringplanmodifier.useNonNullStateForUnknown: Once set to a non-null value, the value of this attribute in state will not change."
           ]
         },
+        "mss_clamp_ipv6": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `mss_clamp_ipv6` for this VPN client. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown",
+          "validators": [
+            "stringvalidator.oneOfValidator: value must be one of: [\"auto\" \"custom\" \"disabled\"]"
+          ]
+        },
         "name": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -12744,6 +12754,13 @@
             "int64validator.atLeastValidator: value must be at least 1",
             "schemavalidator.AlsoRequiresValidator: Ensure that if an attribute is set, also these are set: \"[\u003c.private_key_wo]\""
           ]
+        },
+        "wireguard_public_key": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "The controller's `wireguard_public_key` for this VPN client. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "markdown"
         }
       }
     },

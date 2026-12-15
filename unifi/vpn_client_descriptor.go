@@ -150,6 +150,13 @@ func vpnClientKitSpec() resourcekit.Spec[vpnClientKitModel, ui.Network] {
 		Fields: resourcekit.Override(vpnClientGenFields(), []resourcekit.Field[vpnClientKitModel, ui.Network]{
 			vpnClientPtr("name", func(m *vpnClientKitModel) *types.String { return &m.Name },
 				func(s *ui.Network) **string { return &s.Name }),
+			// Computed-only: go-unifi publishes no write evidence for either.
+			resourcekit.ReadOnly[vpnClientKitModel, ui.Network](
+				vpnClientPtr("mss_clamp_ipv6", func(m *vpnClientKitModel) *types.String { return &m.MssClampIPv6 },
+					func(s *ui.Network) **string { return &s.MssClampIPV6 })),
+			resourcekit.ReadOnly[vpnClientKitModel, ui.Network](
+				vpnClientPtr("wireguard_public_key", func(m *vpnClientKitModel) *types.String { return &m.WireguardPublicKey },
+					func(s *ui.Network) **string { return &s.WireguardPublicKey })),
 			resourcekit.StringLikePtrField[vpnClientKitModel, ui.Network, cidrtypes.IPv4Prefix]{
 				Wire:  "ip_subnet",
 				Model: func(m *vpnClientKitModel) *cidrtypes.IPv4Prefix { return &m.Subnet },

@@ -1,4 +1,8 @@
 {
+  "branch": {
+    "purpose": "vpn-client",
+    "vpn_type": "wireguard-client"
+  },
   "claims": [
     {
       "mapping": {
@@ -86,6 +90,15 @@
     },
     {
       "attribute": {
+        "description": "The controller's `mss_clamp_ipv6` for this VPN client."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "mss_clamp_ipv6",
+      "terraform_name": "mss_clamp_ipv6"
+    },
+    {
+      "attribute": {
         "computed_optional_required": "required",
         "description": "The name of the VPN client."
       },
@@ -116,6 +129,15 @@
       "disposition": "managed",
       "structural_name": "vpn_client_pull_dns",
       "terraform_name": "pull_dns"
+    },
+    {
+      "attribute": {
+        "description": "The controller's `wireguard_public_key` for this VPN client."
+      },
+      "disposition": "managed",
+      "settability": "derived",
+      "structural_name": "wireguard_public_key",
+      "terraform_name": "wireguard_public_key"
     }
   ],
   "omitted": [
@@ -245,7 +267,6 @@
     "mac_override_enabled",
     "mdns_enabled",
     "mss_clamp",
-    "mss_clamp_ipv6",
     "mss_clamp_mss",
     "mss_clamp_mss_ipv6",
     "nat_outbound_ip_addresses",
@@ -366,7 +387,6 @@
     "wireguard_client_configuration_filename",
     "wireguard_interface_binding_mode_ip_version",
     "wireguard_local_wan_ip",
-    "wireguard_public_key",
     "x_auth_key",
     "x_ca_crt",
     "x_ca_key",

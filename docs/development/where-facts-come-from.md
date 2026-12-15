@@ -23,6 +23,7 @@ the provider reads them. The provider reads only what go-unifi publishes.
 | Accepted values (enums, patterns, ranges) | `unifi.FieldConstraints`, built from the controller's field definitions | the bootstrap; the compiler turns them into validators |
 | Which fields are secrets | `unifi.SensitiveFieldsByCollection`, go-unifi's secret list | the bootstrap; the attribute is marked `Sensitive` |
 | What the controller does with a write: required on create, minimum list sizes, measured integer ranges, what `""` and a left-out field do, per discriminator (for example NAT type) where that varies | `schemas/behavior.json` and `behavior.floor.json`, one per served release | `provider-codegen/bootstrap/behavior.json`, read by the compiler |
+| When the controller's own web UI sends a field, as a set of wire values (`vpn_type=wireguard-client`) | `UISendsWhen` in `unifi.BehaviorByRelease`, read from each release's UI bundle | `cmd/sdk-bootstrap`, which copies it per release into `provider-codegen/bootstrap/behavior.json` |
 
 go-unifi already publishes more than the provider builds the schema from:
 the rest of the wire contract (`wirecontract/wire_contract.json`) and further
@@ -95,7 +96,18 @@ Counted on main at the time of writing. Each item is debt to remove.
   On the surfaces that project the polymorphic `Network` type (network,
   wan, vpn_client, vpn_server, site_to_site_vpn) the same gap is reported
   as `belongs: unmeasured`: go-unifi's data cannot show whether the field
-  belongs to that kind of network at all.
+  belongs to that kind of network at all. A policy may name the branch its
+  surface writes (`"branch": {"purpose": "vpn-client", "vpn_type":
+  "wireguard-client"}`, checked against the descriptor by
+  `TestPolicyBranchMatchesTheDescriptor` and against go-unifi's measured
+  branches by the compiler). On such a surface a field the controller's UI
+  sends on one of the surface's branches, on any served release, is
+  reported as `belongs: ui_sends_when` instead, with the matching UI
+  conditions, and every compile prints a notice for it: the field belongs
+  and the provider does not serve it yet. The fact is positive only, so a
+  field the UI does not list stays `belongs: unmeasured`. Belonging does
+  not make a field settable; served, it takes `"settability": "derived"`
+  like any other field. Only vpn_client names its branch so far.
 - Invented attributes (64). No wire field carries these, for example a
   file-upload alternative to a set of fields. Each one's policy entry states
   why it exists.

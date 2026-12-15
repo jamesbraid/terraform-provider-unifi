@@ -19,12 +19,14 @@ type behaviorDocument struct {
 	Releases      []behaviorReleaseWrapper `json:"releases,omitempty"`
 }
 
-// behaviorReleaseWrapper is one release's artifact inside a format 2 wrapper.
+// behaviorReleaseWrapper is one release's artifact inside a format 2 wrapper,
+// with the facts the SDK publishes for the release only in its Go table.
 type behaviorReleaseWrapper struct {
-	Release  string          `json:"release"`
-	Artifact string          `json:"artifact"`
-	SHA256   string          `json:"sha256"`
-	Behavior json.RawMessage `json:"behavior"`
+	Release     string                                    `json:"release"`
+	Artifact    string                                    `json:"artifact"`
+	SHA256      string                                    `json:"sha256"`
+	Behavior    json.RawMessage                           `json:"behavior"`
+	UISendsWhen map[string]map[string][]map[string]string `json:"ui_sends_when,omitempty"`
 }
 
 // behaviorRelease is one release's decoded facts.
@@ -61,6 +63,7 @@ func decodeBehaviorReleases(behavior []byte) ([]behaviorRelease, error) {
 		if err := decodeJSON("behaviour facts", entry.Behavior, &facts, false); err != nil {
 			return nil, err
 		}
+		facts.UISendsWhen = entry.UISendsWhen
 		releases = append(releases, behaviorRelease{release: entry.Release, facts: facts})
 	}
 	return releases, nil
@@ -143,6 +146,11 @@ type behaviorFacts struct {
 	// preference is keyed by its dotted path (dns_verification.setting_preference)
 	// and owns its siblings. Read only to give an omitted field its reason.
 	Ownership map[string]map[string][]string `json:"ownership"`
+	// UISendsWhen gives, per SDK type and wire, the conditions under which
+	// the controller's own UI sends the field, each a set of wire=value pairs
+	// that all hold. Positive only: a field not listed says nothing. Carried
+	// beside the artifact in the wrapper, not inside it.
+	UISendsWhen map[string]map[string][]map[string]string `json:"-"`
 }
 
 // behaviorWrites is one SDK type's measured write behaviour. required_on_create,

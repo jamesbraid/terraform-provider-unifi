@@ -21,19 +21,25 @@ type behaviorDocument struct {
 	Releases      []behaviorRelease `json:"releases"`
 }
 
-// behaviorRelease is one release's artifact, carried verbatim.
+// behaviorRelease is one release's artifact, carried verbatim, with the
+// facts the SDK publishes for that release only in its Go table.
 type behaviorRelease struct {
 	Release  string          `json:"release"`
 	Artifact string          `json:"artifact"`
 	SHA256   string          `json:"sha256"`
 	Behavior json.RawMessage `json:"behavior"`
+	// UISendsWhen is the release's unifi.ReleaseBehavior.UISendsWhen: read
+	// from the controller's UI bundle, so the measured artifact never holds it.
+	UISendsWhen map[string]map[string][]map[string]string `json:"ui_sends_when,omitempty"`
 }
 
 // releaseArtifact names one release's artifact inside the SDK module, as the
-// SDK's own BehaviorByRelease lists it.
+// SDK's own BehaviorByRelease lists it, and carries that table's facts the
+// artifact lacks.
 type releaseArtifact struct {
-	Release  string
-	Artifact string
+	Release     string
+	Artifact    string
+	UISendsWhen map[string]map[string][]map[string]string
 }
 
 // writeBehaviorArtifact copies every release's artifact out of the resolved
@@ -62,10 +68,11 @@ func writeBehaviorArtifact(source bootstrapSource, moduleDir string, releases []
 		digest := hex.EncodeToString(sum[:])
 		fmt.Fprintf(digests, "%s %s\n", release.Release, digest)
 		document.Releases = append(document.Releases, behaviorRelease{
-			Release:  release.Release,
-			Artifact: release.Artifact,
-			SHA256:   digest,
-			Behavior: raw,
+			Release:     release.Release,
+			Artifact:    release.Artifact,
+			SHA256:      digest,
+			Behavior:    raw,
+			UISendsWhen: release.UISendsWhen,
 		})
 	}
 	sum := sha256.Sum256([]byte(digests.String()))

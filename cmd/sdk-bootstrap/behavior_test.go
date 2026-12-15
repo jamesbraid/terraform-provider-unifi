@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -157,5 +158,35 @@ func Test_runRefusesBehaviorOutputAlongsideAStructBootstrap(t *testing.T) {
 	}, &stderr)
 	if exitCode != 2 || !strings.Contains(stderr.String(), "behavior-output stands alone") {
 		t.Fatalf("run() = %d, stderr %q; want refusal naming the flag conflict", exitCode, stderr.String())
+	}
+}
+
+// The UI facts live only in the SDK's Go table, so the wrapper carries them
+// per release beside the artifact rather than inside it.
+func Test_writeBehaviorArtifactCarriesTheGoTableFacts(t *testing.T) {
+	moduleDir := behaviorModuleDir(t, floorArtifact, newestArtifact)
+	output := filepath.Join(t.TempDir(), "behavior.json")
+	sends := map[string]map[string][]map[string]string{
+		"Network": {"wireguard_public_key": {{"vpn_type": "wireguard-client", "wireguard_client_mode": "manual"}}},
+	}
+	releases := []releaseArtifact{testReleases[0], testReleases[1]}
+	releases[1].UISendsWhen = sends
+
+	if err := writeBehaviorArtifact(bootstrapSource{}, moduleDir, releases, output); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(output)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var document behaviorDocument
+	if err := json.Unmarshal(raw, &document); err != nil {
+		t.Fatal(err)
+	}
+	if document.Releases[0].UISendsWhen != nil {
+		t.Errorf("releases[0].ui_sends_when = %v, want none: the floor published none", document.Releases[0].UISendsWhen)
+	}
+	if got := document.Releases[1].UISendsWhen; !reflect.DeepEqual(got, sends) {
+		t.Errorf("releases[1].ui_sends_when = %v, want %v", got, sends)
 	}
 }

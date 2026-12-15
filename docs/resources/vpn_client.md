@@ -93,6 +93,8 @@ resource "unifi_vpn_client" "wireguard_with_psk" {
 ### Read-Only
 
 - `id` (String) The ID of the VPN client.
+- `mss_clamp_ipv6` (String) The controller's `mss_clamp_ipv6` for this VPN client. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `wireguard_public_key` (String) The controller's `wireguard_public_key` for this VPN client. Read-only: go-unifi has not measured whether the controller accepts a written value.
 
 <a id="nestedatt--wireguard"></a>
 ### Nested Schema for `wireguard`
