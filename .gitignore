@@ -124,15 +124,17 @@ provider-codegen/generated/*.impact.json
 # already reproduces deterministically -- the real drift gate is each
 # policy file's own source_specification_sha256 pin, checked against a
 # freshly-derived digest every run; a stale checked-in bootstrap sat next to
-# that gate without strengthening it. Two files stay committed anyway:
-# go-unifi-v1.103.0-vpn-server.json and go-unifi-v1.103.0-firewall-zone.json
-# are read directly by secret_candidate_test.go and
-# resourcekit_contract_test.go, the same reason *.mapping.json above stays
-# committed rather than gitignored. dns_record used to have a third
-# exception here (a frozen v1.102.0 snapshot with no go:generate line that
-# reproduced it) -- it now derives like every other surface, and the frozen
-# snapshot lives on as a stable compiler-test fixture in
-# cmd/provider-spec-compiler/testdata, outside this glob.
+# that gate without strengthening it. Three files stay committed anyway:
+# go-unifi-v1.103.0-vpn-server.json, go-unifi-v1.103.0-firewall-zone.json
+# and go-unifi-v1.103.0-global-config-network.json are read directly by
+# secret_candidate_test.go, resourcekit_contract_test.go and
+# global_config_network_settability_test.go, the same reason
+# *.mapping.json above stays committed rather than gitignored. dns_record
+# used to have a further exception here (a frozen v1.102.0 snapshot with
+# no go:generate line that reproduced it) -- it now derives like every
+# other surface, and the frozen snapshot lives on as a stable
+# compiler-test fixture in cmd/provider-spec-compiler/testdata, outside
+# this glob.
 # behavior.json is the exception with a different reason: it is not a
 # projection of a struct but the SDK's measured-behaviour artifact, carried
 # in-repo so the compiler and the conformance tests read committed bytes;
@@ -142,3 +144,4 @@ provider-codegen/bootstrap/*.json
 !provider-codegen/bootstrap/behavior.json
 !provider-codegen/bootstrap/go-unifi-v1.103.0-vpn-server.json
 !provider-codegen/bootstrap/go-unifi-v1.103.0-firewall-zone.json
+!provider-codegen/bootstrap/go-unifi-v1.103.0-global-config-network.json

@@ -1,0 +1,120 @@
+{
+  "format_version": 1,
+  "source": {
+    "repository": "github.com/jamesbraid/go-unifi",
+    "version": "v1.117.1-0.20261214075311-990f1593bdc7",
+    "commit": "990f1593bdc7020a1799abf9ef1852f7ff25fda1",
+    "specification_sha256": "65ed74089ab056fe9945bc4b3209ef0beae9446721de8f3d144147e88cb30677"
+  },
+  "resource": {
+    "name": "unifi_global_config_network",
+    "struct": "GlobalConfigNetwork",
+    "schema_resource": "GlobalConfigNetwork",
+    "fields": [
+      {
+        "name": "_id",
+        "type": "string",
+        "go_name": "ID"
+      },
+      {
+        "name": "attr_hidden",
+        "type": "bool",
+        "go_name": "Hidden"
+      },
+      {
+        "name": "attr_hidden_id",
+        "type": "string",
+        "go_name": "HiddenID"
+      },
+      {
+        "name": "attr_no_delete",
+        "type": "bool",
+        "go_name": "NoDelete"
+      },
+      {
+        "name": "attr_no_edit",
+        "type": "bool",
+        "go_name": "NoEdit"
+      },
+      {
+        "name": "default_security_posture",
+        "type": "string",
+        "go_name": "DefaultSecurityPosture"
+      },
+      {
+        "name": "flood_unknown_multicast_for_network_ids",
+        "type": "array<string>",
+        "go_name": "FloodUnknownMulticastForNetworkIDs"
+      },
+      {
+        "name": "igmp_fastleave_for_network_ids",
+        "type": "array<string>",
+        "go_name": "IGMPFastleaveForNetworkIDs"
+      },
+      {
+        "name": "igmp_querier_switches",
+        "type": "array<object>",
+        "fields": [
+          {
+            "name": "mac",
+            "type": "string",
+            "go_name": "MAC"
+          },
+          {
+            "name": "network_id",
+            "type": "string",
+            "go_name": "NetworkID"
+          },
+          {
+            "name": "querier_address",
+            "type": "string",
+            "go_name": "QuerierAddress"
+          }
+        ],
+        "go_name": "IGMPQuerierSwitches"
+      },
+      {
+        "name": "igmp_snooping_for",
+        "type": "string",
+        "go_name": "IGMPSnoopingFor"
+      },
+      {
+        "name": "igmp_snooping_for_network_ids",
+        "type": "array<string>",
+        "go_name": "IGMPSnoopingForNetworkIDs"
+      },
+      {
+        "name": "ipv6_pd_interfaces",
+        "type": "array<object>",
+        "fields": [
+          {
+            "name": "wan_id",
+            "type": "string",
+            "go_name": "WANID"
+          },
+          {
+            "name": "wan_networkgroup",
+            "type": "string",
+            "go_name": "WANNetworkGroup"
+          }
+        ],
+        "go_name": "IPV6PDInterfaces"
+      },
+      {
+        "name": "mdns_enabled_for",
+        "type": "string",
+        "go_name": "MdnsEnabledFor"
+      },
+      {
+        "name": "mdns_enabled_for_network_ids",
+        "type": "array<string>",
+        "go_name": "MdnsEnabledForNetworkIDs"
+      },
+      {
+        "name": "site_id",
+        "type": "string",
+        "go_name": "SiteID"
+      }
+    ]
+  }
+}
