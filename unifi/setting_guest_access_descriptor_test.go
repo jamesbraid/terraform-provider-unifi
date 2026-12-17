@@ -866,3 +866,60 @@ func TestGuestAccessSecretElideKeepsAnExplicitEmptyString(t *testing.T) {
 		})
 	}
 }
+
+// UniFi Network 11.1.61 added about 25 fields to settings.GuestAccess with
+// no omitempty, so an encode built from the plan alone would send "" or
+// false for each. The write must name only the wires the plan set, leaving
+// a controller-held webhook or external-authorization setting alone.
+func TestGuestAccessWriteLeavesTheControllersOtherFieldsAlone(t *testing.T) {
+	var puts []map[string]json.RawMessage
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case req.URL.Path == "/proxy/network/status":
+			_, _ = w.Write([]byte(`{"meta":{"server_version":"11.1.61"}}`))
+		case req.Method == http.MethodPut:
+			raw, _ := io.ReadAll(req.Body)
+			var body map[string]json.RawMessage
+			if err := json.Unmarshal(raw, &body); err != nil {
+				t.Errorf("the provider sent a body that is not an object: %v", err)
+			}
+			puts = append(puts, body)
+			_, _ = w.Write(append(append([]byte(`{"data":[`), raw...), []byte(`]}`)...))
+		default:
+			_, _ = w.Write([]byte(`{"data":[{"key":"guest_access","portal_enabled":false,` +
+				`"guest_data_webhook_enabled":true,"x_guest_data_webhook_url":"https://hook.example"}]}`))
+		}
+	}))
+	t.Cleanup(server.Close)
+
+	api, err := ui.New(context.Background(), &ui.Config{BaseURL: server.URL, APIKey: "test-key"})
+	if err != nil {
+		t.Fatalf("create the API client: %v", err)
+	}
+	spec := guestAccessKitSpec()
+	spec.Backend = guestAccessKitBackend(api)
+	document := resourcekit.SpecDocument[settingGuestAccessModel, settings.GuestAccess]{Spec: spec}
+
+	plan := &settingGuestAccessModel{PortalEnabled: types.BoolValue(true)}
+	prior := *plan
+	if diags := document.Write(context.Background(), "default", plan, &prior, "Updating"); diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+
+	if len(puts) != 1 {
+		t.Fatalf("got %d PUT(s), want exactly 1", len(puts))
+	}
+	want := map[string]bool{"key": true, "portal_enabled": true}
+	for name := range puts[0] {
+		if !want[name] {
+			t.Errorf("PUT body carries %q, which the plan never set; the write would "+
+				"overwrite the controller's value with a zero", name)
+		}
+	}
+	for name := range want {
+		if _, ok := puts[0][name]; !ok {
+			t.Errorf("PUT body is missing %q; got %v", name, keysOf(puts[0]))
+		}
+	}
+}
