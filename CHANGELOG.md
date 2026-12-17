@@ -4,6 +4,80 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+The provider is now built on the go-unifi commit that becomes v1.118.0.
+That SDK serves UniFi Network 10.6.109 and 11.1.61, in place of 10.6.109
+and 11.0.104, and carries what it measured on each.
+
+### ⚠️ Breaking Changes
+
+- **`unifi_setting`'s `global_network.default_security_posture` is now
+  read-only.** go-unifi measured the controller refusing writes to it
+  through this API on UniFi Network 10.6.109 and 11.1.61, even a write of
+  the value it already holds (`400 api.err.Invalid`). A configuration that
+  set it failed at apply; it now fails at plan, because Terraform refuses
+  a value for a read-only attribute. If you set it, remove it from your
+  configuration. State needs no change: the attribute keeps showing the
+  value the controller holds.
+- **`unifi_nat.setting_preference` only takes `auto` or `manual`.**
+  go-unifi publishes that constraint again, so any other value fails at
+  plan instead of at the controller. A stored empty value now reads back
+  as null.
+
+### ✨ Features
+
+- **New resource `unifi_global_config_network`.** It shows the site's
+  global network configuration: the gateway's mDNS proxy scope, IGMP
+  snooping scope and the default security posture. The controller holds
+  one per site and has no create or delete, so creating the resource
+  adopts the site's configuration and destroying it leaves the
+  configuration as it is. Every attribute is read-only for now.
+  `mdns_enabled_for` is read-only because setting it would also change
+  each network's own mDNS setting, `unifi_network.multicast_dns`, and two
+  resources writing one value would undo each other on every apply. Set
+  mDNS per network with `unifi_network.multicast_dns`; the site-wide
+  value shows the result. The other six attributes are read-only until
+  go-unifi measures whether the controller takes a written value.
+- **`unifi_vpn_client` gains read-only `mss_clamp_ipv6` and
+  `wireguard_public_key`.** The controller's own UI sends both for a
+  WireGuard client. go-unifi has not measured writing them, so the
+  provider shows what the controller holds and never sends them.
+- **`unifi_port_profile` gains read-only `dot1x_identity_scope`,
+  `dot1x_identity_ulp_user_group_ids` and
+  `dot1x_identity_ulp_user_ids`,** the 802.1X identity settings UniFi
+  Network 11.1.61 added. `dot1x_ctrl`, on `unifi_port_profile` and on
+  `unifi_device`'s `port_override`, now accepts `identity`.
+- **`cloud_template.order` is a new read-only attribute** on
+  `unifi_content_filtering`, `unifi_dns_record`, `unifi_firewall_policy`,
+  `unifi_firewall_zone` and `unifi_traffic_route`, and on the
+  `unifi_dns_record` and `unifi_firewall_zone` data sources.
+
+### 🔄 Changed
+
+- **`unifi_port_profile.name` is optional again.** v0.116.0 made it
+  required because Network 11.0.104 refused a create without it.
+  go-unifi's 11.1.61 measurements record no such refusal, and neither do
+  10.6.109's, so the provider no longer requires it. Configurations that
+  set it are unaffected.
+- **`unifi_firewall_policy` still refuses `source.matching_target =
+  "EXTERNAL_SOURCE"` at plan time,** now on go-unifi's measurement
+  rather than for lack of one. On UniFi Network 10.6.109 and 11.1.61 the
+  controller stores such a policy and its firewall-policy list then
+  answers HTTP 500, so every `unifi_firewall_policy` in the site would
+  fail to read. The error now says go-unifi measured the release
+  refusing the value. No release lifts the refusal.
+- **`unifi_wlan`'s `private_preshared_keys.password` and
+  `unifi_vpn_client`'s `wireguard.preshared_key` stay sensitive,** now
+  because go-unifi declares them secret rather than by the provider's
+  own flag. Nothing changes in plans or state.
+- **Fields UniFi Network 11.1.61 added that are not yet attributes:** the
+  network fields `lte_lan_enabled_devices`, `tagged_networkconf_ids` and
+  `wan_vlan_networkconf_id`; `unifi_device`'s `usb_enabled` and
+  `usb_over_ip_client_mac` and its port overrides' 802.1X identity
+  settings; `unifi_firewall_policy`'s `source.web_domains`,
+  `source.web_group_id` and `source.web_matching_type`; 27 guest access
+  settings and one global switch setting on `unifi_setting`; and five
+  client attributes on the client data sources.
+
 ## [v0.117.1] - 2026-12-13
 
 ### 🔒 Fixed
