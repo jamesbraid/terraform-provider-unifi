@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -48,7 +49,7 @@ func Test_writeBehaviorArtifactWrapsEveryReleaseAndStampsItsSource(t *testing.T)
 		Commit:     "7d5c1431100adeadbeefdeadbeefdeadbeefdead",
 	}
 
-	if err := writeBehaviorArtifact(source, moduleDir, testReleases, output); err != nil {
+	if err := writeBehaviorArtifact(source, moduleDir, testReleases, nil, output); err != nil {
 		t.Fatal(err)
 	}
 
@@ -110,7 +111,7 @@ func Test_writeBehaviorArtifactIsDeterministic(t *testing.T) {
 	outputs := make([][]byte, 2)
 	for i := range outputs {
 		output := filepath.Join(t.TempDir(), "behavior.json")
-		if err := writeBehaviorArtifact(source, moduleDir, testReleases, output); err != nil {
+		if err := writeBehaviorArtifact(source, moduleDir, testReleases, nil, output); err != nil {
 			t.Fatal(err)
 		}
 		raw, err := os.ReadFile(output)
@@ -125,7 +126,7 @@ func Test_writeBehaviorArtifactIsDeterministic(t *testing.T) {
 }
 
 func Test_writeBehaviorArtifactRefusesAModuleWithoutAnArtifact(t *testing.T) {
-	err := writeBehaviorArtifact(bootstrapSource{}, t.TempDir(), testReleases, filepath.Join(t.TempDir(), "behavior.json"))
+	err := writeBehaviorArtifact(bootstrapSource{}, t.TempDir(), testReleases, nil, filepath.Join(t.TempDir(), "behavior.json"))
 	if err == nil || !strings.Contains(err.Error(), "10.6.109") {
 		t.Fatalf("writeBehaviorArtifact() error = %v, want it to name the release whose artifact is missing", err)
 	}
@@ -133,7 +134,7 @@ func Test_writeBehaviorArtifactRefusesAModuleWithoutAnArtifact(t *testing.T) {
 
 func Test_writeBehaviorArtifactRefusesAnEmptyReleaseTable(t *testing.T) {
 	moduleDir := behaviorModuleDir(t, floorArtifact, newestArtifact)
-	err := writeBehaviorArtifact(bootstrapSource{}, moduleDir, nil, filepath.Join(t.TempDir(), "behavior.json"))
+	err := writeBehaviorArtifact(bootstrapSource{}, moduleDir, nil, nil, filepath.Join(t.TempDir(), "behavior.json"))
 	if err == nil {
 		t.Fatal("writeBehaviorArtifact() wrapped no releases without complaint")
 	}
@@ -141,7 +142,7 @@ func Test_writeBehaviorArtifactRefusesAnEmptyReleaseTable(t *testing.T) {
 
 func Test_writeBehaviorArtifactRefusesAnInvalidArtifact(t *testing.T) {
 	moduleDir := behaviorModuleDir(t, floorArtifact, `{"writes":`)
-	err := writeBehaviorArtifact(bootstrapSource{}, moduleDir, testReleases, filepath.Join(t.TempDir(), "behavior.json"))
+	err := writeBehaviorArtifact(bootstrapSource{}, moduleDir, testReleases, nil, filepath.Join(t.TempDir(), "behavior.json"))
 	if err == nil || !strings.Contains(err.Error(), "not valid JSON") {
 		t.Fatalf("writeBehaviorArtifact() error = %v, want a refusal to wrap invalid JSON", err)
 	}
@@ -174,7 +175,8 @@ func Test_writeBehaviorArtifactCarriesTheGoTableFacts(t *testing.T) {
 	readOnly := map[string][]string{"BGPConfig": {"error", "last_error"}}
 	releases[1].ReadOnly = readOnly
 
-	if err := writeBehaviorArtifact(bootstrapSource{}, moduleDir, releases, output); err != nil {
+	sdkTypes := []string{"GlobalConfigNetwork", "Network", "SettingMdns"}
+	if err := writeBehaviorArtifact(bootstrapSource{}, moduleDir, releases, sdkTypes, output); err != nil {
 		t.Fatal(err)
 	}
 	raw, err := os.ReadFile(output)
@@ -193,5 +195,30 @@ func Test_writeBehaviorArtifactCarriesTheGoTableFacts(t *testing.T) {
 	}
 	if got := document.Releases[1].ReadOnly; !reflect.DeepEqual(got, readOnly) {
 		t.Errorf("releases[1].read_only = %v, want %v", got, readOnly)
+	}
+	if !reflect.DeepEqual(document.SDKTypes, sdkTypes) {
+		t.Errorf("sdk_types = %v, want %v", document.SDKTypes, sdkTypes)
+	}
+}
+
+// A settings section's type is spelled by its schema resource (settings.Mdns
+// is SettingMdns), and only the wire contract says so. A settings type the
+// contract gives none is left out rather than guessed.
+func Test_sdkTypeNamesSpellsTypesAsTheArtifactsDo(t *testing.T) {
+	contract, err := loadSchemaResources()
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := contract.sdkTypeNames()
+	if !slices.IsSorted(names) {
+		t.Errorf("schema resource names are not sorted: %v", names)
+	}
+	for _, want := range []string{"GlobalConfigNetwork", "Network", "SettingMdns", "SettingIgmpSnooping"} {
+		if !slices.Contains(names, want) {
+			t.Errorf("schema resource names lack %s", want)
+		}
+	}
+	if slices.Contains(names, "Mdns") {
+		t.Error("type names carry the Go type name Mdns, not the SDK's own name")
 	}
 }

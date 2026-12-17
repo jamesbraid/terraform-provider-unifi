@@ -91,6 +91,14 @@ don't fill it in here by hand: measure it in go-unifi, publish it, then use it.
   A field the policy declares settable by hand is refused instead, since
   the compiler can't override a hand decision; mark it
   `"settability": "derived"`.
+  A target is matched to a surface by its type's name, as go-unifi's wire
+  contract gives it (`schema_resource`, so `settings.Mdns` is
+  `SettingMdns`). `cmd/sdk-bootstrap` copies those names into
+  `behavior.json` as `sdk_types`, and a fact naming a type outside that
+  list is refused at generation, naming the fact, since it could match no
+  surface and would let a second writer through. A settings struct the
+  contract gives no schema resource can't be named until go-unifi adds
+  one.
   Each surface compiles on its own, so each mapping report lists, under
   `shared_writes`, its settable attributes whose value some published
   fact names, and every compile reads the other surfaces' committed

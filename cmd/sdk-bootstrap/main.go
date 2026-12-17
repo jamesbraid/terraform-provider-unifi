@@ -173,7 +173,12 @@ func run(args []string, stderr io.Writer) int {
 				ReadOnly:    release.ReadOnly,
 			})
 		}
-		if err := writeBehaviorArtifact(source, moduleDir, releases, *behaviorOutput); err != nil {
+		contract, err := loadSchemaResources()
+		if err != nil {
+			fmt.Fprintf(stderr, "read the SDK's wire contract: %v\n", err)
+			return 1
+		}
+		if err := writeBehaviorArtifact(source, moduleDir, releases, contract.sdkTypeNames(), *behaviorOutput); err != nil {
 			fmt.Fprintf(stderr, "%v\n", err)
 			return 1
 		}

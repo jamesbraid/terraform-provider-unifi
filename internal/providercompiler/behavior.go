@@ -17,6 +17,9 @@ type behaviorDocument struct {
 	Source        bootstrapSource          `json:"source"`
 	Behavior      json.RawMessage          `json:"behavior,omitempty"`
 	Releases      []behaviorReleaseWrapper `json:"releases,omitempty"`
+	// SDKTypes is every type name go-unifi's wire contract ties to a
+	// struct, as a bootstrap keys that struct; see knownSDKTypes.
+	SDKTypes []string `json:"sdk_types,omitempty"`
 }
 
 // behaviorReleaseWrapper is one release's artifact inside a format 2 wrapper,
@@ -69,6 +72,23 @@ func decodeBehaviorReleases(behavior []byte) ([]behaviorRelease, error) {
 		releases = append(releases, behaviorRelease{release: entry.Release, facts: facts})
 	}
 	return releases, nil
+}
+
+// knownSDKTypes reads the wrapper's list of the SDK's type names. Nil when
+// there is no artifact.
+func knownSDKTypes(behavior []byte) (map[string]bool, error) {
+	if len(behavior) == 0 {
+		return nil, nil
+	}
+	var document behaviorDocument
+	if err := decodeJSON("behaviour artifact", behavior, &document, true); err != nil {
+		return nil, err
+	}
+	known := make(map[string]bool, len(document.SDKTypes))
+	for _, name := range document.SDKTypes {
+		known[name] = true
+	}
+	return known, nil
 }
 
 // servingReleases drops the releases that do not serve the surface's lead

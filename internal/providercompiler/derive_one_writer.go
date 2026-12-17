@@ -102,17 +102,36 @@ func sharedTargets(releases []behaviorRelease, sdkType string) (map[string][]str
 
 // namedSharedTargets is every target any type's mirrors or side_effects
 // names on any release: the values whose writers a surface records.
-func namedSharedTargets(releases []behaviorRelease) (map[string]bool, error) {
+//
+// Every target's type has to be one the SDK's wire contract names. A surface
+// keys its fields by that same name, so a target spelled any other way
+// would match no surface and the rule would let a second writer through
+// without a word.
+func namedSharedTargets(releases []behaviorRelease, known map[string]bool) (map[string]bool, error) {
 	named := map[string]bool{}
 	for _, release := range releases {
-		for sdkType := range release.facts.Writes {
-			targets, err := sharedTargets([]behaviorRelease{release}, sdkType)
-			if err != nil {
-				return nil, err
-			}
-			for _, list := range targets {
-				for _, target := range list {
-					named[target] = true
+		for _, sdkType := range slices.Sorted(maps.Keys(release.facts.Writes)) {
+			writes := release.facts.Writes[sdkType]
+			for _, family := range []struct {
+				name  string
+				facts map[string]string
+			}{{"mirrors", writes.Mirrors}, {"side_effects", writes.SideEffects}} {
+				for _, field := range slices.Sorted(maps.Keys(family.facts)) {
+					owner := fmt.Sprintf("%s %s.%s on %s", family.name, sdkType, field, release.release)
+					targets, err := parseSharedTargets(owner, family.facts[field])
+					if err != nil {
+						return nil, err
+					}
+					for _, target := range targets {
+						goType, _, _ := strings.Cut(target, ".")
+						if !known[goType] {
+							return nil, fmt.Errorf("behaviour artifact: %s names %q, but go-unifi's wire contract "+
+								"describes no type %s, so no surface's fields can be matched to it; the SDK has "+
+								"to describe the type before the provider can tell who else writes it",
+								owner, target, goType)
+						}
+						named[target] = true
+					}
 				}
 			}
 		}
@@ -200,7 +219,11 @@ func behaviorOneWriterFacts(behavior []byte, kind SurfaceKind, source bootstrap,
 	if err != nil {
 		return oneWriterFacts{}, err
 	}
-	named, err := namedSharedTargets(releases)
+	known, err := knownSDKTypes(behavior)
+	if err != nil {
+		return oneWriterFacts{}, err
+	}
+	named, err := namedSharedTargets(releases, known)
 	if err != nil || len(named) == 0 {
 		return oneWriterFacts{}, err
 	}

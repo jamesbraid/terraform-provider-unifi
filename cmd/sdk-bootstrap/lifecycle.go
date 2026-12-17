@@ -1,6 +1,8 @@
 package main
 
 import (
+	"maps"
+	"slices"
 	"strings"
 
 	unifi "github.com/ubiquiti-community/go-unifi/unifi"
@@ -63,6 +65,25 @@ func loadSchemaResources() (schemaResources, error) {
 // contract does not describe it.
 func (s schemaResources) entry(pkgPath, goType string) contractType {
 	return s[strings.TrimPrefix(pkgPath, sdkModulePath)+"."+goType]
+}
+
+// sdkTypeNames lists, sorted, the name each contract type goes by in the
+// SDK's behaviour facts: its schema resource, or for a type of the top-level
+// unifi package without one, its Go type name, which is then the name a
+// bootstrap keys it by too. A settings type without a schema resource is
+// left out: nothing published ties its Go name (Mdns) to the name the
+// facts use for it.
+func (s schemaResources) sdkTypeNames() []string {
+	seen := map[string]bool{}
+	for key, entry := range s {
+		switch pkg, goType, _ := strings.Cut(key, "."); {
+		case entry.SchemaResource != "":
+			seen[entry.SchemaResource] = true
+		case pkg == "unifi":
+			seen[goType] = true
+		}
+	}
+	return slices.Sorted(maps.Keys(seen))
 }
 
 // lookup returns the schema resource for goType in pkgPath, or "" when the

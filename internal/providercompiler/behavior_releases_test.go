@@ -7,7 +7,16 @@ import (
 
 // testBehaviorReleases builds the format 2 wrapper: one behaviour body per
 // release, oldest first.
+// testSDKTypes are the type names the test wrappers say go-unifi's wire
+// contract describes.
+var testSDKTypes = []string{"GlobalConfigNetwork", "Network", "SettingMdns", "Widget"}
+
 func testBehaviorReleases(t *testing.T, releases ...map[string]any) []byte {
+	t.Helper()
+	return testBehaviorReleasesWithTypes(t, testSDKTypes, releases...)
+}
+
+func testBehaviorReleasesWithTypes(t *testing.T, sdkTypes []string, releases ...map[string]any) []byte {
 	t.Helper()
 	entries := make([]map[string]any, 0, len(releases))
 	for _, behavior := range releases {
@@ -26,7 +35,8 @@ func testBehaviorReleases(t *testing.T, releases ...map[string]any) []byte {
 			"commit":               strings.Repeat("a", 40),
 			"specification_sha256": strings.Repeat("a", 64),
 		},
-		"releases": entries,
+		"releases":  entries,
+		"sdk_types": sdkTypes,
 	})
 }
 
