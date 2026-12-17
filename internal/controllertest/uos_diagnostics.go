@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -175,4 +176,47 @@ func uosExec(c uosExecer, cmd []string) string {
 		text += fmt.Sprintf("(exit %d)\n", code)
 	}
 	return text
+}
+
+// uosSeedMarkers pick the owner seed's own account of the boot out of the
+// console's log: how long the fresh API key was refused, when Network linked
+// to UniFi OS, and whether the seed gave up. Stop removes the container and
+// its log with it, so on a passing run these lines are otherwise lost, and
+// with them how close the boot came to its budget.
+var uosSeedMarkers = []string{
+	"fresh API key accepted after",
+	"Network linked to UniFi OS",
+	"uos-seed-owner gave up",
+}
+
+// writeUOSSeedLines copies the seed lines from the console's log, once each:
+// the seed prints to the console and the entrypoint also tails its log file,
+// so every line can appear twice.
+func writeUOSSeedLines(w io.Writer, l uosLogger) {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	fmt.Fprintf(w, "---- UniFi OS console seed ----\n")
+	rc, err := l.Logs(ctx)
+	if err != nil {
+		fmt.Fprintf(w, "(logs failed: %v)\n", err)
+		return
+	}
+	defer rc.Close()
+	raw, err := io.ReadAll(rc)
+	if err != nil {
+		fmt.Fprintf(w, "(read failed: %v)\n", err)
+		return
+	}
+	seen := map[string]bool{}
+	for _, line := range strings.Split(string(raw), "\n") {
+		line = strings.TrimSpace(line)
+		if seen[line] || !slices.ContainsFunc(uosSeedMarkers, func(m string) bool { return strings.Contains(line, m) }) {
+			continue
+		}
+		seen[line] = true
+		fmt.Fprintln(w, line)
+	}
+	if len(seen) == 0 {
+		fmt.Fprintln(w, "(no seed lines in the console log)")
+	}
 }

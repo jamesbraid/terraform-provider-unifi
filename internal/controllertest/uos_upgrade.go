@@ -252,5 +252,6 @@ func (u *UOSConsole) Stop(ctx context.Context) error {
 	if u == nil || u.container == nil {
 		return nil
 	}
+	writeUOSSeedLines(os.Stderr, u.container)
 	return u.container.Terminate(ctx)
 }
