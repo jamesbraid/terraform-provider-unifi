@@ -93,6 +93,14 @@ don't fill it in here by hand: measure it in go-unifi, publish it, then use it.
   go-unifi measures a section by writing back the value it holds, while
   for other types it writes a placeholder (`"probe"`) whose refusal says
   nothing about a real value.
+- Every fact about a struct is looked up under one name: the wire
+  contract's `schema_resource` (`settings.Usg` is `SettingUsg`), or the
+  Go type name for a top-level `unifi` type that has none. Generation
+  stops, naming the struct, when that name is missing from `sdk_types`
+  (described below), or when the artifact files facts for the struct
+  under its Go type name instead. Either way the facts would go unread
+  and every derived rule would quietly fall back to unmeasured. A struct
+  with no facts under either name compiles as unmeasured.
 - One writer per stored value. Some controller values can be written
   through two objects: writing the global network configuration's
   `mdns_enabled_for` also rewrites the LAN network's `mdns_enabled`. If
@@ -116,7 +124,12 @@ don't fill it in here by hand: measure it in go-unifi, publish it, then use it.
   list is refused at generation, naming the fact, since it could match no
   surface and would let a second writer through. A settings struct the
   contract gives no schema resource can't be named until go-unifi adds
-  one.
+  one. Beside `sdk_types` it copies each type's top-level wires as
+  `sdk_type_wires`. A target of a known type whose field go-unifi's
+  definitions don't carry (`SettingMdns.enabled_for`: the controller's
+  mDNS document has it, `settings.Mdns` does not) has no writer to find.
+  It doesn't hold the field, and the mapping report lists it under
+  `unmodelled_targets` with the reason `not modelled: no incumbent`.
   Each surface compiles on its own, so each mapping report lists, under
   `shared_writes`, its settable attributes whose value some published
   fact names, and every compile reads the other surfaces' committed

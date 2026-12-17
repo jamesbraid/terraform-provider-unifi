@@ -289,18 +289,112 @@ func TestOneWriterResolvesASettingsTargetThroughItsSchemaResource(t *testing.T) 
 		t.Errorf("computed_only row = %+v, want one_writer managed by unifi_setting.global_network.default_security_posture", row)
 	}
 
-	// The control, as on the pinned SDK: the contract names no type for
-	// settings.GlobalNetwork, so the setting surface would key the field
-	// GlobalNetwork.default_security_posture and nothing would match.
+	// The control, as on an SDK whose contract names no type for
+	// settings.GlobalNetwork: the fact's target matches no type, and the
+	// setting surface, which would key the section GlobalNetwork, is refused
+	// before any fact is looked up under that name.
 	unresolved := testBehaviorReleases(t, releases...)
-	for name, input := range map[string]CompileInput{
-		"setting": settingsInput(t, "", unresolved),
-		"global":  globalConfigNetworkInputWith(t, nil, releases...),
-	} {
-		_, err := Compile(input)
-		if err == nil || !strings.Contains(err.Error(), `"SettingGlobalNetwork.default_security_posture"`) ||
-			!strings.Contains(err.Error(), "mirrors GlobalConfigNetwork.default_security_posture on 10.6.109") {
-			t.Errorf("Compile(%s) error = %v, want the unresolvable target refused", name, err)
+	_, err = Compile(globalConfigNetworkInputWith(t, nil, releases...))
+	if err == nil || !strings.Contains(err.Error(), `"SettingGlobalNetwork.default_security_posture"`) ||
+		!strings.Contains(err.Error(), "mirrors GlobalConfigNetwork.default_security_posture on 10.6.109") {
+		t.Errorf("Compile(global) error = %v, want the unresolvable target refused", err)
+	}
+	_, err = Compile(settingsInput(t, "", unresolved))
+	if err == nil || !strings.Contains(err.Error(), "struct GlobalNetwork is looked up in the behaviour artifact as GlobalNetwork") {
+		t.Errorf("Compile(setting) error = %v, want the section's unknown name refused", err)
+	}
+}
+
+// withSDKTypeWires adds the wrapper's per-type wires to behavior.
+func withSDKTypeWires(t *testing.T, behavior []byte, wires map[string][]string) []byte {
+	t.Helper()
+	var document map[string]any
+	if err := json.Unmarshal(behavior, &document); err != nil {
+		t.Fatal(err)
+	}
+	document["sdk_type_wires"] = wires
+	return mustJSON(t, document)
+}
+
+// unmodelledRows returns the report's unmodelled targets as
+// "structural_name -> target" strings.
+func unmodelledRows(report mappingReport) []string {
+	var rows []string
+	for _, row := range report.UnmodelledTargets {
+		if row.Reason != reasonNotModelled {
+			rows = append(rows, row.StructuralName+" -> "+row.Target+" ("+row.Reason+")")
+			continue
 		}
+		rows = append(rows, row.StructuralName+" -> "+row.Target)
+	}
+	return rows
+}
+
+// A target whose type go-unifi describes but whose field its definitions do
+// not carry (the controller's mDNS document has enabled_for, settings.Mdns
+// does not) has no incumbent to find. The report lists it as not modelled
+// and generation goes on. The control is a field the type does carry, which
+// another surface writes: it is an incumbent and holds the field.
+func TestOneWriterRecordsATargetGoUnifiDoesNotModel(t *testing.T) {
+	wires := map[string][]string{
+		"GlobalConfigNetwork": {"mdns_enabled_for"}, "Network": {"mdns_enabled"}, "SettingMdns": {"key", "mode"},
+	}
+	setting := mustJSON(t, map[string]any{
+		"resource":      "unifi_setting",
+		"shared_writes": []any{map[string]any{"field": "SettingMdns.mode", "attribute": "mdns.mode"}},
+	})
+	for name, test := range map[string]struct {
+		targets    string
+		wantGlobal string
+		wantHeldBy []string
+	}{
+		"unmodelled only": {"SettingMdns.enabled_for", "computed_optional", nil},
+		"with a modelled incumbent": {
+			"SettingMdns.enabled_for,SettingMdns.mode", "computed", []string{"SettingMdns.mode"},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			input := globalConfigNetworkInputWith(t, map[string][]byte{"setting.mapping.json": setting},
+				mdnsMeasuredWith("10.6.109", "side_effects", test.targets),
+				mdnsMeasuredWith("11.0.104", "side_effects", test.targets))
+			input.Behavior = withSDKTypeWires(t, input.Behavior, wires)
+			result, err := Compile(input)
+			if err != nil {
+				t.Fatalf("Compile() error = %v", err)
+			}
+			var report mappingReport
+			if err := json.Unmarshal(result.MappingReport, &report); err != nil {
+				t.Fatal(err)
+			}
+			if got, want := unmodelledRows(report), []string{"mdns_enabled_for -> SettingMdns.enabled_for"}; !slices.Equal(got, want) {
+				t.Errorf("unmodelled_targets = %v, want %v", got, want)
+			}
+			if got := specAttributes(t, result.ProviderCodeSpec)["mdns_enabled_for"]["computed_optional_required"]; got != test.wantGlobal {
+				t.Errorf("mdns_enabled_for computed_optional_required = %v, want %s", got, test.wantGlobal)
+			}
+			row, listed := mdnsRow(report)
+			if test.wantHeldBy == nil {
+				if listed {
+					t.Errorf("computed_only row = %+v, want none: an unmodelled target holds nothing", row)
+				}
+				return
+			}
+			if !listed || row.Reason != reasonOneWriter || !slices.Equal(row.Targets, test.wantHeldBy) ||
+				!slices.Equal(row.ManagedBy, []string{"unifi_setting.mdns.mode"}) {
+				t.Errorf("computed_only row = %+v, want one_writer on %v managed by unifi_setting.mdns.mode", row, test.wantHeldBy)
+			}
+		})
+	}
+}
+
+// A target whose type go-unifi does not describe is still refused: the
+// wires only tell a modelled field from an unmodelled one of a known type.
+func TestOneWriterStillRefusesATargetOfAnUnknownTypeWithWires(t *testing.T) {
+	input := globalConfigNetworkInput(t,
+		mdnsMeasuredWith("10.6.109", "side_effects", "Gizmo.enabled_for"))
+	input.Behavior = withSDKTypeWires(t, input.Behavior, map[string][]string{"SettingMdns": {"mode"}})
+	_, err := Compile(input)
+	if err == nil || !strings.Contains(err.Error(), `"Gizmo.enabled_for"`) {
+		t.Errorf("Compile() error = %v, want the target of the unknown type Gizmo refused", err)
 	}
 }

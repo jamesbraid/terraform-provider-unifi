@@ -82,19 +82,14 @@ type omittedMapping struct {
 
 // omissionOwner is the SDK struct an omitted field belongs to.
 type omissionOwner struct {
-	// key is the struct's name in the SDK's own tables: the bootstrap's
-	// schema resource, or the Go type name where the bootstrap has none.
+	// key is the struct's name in the SDK's own tables; see behaviorKey.
 	key       string
 	lifecycle *bootstrapLifecycle
 	fields    []bootstrapField
 }
 
 func newOmissionOwner(structName, schemaResource string, lifecycle *bootstrapLifecycle, fields []bootstrapField) omissionOwner {
-	key := schemaResource
-	if key == "" {
-		key = structName
-	}
-	return omissionOwner{key: key, lifecycle: lifecycle, fields: fields}
+	return omissionOwner{key: behaviorKey(structName, schemaResource), lifecycle: lifecycle, fields: fields}
 }
 
 // omissionOwners indexes the bootstrap's structs by the qualifier a policy

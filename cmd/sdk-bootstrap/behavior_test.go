@@ -175,7 +175,9 @@ func Test_writeBehaviorArtifactCarriesTheGoTableFacts(t *testing.T) {
 	readOnly := map[string][]string{"BGPConfig": {"error", "last_error"}}
 	releases[1].ReadOnly = readOnly
 
-	sdkTypes := []string{"GlobalConfigNetwork", "Network", "SettingMdns"}
+	sdkTypes := map[string][]string{
+		"GlobalConfigNetwork": {"mdns_enabled_for"}, "Network": {"mdns_enabled"}, "SettingMdns": {"key", "mode"},
+	}
 	if err := writeBehaviorArtifact(bootstrapSource{}, moduleDir, releases, sdkTypes, output); err != nil {
 		t.Fatal(err)
 	}
@@ -196,8 +198,40 @@ func Test_writeBehaviorArtifactCarriesTheGoTableFacts(t *testing.T) {
 	if got := document.Releases[1].ReadOnly; !reflect.DeepEqual(got, readOnly) {
 		t.Errorf("releases[1].read_only = %v, want %v", got, readOnly)
 	}
-	if !reflect.DeepEqual(document.SDKTypes, sdkTypes) {
-		t.Errorf("sdk_types = %v, want %v", document.SDKTypes, sdkTypes)
+	if want := []string{"GlobalConfigNetwork", "Network", "SettingMdns"}; !reflect.DeepEqual(document.SDKTypes, want) {
+		t.Errorf("sdk_types = %v, want %v", document.SDKTypes, want)
+	}
+	if !reflect.DeepEqual(document.SDKTypeWires, sdkTypes) {
+		t.Errorf("sdk_type_wires = %v, want %v", document.SDKTypeWires, sdkTypes)
+	}
+}
+
+// A settings section's wires are its own and its embedded BaseSetting's.
+// SettingMdns carries mode but not enabled_for: the controller's document
+// has that field, go-unifi's definitions do not.
+func Test_sdkTypeWiresIncludeEmbeddedWires(t *testing.T) {
+	contract, err := loadSchemaResources()
+	if err != nil {
+		t.Fatal(err)
+	}
+	wires := contract.sdkTypeWires()
+	mdns := wires["SettingMdns"]
+	if !slices.IsSorted(mdns) {
+		t.Errorf("SettingMdns wires are not sorted: %v", mdns)
+	}
+	for _, want := range []string{"mode", "key", "site_id"} {
+		if !slices.Contains(mdns, want) {
+			t.Errorf("SettingMdns wires %v lack %s", mdns, want)
+		}
+	}
+	if slices.Contains(mdns, "enabled_for") {
+		t.Errorf("SettingMdns wires %v carry enabled_for, which go-unifi does not model", mdns)
+	}
+	if !slices.Contains(wires["Network"], "mdns_enabled") {
+		t.Errorf("Network wires lack mdns_enabled")
+	}
+	if _, ok := wires["Mdns"]; ok {
+		t.Error("wires are keyed by the Go type name Mdns, not the SDK's own name")
 	}
 }
 

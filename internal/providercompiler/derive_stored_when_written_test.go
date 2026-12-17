@@ -85,9 +85,9 @@ func storedRelease(version, postureOutcome string) map[string]any {
 	return map[string]any{
 		"controller_version": version,
 		"writes": map[string]any{
-			// The lead's evidence is keyed by its Go type, as for every
-			// lead struct.
-			"Usg": map[string]any{
+			// The lead's evidence is keyed by its schema resource, as a
+			// section's is.
+			"SettingUsg": map[string]any{
 				"enums":               map[string]any{"probe_field": accepted},
 				"stored_when_written": map[string]any{"probe_field": `refused 400 no (sent "probe")`},
 			},

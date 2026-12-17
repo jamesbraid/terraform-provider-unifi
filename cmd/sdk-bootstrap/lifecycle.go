@@ -35,6 +35,10 @@ type contractType struct {
 	// Envelope is the set of wires the contract marks as the document
 	// envelope the controller adds to every stored object.
 	Envelope map[string]bool
+	// Wires is every top-level wire the type's own fields carry, and Embeds
+	// the types of its package it embeds, whose wires it carries too.
+	Wires  []string
+	Embeds []string
 }
 
 // schemaResources indexes the wire contract by package-qualified Go type.
@@ -47,8 +51,11 @@ func loadSchemaResources() (schemaResources, error) {
 	}
 	types := make(schemaResources, len(contract.Types))
 	for key, entry := range contract.Types {
-		facts := contractType{SchemaResource: entry.SchemaResource, Collection: entry.Collection}
+		facts := contractType{
+			SchemaResource: entry.SchemaResource, Collection: entry.Collection, Embeds: entry.Embeds,
+		}
 		for _, field := range entry.Fields {
+			facts.Wires = append(facts.Wires, field.Wire)
 			if field.Envelope {
 				if facts.Envelope == nil {
 					facts.Envelope = map[string]bool{}
@@ -74,16 +81,47 @@ func (s schemaResources) entry(pkgPath, goType string) contractType {
 // left out: nothing published ties its Go name (Mdns) to the name the
 // facts use for it.
 func (s schemaResources) sdkTypeNames() []string {
-	seen := map[string]bool{}
+	return slices.Sorted(maps.Keys(s.sdkTypeWires()))
+}
+
+// sdkTypeWires maps each name sdkTypeNames lists to the type's top-level
+// wires, sorted, its embedded types' included. A compile reads them to tell
+// a fact naming a field the SDK models from one naming a wire the
+// controller's document carries but go-unifi's definitions do not
+// (SettingMdns.enabled_for).
+func (s schemaResources) sdkTypeWires() map[string][]string {
+	named := map[string][]string{}
 	for key, entry := range s {
-		switch pkg, goType, _ := strings.Cut(key, "."); {
-		case entry.SchemaResource != "":
-			seen[entry.SchemaResource] = true
-		case pkg == "unifi":
-			seen[goType] = true
+		pkg, goType, _ := strings.Cut(key, ".")
+		name := entry.SchemaResource
+		if name == "" && pkg == "unifi" {
+			name = goType
+		}
+		if name == "" {
+			continue
+		}
+		wires := map[string]bool{}
+		s.collectWires(pkg, entry, wires)
+		named[name] = append(named[name], slices.Collect(maps.Keys(wires))...)
+	}
+	for name, wires := range named {
+		slices.Sort(wires)
+		named[name] = slices.Compact(wires)
+	}
+	return named
+}
+
+// collectWires adds entry's wires and those of the types it embeds, each
+// resolved in pkg, to wires.
+func (s schemaResources) collectWires(pkg string, entry contractType, wires map[string]bool) {
+	for _, wire := range entry.Wires {
+		wires[wire] = true
+	}
+	for _, embedded := range entry.Embeds {
+		if inner, ok := s[pkg+"."+embedded]; ok {
+			s.collectWires(pkg, inner, wires)
 		}
 	}
-	return slices.Sorted(maps.Keys(seen))
 }
 
 // lookup returns the schema resource for goType in pkgPath, or "" when the

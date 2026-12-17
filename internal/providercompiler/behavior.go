@@ -20,6 +20,9 @@ type behaviorDocument struct {
 	// SDKTypes is every type name go-unifi's wire contract ties to a
 	// struct, as a bootstrap keys that struct; see knownSDKTypes.
 	SDKTypes []string `json:"sdk_types,omitempty"`
+	// SDKTypeWires gives each of SDKTypes its top-level wires; see
+	// knownSDKTypeWires.
+	SDKTypeWires map[string][]string `json:"sdk_type_wires,omitempty"`
 }
 
 // behaviorReleaseWrapper is one release's artifact inside a format 2 wrapper,
@@ -91,13 +94,125 @@ func knownSDKTypes(behavior []byte) (map[string]bool, error) {
 	return known, nil
 }
 
+// behaviorKey is the name go-unifi's facts file a struct under: the wire
+// contract's schema resource (settings.Usg is SettingUsg), or the Go type
+// name for a top-level unifi type the contract gives none. sdk-bootstrap
+// builds sdk_types by the same rule. Every fact lookup goes through it.
+func behaviorKey(goType, schemaResource string) string {
+	if schemaResource != "" {
+		return schemaResource
+	}
+	return goType
+}
+
+// leadBehaviorKey is behaviorKey for the surface's lead struct.
+func leadBehaviorKey(source bootstrap) string {
+	return behaviorKey(source.Resource.Struct, source.Resource.SchemaResource)
+}
+
+// checkBehaviorKeys refuses a surface whose facts would be looked up under a
+// name go-unifi does not file them under. A struct keyed by a name sdk_types
+// lacks can match no fact. A struct whose facts sit under its Go type name
+// while it keys by its schema resource would find none. Either way every
+// derived rule would read as unmeasured without a word. A struct the SDK
+// publishes no facts for under either name passes: that is no measurement,
+// not a wrong name.
+func checkBehaviorKeys(behavior []byte, source bootstrap) error {
+	if len(behavior) == 0 {
+		return nil
+	}
+	known, err := knownSDKTypes(behavior)
+	if err != nil {
+		return err
+	}
+	releases, err := decodeBehaviorReleases(behavior)
+	if err != nil {
+		return err
+	}
+	structs := []struct{ goType, key string }{{source.Resource.Struct, leadBehaviorKey(source)}}
+	for _, companion := range source.Companions {
+		structs = append(structs, struct{ goType, key string }{
+			companion.Struct, behaviorKey(companion.Struct, companion.SchemaResource),
+		})
+	}
+	for _, entry := range structs {
+		// An artifact that predates sdk_types cannot say which names exist.
+		if len(known) > 0 && !known[entry.key] {
+			return fmt.Errorf(
+				"struct %s is looked up in the behaviour artifact as %s, which go-unifi's wire contract "+
+					"does not name; no fact could match it, so regenerate the bootstrap",
+				entry.goType, entry.key)
+		}
+		if entry.key == entry.goType || known[entry.goType] {
+			continue
+		}
+		for _, release := range releases {
+			if family := factsFamilyNaming(release.facts, entry.goType); family != "" {
+				return fmt.Errorf(
+					"the behaviour artifact files %s facts for %s on %s under its Go type name, but "+
+						"the wire contract names the struct %s and every lookup uses that name; "+
+						"the facts would go unread",
+					family, entry.goType, release.release, entry.key)
+			}
+		}
+	}
+	return nil
+}
+
+// factsFamilyNaming returns the first fact family keyed by sdkType, empty
+// when none is.
+func factsFamilyNaming(facts behaviorFacts, sdkType string) string {
+	switch {
+	case hasKey(facts.Writes, sdkType):
+		return "writes"
+	case hasKey(facts.ReadOnly, sdkType):
+		return "read_only"
+	case hasKey(facts.UISendsWhen, sdkType):
+		return "ui_sends_when"
+	case hasKey(facts.Discarded, sdkType):
+		return "discarded"
+	case hasKey(facts.Ownership, sdkType):
+		return "ownership"
+	}
+	return ""
+}
+
+func hasKey[V any](m map[string]V, key string) bool {
+	_, ok := m[key]
+	return ok
+}
+
+// knownSDKTypeWires reads the wrapper's top-level wires of each SDK type:
+// the fields go-unifi's definitions model. Nil when the artifact predates
+// them, which leaves every target's field taken as modelled.
+func knownSDKTypeWires(behavior []byte) (map[string]map[string]bool, error) {
+	if len(behavior) == 0 {
+		return nil, nil
+	}
+	var document behaviorDocument
+	if err := decodeJSON("behaviour artifact", behavior, &document, true); err != nil {
+		return nil, err
+	}
+	if document.SDKTypeWires == nil {
+		return nil, nil
+	}
+	known := make(map[string]map[string]bool, len(document.SDKTypeWires))
+	for name, wires := range document.SDKTypeWires {
+		known[name] = make(map[string]bool, len(wires))
+		for _, wire := range wires {
+			known[name][wire] = true
+		}
+	}
+	return known, nil
+}
+
 // servingReleases drops the releases that do not serve the surface's lead
 // struct: a type a release no longer serves says nothing about how that
 // release writes it.
 func servingReleases(releases []behaviorRelease, source bootstrap) []behaviorRelease {
 	serving := make([]behaviorRelease, 0, len(releases))
 	for _, release := range releases {
-		if release.facts.Writes[source.Resource.Struct].NotServed != "" {
+		if release.facts.Writes[leadBehaviorKey(source)].NotServed != "" {
 			continue
 		}
 		serving = append(serving, release)
@@ -288,7 +403,7 @@ type conditionalOmitWire struct {
 
 // behaviorRequiredWires resolves the artifact's required_on_create facts
 // against this compile's structs: the bootstrap's lead struct and its
-// companions, each matched against the artifact's writes by Go type name.
+// companions, each matched against the artifact's writes by behaviorKey.
 // The result is keyed exactly as sourceFields is (bare for the lead,
 // qualified for a companion). Nil when there is no artifact, no writes, or
 // the surface never creates (only a managed resource does).
@@ -340,9 +455,11 @@ func releaseRequiredWires(
 			source.Resource.Name,
 		)
 	}
-	structs := []struct{ qualifier, name string }{{"", source.Resource.Struct}}
+	structs := []struct{ qualifier, name string }{{"", leadBehaviorKey(source)}}
 	for _, companion := range source.Companions {
-		structs = append(structs, struct{ qualifier, name string }{companion.Struct, companion.Struct})
+		structs = append(structs, struct{ qualifier, name string }{
+			companion.Struct, behaviorKey(companion.Struct, companion.SchemaResource),
+		})
 	}
 	for _, entry := range structs {
 		writes, measured := facts.Writes[entry.name]
@@ -559,7 +676,7 @@ func releaseConditionalOmitWires(facts behaviorFacts, source bootstrap) (map[str
 // (trafficroute, dnsrecord), so the bootstrap's is only the fallback for a
 // type with no measured writes.
 func emptyFamilyCollection(source bootstrap, writes map[string]behaviorWrites) string {
-	if entry, measured := writes[source.Resource.Struct]; measured {
+	if entry, measured := writes[leadBehaviorKey(source)]; measured {
 		if segment := pathCollection(entry.UpdatePath); segment != "" {
 			return segment
 		}
@@ -602,7 +719,7 @@ func behaviorMinItems(behavior []byte, kind SurfaceKind, source bootstrap, sourc
 	}
 	resolved := map[string]int{}
 	for _, release := range releases {
-		entry, measured := release.facts.Writes[source.Resource.Struct]
+		entry, measured := release.facts.Writes[leadBehaviorKey(source)]
 		if !measured {
 			continue
 		}

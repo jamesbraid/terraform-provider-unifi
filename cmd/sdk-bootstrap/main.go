@@ -178,7 +178,7 @@ func run(args []string, stderr io.Writer) int {
 			fmt.Fprintf(stderr, "read the SDK's wire contract: %v\n", err)
 			return 1
 		}
-		if err := writeBehaviorArtifact(source, moduleDir, releases, contract.sdkTypeNames(), *behaviorOutput); err != nil {
+		if err := writeBehaviorArtifact(source, moduleDir, releases, contract.sdkTypeWires(), *behaviorOutput); err != nil {
 			fmt.Fprintf(stderr, "%v\n", err)
 			return 1
 		}

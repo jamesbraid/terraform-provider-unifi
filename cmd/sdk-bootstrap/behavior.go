@@ -5,8 +5,10 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -24,6 +26,10 @@ type behaviorDocument struct {
 	// refuses a fact naming any other type, since no surface could be
 	// matched to it.
 	SDKTypes []string `json:"sdk_types,omitempty"`
+	// SDKTypeWires gives each of SDKTypes its top-level wires (see
+	// sdkTypeWires), so a compile can tell a fact naming a field go-unifi
+	// does not model.
+	SDKTypeWires map[string][]string `json:"sdk_type_wires,omitempty"`
 }
 
 // behaviorRelease is one release's artifact, carried verbatim, with the
@@ -55,14 +61,17 @@ type releaseArtifact struct {
 // module into one wrapper at output, oldest release first. The artifacts
 // travel verbatim: this step stamps provenance, it never edits measured
 // facts.
-func writeBehaviorArtifact(source bootstrapSource, moduleDir string, releases []releaseArtifact, sdkTypes []string, output string) error {
+func writeBehaviorArtifact(source bootstrapSource, moduleDir string, releases []releaseArtifact, sdkTypes map[string][]string, output string) error {
 	if moduleDir == "" {
 		return fmt.Errorf("go list reported no directory for the SDK module")
 	}
 	if len(releases) == 0 {
 		return fmt.Errorf("the SDK lists no release behaviour artifacts")
 	}
-	document := behaviorDocument{FormatVersion: 2, Source: source, SDKTypes: sdkTypes}
+	document := behaviorDocument{
+		FormatVersion: 2, Source: source,
+		SDKTypes: slices.Sorted(maps.Keys(sdkTypes)), SDKTypeWires: sdkTypes,
+	}
 	digests := new(strings.Builder)
 	for _, release := range releases {
 		path := filepath.Join(moduleDir, filepath.FromSlash(release.Artifact))

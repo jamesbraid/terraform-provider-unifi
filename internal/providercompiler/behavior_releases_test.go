@@ -9,7 +9,9 @@ import (
 // release, oldest first.
 // testSDKTypes are the type names the test wrappers say go-unifi's wire
 // contract describes.
-var testSDKTypes = []string{"GlobalConfigNetwork", "Network", "SettingMdns", "Widget"}
+var testSDKTypes = []string{
+	"DNSRecord", "GlobalConfigNetwork", "Network", "SettingGadget", "SettingMdns", "SettingUsg", "Widget",
+}
 
 func testBehaviorReleases(t *testing.T, releases ...map[string]any) []byte {
 	t.Helper()

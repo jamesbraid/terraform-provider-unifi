@@ -119,6 +119,9 @@ func Compile(input CompileInput) (Result, error) {
 	if err := declaredSourcesExist(rules, companionStructs); err != nil {
 		return Result{}, err
 	}
+	if err := checkBehaviorKeys(input.Behavior, source); err != nil {
+		return Result{}, err
+	}
 
 	// Wires the controller was measured to require on create. Derived, never
 	// hand-transcribed: policy may still omit such a field (a decision), but
@@ -222,7 +225,7 @@ func Compile(input CompileInput) (Result, error) {
 	if err := refuseWritableRefused(input.Behavior, rules.SurfaceKind, rules.Resource, source, rules); err != nil {
 		return Result{}, err
 	}
-	sharedWrites, err := applyOneWriterRule(oneWriter, rules, source, requiredWires)
+	sharedWrites, unmodelledTargets, err := applyOneWriterRule(oneWriter, rules, source, requiredWires)
 	if err != nil {
 		return Result{}, err
 	}
@@ -400,17 +403,18 @@ func Compile(input CompileInput) (Result, error) {
 	})
 
 	mapping := mappingReport{
-		FormatVersion: 1,
-		SurfaceKind:   rules.SurfaceKind,
-		SurfaceName:   rules.Resource,
-		Resource:      rules.Resource,
-		Collection:    source.Resource.Collection,
-		SDKStruct:     source.Resource.Struct,
-		Branch:        rules.Branch,
-		Fields:        make([]mappingField, 0, len(fieldNames)),
-		ProviderOwned: make([]providerOwnedMapping, 0, len(providerOwned)),
-		ComputedOnly:  computedOnly,
-		SharedWrites:  sharedWrites,
+		FormatVersion:     1,
+		SurfaceKind:       rules.SurfaceKind,
+		SurfaceName:       rules.Resource,
+		Resource:          rules.Resource,
+		Collection:        source.Resource.Collection,
+		SDKStruct:         source.Resource.Struct,
+		Branch:            rules.Branch,
+		Fields:            make([]mappingField, 0, len(fieldNames)),
+		ProviderOwned:     make([]providerOwnedMapping, 0, len(providerOwned)),
+		ComputedOnly:      computedOnly,
+		SharedWrites:      sharedWrites,
+		UnmodelledTargets: unmodelledTargets,
 	}
 	attributes := make([]codeAttribute, 0, len(fieldNames)+len(providerOwned))
 	blocks := make([]codeAttribute, 0, len(fieldNames))

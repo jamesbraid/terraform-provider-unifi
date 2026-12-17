@@ -66,7 +66,7 @@ func checkSurfaceBranch(branch map[string]string, source bootstrap, releases []b
 		}
 	}
 	for _, release := range servingReleases(releases, source) {
-		keys, err := surfaceBranchKeys(release.facts, source.Resource.Struct, branch)
+		keys, err := surfaceBranchKeys(release.facts, leadBehaviorKey(source), branch)
 		if err != nil {
 			return err
 		}

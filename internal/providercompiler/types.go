@@ -89,10 +89,10 @@ type bootstrapSource struct {
 
 type bootstrapSchema struct {
 	Name string `json:"name"`
-	// Struct is the lead SDK struct's Go type name -- the key the SDK's
-	// behaviour artifact uses for write behaviour. Old bootstraps predate
-	// it; behaviorRequiredWires refuses to guess when it is empty and the
-	// artifact has writes to match.
+	// Struct is the lead SDK struct's Go type name. The behaviour artifact
+	// keys the struct by SchemaResource where there is one (behaviorKey).
+	// Old bootstraps predate it; behaviorRequiredWires refuses to guess when
+	// it is empty and the artifact has writes to match.
 	Struct string `json:"struct,omitempty"`
 	// Collection is the controller collection the struct's records live in,
 	// from go-unifi's wire contract or else its client's rest path -- the key
@@ -102,7 +102,7 @@ type bootstrapSchema struct {
 	// SchemaResource is the SDK's own name for the struct, from its wire
 	// contract: the key unifi.FieldLifecycle and the behaviour artifact use.
 	// It differs from Struct for a settings section (Usg is SettingUsg).
-	// Empty for a type the contract does not describe; behaviourKey then
+	// Empty for a type the contract does not describe; behaviorKey then
 	// falls back to Struct.
 	SchemaResource string `json:"schema_resource,omitempty"`
 	// Lifecycle is the SDK's FieldLifecycle entry for the type itself, set
@@ -496,6 +496,9 @@ type mappingReport struct {
 	// value a published mirrors or side_effects fact names, so another
 	// surface's compile can tell its field would be a second writer.
 	SharedWrites []sharedWrite `json:"shared_writes,omitempty"`
+	// UnmodelledTargets lists the targets of this surface's writes that name
+	// a field go-unifi's definitions do not carry, so no surface writes them.
+	UnmodelledTargets []unmodelledTarget `json:"unmodelled_targets,omitempty"`
 }
 
 type mappingField struct {

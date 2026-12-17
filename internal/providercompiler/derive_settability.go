@@ -83,7 +83,7 @@ func behaviorSettabilityEvidence(behavior []byte, source bootstrap) ([]settabili
 	if err != nil {
 		return nil, err
 	}
-	return settabilityEvidenceFor(servingReleases(releases, source), source.Resource.Struct, false), nil
+	return settabilityEvidenceFor(servingReleases(releases, source), leadBehaviorKey(source), false), nil
 }
 
 // sectionSettabilityEvidence collects the evidence for a companion struct,
@@ -468,7 +468,7 @@ func deriveSurfaceSettability(
 	var readOnly []omittedMapping
 	walk := settabilityWalk{
 		surface: surface, sdkType: owners[""].key,
-		evidence:  settabilityEvidenceFor(servingReleases(releases, source), source.Resource.Struct, false),
+		evidence:  settabilityEvidenceFor(servingReleases(releases, source), owners[""].key, false),
 		oneWriter: oneWriter, readOnly: &readOnly,
 	}
 	if err := applyDerivedSettability(walk, fields, source.Resource.Fields, "", "", false, false); err != nil {

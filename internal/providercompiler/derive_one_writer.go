@@ -15,6 +15,21 @@ import (
 // attributes that write them.
 const reasonOneWriter = "one_writer"
 
+// reasonNotModelled is the mapping report's reason for a mirrors or
+// side_effects target whose type go-unifi describes but whose field its
+// definitions do not carry (SettingMdns.enabled_for): no surface can write
+// the value, so nothing holds the field, but the fact stays visible.
+const reasonNotModelled = "not modelled: no incumbent"
+
+// unmodelledTarget is one target of a surface field's write that names a
+// field go-unifi does not model. StructuralName is qualified as a
+// computed_only row's is.
+type unmodelledTarget struct {
+	StructuralName string `json:"structural_name"`
+	Target         string `json:"target"`
+	Reason         string `json:"reason"`
+}
+
 // sharedNone is what go-unifi publishes in mirrors and side_effects for a
 // field whose write moved nothing elsewhere.
 const sharedNone = "none"
@@ -188,6 +203,20 @@ type oneWriterFacts struct {
 	targets map[string]map[string][]string
 	writers writerIndex
 	named   map[string]bool
+	// wires is each SDK type's modelled top-level wires; nil when the
+	// artifact does not carry them.
+	wires map[string]map[string]bool
+}
+
+// modelled reports whether target, "<type>.<wire path>", names a field its
+// type's definitions carry. A dotted path is judged by its first segment.
+func (f oneWriterFacts) modelled(target string) bool {
+	if f.wires == nil {
+		return true
+	}
+	sdkType, path, _ := strings.Cut(target, ".")
+	wire, _, _ := strings.Cut(path, ".")
+	return f.wires[sdkType][strings.TrimSuffix(wire, "[]")]
 }
 
 // incumbents returns the targets of sdkType's path that another surface
@@ -227,7 +256,11 @@ func behaviorOneWriterFacts(behavior []byte, kind SurfaceKind, source bootstrap,
 	if err != nil || len(named) == 0 {
 		return oneWriterFacts{}, err
 	}
-	facts := oneWriterFacts{targets: map[string]map[string][]string{}, named: named}
+	wires, err := knownSDKTypeWires(behavior)
+	if err != nil {
+		return oneWriterFacts{}, err
+	}
+	facts := oneWriterFacts{targets: map[string]map[string][]string{}, named: named, wires: wires}
 	for _, owner := range omissionOwners(source) {
 		targets, err := sharedTargets(releases, owner.key)
 		if err != nil {
@@ -264,11 +297,13 @@ func settableBody(attribute json.RawMessage) (bool, error) {
 // mappedWrite is one managed attribute of the compiled surface, located by
 // its SDK type key, its artifact path and its Terraform path.
 type mappedWrite struct {
-	sdkType   string
-	path      string
-	attribute string
-	settable  bool
-	derived   bool
+	sdkType string
+	path    string
+	// structural is path qualified by the companion it belongs to.
+	structural string
+	attribute  string
+	settable   bool
+	derived    bool
 }
 
 // surfaceMappedWrites walks the policy's managed fields and grouping members
@@ -277,8 +312,8 @@ type mappedWrite struct {
 func surfaceMappedWrites(rules policy, source bootstrap, requiredWires map[string]struct{}) ([]mappedWrite, error) {
 	owners := omissionOwners(source)
 	var out []mappedWrite
-	var walk func(fields []fieldPolicy, observed []bootstrapField, sdkType, pathPrefix, attributePrefix string, writable bool) error
-	walk = func(fields []fieldPolicy, observed []bootstrapField, sdkType, pathPrefix, attributePrefix string, writable bool) error {
+	var walk func(fields []fieldPolicy, observed []bootstrapField, sdkType, qualifier, pathPrefix, attributePrefix string, writable bool) error
+	walk = func(fields []fieldPolicy, observed []bootstrapField, sdkType, qualifier, pathPrefix, attributePrefix string, writable bool) error {
 		for _, field := range fields {
 			if field.StructuralName == "" || field.Disposition != "managed" {
 				continue
@@ -300,7 +335,7 @@ func surfaceMappedWrites(rules policy, source bootstrap, requiredWires map[strin
 			}
 			settable = settable && writable
 			out = append(out, mappedWrite{
-				sdkType: sdkType, path: path, attribute: attribute,
+				sdkType: sdkType, path: path, structural: qualifyField(qualifier, path), attribute: attribute,
 				settable: settable, derived: field.Settability != "",
 			})
 			child := path
@@ -309,7 +344,7 @@ func surfaceMappedWrites(rules policy, source bootstrap, requiredWires map[strin
 			}
 			// A block takes configuration without a disposition of its own.
 			childWritable := writable && (settable || blockNesting(field.TerraformType) != "")
-			if err := walk(field.Fields, structural.Fields, sdkType, child, attribute, childWritable); err != nil {
+			if err := walk(field.Fields, structural.Fields, sdkType, qualifier, child, attribute, childWritable); err != nil {
 				return err
 			}
 		}
@@ -317,7 +352,7 @@ func surfaceMappedWrites(rules policy, source bootstrap, requiredWires map[strin
 	}
 	for _, field := range rules.Fields {
 		owner := owners[field.StructuralSource]
-		if err := walk([]fieldPolicy{field}, owner.fields, owner.key, "", "", true); err != nil {
+		if err := walk([]fieldPolicy{field}, owner.fields, owner.key, field.StructuralSource, "", "", true); err != nil {
 			return nil, err
 		}
 	}
@@ -341,7 +376,7 @@ func surfaceMappedWrites(rules policy, source bootstrap, requiredWires map[strin
 				Attribute:        member.Attribute,
 				Fields:           member.Fields,
 				Settability:      member.Settability,
-			}}, owner.fields, owner.key, "", grouping.TerraformName, writable); err != nil {
+			}}, owner.fields, owner.key, member.StructuralSource, "", grouping.TerraformName, writable); err != nil {
 				return nil, err
 			}
 		}
@@ -364,22 +399,36 @@ func joinPath(prefix, name string) string {
 // serving both would give one stored value two writers that undo each
 // other. Mark it "settability": "derived" and the compiler serves it
 // Computed-only.
-func applyOneWriterRule(facts oneWriterFacts, rules policy, source bootstrap, requiredWires map[string]struct{}) ([]sharedWrite, error) {
+//
+// It also lists every target of a mapped field's write that names a field
+// go-unifi does not model. Such a value has no incumbent and constrains
+// nothing, but the report says so rather than let the match fail unseen.
+func applyOneWriterRule(
+	facts oneWriterFacts, rules policy, source bootstrap, requiredWires map[string]struct{},
+) ([]sharedWrite, []unmodelledTarget, error) {
 	if len(facts.named) == 0 {
-		return nil, nil
+		return nil, nil, nil
 	}
 	writes, err := surfaceMappedWrites(rules, source, requiredWires)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	var shared []sharedWrite
+	var unmodelled []unmodelledTarget
 	for _, write := range writes {
+		for _, target := range facts.targets[write.sdkType][write.path] {
+			if !facts.modelled(target) {
+				unmodelled = append(unmodelled, unmodelledTarget{
+					StructuralName: write.structural, Target: target, Reason: reasonNotModelled,
+				})
+			}
+		}
 		if !write.settable {
 			continue
 		}
 		if !write.derived {
 			if targets, managedBy := facts.incumbents(write.sdkType, write.path); len(targets) > 0 {
-				return nil, fmt.Errorf("%s.%s is declared settable, but go-unifi records that writing it also "+
+				return nil, nil, fmt.Errorf("%s.%s is declared settable, but go-unifi records that writing it also "+
 					"changes %s, which %s already writes; mark it \"settability\": \"derived\"",
 					rules.Resource, write.attribute, strings.Join(targets, ", "), joinNames(managedBy))
 			}
@@ -395,5 +444,11 @@ func applyOneWriterRule(facts oneWriterFacts, rules policy, source bootstrap, re
 		}
 		return strings.Compare(a.Attribute, b.Attribute)
 	})
-	return shared, nil
+	slices.SortFunc(unmodelled, func(a, b unmodelledTarget) int {
+		if c := strings.Compare(a.StructuralName, b.StructuralName); c != 0 {
+			return c
+		}
+		return strings.Compare(a.Target, b.Target)
+	})
+	return shared, unmodelled, nil
 }

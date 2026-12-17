@@ -148,5 +148,17 @@
       "structural_name": "mdns_enabled_for_network_ids",
       "reason": "settability unmeasured"
     }
+  ],
+  "unmodelled_targets": [
+    {
+      "structural_name": "mdns_enabled_for",
+      "target": "SettingMdns.enabled_for",
+      "reason": "not modelled: no incumbent"
+    },
+    {
+      "structural_name": "mdns_enabled_for",
+      "target": "SettingMdns.enabled_for_network_ids",
+      "reason": "not modelled: no incumbent"
+    }
   ]
 }

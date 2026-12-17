@@ -49,7 +49,7 @@ func behaviorRanges(
 	wires := map[string]struct{}{}
 	for i, release := range serving {
 		perRelease[i] = map[string]measuredRange{}
-		for wire, raw := range release.facts.Writes[source.Resource.Struct].Ranges {
+		for wire, raw := range release.facts.Writes[leadBehaviorKey(source)].Ranges {
 			var bounds artifactRange
 			if err := decodeJSON("range of "+source.Resource.Struct+"."+wire, raw, &bounds, true); err != nil {
 				return nil, nil, err
