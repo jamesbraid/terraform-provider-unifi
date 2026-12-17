@@ -454,10 +454,9 @@ func SettingResourceSchema(ctx context.Context) schema.Schema {
 			"global_network": schema.SingleNestedAttribute{
 				Attributes: map[string]schema.Attribute{
 					"default_security_posture": schema.StringAttribute{
-						Optional:            true,
 						Computed:            true,
-						Description:         "Site-wide default security posture used by zone-based firewalling (observed: `ALLOW_ALL`).",
-						MarkdownDescription: "Site-wide default security posture used by zone-based firewalling (observed: `ALLOW_ALL`).",
+						Description:         "Site-wide default security posture used by zone-based firewalling (observed: `ALLOW_ALL`). Read-only: go-unifi measured the controller refusing a written value (refused 400 api.err.Invalid).",
+						MarkdownDescription: "Site-wide default security posture used by zone-based firewalling (observed: `ALLOW_ALL`). Read-only: go-unifi measured the controller refusing a written value (refused 400 api.err.Invalid).",
 					},
 				},
 				Optional:            true,

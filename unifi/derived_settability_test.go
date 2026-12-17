@@ -6,7 +6,9 @@ package unifi
 // Computed-only. The compiler applies that rule. This checks the served
 // schema against it from the other end, reading the evidence from the SDK's
 // own Go tables (unifi.BehaviorByRelease) rather than the JSON artifact the
-// compiler reads, so the two cannot agree by sharing a mistake.
+// compiler reads, so the two cannot agree by sharing a mistake. The one
+// exception is stored_when_written, which the Go tables do not carry: a
+// settings section member's refusals are read from the artifact copy.
 
 import (
 	"encoding/json"
@@ -68,6 +70,7 @@ var derivedSettabilityFields = map[string][]string{
 		"interfaces.md5_authentication_keys.key", "interfaces.plain_text_authentication_key",
 		"redistribute_bgp_routes_metric_type",
 	},
+	"unifi_setting": {"global_network.default_security_posture"},
 	"unifi_port_profile": {
 		"dot1x_identity_scope", "dot1x_identity_ulp_user_group_ids", "dot1x_identity_ulp_user_ids",
 	},
@@ -320,6 +323,7 @@ func TestDerivedSettabilityFollowsTheEvidence(t *testing.T) {
 			SurfaceKind string                   `json:"surface_kind"`
 			Resource    string                   `json:"resource"`
 			Fields      []settabilityPolicyField `json:"fields"`
+			Groupings   []settabilityGrouping    `json:"groupings"`
 		}
 		if err := json.Unmarshal(raw, &policy); err != nil {
 			t.Fatalf("parse %s: %v", policyPath, err)
@@ -341,6 +345,7 @@ func TestDerivedSettabilityFollowsTheEvidence(t *testing.T) {
 			ComputedOnly []struct {
 				StructuralName string   `json:"structural_name"`
 				Reason         string   `json:"reason"`
+				Detail         string   `json:"detail"`
 				Targets        []string `json:"targets"`
 				ManagedBy      []string `json:"managed_by"`
 			} `json:"computed_only"`
@@ -377,14 +382,33 @@ func TestDerivedSettabilityFollowsTheEvidence(t *testing.T) {
 			}
 		}
 
+		// A settings section member is decided against its own struct and
+		// checked here; the rows left over are the lead struct's.
+		leadRows := map[string]string{}
+		for _, row := range mapping.ComputedOnly {
+			leadRows[row.StructuralName] = row.Reason + "\x00" + row.Detail
+		}
+		for _, member := range derivedSectionMembers(t, policy.Resource, policy.Groupings) {
+			found[policy.Resource] = append(found[policy.Resource], member.grouping+"."+member.StructuralName)
+			checked++
+			for _, finding := range sectionMemberFindings(t, policy.Resource, member, served.Attributes,
+				leadRows, descriptors) {
+				t.Error(finding)
+			}
+			delete(leadRows, member.StructuralSource+"."+member.StructuralName)
+		}
+
 		// A top-level Computed-only attribute is never sent: its descriptor
 		// field must be read-only.
-		desc, ok := descriptors[strings.TrimPrefix(policy.Resource, "unifi_")]
-		if !ok {
-			t.Errorf("%s has no parsed descriptor", policy.Resource)
-			continue
-		}
+		desc, hasDescriptor := descriptors[strings.TrimPrefix(policy.Resource, "unifi_")]
 		for _, row := range mapping.ComputedOnly {
+			if _, lead := leadRows[row.StructuralName]; !lead {
+				continue
+			}
+			if !hasDescriptor {
+				t.Errorf("%s has no parsed descriptor", policy.Resource)
+				break
+			}
 			want := "settability unmeasured"
 			switch {
 			case readOnlyOnAnyRelease(ui.BehaviorByRelease, mapping.SDKStruct, row.StructuralName):
@@ -436,6 +460,183 @@ func TestDerivedSettabilityFollowsTheEvidence(t *testing.T) {
 		t.Fatal("no derived field was checked; the policy walk is broken and everything passed vacuously")
 	}
 	t.Logf("checked %d derived fields across %d resources", checked, len(found))
+}
+
+// settabilityGrouping is the slice of a policy grouping this check reads.
+type settabilityGrouping struct {
+	TerraformName string `json:"terraform_name"`
+	Members       []struct {
+		StructuralName   string `json:"structural_name"`
+		StructuralSource string `json:"structural_source"`
+		TerraformName    string `json:"terraform_name"`
+		Settability      string `json:"settability"`
+	} `json:"members"`
+}
+
+// sectionMember is one derived member of a settings section. sdkType is its
+// struct's name in go-unifi's tables, from the bootstrap.
+type sectionMember struct {
+	grouping, terraformName, sdkType string
+	StructuralName, StructuralSource string
+}
+
+func derivedSectionMembers(t *testing.T, resource string, groupings []settabilityGrouping) []sectionMember {
+	t.Helper()
+	var out []sectionMember
+	var schemaResources map[string]string
+	for _, grouping := range groupings {
+		for _, member := range grouping.Members {
+			if member.Settability == "" || member.StructuralSource == "" {
+				continue
+			}
+			if schemaResources == nil {
+				schemaResources = companionSchemaResources(t, resource)
+			}
+			sdkType, ok := schemaResources[member.StructuralSource]
+			if !ok {
+				t.Fatalf("%s.%s.%s names struct %s, which no bootstrap for %s carries",
+					resource, grouping.TerraformName, member.TerraformName, member.StructuralSource, resource)
+			}
+			out = append(out, sectionMember{
+				grouping: grouping.TerraformName, terraformName: member.TerraformName, sdkType: sdkType,
+				StructuralName: member.StructuralName, StructuralSource: member.StructuralSource,
+			})
+		}
+	}
+	return out
+}
+
+// companionSchemaResources maps each companion struct of resource's
+// bootstrap to its name in go-unifi's tables.
+func companionSchemaResources(t *testing.T, resource string) map[string]string {
+	t.Helper()
+	paths, err := filepath.Glob(filepath.Join("..", "provider-codegen", "bootstrap", "*.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range paths {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var document struct {
+			Resource struct {
+				Name string `json:"name"`
+			} `json:"resource"`
+			Companions []struct {
+				Struct         string `json:"struct"`
+				SchemaResource string `json:"schema_resource"`
+			} `json:"companions"`
+		}
+		if json.Unmarshal(raw, &document) != nil || document.Resource.Name != resource {
+			continue
+		}
+		out := map[string]string{}
+		for _, companion := range document.Companions {
+			out[companion.Struct] = companion.SchemaResource
+		}
+		return out
+	}
+	t.Fatalf("no bootstrap describes %s", resource)
+	return nil
+}
+
+// storedRefusals reads, per release serving sdkType, the controller's
+// verdict for each wire stored_when_written records refused, from the
+// committed copy of the behaviour artifact.
+func storedRefusals(t *testing.T, sdkType string) map[string][]string {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join("..", "provider-codegen", "bootstrap", "behavior.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var document struct {
+		Releases []struct {
+			Behavior struct {
+				Writes map[string]struct {
+					NotServed         string            `json:"not_served"`
+					StoredWhenWritten map[string]string `json:"stored_when_written"`
+				} `json:"writes"`
+			} `json:"behavior"`
+		} `json:"releases"`
+	}
+	if err := json.Unmarshal(raw, &document); err != nil {
+		t.Fatal(err)
+	}
+	if len(document.Releases) == 0 {
+		t.Fatal("the behaviour artifact carries no releases")
+	}
+	refusals := map[string][]string{}
+	for _, release := range document.Releases {
+		writes := release.Behavior.Writes[sdkType]
+		if writes.NotServed != "" {
+			continue
+		}
+		for wire, outcome := range writes.StoredWhenWritten {
+			if !strings.HasPrefix(outcome, "refused ") {
+				continue
+			}
+			verdict, _, _ := strings.Cut(outcome, " (")
+			if !slices.Contains(refusals[wire], verdict) {
+				refusals[wire] = append(refusals[wire], verdict)
+			}
+		}
+	}
+	return refusals
+}
+
+// sectionMemberFindings holds one derived section member to the rule: a
+// write go-unifi measured refused on any serving release makes it
+// Computed-only with the verdict quoted, as does missing evidence, and a
+// Computed-only member's section descriptor never sends it. rows maps the
+// report's computed_only names to reason and detail, NUL-joined.
+func sectionMemberFindings(
+	t *testing.T,
+	resource string,
+	member sectionMember,
+	facts map[string]schemaSnapshotFact,
+	rows map[string]string,
+	descriptors map[string]descriptor,
+) []string {
+	t.Helper()
+	sdkType := member.sdkType
+	path := member.grouping + "." + member.terraformName
+	verdicts := storedRefusals(t, sdkType)[member.StructuralName]
+	settable := len(verdicts) == 0 && settableOnEveryRelease(ui.BehaviorByRelease, sdkType, member.StructuralName)
+
+	var findings []string
+	fact, served := facts[path]
+	switch {
+	case !served:
+		return []string{fmt.Sprintf("%s.%s is derived but not served", resource, path)}
+	case settable != fact.Optional:
+		findings = append(findings, fmt.Sprintf("%s.%s is Optional=%v, but the evidence makes it settable=%v",
+			resource, path, fact.Optional, settable))
+	}
+	row, listed := rows[member.StructuralSource+"."+member.StructuralName]
+	switch {
+	case settable && listed:
+		findings = append(findings, fmt.Sprintf("%s.%s is settable but its report lists it Computed-only", resource, path))
+	case len(verdicts) > 0 && row != "refused_when_written\x00"+strings.Join(verdicts, "; "):
+		findings = append(findings, fmt.Sprintf("%s.%s computed_only row = %q, want refused_when_written quoting %v",
+			resource, path, row, verdicts))
+	case len(verdicts) > 0 && !strings.Contains(fact.Description, verdicts[0]):
+		findings = append(findings, fmt.Sprintf("%s.%s description does not quote %q", resource, path, verdicts[0]))
+	}
+	if !settable {
+		desc, ok := descriptors["setting_"+member.grouping]
+		readOnly := false
+		for _, field := range desc.Fields {
+			if field.Wire == member.StructuralName {
+				readOnly = field.Wrapper == "ReadOnly"
+			}
+		}
+		if !ok || !readOnly {
+			findings = append(findings, fmt.Sprintf("%s.%s is Computed-only but setting_%s does not wrap %s in ReadOnly",
+				resource, path, member.grouping, member.StructuralName))
+		}
+	}
+	return findings
 }
 
 // The comparison has to be shown failing in each direction, or a guard that

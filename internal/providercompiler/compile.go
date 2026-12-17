@@ -211,11 +211,15 @@ func Compile(input CompileInput) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
-	computedOnly, err := deriveSurfaceSettability(input.Behavior, rules.SurfaceKind, rules.Resource, source, rules.Fields, oneWriter)
+	computedOnly, err := deriveSurfaceSettability(input.Behavior, rules.SurfaceKind, rules.Resource, source,
+		rules.Fields, rules.Groupings, oneWriter)
 	if err != nil {
 		return Result{}, err
 	}
 	if err := refuseWritableReadOnly(input.Behavior, rules.SurfaceKind, rules.Resource, source, rules); err != nil {
+		return Result{}, err
+	}
+	if err := refuseWritableRefused(input.Behavior, rules.SurfaceKind, rules.Resource, source, rules); err != nil {
 		return Result{}, err
 	}
 	sharedWrites, err := applyOneWriterRule(oneWriter, rules, source, requiredWires)
@@ -726,7 +730,8 @@ func Compile(input CompileInput) (Result, error) {
 	// writes no file for one.
 	if rules.SurfaceKind != ListResource {
 		result.MappingReport = mappingBytes
-		reports, err := buildGroupingMappingReports(rules.Resource, mapping.FormatVersion, groupingFields)
+		reports, err := buildGroupingMappingReports(rules.Resource, mapping.FormatVersion, groupingFields,
+			groupingComputedOnly(rules.Groupings, computedOnly))
 		if err != nil {
 			return Result{}, err
 		}
@@ -735,11 +740,45 @@ func Compile(input CompileInput) (Result, error) {
 	return result, nil
 }
 
+// groupingComputedOnly files each derived member's Computed-only row under
+// its grouping, named as the grouping's own report names the member, so a
+// section's descriptor can see which of its fields are never written.
+func groupingComputedOnly(groupings []groupingPolicy, computedOnly []omittedMapping) map[string][]omittedMapping {
+	rows := map[string]omittedMapping{}
+	for _, row := range computedOnly {
+		rows[row.StructuralName] = row
+	}
+	out := map[string][]omittedMapping{}
+	for _, grouping := range groupings {
+		for _, member := range grouping.Members {
+			if member.Settability == "" {
+				continue
+			}
+			name := member.StructuralName
+			if member.StructuralSource != "" {
+				name = member.StructuralSource + "." + name
+			}
+			row, readOnly := rows[name]
+			if !readOnly {
+				continue
+			}
+			row.StructuralName = member.StructuralName
+			out[grouping.TerraformName] = append(out[grouping.TerraformName], row)
+		}
+	}
+	return out
+}
+
 // buildGroupingMappingReports emits the mapping report for each grouping in
 // isolation -- the document a Composite section's mapping.json used to be
 // hand-written as. A surface with no groupings returns nil: there is
 // nothing for main.go to write.
-func buildGroupingMappingReports(resource string, formatVersion int, fields map[string][]mappingField) (map[string][]byte, error) {
+func buildGroupingMappingReports(
+	resource string,
+	formatVersion int,
+	fields map[string][]mappingField,
+	computedOnly map[string][]omittedMapping,
+) (map[string][]byte, error) {
 	if len(fields) == 0 {
 		return nil, nil
 	}
@@ -752,6 +791,7 @@ func buildGroupingMappingReports(resource string, formatVersion int, fields map[
 			Resource:      resource,
 			Fields:        withoutOmittedRows(rows),
 			ProviderOwned: []providerOwnedMapping{},
+			ComputedOnly:  computedOnly[name],
 		}
 		encoded, err := marshalCanonical(report)
 		if err != nil {

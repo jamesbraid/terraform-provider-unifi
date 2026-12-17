@@ -8776,9 +8776,8 @@
         "global_network.default_security_posture": {
           "kind": "attribute",
           "type": "\"string\"",
-          "optional": true,
           "computed": true,
-          "description": "Site-wide default security posture used by zone-based firewalling (observed: `ALLOW_ALL`).",
+          "description": "Site-wide default security posture used by zone-based firewalling (observed: `ALLOW_ALL`). Read-only: go-unifi measured the controller refusing a written value (refused 400 api.err.Invalid).",
           "description_kind": "markdown"
         },
         "global_switch": {

@@ -3551,10 +3551,11 @@
       "detail": "BaseSetting"
     }
   ],
-  "shared_writes": [
+  "computed_only": [
     {
-      "field": "SettingGlobalNetwork.default_security_posture",
-      "attribute": "global_network.default_security_posture"
+      "structural_name": "GlobalNetwork.default_security_posture",
+      "reason": "refused_when_written",
+      "detail": "refused 400 api.err.Invalid"
     }
   ]
 }

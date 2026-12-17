@@ -269,6 +269,9 @@ type groupedMember struct {
 	// all, so the ledger doesn't report it as derived. The reason is
 	// required, not a flag someone sets to pass a gate.
 	Invented string `json:"invented,omitempty"`
+	// Settability "derived" hands the member's disposition to the compiler,
+	// as on a top-level field. See deriveSurfaceSettability.
+	Settability string `json:"settability,omitempty"`
 	// ElementMember names which member of an observed array<object> this
 	// member presents, when the released attribute is a list of scalars over
 	// an element the SDK models as a struct. Stated rather than derived from

@@ -25,6 +25,7 @@ the provider reads them. The provider reads only what go-unifi publishes.
 | Which fields are a stored object's envelope (`_id`, `site_id`, the `attr_*` flags) | the `envelope` flag in `wirecontract/wire_contract.json` (`unifi.EnvelopeFields`) | the bootstrap; an omitted envelope field is reported as `envelope` |
 | What the controller does with a write: required on create, minimum list sizes, measured integer ranges, what `""` and a left-out field do, per discriminator (for example NAT type) where that varies | `schemas/behavior.json` and `behavior.floor.json`, one per served release | `provider-codegen/bootstrap/behavior.json`, read by the compiler |
 | Which other stored values a write also changes: `mirrors` for a value two fields share both ways, `side_effects` for a one-way change, each a comma-joined list of `<Go type>.<wire field>` or `none` | `writes.<type>.mirrors` and `writes.<type>.side_effects` in `schemas/behavior.json`, per served release | the same copy of the artifact, read by the compiler |
+| What the controller did with a write of a field: an outcome starting `stored`, `refused ` or `accepted, not stored as sent`, then what was sent | `writes.<type>.stored_when_written` in `schemas/behavior.json`, per served release | the same copy of the artifact, read by the compiler for settings sections only |
 | When the controller's own web UI sends a field, as a set of wire values (`vpn_type=wireguard-client`) | `UISendsWhen` in `unifi.BehaviorByRelease`, read from each release's UI bundle | `cmd/sdk-bootstrap`, which copies it per release into `provider-codegen/bootstrap/behavior.json` |
 
 go-unifi already publishes more than the provider builds the schema from:
@@ -75,6 +76,23 @@ don't fill it in here by hand: measure it in go-unifi, publish it, then use it.
   plan modifier or default for a derived field.
   `TestDerivedSettabilityFollowsTheEvidence` checks the served schema
   against go-unifi's own tables from the other end.
+  A member of a `unifi_setting` section (a grouping member naming its
+  settings struct in `structural_source`) can be derived too, and is
+  decided against that struct's facts. There the compiler also reads
+  `stored_when_written`, matching only the outcome's prefix: a write
+  `refused` on any serving release makes the member Computed-only, its
+  description quotes the controller's verdict (`refused 400
+  api.err.Invalid`), and the mapping report lists it under
+  `computed_only` with the reason `refused_when_written` and the verdict
+  as `detail`, naming the releases when not all of them refused. That is
+  how `global_network.default_security_posture` became read-only: both
+  served releases refuse even a write of the value they hold. `stored`
+  and `accepted, not stored as sent` add no constraint. A section member
+  the policy declares settable by hand is refused at generation once
+  go-unifi records its write refused. Only sections read the outcome:
+  go-unifi measures a section by writing back the value it holds, while
+  for other types it writes a placeholder (`"probe"`) whose refusal says
+  nothing about a real value.
 - One writer per stored value. Some controller values can be written
   through two objects: writing the global network configuration's
   `mdns_enabled_for` also rewrites the LAN network's `mdns_enabled`. If

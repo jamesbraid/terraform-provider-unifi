@@ -259,9 +259,9 @@ Optional:
 <a id="nestedatt--global_network"></a>
 ### Nested Schema for `global_network`
 
-Optional:
+Read-Only:
 
-- `default_security_posture` (String) Site-wide default security posture used by zone-based firewalling (observed: `ALLOW_ALL`).
+- `default_security_posture` (String) Site-wide default security posture used by zone-based firewalling (observed: `ALLOW_ALL`). Read-only: go-unifi measured the controller refusing a written value (refused 400 api.err.Invalid).
 
 
 <a id="nestedatt--global_switch"></a>

@@ -230,6 +230,12 @@ type behaviorWrites struct {
 	// gives the value a second writer. See applyOneWriterRule.
 	Mirrors     map[string]string `json:"mirrors,omitempty"`
 	SideEffects map[string]string `json:"side_effects,omitempty"`
+
+	// StoredWhenWritten records, per wire path, what the controller did with
+	// a write of the field: an outcome starting "stored", "refused " or
+	// "accepted, not stored as sent", followed by what was sent. Only the
+	// prefix is read. See storedRefusal.
+	StoredWhenWritten map[string]string `json:"stored_when_written,omitempty"`
 }
 
 // behaviorEnum is one enum-typed field's measured vocabulary. Accepted maps

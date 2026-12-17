@@ -36,12 +36,13 @@ func globalNetworkNestedSchema(ctx context.Context) schema.Schema {
 // over these with resourcekit.Override.
 func settingGlobalNetworkGenFields() []resourcekit.Field[settingGlobalNetworkModel, settings.GlobalNetwork] {
 	return []resourcekit.Field[settingGlobalNetworkModel, settings.GlobalNetwork]{
-		resourcekit.StringField[settingGlobalNetworkModel, settings.GlobalNetwork]{
-			Wire:  "default_security_posture",
-			Model: func(m *settingGlobalNetworkModel) *types.String { return &m.DefaultSecurityPosture },
-			SDK:   func(s *settings.GlobalNetwork) *string { return &s.DefaultSecurityPosture },
-			Elide: resourcekit.KeepZero,
-		},
+		resourcekit.ReadOnly[settingGlobalNetworkModel, settings.GlobalNetwork](
+			resourcekit.StringField[settingGlobalNetworkModel, settings.GlobalNetwork]{
+				Wire:  "default_security_posture",
+				Model: func(m *settingGlobalNetworkModel) *types.String { return &m.DefaultSecurityPosture },
+				SDK:   func(s *settings.GlobalNetwork) *string { return &s.DefaultSecurityPosture },
+				Elide: resourcekit.KeepZero,
+			}),
 	}
 }
 

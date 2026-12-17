@@ -2561,10 +2561,10 @@
       "members": [
         {
           "attribute": {
-            "computed_optional_required": "computed_optional",
             "description": "Site-wide default security posture used by zone-based firewalling (observed: `ALLOW_ALL`)."
           },
           "disposition": "managed",
+          "settability": "derived",
           "structural_name": "default_security_posture",
           "structural_source": "GlobalNetwork",
           "terraform_name": "default_security_posture"

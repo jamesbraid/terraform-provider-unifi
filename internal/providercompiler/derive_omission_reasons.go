@@ -65,8 +65,9 @@ type omittedMapping struct {
 	// every release that serves the type; absent_on_release always names
 	// its releases, since that is the whole of its statement.
 	Releases []string `json:"releases,omitempty"`
-	// Detail is the embedded struct for envelope and the preference field
-	// for owned_by_preference.
+	// Detail is the embedded struct for envelope, the preference field for
+	// owned_by_preference, and the controller's verdict for
+	// refused_when_written.
 	Detail string `json:"detail,omitempty"`
 	// Branches lists the object branches a branch reason is about, the union
 	// across the releases it holds on: the wider set is the more cautious

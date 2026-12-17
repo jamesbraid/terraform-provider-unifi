@@ -340,6 +340,7 @@ func surfaceMappedWrites(rules policy, source bootstrap, requiredWires map[strin
 				Disposition:      member.Disposition,
 				Attribute:        member.Attribute,
 				Fields:           member.Fields,
+				Settability:      member.Settability,
 			}}, owner.fields, owner.key, "", grouping.TerraformName, writable); err != nil {
 				return nil, err
 			}

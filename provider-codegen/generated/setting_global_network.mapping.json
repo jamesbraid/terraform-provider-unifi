@@ -12,5 +12,12 @@
       "disposition": "managed"
     }
   ],
-  "provider_owned": []
+  "provider_owned": [],
+  "computed_only": [
+    {
+      "structural_name": "default_security_posture",
+      "reason": "refused_when_written",
+      "detail": "refused 400 api.err.Invalid"
+    }
+  ]
 }
