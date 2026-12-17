@@ -252,6 +252,9 @@ func Start(ctx context.Context, logger Logger, composePath string) (*Controller,
 	}
 	if err := waitForHealthy(ctx, logger, stack, budget); err != nil {
 		logControllerStartupFailure(ctx, logger, stack)
+		if late, findErr := stack.ServiceContainer(ctx, "unifi"); findErr == nil {
+			measureLateHealth(logger, late, 10*time.Second)
+		}
 		return c, err
 	}
 

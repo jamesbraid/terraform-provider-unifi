@@ -108,7 +108,8 @@ func waitForHealthy(ctx context.Context, logger Logger, stack compose.ComposeSta
 			return err
 		}
 		if ready {
-			logger.Printf("✓ Controller healthcheck passed after %d checks", attempt)
+			logger.Printf("✓ Controller healthcheck passed after %d checks, %s after the container started",
+				attempt, sinceStart(state, time.Now()))
 			return nil
 		}
 		if time.Now().After(deadline) {
@@ -121,6 +122,65 @@ func waitForHealthy(ctx context.Context, logger Logger, stack compose.ComposeSta
 		case <-ctx.Done():
 			return ctx.Err()
 		case <-time.After(3 * time.Second):
+		}
+	}
+}
+
+// sinceStart is how long the container has been running, the figure an
+// image's start_period has to cover.
+func sinceStart(state *container.State, now time.Time) string {
+	started, err := time.Parse(time.RFC3339Nano, state.StartedAt)
+	if err != nil {
+		return "(start time unknown)"
+	}
+	return now.Sub(started).Round(time.Second).String()
+}
+
+// lateHealthCap bounds how long a controller marked unhealthy is kept
+// running to see when it would have passed.
+const lateHealthCap = 20 * time.Minute
+
+// healthStater is the one container method measureLateHealth needs.
+type healthStater interface {
+	State(ctx context.Context) (*container.State, error)
+}
+
+// measureLateHealth keeps watching a controller Docker has marked unhealthy,
+// until its healthcheck passes or lateHealthCap from its start. Docker keeps
+// probing after the verdict and flips back to healthy on a pass. On slow
+// builder disks the -sim image's first boot outlasts its start_period, and
+// sizing a longer one needs the time such a boot actually takes. The run
+// still fails: this only records the number.
+func measureLateHealth(logger Logger, c healthStater, interval time.Duration) {
+	ctx, cancel := context.WithTimeout(context.Background(), lateHealthCap+time.Minute)
+	defer cancel()
+	for {
+		state, err := c.State(ctx)
+		if err != nil {
+			logger.Printf("controller late-health measurement stopped: %v", err)
+			return
+		}
+		if state.Status == "exited" || state.Status == "dead" {
+			logger.Printf("controller late-health measurement stopped: container %s %s after start",
+				state.Status, sinceStart(state, time.Now()))
+			return
+		}
+		if state.Health != nil && state.Health.Status == "healthy" {
+			logger.Printf("controller late-health: healthcheck first passed %s after the container started",
+				sinceStart(state, time.Now()))
+			return
+		}
+		started, err := time.Parse(time.RFC3339Nano, state.StartedAt)
+		if err != nil || time.Since(started) >= lateHealthCap {
+			logger.Printf("controller late-health: still not healthy %s after the container started",
+				sinceStart(state, time.Now()))
+			return
+		}
+		select {
+		case <-ctx.Done():
+			logger.Printf("controller late-health measurement stopped: %v", ctx.Err())
+			return
+		case <-time.After(interval):
 		}
 	}
 }
