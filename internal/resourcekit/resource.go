@@ -162,6 +162,11 @@ type Spec[M any, S any] struct {
 	// Name opts the surface into import by name, together with
 	// Backend.ReadByName. Nil means the surface imports by id alone.
 	Name func(*M) *types.String
+
+	// IDIsSite marks a site singleton, whose one object per site is
+	// identified by the site itself: its Backend stamps the site as the id on
+	// every object it returns, and an import handle is the site name.
+	IDIsSite bool
 }
 
 // maskFields is the field-mask computation WireFields and specSection both
@@ -466,6 +471,15 @@ func (r *Resource[M, S]) Create(
 	created, err := r.createObject(ctx, site, sdk, &data)
 	if err != nil {
 		resp.Diagnostics.AddError("Error Creating "+r.Spec.Subject, DiagErrorText(err))
+		return
+	}
+	// An adopting create's object already existed, so a missing id there is
+	// a backend that failed to identify it, not a create the controller
+	// dropped.
+	if r.Spec.Backend.CreateFields != nil && (created == nil || r.Spec.Backend.GetID(created) == "") {
+		resp.Diagnostics.AddError("Error Creating "+r.Spec.Subject,
+			"The controller returned the "+r.Spec.Subject+" without an id, so it "+
+				"cannot be tracked in state.")
 		return
 	}
 	// Network 11 answers a create on a retired v1 collection with rc "ok"
@@ -781,7 +795,8 @@ func (r *Resource[M, S]) Delete(
 	}
 }
 
-// ImportState accepts "site:id" or "id".
+// ImportState accepts "site:id" or "id", or for a site singleton
+// (Spec.IDIsSite) the site name alone.
 //
 // The form is the provider's, not the resource's: every managed surface is
 // scoped by site and identified by an opaque controller id, so this is one
@@ -806,6 +821,20 @@ func (r *Resource[M, S]) ImportState(
 			return
 		}
 		handle = identityID.ValueString()
+	}
+	if r.Spec.IDIsSite {
+		if handle == "" || strings.Contains(handle, ":") {
+			resp.Diagnostics.AddError("Invalid Import ID",
+				"Import ID must be the site name: "+r.Spec.Subject+
+					" is one object per site, identified by the site alone")
+			return
+		}
+		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("site"), handle)...)
+		resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("id"), handle)...)
+		if resp.Identity != nil {
+			resp.Diagnostics.Append(resp.Identity.SetAttribute(ctx, path.Root("id"), handle)...)
+		}
+		return
 	}
 	parts := strings.Split(handle, ":")
 	switch len(parts) {

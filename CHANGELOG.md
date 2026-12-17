@@ -30,7 +30,8 @@ and 11.0.104, and carries what it measured on each.
   snooping scope and the default security posture. The controller holds
   one per site and has no create or delete, so creating the resource
   adopts the site's configuration and destroying it leaves the
-  configuration as it is. Every attribute is read-only for now.
+  configuration as it is. Its id is the site's name, and it is imported
+  by the site's name. Every attribute is read-only for now.
   `mdns_enabled_for` is read-only because setting it would also change
   each network's own mDNS setting, `unifi_network.multicast_dns`, and two
   resources writing one value would undo each other on every apply. Set

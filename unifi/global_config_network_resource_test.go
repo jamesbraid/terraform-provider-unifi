@@ -13,7 +13,8 @@ import (
 
 // testAccGlobalConfigNetworkCheckDestroy verifies that destroying the
 // resource left the site's configuration in place: the controller holds one
-// per site and offers no delete, so destroy only forgets it.
+// per site and offers no delete, so destroy only forgets it. The id is the
+// site, since the controller gives the object no id of its own.
 func testAccGlobalConfigNetworkCheckDestroy(s *terraform.State) error {
 	ctx := context.Background()
 	if os.Getenv("UNIFI_API") == "" {
@@ -31,13 +32,12 @@ func testAccGlobalConfigNetworkCheckDestroy(s *terraform.State) error {
 		if site == "" {
 			site = "default"
 		}
-		stored, err := apiClient.GetGlobalConfigNetwork(ctx, site)
-		if err != nil {
-			return fmt.Errorf("site %s global network configuration after destroy: %w", site, err)
+		if rs.Primary.ID != site {
+			return fmt.Errorf("site %s global network configuration had id %q, want the site",
+				site, rs.Primary.ID)
 		}
-		if stored.ID != rs.Primary.ID {
-			return fmt.Errorf("site %s global network configuration is %s after destroy, was %s",
-				site, stored.ID, rs.Primary.ID)
+		if _, err := apiClient.GetGlobalConfigNetwork(ctx, site); err != nil {
+			return fmt.Errorf("site %s global network configuration after destroy: %w", site, err)
 		}
 	}
 	return nil
@@ -45,7 +45,7 @@ func testAccGlobalConfigNetworkCheckDestroy(s *terraform.State) error {
 
 // TestAccGlobalConfigNetwork_adoptAndImport adopts the site's configuration
 // with nothing to write, reads it back unchanged on a second plan, imports
-// it, and checks destroy leaves it on the controller.
+// it by site name, and checks destroy leaves it on the controller.
 func TestAccGlobalConfigNetwork_adoptAndImport(t *testing.T) {
 	const config = `
 resource "unifi_global_config_network" "test" {}
@@ -57,7 +57,12 @@ resource "unifi_global_config_network" "test" {}
 		Steps: []resource.TestStep{
 			{
 				Config: config,
-				Check:  resource.TestCheckResourceAttrSet("unifi_global_config_network.test", "id"),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttrPair(
+						"unifi_global_config_network.test", "id",
+						"unifi_global_config_network.test", "site"),
+					resource.TestCheckResourceAttrSet("unifi_global_config_network.test", "id"),
+				),
 			},
 			{Config: config, PlanOnly: true},
 			{

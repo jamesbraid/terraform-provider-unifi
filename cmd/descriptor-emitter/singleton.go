@@ -12,7 +12,9 @@ import (
 // controller holds exactly one of per site: the SDK reads it by site alone
 // and writes it with a masked update, and offers no create or delete. Create
 // therefore adopts the stored object through the masked update, and delete
-// leaves it as it is.
+// leaves it as it is. The object's identity is its site: the v2 GET carries
+// no _id, so the backend stamps the site as the id on everything it returns,
+// and never sends that id back.
 var singletonTemplate = template.Must(template.New("singleton").Parse(`
 func {{.Stem}}KitSpec() resourcekit.Spec[{{.Model}}, {{.SDK}}] {
 	return resourcekit.Spec[{{.Model}}, {{.SDK}}]{
@@ -24,12 +26,13 @@ func {{.Stem}}KitSpec() resourcekit.Spec[{{.Model}}, {{.SDK}}] {
 		Site:     func(m *{{.Model}}) *types.String { return &m.Site },
 		Timeouts: func(m *{{.Model}}) *timeouts.Value { return &m.Timeouts },
 		Fields:   {{.Stem}}GenFields(),
+		IDIsSite: true,
 		// Seeded here as well as in {{.Stem}}KitBackend, because Configure
 		// binds the real Backend and a unit test calling ToModel on an
 		// unconfigured spec would otherwise dereference nil.
 		Backend: resourcekit.Backend[{{.SDK}}]{
 			GetID: func(s *{{.SDK}}) string { return s.ID },
-			SetID: func(s *{{.SDK}}, id string) { s.ID = id },
+			SetID: func(*{{.SDK}}, string) {},
 		},
 	}
 }
@@ -42,26 +45,38 @@ func {{.Stem}}KitSchema() resourcekit.SchemaSpec {
 }
 
 // {{.Stem}}KitBackend binds the site's one {{.Struct}}. The SDK addresses it
-// by site, so the id the kit hands over goes unused.
+// by site, so the id the kit hands over goes unused, and the site becomes the
+// id of every object read or written. SetID does nothing: a masked write
+// always carries _id, and the site is not the controller's to store.
 func {{.Stem}}KitBackend(client *ui.ApiClient) resourcekit.Backend[{{.SDK}}] {
+	bySite := func(site string, s *{{.SDK}}, err error) (*{{.SDK}}, error) {
+		if err != nil {
+			return nil, err
+		}
+		s.ID = site
+		return s, nil
+	}
 	return resourcekit.Backend[{{.SDK}}]{
 		CreateFields: func(
 			ctx context.Context, site string, in *{{.SDK}}, fields ...string,
 		) (*{{.SDK}}, error) {
-			return client.Update{{.Struct}}Fields(ctx, site, in, fields...)
+			out, err := client.Update{{.Struct}}Fields(ctx, site, in, fields...)
+			return bySite(site, out, err)
 		},
 		Read: func(ctx context.Context, site, _ string) (*{{.SDK}}, error) {
-			return client.Get{{.Struct}}(ctx, site)
+			out, err := client.Get{{.Struct}}(ctx, site)
+			return bySite(site, out, err)
 		},
 		UpdateFields: func(
 			ctx context.Context, site string, in *{{.SDK}}, fields ...string,
 		) (*{{.SDK}}, error) {
-			return client.Update{{.Struct}}Fields(ctx, site, in, fields...)
+			out, err := client.Update{{.Struct}}Fields(ctx, site, in, fields...)
+			return bySite(site, out, err)
 		},
 		// The controller offers no delete; the configuration stays.
 		Delete: func(context.Context, string, string) error { return nil },
 		GetID:  func(s *{{.SDK}}) string { return s.ID },
-		SetID:  func(s *{{.SDK}}, id string) { s.ID = id },
+		SetID:  func(*{{.SDK}}, string) {},
 	}
 }
 `))

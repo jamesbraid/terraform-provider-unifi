@@ -91,12 +91,13 @@ func globalConfigNetworkKitSpec() resourcekit.Spec[globalConfigNetworkKitModel, 
 		Site:     func(m *globalConfigNetworkKitModel) *types.String { return &m.Site },
 		Timeouts: func(m *globalConfigNetworkKitModel) *timeouts.Value { return &m.Timeouts },
 		Fields:   globalConfigNetworkGenFields(),
+		IDIsSite: true,
 		// Seeded here as well as in globalConfigNetworkKitBackend, because Configure
 		// binds the real Backend and a unit test calling ToModel on an
 		// unconfigured spec would otherwise dereference nil.
 		Backend: resourcekit.Backend[ui.GlobalConfigNetwork]{
 			GetID: func(s *ui.GlobalConfigNetwork) string { return s.ID },
-			SetID: func(s *ui.GlobalConfigNetwork, id string) { s.ID = id },
+			SetID: func(*ui.GlobalConfigNetwork, string) {},
 		},
 	}
 }
@@ -109,25 +110,37 @@ func globalConfigNetworkKitSchema() resourcekit.SchemaSpec {
 }
 
 // globalConfigNetworkKitBackend binds the site's one GlobalConfigNetwork. The SDK addresses it
-// by site, so the id the kit hands over goes unused.
+// by site, so the id the kit hands over goes unused, and the site becomes the
+// id of every object read or written. SetID does nothing: a masked write
+// always carries _id, and the site is not the controller's to store.
 func globalConfigNetworkKitBackend(client *ui.ApiClient) resourcekit.Backend[ui.GlobalConfigNetwork] {
+	bySite := func(site string, s *ui.GlobalConfigNetwork, err error) (*ui.GlobalConfigNetwork, error) {
+		if err != nil {
+			return nil, err
+		}
+		s.ID = site
+		return s, nil
+	}
 	return resourcekit.Backend[ui.GlobalConfigNetwork]{
 		CreateFields: func(
 			ctx context.Context, site string, in *ui.GlobalConfigNetwork, fields ...string,
 		) (*ui.GlobalConfigNetwork, error) {
-			return client.UpdateGlobalConfigNetworkFields(ctx, site, in, fields...)
+			out, err := client.UpdateGlobalConfigNetworkFields(ctx, site, in, fields...)
+			return bySite(site, out, err)
 		},
 		Read: func(ctx context.Context, site, _ string) (*ui.GlobalConfigNetwork, error) {
-			return client.GetGlobalConfigNetwork(ctx, site)
+			out, err := client.GetGlobalConfigNetwork(ctx, site)
+			return bySite(site, out, err)
 		},
 		UpdateFields: func(
 			ctx context.Context, site string, in *ui.GlobalConfigNetwork, fields ...string,
 		) (*ui.GlobalConfigNetwork, error) {
-			return client.UpdateGlobalConfigNetworkFields(ctx, site, in, fields...)
+			out, err := client.UpdateGlobalConfigNetworkFields(ctx, site, in, fields...)
+			return bySite(site, out, err)
 		},
 		// The controller offers no delete; the configuration stays.
 		Delete: func(context.Context, string, string) error { return nil },
 		GetID:  func(s *ui.GlobalConfigNetwork) string { return s.ID },
-		SetID:  func(s *ui.GlobalConfigNetwork, id string) { s.ID = id },
+		SetID:  func(*ui.GlobalConfigNetwork, string) {},
 	}
 }
