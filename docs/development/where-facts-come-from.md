@@ -24,6 +24,7 @@ the provider reads them. The provider reads only what go-unifi publishes.
 | Which fields are secrets | `unifi.SensitiveFieldsByCollection`, go-unifi's secret list, keyed by the collection the wire contract names for each type (v2 types included) | the bootstrap; the attribute is marked `Sensitive` |
 | Which fields are a stored object's envelope (`_id`, `site_id`, the `attr_*` flags) | the `envelope` flag in `wirecontract/wire_contract.json` (`unifi.EnvelopeFields`) | the bootstrap; an omitted envelope field is reported as `envelope` |
 | What the controller does with a write: required on create, minimum list sizes, measured integer ranges, what `""` and a left-out field do, per discriminator (for example NAT type) where that varies | `schemas/behavior.json` and `behavior.floor.json`, one per served release | `provider-codegen/bootstrap/behavior.json`, read by the compiler |
+| Which other stored values a write also changes: `mirrors` for a value two fields share both ways, `side_effects` for a one-way change, each a comma-joined list of `<Go type>.<wire field>` or `none` | `writes.<type>.mirrors` and `writes.<type>.side_effects` in `schemas/behavior.json`, per served release | the same copy of the artifact, read by the compiler |
 | When the controller's own web UI sends a field, as a set of wire values (`vpn_type=wireguard-client`) | `UISendsWhen` in `unifi.BehaviorByRelease`, read from each release's UI bundle | `cmd/sdk-bootstrap`, which copies it per release into `provider-codegen/bootstrap/behavior.json` |
 
 go-unifi already publishes more than the provider builds the schema from:
@@ -74,6 +75,33 @@ don't fill it in here by hand: measure it in go-unifi, publish it, then use it.
   plan modifier or default for a derived field.
   `TestDerivedSettabilityFollowsTheEvidence` checks the served schema
   against go-unifi's own tables from the other end.
+- One writer per stored value. Some controller values can be written
+  through two objects: writing the global network configuration's
+  `mdns_enabled_for` also rewrites the LAN network's `mdns_enabled`. If
+  two resources could both set such a value, each apply would undo the
+  other's. When a derived field would be settable, but go-unifi's
+  `mirrors` or `side_effects` for it name a field that another resource
+  already serves as settable, the field is served Computed-only instead.
+  Its description names the attribute that manages the value, and the
+  mapping report lists it under `computed_only` with the reason
+  `one_writer`, the values it would change (`targets`) and the
+  attributes that write them (`managed_by`). Targets are the union over
+  every release that serves the type. A field whose facts say `none`, or
+  name only values no other resource sets, follows the evidence as usual.
+  A field the policy declares settable by hand is refused instead, since
+  the compiler can't override a hand decision; mark it
+  `"settability": "derived"`.
+  Each surface compiles on its own, so each mapping report lists, under
+  `shared_writes`, its settable attributes whose value some published
+  fact names, and every compile reads the other surfaces' committed
+  reports. When a new fact changes which surface writes a value, the
+  first `go generate` run can compile a surface before the writer's
+  report is updated; the second run settles it, which is why the loop in
+  `AGENTS.md` runs until nothing changes. `TestGlobalConfigNetworkHasOneWriterPerValue`
+  checks the outcome for the global network configuration from the
+  committed reports, and keeps every attribute of that resource
+  Computed-only until go-unifi publishes `side_effects` for it on every
+  served release.
 
 ## What is still written by hand
 

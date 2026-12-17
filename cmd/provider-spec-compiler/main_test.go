@@ -413,3 +413,35 @@ func TestRunDerivesRequirednessThroughTheBehaviorFlag(t *testing.T) {
 	}
 	t.Fatal("the specification emitted no protocol attribute")
 }
+
+// The one-writer rule reads the other surfaces' reports from the output
+// directory, so the reader has to find every report there and nothing else.
+func TestReadMappingReportsReadsEveryReportInTheOutputDirectory(t *testing.T) {
+	dir := t.TempDir()
+	files := map[string]string{
+		"network.mapping.json":            `{"resource":"unifi_network"}`,
+		"network.provider-code-spec.json": `{}`,
+		"setting_mdns.mapping.json":       `{"resource":"unifi_setting"}`,
+	}
+	for name, body := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	reports, err := readMappingReports(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string][]byte{
+		"network.mapping.json":      []byte(files["network.mapping.json"]),
+		"setting_mdns.mapping.json": []byte(files["setting_mdns.mapping.json"]),
+	}
+	if !reflect.DeepEqual(reports, want) {
+		t.Errorf("readMappingReports() = %q, want %q", reports, want)
+	}
+
+	// A first generation has no output directory yet.
+	if reports, err := readMappingReports(filepath.Join(dir, "absent")); err != nil || len(reports) != 0 {
+		t.Errorf("readMappingReports(absent) = %v, %v, want none", reports, err)
+	}
+}

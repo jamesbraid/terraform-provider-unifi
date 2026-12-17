@@ -72,6 +72,11 @@ type omittedMapping struct {
 	// across the releases it holds on: the wider set is the more cautious
 	// claim about which kinds of object a field belongs to.
 	Branches []string `json:"branches,omitempty"`
+	// Targets and ManagedBy carry a one_writer reason: the values a write
+	// would also change that another surface writes, and the attributes
+	// writing them.
+	Targets   []string `json:"targets,omitempty"`
+	ManagedBy []string `json:"managed_by,omitempty"`
 }
 
 // omissionOwner is the SDK struct an omitted field belongs to.

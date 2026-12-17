@@ -203,6 +203,13 @@ type behaviorWrites struct {
 	ValueVerdicts        map[string]json.RawMessage `json:"value_verdicts,omitempty"`
 	AbsentWhenUnset      []string                   `json:"absent_when_unset,omitempty"`
 	RequiredOnCreateWhen map[string][]string        `json:"required_on_create_when,omitempty"`
+
+	// Mirrors and SideEffects name, per wire path, the fields of other types
+	// a write of it also changed, as comma-joined "<Go type>.<wire field>",
+	// or "none". A mirror runs both ways, a side effect one way; either
+	// gives the value a second writer. See applyOneWriterRule.
+	Mirrors     map[string]string `json:"mirrors,omitempty"`
+	SideEffects map[string]string `json:"side_effects,omitempty"`
 }
 
 // behaviorEnum is one enum-typed field's measured vocabulary. Accepted maps

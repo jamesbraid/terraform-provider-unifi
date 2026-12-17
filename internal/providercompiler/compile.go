@@ -207,11 +207,19 @@ func Compile(input CompileInput) (Result, error) {
 	// Whether a field the policy marks settability "derived" can be written
 	// follows the published evidence, laid into its attribute body before the
 	// build reads it, as the min_items validators are.
-	computedOnly, err := deriveSurfaceSettability(input.Behavior, rules.SurfaceKind, rules.Resource, source, rules.Fields)
+	oneWriter, err := behaviorOneWriterFacts(input.Behavior, rules.SurfaceKind, source, input.MappingReports, rules.Resource)
+	if err != nil {
+		return Result{}, err
+	}
+	computedOnly, err := deriveSurfaceSettability(input.Behavior, rules.SurfaceKind, rules.Resource, source, rules.Fields, oneWriter)
 	if err != nil {
 		return Result{}, err
 	}
 	if err := refuseWritableReadOnly(input.Behavior, rules.SurfaceKind, rules.Resource, source, rules); err != nil {
+		return Result{}, err
+	}
+	sharedWrites, err := applyOneWriterRule(oneWriter, rules, source, requiredWires)
+	if err != nil {
 		return Result{}, err
 	}
 
@@ -398,6 +406,7 @@ func Compile(input CompileInput) (Result, error) {
 		Fields:        make([]mappingField, 0, len(fieldNames)),
 		ProviderOwned: make([]providerOwnedMapping, 0, len(providerOwned)),
 		ComputedOnly:  computedOnly,
+		SharedWrites:  sharedWrites,
 	}
 	attributes := make([]codeAttribute, 0, len(fieldNames)+len(providerOwned))
 	blocks := make([]codeAttribute, 0, len(fieldNames))

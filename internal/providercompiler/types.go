@@ -31,6 +31,12 @@ type CompileInput struct {
 	// derived into the specification (today: required_on_create) rather
 	// than hand-transcribed into policy.
 	Behavior []byte
+	// MappingReports are the committed mapping reports of the generated
+	// surfaces, keyed by file name. Optional. The one-writer rule reads
+	// their shared_writes to learn which attributes elsewhere already write
+	// a value this surface's fields would also change; the compiled
+	// surface's own report is skipped.
+	MappingReports map[string][]byte
 }
 
 // Result contains the deterministic artifacts produced by one compiler run.
@@ -483,6 +489,10 @@ type mappingReport struct {
 	// evidence the controller takes a written value. Only the outermost such
 	// attribute is listed; its members are Computed-only with it.
 	ComputedOnly []omittedMapping `json:"computed_only,omitempty"`
+	// SharedWrites lists the attributes this surface writes whose stored
+	// value a published mirrors or side_effects fact names, so another
+	// surface's compile can tell its field would be a second writer.
+	SharedWrites []sharedWrite `json:"shared_writes,omitempty"`
 }
 
 type mappingField struct {

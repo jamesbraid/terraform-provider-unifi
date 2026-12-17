@@ -76,7 +76,15 @@ func run(args []string, stderr io.Writer) int {
 		}
 	}
 
-	result, err := providercompiler.Compile(providercompiler.CompileInput{Bootstrap: bootstrap, Policy: policy, Behavior: behavior})
+	// The other surfaces' committed reports say which attributes already
+	// write a stored value; see providercompiler.CompileInput.MappingReports.
+	reports, err := readMappingReports(*outputDir)
+	if err != nil {
+		fmt.Fprintf(stderr, "read mapping reports: %v\n", err)
+		return 1
+	}
+	input := providercompiler.CompileInput{Bootstrap: bootstrap, Policy: policy, Behavior: behavior, MappingReports: reports}
+	result, err := providercompiler.Compile(input)
 	var mismatch *providercompiler.DigestMismatchError
 	if errors.As(err, &mismatch) && providercompiler.WellFormedDigest(mismatch.Policy) {
 		// A well-formed but stale digest means the SDK struct moved under
@@ -91,7 +99,8 @@ func run(args []string, stderr io.Writer) int {
 			return 1
 		}
 		fmt.Fprintf(stderr, "re-pinned %s: %s -> %s\n", *policyPath, mismatch.Policy[:8], mismatch.Bootstrap[:8])
-		result, err = providercompiler.Compile(providercompiler.CompileInput{Bootstrap: bootstrap, Policy: repinned, Behavior: behavior})
+		input.Policy = repinned
+		result, err = providercompiler.Compile(input)
 	}
 	if err != nil {
 		fmt.Fprintf(stderr, "compile: %v\n", err)
@@ -141,4 +150,22 @@ func run(args []string, stderr io.Writer) int {
 		}
 	}
 	return 0
+}
+
+// readMappingReports reads every mapping report already in dir, keyed by file
+// name. A directory that does not exist yet holds none.
+func readMappingReports(dir string) (map[string][]byte, error) {
+	paths, err := filepath.Glob(filepath.Join(dir, "*.mapping.json"))
+	if err != nil {
+		return nil, err
+	}
+	reports := make(map[string][]byte, len(paths))
+	for _, path := range paths {
+		data, err := os.ReadFile(path) // #nosec G304 -- path is a glob match under the -output-dir build-time flag
+		if err != nil {
+			return nil, err
+		}
+		reports[filepath.Base(path)] = data
+	}
+	return reports, nil
 }

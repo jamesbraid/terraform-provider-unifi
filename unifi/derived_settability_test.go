@@ -206,7 +206,30 @@ func settabilityFinding(resource string, field derivedField, settable bool, fact
 // read-only note. Only the outermost Computed-only attribute carries it.
 func (f derivedField) description(fact schemaSnapshotFact) bool {
 	return f.underReadOnly || strings.Contains(fact.Description, "go-unifi has not measured") ||
-		strings.Contains(fact.Description, "go-unifi records that the controller does not take a written value")
+		strings.Contains(fact.Description, "go-unifi records that the controller does not take a written value") ||
+		strings.Contains(fact.Description, "Read-only: writing it also changes")
+}
+
+// oneWriterFinding checks a field held read-only as a second writer from the
+// other end: it would otherwise be settable, and every attribute named as
+// the value's writer is one the provider serves settable.
+func oneWriterFinding(snapshot providerSchemaSnapshot, resource, sdkType, path string, targets, managedBy []string) string {
+	if !settableOnEveryRelease(ui.BehaviorByRelease, sdkType, path) {
+		return fmt.Sprintf("%s.%s is reported one_writer, but go-unifi publishes no write evidence for it; "+
+			"it would be read-only anyway", resource, path)
+	}
+	if len(targets) == 0 || len(managedBy) == 0 {
+		return fmt.Sprintf("%s.%s is reported one_writer but names no value or writer", resource, path)
+	}
+	for _, writer := range managedBy {
+		other, attribute, _ := strings.Cut(writer, ".")
+		fact := snapshot.Resources[other].Attributes[attribute]
+		if !fact.Optional && !fact.Required {
+			return fmt.Sprintf("%s.%s is read-only because %s writes the same value, but the provider does "+
+				"not serve %s settable", resource, path, writer, writer)
+		}
+	}
+	return ""
 }
 
 // collectDerivedFields walks a policy's fields, joining each derived one to
@@ -313,8 +336,10 @@ func TestDerivedSettabilityFollowsTheEvidence(t *testing.T) {
 		var mapping struct {
 			SDKStruct    string `json:"sdk_struct"`
 			ComputedOnly []struct {
-				StructuralName string `json:"structural_name"`
-				Reason         string `json:"reason"`
+				StructuralName string   `json:"structural_name"`
+				Reason         string   `json:"reason"`
+				Targets        []string `json:"targets"`
+				ManagedBy      []string `json:"managed_by"`
 			} `json:"computed_only"`
 		}
 		if err := json.Unmarshal(report, &mapping); err != nil {
@@ -325,8 +350,17 @@ func TestDerivedSettabilityFollowsTheEvidence(t *testing.T) {
 			t.Errorf("%s is not served in the schema snapshot", policy.Resource)
 			continue
 		}
+		// The pinned SDK's Go tables do not carry mirrors or side_effects, so
+		// a field the one-writer rule holds read-only is taken from the
+		// report and checked below against the attributes it names.
+		secondWriter := map[string]bool{}
+		for _, row := range mapping.ComputedOnly {
+			if row.Reason == "one_writer" {
+				secondWriter[row.StructuralName] = true
+			}
+		}
 		settable := func(path string) bool {
-			return settableOnEveryRelease(ui.BehaviorByRelease, mapping.SDKStruct, path)
+			return !secondWriter[path] && settableOnEveryRelease(ui.BehaviorByRelease, mapping.SDKStruct, path)
 		}
 		var fields []derivedField
 		collectDerivedFields(t, policy.Resource, policy.Fields, served.Attributes, "", "", "", false, false,
@@ -349,8 +383,15 @@ func TestDerivedSettabilityFollowsTheEvidence(t *testing.T) {
 		}
 		for _, row := range mapping.ComputedOnly {
 			want := "settability unmeasured"
-			if readOnlyOnAnyRelease(ui.BehaviorByRelease, mapping.SDKStruct, row.StructuralName) {
+			switch {
+			case readOnlyOnAnyRelease(ui.BehaviorByRelease, mapping.SDKStruct, row.StructuralName):
 				want = "read_only"
+			case row.Reason == "one_writer":
+				want = "one_writer"
+				if finding := oneWriterFinding(snapshot, policy.Resource, mapping.SDKStruct, row.StructuralName,
+					row.Targets, row.ManagedBy); finding != "" {
+					t.Error(finding)
+				}
 			}
 			if row.Reason != want {
 				t.Errorf("%s computed_only %s carries reason %q, want %q", prefix, row.StructuralName, row.Reason, want)
@@ -442,6 +483,49 @@ func TestSettabilityFindingDetectsEachMismatch(t *testing.T) {
 	for name, test := range tests {
 		t.Run(name, func(t *testing.T) {
 			got := settabilityFinding("r", test.field, test.settable, test.fact)
+			if test.want == "" && got != "" || test.want != "" && !strings.Contains(got, test.want) {
+				t.Errorf("finding = %q, want one containing %q", got, test.want)
+			}
+		})
+	}
+}
+
+// oneWriterFinding has to be shown firing on each check.
+func TestOneWriterFindingDetectsEachMismatch(t *testing.T) {
+	var sdkType, path string
+	for candidateType, ranges := range ui.BehaviorByRelease[0].FieldRanges {
+		for candidate := range ranges {
+			// The smallest, so every run checks the same field.
+			if (path == "" || candidateType+"."+candidate < sdkType+"."+path) &&
+				settableOnEveryRelease(ui.BehaviorByRelease, candidateType, candidate) {
+				sdkType, path = candidateType, candidate
+			}
+		}
+	}
+	if path == "" {
+		t.Fatal("no field carries write evidence on every release; the checks below would pass vacuously")
+	}
+	snapshot := providerSchemaSnapshot{Resources: map[string]schemaSnapshotSurface{
+		"unifi_network": {Attributes: map[string]schemaSnapshotFact{
+			"multicast_dns": {Optional: true, Computed: true},
+			"name":          {Computed: true},
+		}},
+	}}
+	targets := []string{"Network.mdns_enabled"}
+	tests := map[string]struct {
+		path      string
+		targets   []string
+		managedBy []string
+		want      string
+	}{
+		"agrees":                 {path, targets, []string{"unifi_network.multicast_dns"}, ""},
+		"no evidence":            {"no_such_field", targets, []string{"unifi_network.multicast_dns"}, "read-only anyway"},
+		"names nothing":          {path, nil, nil, "names no value or writer"},
+		"writer is not settable": {path, targets, []string{"unifi_network.name"}, "does not serve unifi_network.name settable"},
+	}
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			got := oneWriterFinding(snapshot, "r", sdkType, test.path, test.targets, test.managedBy)
 			if test.want == "" && got != "" || test.want != "" && !strings.Contains(got, test.want) {
 				t.Errorf("finding = %q, want one containing %q", got, test.want)
 			}

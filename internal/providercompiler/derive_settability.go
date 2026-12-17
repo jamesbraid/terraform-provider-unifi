@@ -135,7 +135,11 @@ func readOnlyOn(evidence []settabilityEvidence, path string) []string {
 // settabilityWalk carries what deriving one field needs from its ancestors.
 type settabilityWalk struct {
 	surface  string
+	sdkType  string
 	evidence []settabilityEvidence
+	// oneWriter holds the facts for the one-writer rule; see
+	// applyOneWriterRule.
+	oneWriter oneWriterFacts
 	// readOnly collects the outermost Computed-only attribute of each
 	// derivation, keyed as the mapping report keys an omitted member.
 	readOnly *[]omittedMapping
@@ -239,6 +243,14 @@ func deriveFieldSettability(
 
 	readOnlyReleases := readOnlyOn(walk.evidence, artifactPath)
 	settable := !underReadOnly && len(readOnlyReleases) == 0 && settableEverywhere(walk.evidence, artifactPath)
+	// Only one resource may write a stored value. A field that would be
+	// settable but whose write also changes a value another surface already
+	// writes is the second writer, and is served Computed-only.
+	var targets, managedBy []string
+	if settable {
+		targets, managedBy = walk.oneWriter.incumbents(walk.sdkType, artifactPath)
+		settable = len(targets) == 0
+	}
 	disposition := `"computed"`
 	if settable {
 		disposition = `"computed_optional"`
@@ -247,11 +259,15 @@ func deriveFieldSettability(
 
 	if !settable && !underReadOnly {
 		note, row := settabilityUnmeasuredNote, omittedMapping{StructuralName: reportPath, Reason: reasonSettabilityUnmeasured}
-		if len(readOnlyReleases) > 0 {
+		switch {
+		case len(readOnlyReleases) > 0:
 			note, row.Reason = readOnlyNote, reasonReadOnly
 			if len(readOnlyReleases) < len(walk.evidence) {
 				row.Releases = readOnlyReleases
 			}
+		case len(targets) > 0:
+			note, row.Reason = oneWriterNote(managedBy), reasonOneWriter
+			row.Targets, row.ManagedBy = targets, managedBy
 		}
 		description := note
 		if raw, present := body["description"]; present {
@@ -342,6 +358,7 @@ func deriveSurfaceSettability(
 	surface string,
 	source bootstrap,
 	fields []fieldPolicy,
+	oneWriter oneWriterFacts,
 ) ([]omittedMapping, error) {
 	if !policyDerivesSettability(fields) {
 		return nil, nil
@@ -355,7 +372,10 @@ func deriveSurfaceSettability(
 		return nil, err
 	}
 	var readOnly []omittedMapping
-	walk := settabilityWalk{surface: surface, evidence: evidence, readOnly: &readOnly}
+	walk := settabilityWalk{
+		surface: surface, sdkType: omissionOwners(source)[""].key, evidence: evidence,
+		oneWriter: oneWriter, readOnly: &readOnly,
+	}
 	if err := applyDerivedSettability(walk, fields, source.Resource.Fields, "", "", false, false); err != nil {
 		return nil, err
 	}
