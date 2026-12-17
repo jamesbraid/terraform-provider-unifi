@@ -3,6 +3,7 @@
   "surface_kind": "managed_resource",
   "surface_name": "unifi_global_config_network",
   "resource": "unifi_global_config_network",
+  "collection": "globalconfignetwork",
   "sdk_struct": "GlobalConfigNetwork",
   "fields": [
     {
@@ -76,24 +77,25 @@
     }
   ],
   "omitted_reasons": {
-    "unmeasured": 7
+    "envelope": 5,
+    "unmeasured": 2
   },
   "omitted": [
     {
       "structural_name": "attr_hidden",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_hidden_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_delete",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "attr_no_edit",
-      "reason": "unmeasured"
+      "reason": "envelope"
     },
     {
       "structural_name": "igmp_querier_switches",
@@ -105,7 +107,7 @@
     },
     {
       "structural_name": "site_id",
-      "reason": "unmeasured"
+      "reason": "envelope"
     }
   ],
   "computed_only": [
