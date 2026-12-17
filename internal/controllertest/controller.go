@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path"
 	"slices"
 	"strconv"
 	"strings"
@@ -21,6 +22,7 @@ import (
 
 	"github.com/docker/compose/v2/pkg/api"
 	dockerspec "github.com/moby/docker-image-spec/specs-go/v1"
+	"github.com/testcontainers/testcontainers-go"
 	"github.com/testcontainers/testcontainers-go/modules/compose"
 	"github.com/ubiquiti-community/go-unifi/unifi"
 	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/util"
@@ -371,6 +373,11 @@ func logControllerStartupFailure(ctx context.Context, logger Logger, stack compo
 			}
 		}
 	}
+	logControllerOutputTail(ctx, logger, container)
+	logControllerFileTails(logger, container)
+}
+
+func logControllerOutputTail(ctx context.Context, logger Logger, container *testcontainers.DockerContainer) {
 	readCloser, err := container.Logs(ctx)
 	if err != nil {
 		logger.Printf("controller logs unavailable: %v", err)
@@ -390,6 +397,29 @@ func logControllerStartupFailure(ctx context.Context, logger Logger, stack compo
 	}
 	for _, line := range tail {
 		logger.Printf("controller log: %s", strings.TrimSpace(line))
+	}
+}
+
+// controllerLogFiles are the controller's own logs. The standalone image does
+// not forward them to its output, which stops after the JVM's startup lines,
+// so a controller that never accepts a login shows nothing there of why: a
+// Mongo that never came up, a startup stall, or slowness under load.
+var controllerLogFiles = []struct {
+	path  string
+	lines int
+}{
+	{"/usr/lib/unifi/logs/server.log", 200},
+	{"/usr/lib/unifi/logs/mongod.log", 50},
+}
+
+func logControllerFileTails(logger Logger, container uosExecer) {
+	for _, file := range controllerLogFiles {
+		// uosExec runs on its own deadline, not the startup one that may
+		// just have expired.
+		output := uosExec(container, []string{"tail", "-n", strconv.Itoa(file.lines), file.path})
+		for _, line := range strings.Split(strings.TrimRight(output, "\n"), "\n") {
+			logger.Printf("%s: %s", path.Base(file.path), line)
+		}
 	}
 }
 

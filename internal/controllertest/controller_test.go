@@ -365,3 +365,27 @@ func TestHarnessClientMigratesAStandaloneController(t *testing.T) {
 		t.Errorf("migrates = %d, logins = %d, want one each", migrates, logins)
 	}
 }
+
+func TestLogControllerFileTailsPrefixesEachLineWithItsFile(t *testing.T) {
+	c := &fakeExecer{
+		outputs: map[string]string{"tail": "line one\nline two\n"},
+		fail:    map[string]error{},
+	}
+	logger := &fakeLogger{}
+	logControllerFileTails(logger, c)
+	if len(c.ran) != 2 {
+		t.Fatalf("ran %d commands, want 2: %v", len(c.ran), c.ran)
+	}
+	if got := strings.Join(c.ran[0], " "); got != "tail -n 200 /usr/lib/unifi/logs/server.log" {
+		t.Errorf("first command %q", got)
+	}
+	if got := strings.Join(c.ran[1], " "); got != "tail -n 50 /usr/lib/unifi/logs/mongod.log" {
+		t.Errorf("second command %q", got)
+	}
+	text := strings.Join(logger.lines, "\n")
+	for _, want := range []string{"server.log: line one", "server.log: line two", "mongod.log: line one"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("missing %q in:\n%s", want, text)
+		}
+	}
+}
