@@ -15,6 +15,7 @@ type cloudTemplateValues struct {
 	ConfigID        string
 	Detached        bool
 	OrchestrationID string
+	Order           *int64
 	OrganizationID  string
 	RevisionID      string
 	TemplateID      string
@@ -29,6 +30,7 @@ type cloudTemplateModel struct {
 	ConfigID        types.String
 	Detached        types.Bool
 	OrchestrationID types.String
+	Order           types.Int64
 	OrganizationID  types.String
 	RevisionID      types.String
 	TemplateID      types.String
@@ -43,6 +45,7 @@ func cloudTemplateModelOf(v cloudTemplateValues) cloudTemplateModel {
 		ConfigID:        util.StringValueOrNull(v.ConfigID),
 		Detached:        types.BoolValue(v.Detached),
 		OrchestrationID: util.StringValueOrNull(v.OrchestrationID),
+		Order:           types.Int64PointerValue(v.Order),
 		OrganizationID:  util.StringValueOrNull(v.OrganizationID),
 		RevisionID:      util.StringValueOrNull(v.RevisionID),
 		TemplateID:      util.StringValueOrNull(v.TemplateID),
@@ -56,6 +59,7 @@ var cloudTemplateAttrTypes = map[string]attr.Type{
 	"config_id":        types.StringType,
 	"detached":         types.BoolType,
 	"orchestration_id": types.StringType,
+	"order":            types.Int64Type,
 	"organization_id":  types.StringType,
 	"revision_id":      types.StringType,
 	"template_id":      types.StringType,
@@ -70,6 +74,7 @@ func cloudTemplateObject(v cloudTemplateValues) (types.Object, diag.Diagnostics)
 		"config_id":        m.ConfigID,
 		"detached":         m.Detached,
 		"orchestration_id": m.OrchestrationID,
+		"order":            m.Order,
 		"organization_id":  m.OrganizationID,
 		"revision_id":      m.RevisionID,
 		"template_id":      m.TemplateID,

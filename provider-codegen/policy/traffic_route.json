@@ -111,6 +111,15 @@
         },
         {
           "attribute": {
+            "description": "The template order."
+          },
+          "disposition": "managed",
+          "settability": "derived",
+          "structural_name": "order",
+          "terraform_name": "order"
+        },
+        {
+          "attribute": {
             "description": "The organization ID."
           },
           "disposition": "managed",

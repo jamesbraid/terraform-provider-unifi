@@ -549,6 +549,7 @@
     }
   ],
   "omitted_reasons": {
+    "absent_on_release": 5,
     "envelope": 5,
     "unmeasured": 65
   },
@@ -600,6 +601,13 @@
     {
       "structural_name": "ClientInfo.fixed_ip",
       "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.guest_details",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
     },
     {
       "structural_name": "ClientInfo.gw_mac",
@@ -714,12 +722,33 @@
       "reason": "unmeasured"
     },
     {
+      "structural_name": "ClientInfo.shared_usage_bytes",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
       "structural_name": "ClientInfo.site_id",
       "reason": "unmeasured"
     },
     {
+      "structural_name": "ClientInfo.support_wol",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
       "structural_name": "ClientInfo.tags",
       "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.traffic_shares",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
     },
     {
       "structural_name": "ClientInfo.tx_bytes-r",
@@ -768,6 +797,13 @@
     {
       "structural_name": "ClientInfo.virtual_network_override_id",
       "reason": "unmeasured"
+    },
+    {
+      "structural_name": "ClientInfo.wan_usage_bytes",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
     },
     {
       "structural_name": "ClientInfo.wifi_experience_average",

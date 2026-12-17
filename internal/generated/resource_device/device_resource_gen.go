@@ -598,7 +598,7 @@ func DeviceResourceSchema(ctx context.Context) schema.Schema {
 							Description:         "802.1X control mode.",
 							MarkdownDescription: "802.1X control mode.",
 							Validators: []validator.String{
-								stringvalidator.OneOf("auto", "force_authorized", "force_unauthorized", "mac_based", "multi_host"),
+								stringvalidator.OneOf("auto", "force_authorized", "force_unauthorized", "mac_based", "multi_host", "identity"),
 							},
 						},
 						"dot1x_idle_timeout": schema.StringAttribute{

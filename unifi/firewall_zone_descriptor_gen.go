@@ -26,6 +26,7 @@ type firewallZoneCloudTemplateModel struct {
 	ConfigID        types.String `tfsdk:"config_id"`
 	Detached        types.Bool   `tfsdk:"detached"`
 	OrchestrationID types.String `tfsdk:"orchestration_id"`
+	Order           types.Int64  `tfsdk:"order"`
 	OrganizationID  types.String `tfsdk:"organization_id"`
 	RevisionID      types.String `tfsdk:"revision_id"`
 	TemplateID      types.String `tfsdk:"template_id"`
@@ -36,6 +37,7 @@ var firewallZoneCloudTemplateAttrTypes = map[string]attr.Type{
 	"config_id":        types.StringType,
 	"detached":         types.BoolType,
 	"orchestration_id": types.StringType,
+	"order":            types.Int64Type,
 	"organization_id":  types.StringType,
 	"revision_id":      types.StringType,
 	"template_id":      types.StringType,

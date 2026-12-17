@@ -15,6 +15,9 @@ type portProfileKitModel struct {
 	Site                          types.String         `tfsdk:"site"`
 	Autoneg                       types.Bool           `tfsdk:"autoneg"`
 	Dot1xCtrl                     types.String         `tfsdk:"dot1x_ctrl"`
+	Dot1xIdentityScope            types.String         `tfsdk:"dot1x_identity_scope"`
+	Dot1xIdentityUlpUserGroupIDs  types.List           `tfsdk:"dot1x_identity_ulp_user_group_ids"`
+	Dot1xIdentityUlpUserIDs       types.List           `tfsdk:"dot1x_identity_ulp_user_ids"`
 	Dot1xIdleTimeout              timetypes.GoDuration `tfsdk:"dot1x_idle_timeout"`
 	EgressRateLimitKbps           types.Int64          `tfsdk:"egress_rate_limit_kbps"`
 	EgressRateLimitKbpsEnabled    types.Bool           `tfsdk:"egress_rate_limit_kbps_enabled"`
@@ -66,6 +69,27 @@ func portProfileGenFields() []resourcekit.Field[portProfileKitModel, ui.PortProf
 			Model: func(m *portProfileKitModel) *types.Bool { return &m.Autoneg },
 			SDK:   func(s *ui.PortProfile) **bool { return &s.Autoneg },
 		},
+		resourcekit.ReadOnly[portProfileKitModel, ui.PortProfile](
+			resourcekit.StringField[portProfileKitModel, ui.PortProfile]{
+				Wire:  "dot1x_identity_scope",
+				Model: func(m *portProfileKitModel) *types.String { return &m.Dot1xIdentityScope },
+				SDK:   func(s *ui.PortProfile) *string { return &s.Dot1XIDentityScope },
+				Elide: resourcekit.KeepZero,
+			}),
+		resourcekit.ReadOnly[portProfileKitModel, ui.PortProfile](
+			resourcekit.StringListField[portProfileKitModel, ui.PortProfile]{
+				Wire:  "dot1x_identity_ulp_user_group_ids",
+				Model: func(m *portProfileKitModel) *types.List { return &m.Dot1xIdentityUlpUserGroupIDs },
+				SDK:   func(s *ui.PortProfile) *[]string { return &s.Dot1XIDentityUlpUserGroupIDs },
+				Elide: resourcekit.KeepZero,
+			}),
+		resourcekit.ReadOnly[portProfileKitModel, ui.PortProfile](
+			resourcekit.StringListField[portProfileKitModel, ui.PortProfile]{
+				Wire:  "dot1x_identity_ulp_user_ids",
+				Model: func(m *portProfileKitModel) *types.List { return &m.Dot1xIdentityUlpUserIDs },
+				SDK:   func(s *ui.PortProfile) *[]string { return &s.Dot1XIDentityUlpUserIDs },
+				Elide: resourcekit.KeepZero,
+			}),
 		resourcekit.Int64PtrField[portProfileKitModel, ui.PortProfile]{
 			Wire:     "egress_rate_limit_kbps",
 			Model:    func(m *portProfileKitModel) *types.Int64 { return &m.EgressRateLimitKbps },
@@ -114,7 +138,7 @@ func portProfileGenFields() []resourcekit.Field[portProfileKitModel, ui.PortProf
 			Wire:  "name",
 			Model: func(m *portProfileKitModel) *types.String { return &m.Name },
 			SDK:   func(s *ui.PortProfile) *string { return &s.Name },
-			Elide: resourcekit.KeepZero,
+			Elide: resourcekit.NullZero,
 		},
 		resourcekit.StringField[portProfileKitModel, ui.PortProfile]{
 			Wire:  "native_networkconf_id",

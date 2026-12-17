@@ -64,8 +64,8 @@ func TestGuestAccessFieldSplitCoversTheStruct(t *testing.T) {
 			named++
 		}
 	}
-	if named != 92 {
-		t.Errorf("settings.GuestAccess has %d fields (excluding the embedded BaseSetting envelope), expected 92. "+
+	if named != 119 {
+		t.Errorf("settings.GuestAccess has %d fields (excluding the embedded BaseSetting envelope), expected 119. "+
 			"The SDK moved. STOP and reconcile guestAccessSecret/guestAccessPlain in "+
 			"setting_guest_access_fieldsplit.go against the new struct -- do not adjust this number to make "+
 			"the test pass.", named)
@@ -105,13 +105,13 @@ func TestGuestAccessFieldSplitCatchesAnIncompleteSet(t *testing.T) {
 // TestGuestAccessSecretSetIsExactlyTheXPrefixedFields pins the x_ prefix as
 // this codebase's marker for a credential field (see
 // setting_guest_access_fieldsplit.go's comment and Task 0's report): the
-// secret set must have exactly 18 members, and membership in it must
+// secret set must have exactly 22 members, and membership in it must
 // coincide exactly with carrying the SDK's x_ wire prefix -- a secret
 // without the prefix, or an x_ field left out of the set, is a
 // classification error.
 func TestGuestAccessSecretSetIsExactlyTheXPrefixedFields(t *testing.T) {
-	if len(guestAccessSecret) != 18 {
-		t.Errorf("guestAccessSecret has %d members, expected 18", len(guestAccessSecret))
+	if len(guestAccessSecret) != 22 {
+		t.Errorf("guestAccessSecret has %d members, expected 22", len(guestAccessSecret))
 	}
 
 	typ := reflect.TypeOf(settings.GuestAccess{})

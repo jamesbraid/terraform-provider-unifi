@@ -277,7 +277,7 @@
     }
   ],
   "omitted_reasons": {
-    "absent_on_release": 1,
+    "absent_on_release": 6,
     "envelope": 6,
     "unmeasured": 85
   },
@@ -510,6 +510,27 @@
       "reason": "unmeasured"
     },
     {
+      "structural_name": "port_overrides.dot1x_identity_scope",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "port_overrides.dot1x_identity_ulp_user_group_ids",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "port_overrides.dot1x_identity_ulp_user_ids",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
       "structural_name": "port_overrides.eee_enabled",
       "reason": "unmeasured"
     },
@@ -644,6 +665,20 @@
     {
       "structural_name": "ups_shutdown_remaining_minutes",
       "reason": "unmeasured"
+    },
+    {
+      "structural_name": "usb_enabled",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "usb_over_ip_client_mac",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
     },
     {
       "structural_name": "vbms_override",

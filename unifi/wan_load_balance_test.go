@@ -54,8 +54,8 @@ func TestWANCreateSendsALoadBalanceTypeOnlyWhereRequired(t *testing.T) {
 		set     *string
 		want    any // nil: the key is absent
 	}{
-		{"11 unset is sent as failover-only", "11.0.104", nil, wanProviderLoadBalanceType},
-		{"11 keeps the type the configuration set", "11.0.104", &weighted, "weighted"},
+		{"11 unset is sent as failover-only", "11.1.61", nil, wanProviderLoadBalanceType},
+		{"11 keeps the type the configuration set", "11.1.61", &weighted, "weighted"},
 		{"10.6 unset stays unset", "10.6.109", nil, nil},
 		{"10.6 keeps the type the configuration set", "10.6.109", &weighted, "weighted"},
 	}
@@ -101,7 +101,7 @@ func TestWANProviderLoadBalanceTypeIsAControllerValue(t *testing.T) {
 }
 
 func TestWANRequiresLoadBalanceTypeFollowsTheRelease(t *testing.T) {
-	for version, want := range map[string]bool{"10.6.109": false, "11.0.104": true} {
+	for version, want := range map[string]bool{"10.6.109": false, "11.1.61": true} {
 		if got := wanRequiresLoadBalanceType(version); got != want {
 			t.Errorf("wanRequiresLoadBalanceType(%q) = %t, want %t", version, got, want)
 		}

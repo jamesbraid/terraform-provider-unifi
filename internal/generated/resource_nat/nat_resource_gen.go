@@ -228,6 +228,9 @@ func NatResourceSchema(ctx context.Context) schema.Schema {
 				PlanModifiers: []planmodifier.String{
 					createdefault.String("auto"),
 				},
+				Validators: []validator.String{
+					stringvalidator.OneOf("auto", "manual"),
+				},
 			},
 			"site": schema.StringAttribute{
 				Optional:            true,

@@ -30,7 +30,7 @@ import (
 type igmpSnoopingController struct {
 	doc  map[string]any
 	puts []map[string]json.RawMessage
-	// version is the release the controller reports, 11.0.104 when empty.
+	// version is the release the controller reports, 11.1.61 when empty.
 	version string
 }
 
@@ -49,7 +49,7 @@ func (c *igmpSnoopingController) serve(t *testing.T) string {
 			w.Header().Set("Content-Type", "application/json")
 			version := c.version
 			if version == "" {
-				version = "11.0.104"
+				version = "11.1.61"
 			}
 			_, _ = w.Write([]byte(`{"meta":{"server_version":"` + version + `"}}`))
 		case req.Method == http.MethodGet && strings.HasSuffix(req.URL.Path, "/get/setting/igmp_snooping"):
@@ -520,7 +520,7 @@ func TestIgmpSnoopingWriteErrorNamesTheFix(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		if req.URL.Path == "/proxy/network/status" {
-			_, _ = w.Write([]byte(`{"meta":{"server_version":"11.0.104"}}`))
+			_, _ = w.Write([]byte(`{"meta":{"server_version":"11.1.61"}}`))
 			return
 		}
 		w.WriteHeader(http.StatusBadRequest)

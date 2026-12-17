@@ -133,7 +133,16 @@
     },
     {
       "structural_name": "mdns_enabled_for",
-      "reason": "settability unmeasured"
+      "reason": "one_writer",
+      "targets": [
+        "Network.mdns_enabled",
+        "Network.setting_preference"
+      ],
+      "managed_by": [
+        "unifi_network.multicast_dns",
+        "unifi_network.setting_preference",
+        "unifi_wan.setting_preference"
+      ]
     },
     {
       "structural_name": "mdns_enabled_for_network_ids",

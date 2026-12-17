@@ -2015,6 +2015,7 @@
     }
   ],
   "omitted_reasons": {
+    "absent_on_release": 28,
     "envelope": 238,
     "unmeasured": 36
   },
@@ -2467,6 +2468,13 @@
       "detail": "BaseSetting"
     },
     {
+      "structural_name": "GlobalSwitch.port_automation_identification_wait_minutes",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
       "structural_name": "GlobalSwitch.site_id",
       "reason": "envelope",
       "detail": "BaseSetting"
@@ -2501,9 +2509,149 @@
       "detail": "BaseSetting"
     },
     {
+      "structural_name": "GuestAccess.data_limit_slowdown_enabled",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.external_authorization_custom_fields",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.external_authorization_enabled",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.external_authorization_first_name_enabled",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.external_authorization_last_name_enabled",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.external_authorization_room_number_enabled",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.external_authorization_timeout_message",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.external_authorization_timeout_seconds",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.guest_data_webhook_consent_required",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.guest_data_webhook_enabled",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.guest_data_webhook_signing_enabled",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
       "structural_name": "GuestAccess.key",
       "reason": "envelope",
       "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GuestAccess.personal_wifi_password_change_enabled",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.personal_wifi_password_enabled",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.personal_wifi_password_isolate_guests",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.personal_wifi_password_network_id",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.personal_wifi_password_webhook_enabled",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.personal_wifi_password_wlan_id",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.portal_customized_collect_email_enabled",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.portal_customized_marketing_opt_in_enabled",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.portal_customized_powered_by_enabled",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
     },
     {
       "structural_name": "GuestAccess.restricted_subnet_",
@@ -2513,6 +2661,55 @@
       "structural_name": "GuestAccess.site_id",
       "reason": "envelope",
       "detail": "BaseSetting"
+    },
+    {
+      "structural_name": "GuestAccess.walled_garden_link_enabled",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.walled_garden_link_text",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.walled_garden_link_url",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.x_external_authorization_secret",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.x_external_authorization_url",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.x_guest_data_webhook_secret",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "GuestAccess.x_guest_data_webhook_url",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
     },
     {
       "structural_name": "IgmpSnooping._id",
@@ -3352,6 +3549,12 @@
       "structural_name": "site_id",
       "reason": "envelope",
       "detail": "BaseSetting"
+    }
+  ],
+  "shared_writes": [
+    {
+      "field": "SettingGlobalNetwork.default_security_posture",
+      "attribute": "global_network.default_security_posture"
     }
   ]
 }

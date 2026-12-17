@@ -2,9 +2,9 @@
   "format_version": 1,
   "source": {
     "repository": "github.com/jamesbraid/go-unifi",
-    "version": "v1.117.1-0.20261214075311-990f1593bdc7",
-    "commit": "990f1593bdc7020a1799abf9ef1852f7ff25fda1",
-    "specification_sha256": "42b904eeda8a8a4724e95fac7eaaa0998805f104c152056cf4c5c61add946b3f"
+    "version": "v1.117.1-0.20261217092632-a2062ca9536e",
+    "commit": "a2062ca9536e7bba859f0d85922cc52d0acb1ab2",
+    "specification_sha256": "5ef37ee1c2ad92e09b5c79f766601d026e4d86a0f1671085896ac8cfa715e8e6"
   },
   "resource": {
     "name": "unifi_vpn_server",
@@ -1107,6 +1107,17 @@
         "go_name": "LteLanEnabled"
       },
       {
+        "name": "lte_lan_enabled_devices",
+        "type": "array<string>",
+        "go_name": "LteLanEnabledDevices",
+        "constraint": {
+          "pattern": "^([0-9A-Fa-f]{2}:){5}([0-9A-Fa-f]{2})$"
+        },
+        "lifecycle": {
+          "since": "11.1.61"
+        }
+      },
+      {
         "name": "mac_override",
         "type": "string",
         "go_name": "MACOverride",
@@ -1545,6 +1556,17 @@
         "type": "string",
         "go_name": "SiteID",
         "envelope": true
+      },
+      {
+        "name": "tagged_networkconf_ids",
+        "type": "array<string>",
+        "go_name": "TaggedNetworkIDs",
+        "constraint": {
+          "pattern": "[\\d\\w-]+"
+        },
+        "lifecycle": {
+          "since": "11.1.61"
+        }
       },
       {
         "name": "uid_policy_enabled",
@@ -2056,7 +2078,7 @@
           "pattern": "^[A-Za-z0-9:._-]{0,253}$"
         },
         "lifecycle": {
-          "since": "11.0.104"
+          "since": "11.1.61"
         }
       },
       {
@@ -2068,7 +2090,7 @@
           "pattern": "^[A-Fa-f0-9:]{0,45}$"
         },
         "lifecycle": {
-          "since": "11.0.104"
+          "since": "11.1.61"
         }
       },
       {
@@ -2080,7 +2102,7 @@
           "pattern": "^[^\"' ]{0,64}$"
         },
         "lifecycle": {
-          "since": "11.0.104"
+          "since": "11.1.61"
         }
       },
       {
@@ -2311,6 +2333,17 @@
         "go_name": "WANVLANEnabled"
       },
       {
+        "name": "wan_vlan_networkconf_id",
+        "type": "string",
+        "go_name": "WANVLANNetworkID",
+        "constraint": {
+          "pattern": "[\\d\\w-]+|^$"
+        },
+        "lifecycle": {
+          "since": "11.1.61"
+        }
+      },
+      {
         "name": "wireguard_client_configuration_file",
         "type": "string",
         "go_name": "WireguardClientConfigurationFile",
@@ -2362,6 +2395,7 @@
       {
         "name": "wireguard_client_preshared_key",
         "type": "string",
+        "sensitive": true,
         "go_name": "WireguardClientPresharedKey",
         "pointer": true
       },
@@ -2529,7 +2563,7 @@
           "has_length": true
         },
         "lifecycle": {
-          "since": "11.0.104"
+          "since": "11.1.61"
         }
       },
       {

@@ -12,9 +12,9 @@ import (
 )
 
 // externalSourceTarget is the source matching target that breaks the
-// controller's firewall-policy list: on UniFi Network 10.6.109 and 11.0.104 a
-// create carrying it answers HTTP 500 with no id, and every later list answers
-// HTTP 500 until the policy is removed outside Terraform. go-unifi reads a
+// controller's firewall-policy list: on UniFi Network 10.6.109 and 11.1.61 the
+// controller stores a policy carrying it, and every later list answers HTTP
+// 500 until the policy is removed outside Terraform. go-unifi reads a
 // policy through that list, so one such policy fails every unifi_firewall_policy
 // in the site.
 const externalSourceTarget = "EXTERNAL_SOURCE"
@@ -32,9 +32,9 @@ func externalSourceRefusal(version string) string {
 			return ""
 		}
 	}
-	const breaks = "On UniFi Network 10.6.109 and 11.0.104, creating a policy with " +
-		"source.matching_target = EXTERNAL_SOURCE answers HTTP 500, and the controller's " +
-		"firewall-policy list then answers HTTP 500 until the policy is removed outside " +
+	const breaks = "On UniFi Network 10.6.109 and 11.1.61, creating a policy with " +
+		"source.matching_target = EXTERNAL_SOURCE leaves the controller's " +
+		"firewall-policy list answering HTTP 500 until the policy is removed outside " +
 		"Terraform. Whether removing it restores the list has not been measured. Every " +
 		"unifi_firewall_policy in the site reads through that list, so all of them would fail."
 	switch {

@@ -365,10 +365,11 @@ func TestGuestAccessBackendUpdateFieldsSendsOnlyTheNamedWiresPlusKey(t *testing.
 // conformance test above instead of naming the actual problem, so this
 // pins the shape ahead of that. The count is Task 2's 21, Task 3's 18
 // x_-prefixed fields (guestAccessSecret), Task 4's 20 and Task 5's 31
-// portal_customized_* fields -- the only two of settings.GuestAccess's 92
-// fields still deferred are allowed_subnet_ and restricted_subnet_,
-// withdrawn after a live apply against the pinned controller rejected both
-// (see setting_guest_access_descriptor.go's own comment).
+// portal_customized_* fields. Of settings.GuestAccess's other fields,
+// allowed_subnet_ and restricted_subnet_ were withdrawn after a live apply
+// against the pinned controller rejected both (see
+// setting_guest_access_descriptor.go's own comment), and the 27 that UniFi
+// Network 11.1.61 added are omitted.
 func TestGuestAccessNestedSchemaHasExactlyItsAttributes(t *testing.T) {
 	ctx := context.Background()
 	built := resource_setting.SettingResourceSchema(ctx)

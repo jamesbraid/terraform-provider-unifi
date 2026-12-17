@@ -6,8 +6,10 @@ package resource_global_config_network
 import (
 	"context"
 
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -54,8 +56,11 @@ func GlobalConfigNetworkResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"mdns_enabled_for": schema.StringAttribute{
 				Computed:            true,
-				Description:         "Which networks the gateway's mDNS proxy covers. Under `some`, the networks listed in `mdns_enabled_for_network_ids`. Read-only: go-unifi has not measured whether the controller accepts a written value.",
-				MarkdownDescription: "Which networks the gateway's mDNS proxy covers. Under `some`, the networks listed in `mdns_enabled_for_network_ids`. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				Description:         "Which networks the gateway's mDNS proxy covers. Under `some`, the networks listed in `mdns_enabled_for_network_ids`. Read-only: writing it also changes unifi_network.multicast_dns, unifi_network.setting_preference and unifi_wan.setting_preference, which another resource manages.",
+				MarkdownDescription: "Which networks the gateway's mDNS proxy covers. Under `some`, the networks listed in `mdns_enabled_for_network_ids`. Read-only: writing it also changes unifi_network.multicast_dns, unifi_network.setting_preference and unifi_wan.setting_preference, which another resource manages.",
+				Validators: []validator.String{
+					stringvalidator.OneOf("all", "none", "some"),
+				},
 			},
 			"mdns_enabled_for_network_ids": schema.ListAttribute{
 				ElementType:         types.StringType,

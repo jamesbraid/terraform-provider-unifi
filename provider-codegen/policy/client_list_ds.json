@@ -1777,7 +1777,12 @@
   ],
   "omitted": [
     "ClientInfo.fixed_ap_mac",
-    "ClientInfo.note"
+    "ClientInfo.guest_details",
+    "ClientInfo.note",
+    "ClientInfo.shared_usage_bytes",
+    "ClientInfo.support_wol",
+    "ClientInfo.traffic_shares",
+    "ClientInfo.wan_usage_bytes"
   ],
   "provider_owned": [
     {
@@ -1837,6 +1842,6 @@
     }
   ],
   "resource": "unifi_client_list",
-  "source_specification_sha256": "a85ab4daadbffe136d749db41924ef3c82ab8aa60d21d9e31be37d2b4c8dc0ec",
+  "source_specification_sha256": "ff061e9d40858edda0e421d5ae920c91d81a780cfb43ccd969a19df07dfee788",
   "surface_kind": "data_source"
 }

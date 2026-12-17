@@ -32,10 +32,10 @@
     }
   ],
   "omitted_reasons": {
-    "absent_on_release": 1,
+    "absent_on_release": 3,
     "discarded": 1,
-    "envelope": 7,
-    "unmeasured": 100
+    "envelope": 6,
+    "unmeasured": 101
   },
   "omitted": [
     {
@@ -295,7 +295,7 @@
     },
     {
       "structural_name": "mac",
-      "reason": "envelope"
+      "reason": "unmeasured"
     },
     {
       "structural_name": "mbb_overrides",
@@ -460,6 +460,20 @@
     {
       "structural_name": "ups_shutdown_remaining_minutes",
       "reason": "unmeasured"
+    },
+    {
+      "structural_name": "usb_enabled",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "usb_over_ip_client_mac",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
     },
     {
       "structural_name": "vbms_override",

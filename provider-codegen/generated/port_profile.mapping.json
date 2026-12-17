@@ -28,6 +28,27 @@
       "disposition": "managed"
     },
     {
+      "structural_name": "dot1x_identity_scope",
+      "terraform_name": "dot1x_identity_scope",
+      "structural_type": "string",
+      "terraform_type": "string",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "dot1x_identity_ulp_user_group_ids",
+      "terraform_name": "dot1x_identity_ulp_user_group_ids",
+      "structural_type": "array<string>",
+      "terraform_type": "list",
+      "disposition": "managed"
+    },
+    {
+      "structural_name": "dot1x_identity_ulp_user_ids",
+      "terraform_name": "dot1x_identity_ulp_user_ids",
+      "structural_type": "array<string>",
+      "terraform_type": "list",
+      "disposition": "managed"
+    },
+    {
       "structural_name": "dot1x_idle_timeout",
       "terraform_name": "dot1x_idle_timeout",
       "structural_type": "int64",
@@ -378,6 +399,20 @@
     {
       "structural_name": "stp_uplink",
       "reason": "unmeasured"
+    }
+  ],
+  "computed_only": [
+    {
+      "structural_name": "dot1x_identity_scope",
+      "reason": "settability unmeasured"
+    },
+    {
+      "structural_name": "dot1x_identity_ulp_user_group_ids",
+      "reason": "settability unmeasured"
+    },
+    {
+      "structural_name": "dot1x_identity_ulp_user_ids",
+      "reason": "settability unmeasured"
     }
   ]
 }

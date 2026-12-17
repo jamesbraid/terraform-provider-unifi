@@ -99,7 +99,7 @@
       "structural_name": "legacy_id",
       "reason": "read_only",
       "releases": [
-        "11.0.104"
+        "11.1.61"
       ]
     },
     {

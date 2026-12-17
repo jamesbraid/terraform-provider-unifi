@@ -1541,6 +1541,31 @@
           "disposition": "managed",
           "structural_name": "vpn_type",
           "terraform_name": "vpn_type"
+        },
+        {
+          "disposition": "omitted",
+          "structural_name": "guest_details",
+          "terraform_name": "omitted_guest_details"
+        },
+        {
+          "disposition": "omitted",
+          "structural_name": "shared_usage_bytes",
+          "terraform_name": "omitted_shared_usage_bytes"
+        },
+        {
+          "disposition": "omitted",
+          "structural_name": "support_wol",
+          "terraform_name": "omitted_support_wol"
+        },
+        {
+          "disposition": "omitted",
+          "structural_name": "traffic_shares",
+          "terraform_name": "omitted_traffic_shares"
+        },
+        {
+          "disposition": "omitted",
+          "structural_name": "wan_usage_bytes",
+          "terraform_name": "omitted_wan_usage_bytes"
         }
       ],
       "terraform_name": "clients",
@@ -1565,6 +1590,6 @@
     }
   ],
   "resource": "unifi_client_info_list",
-  "source_specification_sha256": "7fdf33d261408ae220027ab6e36f4bbbbc392d4d25ba09d8577a6615ba109ee1",
+  "source_specification_sha256": "947d510bd1c8d68f7e74cc70e62f32b9fb2bae6b40a7a4bf5da96ffff69efd4b",
   "surface_kind": "data_source"
 }

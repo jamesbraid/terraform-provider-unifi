@@ -43,7 +43,7 @@ output "mdns_networks" {
 - `igmp_fastleave_for_network_ids` (List of String) IDs of the networks with IGMP fast-leave enabled. Read-only: go-unifi has not measured whether the controller accepts a written value.
 - `igmp_snooping_for` (String) Which networks have IGMP snooping enabled. Under `some`, the networks listed in `igmp_snooping_for_network_ids`. Read-only: go-unifi has not measured whether the controller accepts a written value.
 - `igmp_snooping_for_network_ids` (List of String) IDs of the networks with IGMP snooping enabled, when `igmp_snooping_for` is `some`. Read-only: go-unifi has not measured whether the controller accepts a written value.
-- `mdns_enabled_for` (String) Which networks the gateway's mDNS proxy covers. Under `some`, the networks listed in `mdns_enabled_for_network_ids`. Read-only: go-unifi has not measured whether the controller accepts a written value.
+- `mdns_enabled_for` (String) Which networks the gateway's mDNS proxy covers. Under `some`, the networks listed in `mdns_enabled_for_network_ids`. Read-only: writing it also changes unifi_network.multicast_dns, unifi_network.setting_preference and unifi_wan.setting_preference, which another resource manages.
 - `mdns_enabled_for_network_ids` (List of String) IDs of the networks the gateway's mDNS proxy covers, when `mdns_enabled_for` is `some`. Read-only: go-unifi has not measured whether the controller accepts a written value.
 
 <a id="nestedatt--timeouts"></a>

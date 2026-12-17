@@ -58,41 +58,41 @@ func TestIgmpSnoopingRequiredOnUpdate(t *testing.T) {
 		prior   map[string]attr.Value // nil: no prior state
 		refused bool
 	}{
-		{"11 enabled with the default mode and no querier", "11.0.104", enabled, nil, true},
+		{"11 enabled with the default mode and no querier", "11.1.61", enabled, nil, true},
 		{
-			"11 explicit PRIMARY_AND_FAILOVER and no querier", "11.0.104",
+			"11 explicit PRIMARY_AND_FAILOVER and no querier", "11.1.61",
 			with(map[string]attr.Value{"querier_mode": types.StringValue("PRIMARY_AND_FAILOVER")}), nil, true,
 		},
 		{
-			"11 empty primary_querier", "11.0.104",
+			"11 empty primary_querier", "11.1.61",
 			with(map[string]attr.Value{"primary_querier": types.StringValue("")}), nil, true,
 		},
 		{"10.6 records no requirement", "10.6.109", enabled, nil, false},
 		{
-			"11 querier_mode OFF", "11.0.104",
+			"11 querier_mode OFF", "11.1.61",
 			with(map[string]attr.Value{"querier_mode": types.StringValue("OFF")}), nil, false,
 		},
 		{
-			"11 primary_querier set", "11.0.104",
+			"11 primary_querier set", "11.1.61",
 			with(map[string]attr.Value{"primary_querier": types.StringValue("aa:bb:cc:00:00:01")}), nil, false,
 		},
-		{"11 disabled", "11.0.104", map[string]attr.Value{"enabled": types.BoolValue(false)}, nil, false},
-		{"11 enabled not yet known", "11.0.104", map[string]attr.Value{"enabled": types.BoolUnknown()}, nil, false},
+		{"11 disabled", "11.1.61", map[string]attr.Value{"enabled": types.BoolValue(false)}, nil, false},
+		{"11 enabled not yet known", "11.1.61", map[string]attr.Value{"enabled": types.BoolUnknown()}, nil, false},
 		{
-			"11 primary_querier not yet known", "11.0.104",
+			"11 primary_querier not yet known", "11.1.61",
 			with(map[string]attr.Value{"primary_querier": types.StringUnknown()}), nil, false,
 		},
 		{
-			"11 querier_mode not yet known", "11.0.104",
+			"11 querier_mode not yet known", "11.1.61",
 			with(map[string]attr.Value{"querier_mode": types.StringUnknown()}), nil, false,
 		},
 		{
-			"11 the controller holds querier_mode OFF", "11.0.104", enabled,
+			"11 the controller holds querier_mode OFF", "11.1.61", enabled,
 			map[string]attr.Value{"querier_mode": types.StringValue("OFF")},
 			false,
 		},
 		{
-			"11 the controller holds a primary querier", "11.0.104", enabled,
+			"11 the controller holds a primary querier", "11.1.61", enabled,
 			map[string]attr.Value{
 				"querier_mode":    types.StringValue("PRIMARY_AND_FAILOVER"),
 				"primary_querier": types.StringValue("aa:bb:cc:00:00:01"),
@@ -100,7 +100,7 @@ func TestIgmpSnoopingRequiredOnUpdate(t *testing.T) {
 			false,
 		},
 		{
-			"11 configured querier_mode outranks the stored one", "11.0.104",
+			"11 configured querier_mode outranks the stored one", "11.1.61",
 			with(map[string]attr.Value{"querier_mode": types.StringValue("PRIMARY_AND_FAILOVER")}),
 			map[string]attr.Value{"querier_mode": types.StringValue("OFF")},
 			true,
@@ -130,7 +130,7 @@ func TestIgmpSnoopingRequiredOnUpdate(t *testing.T) {
 }
 
 func TestIgmpSnoopingRequiredOnUpdateIgnoresAnUnconfiguredSection(t *testing.T) {
-	if diags := igmpSnoopingRequiredOnUpdate("11.0.104", types.ObjectNull(igmpSnoopingAttrTypes),
+	if diags := igmpSnoopingRequiredOnUpdate("11.1.61", types.ObjectNull(igmpSnoopingAttrTypes),
 		types.ObjectNull(igmpSnoopingAttrTypes)); diags.HasError() {
 		t.Fatalf("refused a plan with no igmp_snooping section: %v", diags)
 	}
@@ -181,9 +181,9 @@ func TestIgmpSnoopingPlanRefusesWhatTheReleaseRefuses(t *testing.T) {
 		set     map[string]tftypes.Value
 		refused bool
 	}{
-		{"11", "11.0.104", existingConfig(), true},
+		{"11", "11.1.61", existingConfig(), true},
 		{"10.6", "10.6.109", existingConfig(), false},
-		{"11 with querier_mode OFF", "11.0.104", func() map[string]tftypes.Value {
+		{"11 with querier_mode OFF", "11.1.61", func() map[string]tftypes.Value {
 			set := existingConfig()
 			set["querier_mode"] = tftypes.NewValue(tftypes.String, "OFF")
 			return set

@@ -44,6 +44,11 @@ func DnsRecordResourceSchema(ctx context.Context) schema.Schema {
 						Description:         "The orchestration ID.",
 						MarkdownDescription: "The orchestration ID.",
 					},
+					"order": schema.Int64Attribute{
+						Computed:            true,
+						Description:         "The template order.",
+						MarkdownDescription: "The template order.",
+					},
 					"organization_id": schema.StringAttribute{
 						Computed:            true,
 						Description:         "The organization ID.",

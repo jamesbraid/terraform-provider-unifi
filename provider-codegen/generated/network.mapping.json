@@ -518,7 +518,7 @@
     }
   ],
   "omitted_reasons": {
-    "absent_on_release": 4,
+    "absent_on_release": 7,
     "belongs: unmeasured": 170,
     "controller_populates": 1,
     "discarded": 1,
@@ -593,7 +593,10 @@
     },
     {
       "structural_name": "dpigroup_id",
-      "reason": "refused_on_every_branch"
+      "reason": "refused_on_every_branch",
+      "releases": [
+        "10.6.109"
+      ]
     },
     {
       "structural_name": "exposed_to_site_vpn",
@@ -672,7 +675,7 @@
       "structural_name": "ipsec_dynamic_routing",
       "reason": "stored_on_some_branches",
       "releases": [
-        "11.0.104"
+        "11.1.61"
       ],
       "branches": [
         "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
@@ -907,6 +910,13 @@
       "reason": "belongs: unmeasured"
     },
     {
+      "structural_name": "lte_lan_enabled_devices",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
       "structural_name": "mac_override",
       "reason": "belongs: unmeasured"
     },
@@ -1101,6 +1111,13 @@
     {
       "structural_name": "site_id",
       "reason": "envelope"
+    },
+    {
+      "structural_name": "tagged_networkconf_ids",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
     },
     {
       "structural_name": "uid_policy_enabled",
@@ -1432,6 +1449,13 @@
       "reason": "belongs: unmeasured"
     },
     {
+      "structural_name": "wan_vlan_networkconf_id",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
       "structural_name": "wireguard_client_configuration_file",
       "reason": "belongs: unmeasured"
     },
@@ -1501,7 +1525,7 @@
       "structural_name": "wireguard_public_key",
       "reason": "stored_on_some_branches",
       "releases": [
-        "11.0.104"
+        "11.1.61"
       ],
       "branches": [
         "ipsec_dynamic_routing=true,purpose=site-vpn,vpn_type=ipsec-vpn",
@@ -1581,6 +1605,16 @@
     {
       "structural_name": "x_wireguard_private_key",
       "reason": "belongs: unmeasured"
+    }
+  ],
+  "shared_writes": [
+    {
+      "field": "Network.mdns_enabled",
+      "attribute": "multicast_dns"
+    },
+    {
+      "field": "Network.setting_preference",
+      "attribute": "setting_preference"
     }
   ]
 }

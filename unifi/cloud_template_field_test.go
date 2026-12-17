@@ -7,11 +7,12 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	ui "github.com/ubiquiti-community/go-unifi/unifi"
+	"github.com/ubiquiti-community/terraform-provider-unifi/unifi/util"
 )
 
 var populatedCloudTemplate = cloudTemplateValues{
 	AllowOverrides: true, ConfigID: "cfg", Detached: true, OrchestrationID: "orch",
-	OrganizationID: "org", RevisionID: "rev", TemplateID: "tmpl",
+	Order: util.Ptr[int64](2), OrganizationID: "org", RevisionID: "rev", TemplateID: "tmpl",
 }
 
 // cloudTemplateCase drives one surface's cloud_template through its spec:

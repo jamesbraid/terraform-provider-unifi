@@ -11,7 +11,8 @@ package unifi
 // x_paypal_username) behave identically to the 12 genuine credentials. So
 // there is no further split within the 18: secret-vs-plain is the only
 // distinction this section's schema needs, and it tracks the x_ prefix
-// exactly.
+// exactly. The four x_ fields UniFi Network 11.1.61 added are classified by
+// that prefix alone: nothing has measured them, and the schema omits them.
 //
 // This is the section's only field list. Nothing else may hardcode one --
 // TestGuestAccessFieldSplitCoversTheStruct (setting_guest_access_fieldsplit_test.go)
@@ -21,8 +22,12 @@ package unifi
 var guestAccessSecret = map[string]bool{
 	"AuthorizeLoginid":             true, // x_authorize_loginid
 	"AuthorizeTransactionkey":      true, // x_authorize_transactionkey
+	"ExternalAuthorizationSecret":  true, // x_external_authorization_secret
+	"ExternalAuthorizationUrl":     true, // x_external_authorization_url
 	"FacebookAppSecret":            true, // x_facebook_app_secret
 	"GoogleClientSecret":           true, // x_google_client_secret
+	"GuestDataWebhookSecret":       true, // x_guest_data_webhook_secret
+	"GuestDataWebhookUrl":          true, // x_guest_data_webhook_url
 	"IPpayTerminalid":              true, // x_ippay_terminalid
 	"MerchantwarriorApikey":        true, // x_merchantwarrior_apikey
 	"MerchantwarriorApipassphrase": true, // x_merchantwarrior_apipassphrase
@@ -47,10 +52,18 @@ var guestAccessPlain = map[string]bool{
 	"AuthUrl":                                true,
 	"AuthorizeUseSandbox":                    true,
 	"CustomIP":                               true,
+	"DataLimitSlowdownEnabled":               true,
 	"EcEnabled":                              true,
 	"Expire":                                 true,
 	"ExpireNumber":                           true,
 	"ExpireUnit":                             true,
+	"ExternalAuthorizationCustomFields":      true,
+	"ExternalAuthorizationEnabled":           true,
+	"ExternalAuthorizationFirstNameEnabled":  true,
+	"ExternalAuthorizationLastNameEnabled":   true,
+	"ExternalAuthorizationRoomNumberEnabled": true,
+	"ExternalAuthorizationTimeoutMessage":    true,
+	"ExternalAuthorizationTimeoutSeconds":    true,
 	"FacebookAppID":                          true,
 	"FacebookEnabled":                        true,
 	"FacebookScopeEmail":                     true,
@@ -59,11 +72,20 @@ var guestAccessPlain = map[string]bool{
 	"GoogleDomain":                           true,
 	"GoogleEnabled":                          true,
 	"GoogleScopeEmail":                       true,
+	"GuestDataWebhookConsentRequired":        true,
+	"GuestDataWebhookEnabled":                true,
+	"GuestDataWebhookSigningEnabled":         true,
 	"IPpayUseSandbox":                        true,
 	"MerchantwarriorUseSandbox":              true,
 	"PasswordEnabled":                        true,
 	"PaymentEnabled":                         true,
 	"PaypalUseSandbox":                       true,
+	"PersonalWifiPasswordChangeEnabled":      true,
+	"PersonalWifiPasswordEnabled":            true,
+	"PersonalWifiPasswordIsolateGuests":      true,
+	"PersonalWifiPasswordNetworkID":          true,
+	"PersonalWifiPasswordWLANID":             true,
+	"PersonalWifiPasswordWebhookEnabled":     true,
 	"PortalCustomized":                       true,
 	"PortalCustomizedAuthenticationText":     true,
 	"PortalCustomizedBgColor":                true,
@@ -79,12 +101,15 @@ var guestAccessPlain = map[string]bool{
 	"PortalCustomizedButtonColor":            true,
 	"PortalCustomizedButtonText":             true,
 	"PortalCustomizedButtonTextColor":        true,
+	"PortalCustomizedCollectEmailEnabled":    true,
 	"PortalCustomizedLanguages":              true,
 	"PortalCustomizedLinkColor":              true,
 	"PortalCustomizedLogoEnabled":            true,
 	"PortalCustomizedLogoFilename":           true,
 	"PortalCustomizedLogoPosition":           true,
 	"PortalCustomizedLogoSize":               true,
+	"PortalCustomizedMarketingOptInEnabled":  true,
+	"PortalCustomizedPoweredByEnabled":       true,
 	"PortalCustomizedSuccessText":            true,
 	"PortalCustomizedTextColor":              true,
 	"PortalCustomizedTitle":                  true,
@@ -113,6 +138,9 @@ var guestAccessPlain = map[string]bool{
 	"RestrictedSubnet":                       true,
 	"VoucherCustomized":                      true,
 	"VoucherEnabled":                         true,
+	"WalledGardenLinkEnabled":                true,
+	"WalledGardenLinkText":                   true,
+	"WalledGardenLinkUrl":                    true,
 	"WechatAppID":                            true,
 	"WechatEnabled":                          true,
 	"WechatShopID":                           true,

@@ -1328,6 +1328,7 @@
     "dhcpend_time",
     "fingerprint",
     "fixed_ap_enabled",
+    "guest_details",
     "gw_mac",
     "idletime",
     "ipv4_lease_expiration_timestamp_seconds",
@@ -1346,8 +1347,11 @@
     "rate_imbalance",
     "rx_bytes-r",
     "rx_packets",
+    "shared_usage_bytes",
     "site_id",
+    "support_wol",
     "tags",
+    "traffic_shares",
     "tx_bytes-r",
     "tx_mcs_index",
     "tx_packets",
@@ -1358,6 +1362,7 @@
     "user_id",
     "virtual_network_override_enabled",
     "virtual_network_override_id",
+    "wan_usage_bytes",
     "wifi_experience_average",
     "wifi_experience_score",
     "wifi_tx_attempts",
@@ -1384,6 +1389,6 @@
     }
   ],
   "resource": "unifi_client_info",
-  "source_specification_sha256": "7fdf33d261408ae220027ab6e36f4bbbbc392d4d25ba09d8577a6615ba109ee1",
+  "source_specification_sha256": "947d510bd1c8d68f7e74cc70e62f32b9fb2bae6b40a7a4bf5da96ffff69efd4b",
   "surface_kind": "data_source"
 }

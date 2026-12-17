@@ -508,8 +508,7 @@
         {
           "attribute": {
             "computed_optional_required": "required",
-            "description": "The passphrase for this key (8-255 characters).",
-            "sensitive": true
+            "description": "The passphrase for this key (8-255 characters)."
           },
           "disposition": "managed",
           "structural_name": "password",

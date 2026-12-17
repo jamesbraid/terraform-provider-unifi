@@ -2,9 +2,9 @@
   "format_version": 1,
   "source": {
     "repository": "github.com/jamesbraid/go-unifi",
-    "version": "v1.117.1-0.20261214075311-990f1593bdc7",
-    "commit": "990f1593bdc7020a1799abf9ef1852f7ff25fda1",
-    "specification_sha256": "65ed74089ab056fe9945bc4b3209ef0beae9446721de8f3d144147e88cb30677"
+    "version": "v1.117.1-0.20261217092632-a2062ca9536e",
+    "commit": "a2062ca9536e7bba859f0d85922cc52d0acb1ab2",
+    "specification_sha256": "914e5d855706c06110040679cc70f44b6ee26bc33c89edfd0afe8e828262ed46"
   },
   "resource": {
     "name": "unifi_global_config_network",
@@ -109,7 +109,15 @@
       {
         "name": "mdns_enabled_for",
         "type": "string",
-        "go_name": "MdnsEnabledFor"
+        "go_name": "MdnsEnabledFor",
+        "constraint": {
+          "values": [
+            "all",
+            "none",
+            "some"
+          ],
+          "pattern": "all|none|some"
+        }
       },
       {
         "name": "mdns_enabled_for_network_ids",

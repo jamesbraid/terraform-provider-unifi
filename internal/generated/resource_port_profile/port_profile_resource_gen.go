@@ -45,8 +45,28 @@ func PortProfileResourceSchema(ctx context.Context) schema.Schema {
 					createdefault.String("force_authorized"),
 				},
 				Validators: []validator.String{
-					stringvalidator.OneOf("auto", "force_authorized", "force_unauthorized", "mac_based", "multi_host"),
+					stringvalidator.OneOf("auto", "force_authorized", "force_unauthorized", "mac_based", "multi_host", "identity"),
 				},
+			},
+			"dot1x_identity_scope": schema.StringAttribute{
+				Computed:            true,
+				Description:         "Which identities 802.1X identity control admits when `dot1x_ctrl` is `identity`: `all`, `users` or `user_groups`. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "Which identities 802.1X identity control admits when `dot1x_ctrl` is `identity`: `all`, `users` or `user_groups`. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				Validators: []validator.String{
+					stringvalidator.OneOf("all", "users", "user_groups"),
+				},
+			},
+			"dot1x_identity_ulp_user_group_ids": schema.ListAttribute{
+				ElementType:         types.StringType,
+				Computed:            true,
+				Description:         "IDs of the user groups 802.1X identity control admits, when `dot1x_identity_scope` is `user_groups`. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "IDs of the user groups 802.1X identity control admits, when `dot1x_identity_scope` is `user_groups`. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+			},
+			"dot1x_identity_ulp_user_ids": schema.ListAttribute{
+				ElementType:         types.StringType,
+				Computed:            true,
+				Description:         "IDs of the users 802.1X identity control admits, when `dot1x_identity_scope` is `users`. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+				MarkdownDescription: "IDs of the users 802.1X identity control admits, when `dot1x_identity_scope` is `users`. Read-only: go-unifi has not measured whether the controller accepts a written value.",
 			},
 			"dot1x_idle_timeout": schema.StringAttribute{
 				CustomType:          timetypes.GoDurationType{},
@@ -150,7 +170,7 @@ func PortProfileResourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The IDs of networks designated as multicast routers for the port profile.",
 			},
 			"name": schema.StringAttribute{
-				Required:            true,
+				Optional:            true,
 				Description:         "The name of the port profile.",
 				MarkdownDescription: "The name of the port profile.",
 			},

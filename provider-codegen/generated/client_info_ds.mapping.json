@@ -532,6 +532,7 @@
     }
   ],
   "omitted_reasons": {
+    "absent_on_release": 5,
     "unmeasured": 44
   },
   "omitted": [
@@ -566,6 +567,13 @@
     {
       "structural_name": "fixed_ap_enabled",
       "reason": "unmeasured"
+    },
+    {
+      "structural_name": "guest_details",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
     },
     {
       "structural_name": "gw_mac",
@@ -644,12 +652,33 @@
       "reason": "unmeasured"
     },
     {
+      "structural_name": "shared_usage_bytes",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
       "structural_name": "site_id",
       "reason": "unmeasured"
     },
     {
+      "structural_name": "support_wol",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
       "structural_name": "tags",
       "reason": "unmeasured"
+    },
+    {
+      "structural_name": "traffic_shares",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
     },
     {
       "structural_name": "tx_bytes-r",
@@ -690,6 +719,13 @@
     {
       "structural_name": "virtual_network_override_id",
       "reason": "unmeasured"
+    },
+    {
+      "structural_name": "wan_usage_bytes",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
     },
     {
       "structural_name": "wifi_experience_average",

@@ -69,6 +69,7 @@
     }
   ],
   "omitted_reasons": {
+    "absent_on_release": 3,
     "discarded": 1,
     "envelope": 5,
     "owned_by_preference": 9,
@@ -98,6 +99,27 @@
     {
       "structural_name": "dot1x_ctrl",
       "reason": "unmeasured"
+    },
+    {
+      "structural_name": "dot1x_identity_scope",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "dot1x_identity_ulp_user_group_ids",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "dot1x_identity_ulp_user_ids",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
     },
     {
       "structural_name": "dot1x_idle_timeout",

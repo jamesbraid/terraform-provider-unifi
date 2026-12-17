@@ -102,7 +102,7 @@ func natGenFields() []resourcekit.Field[natKitModel, ui.Nat] {
 			Wire:  "setting_preference",
 			Model: func(m *natKitModel) *types.String { return &m.SettingPreference },
 			SDK:   func(s *ui.Nat) *string { return &s.SettingPreference },
-			Elide: resourcekit.KeepZero,
+			Elide: resourcekit.NullZero,
 		},
 		resourcekit.StringField[natKitModel, ui.Nat]{
 			Wire:  "type",

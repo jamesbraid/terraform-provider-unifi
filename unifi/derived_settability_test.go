@@ -32,20 +32,20 @@ var derivedSettabilityFields = map[string][]string{
 	},
 	"unifi_content_filtering": {
 		"cloud_template", "cloud_template.allow_overrides", "cloud_template.config_id",
-		"cloud_template.detached", "cloud_template.orchestration_id", "cloud_template.organization_id",
-		"cloud_template.revision_id", "cloud_template.template_id",
+		"cloud_template.detached", "cloud_template.orchestration_id", "cloud_template.order",
+		"cloud_template.organization_id", "cloud_template.revision_id", "cloud_template.template_id",
 		"schedule.date", "schedule.date_end", "schedule.date_start", "schedule.repeat_on_days",
 		"schedule.time_all_day", "schedule.time_range_end", "schedule.time_range_start",
 	},
 	"unifi_dns_record": {
 		"cloud_template", "cloud_template.allow_overrides", "cloud_template.config_id",
-		"cloud_template.detached", "cloud_template.orchestration_id", "cloud_template.organization_id",
-		"cloud_template.revision_id", "cloud_template.template_id",
+		"cloud_template.detached", "cloud_template.orchestration_id", "cloud_template.order",
+		"cloud_template.organization_id", "cloud_template.revision_id", "cloud_template.template_id",
 	},
 	"unifi_firewall_policy": {
 		"cloud_template", "cloud_template.allow_overrides", "cloud_template.config_id",
-		"cloud_template.detached", "cloud_template.orchestration_id", "cloud_template.organization_id",
-		"cloud_template.revision_id", "cloud_template.template_id",
+		"cloud_template.detached", "cloud_template.orchestration_id", "cloud_template.order",
+		"cloud_template.organization_id", "cloud_template.revision_id", "cloud_template.template_id",
 		"destination.iid", "destination.match_opposite_iid", "destination.regions",
 		"destination.web_group_id", "destination.web_matching_type",
 		"hits", "last_hit", "match_ip_sec_type", "origin_id", "origin_type",
@@ -55,8 +55,8 @@ var derivedSettabilityFields = map[string][]string{
 	},
 	"unifi_firewall_zone": {
 		"cloud_template", "cloud_template.allow_overrides", "cloud_template.config_id",
-		"cloud_template.detached", "cloud_template.orchestration_id", "cloud_template.organization_id",
-		"cloud_template.revision_id", "cloud_template.template_id",
+		"cloud_template.detached", "cloud_template.orchestration_id", "cloud_template.order",
+		"cloud_template.organization_id", "cloud_template.revision_id", "cloud_template.template_id",
 	},
 	"unifi_global_config_network": {
 		"default_security_posture", "flood_unknown_multicast_for_network_ids", "igmp_fastleave_for_network_ids",
@@ -68,10 +68,13 @@ var derivedSettabilityFields = map[string][]string{
 		"interfaces.md5_authentication_keys.key", "interfaces.plain_text_authentication_key",
 		"redistribute_bgp_routes_metric_type",
 	},
+	"unifi_port_profile": {
+		"dot1x_identity_scope", "dot1x_identity_ulp_user_group_ids", "dot1x_identity_ulp_user_ids",
+	},
 	"unifi_traffic_route": {
 		"cloud_template", "cloud_template.allow_overrides", "cloud_template.config_id",
-		"cloud_template.detached", "cloud_template.orchestration_id", "cloud_template.organization_id",
-		"cloud_template.revision_id", "cloud_template.template_id",
+		"cloud_template.detached", "cloud_template.orchestration_id", "cloud_template.order",
+		"cloud_template.organization_id", "cloud_template.revision_id", "cloud_template.template_id",
 		"hidden_id", "origin_id", "origin_type", "predefined",
 	},
 	"unifi_vpn_client":     {"mss_clamp_ipv6", "wireguard_public_key"},

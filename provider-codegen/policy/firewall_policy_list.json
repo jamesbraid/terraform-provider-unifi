@@ -79,6 +79,6 @@
     }
   ],
   "resource": "unifi_firewall_policy",
-  "source_specification_sha256": "e316c008c9f62be02d3b00ae7c18869b04c8d90e6ef23be5771c4b4069466e3e",
+  "source_specification_sha256": "da2d0d8615b7722ec2ca82d6afd8d22546860e68c0acd4d58d27d1f75b78dd86",
   "surface_kind": "list_resource"
 }

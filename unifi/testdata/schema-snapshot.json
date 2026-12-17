@@ -941,6 +941,13 @@
           "description": "The orchestration ID.",
           "description_kind": "markdown"
         },
+        "cloud_template.order": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The template order.",
+          "description_kind": "markdown"
+        },
         "cloud_template.organization_id": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -1601,7 +1608,7 @@
           "description": "802.1X control mode.",
           "description_kind": "plain",
           "validators": [
-            "stringvalidator.oneOfValidator: value must be one of: [\"auto\" \"force_authorized\" \"force_unauthorized\" \"mac_based\" \"multi_host\"]"
+            "stringvalidator.oneOfValidator: value must be one of: [\"auto\" \"force_authorized\" \"force_unauthorized\" \"mac_based\" \"multi_host\" \"identity\"]"
           ]
         },
         "port_override.dot1x_idle_timeout": {
@@ -2454,6 +2461,13 @@
           "description": "The orchestration ID.",
           "description_kind": "markdown"
         },
+        "cloud_template.order": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The template order.",
+          "description_kind": "markdown"
+        },
         "cloud_template.organization_id": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -3176,6 +3190,13 @@
           "type": "\"string\"",
           "computed": true,
           "description": "The orchestration ID.",
+          "description_kind": "markdown"
+        },
+        "cloud_template.order": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The template order.",
           "description_kind": "markdown"
         },
         "cloud_template.organization_id": {
@@ -4422,6 +4443,13 @@
           "description": "The orchestration ID.",
           "description_kind": "markdown"
         },
+        "cloud_template.order": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The template order.",
+          "description_kind": "markdown"
+        },
         "cloud_template.organization_id": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -4600,8 +4628,11 @@
           "kind": "attribute",
           "type": "\"string\"",
           "computed": true,
-          "description": "Which networks the gateway's mDNS proxy covers. Under `some`, the networks listed in `mdns_enabled_for_network_ids`. Read-only: go-unifi has not measured whether the controller accepts a written value.",
-          "description_kind": "markdown"
+          "description": "Which networks the gateway's mDNS proxy covers. Under `some`, the networks listed in `mdns_enabled_for_network_ids`. Read-only: writing it also changes unifi_network.multicast_dns, unifi_network.setting_preference and unifi_wan.setting_preference, which another resource manages.",
+          "description_kind": "markdown",
+          "validators": [
+            "stringvalidator.oneOfValidator: value must be one of: [\"all\" \"none\" \"some\"]"
+          ]
         },
         "mdns_enabled_for_network_ids": {
           "kind": "attribute",
@@ -5383,6 +5414,9 @@
           "description_kind": "markdown",
           "plan_modifiers": [
             "createdefault.stringModifier: Defaults to auto when the resource is created; otherwise keeps the state's value."
+          ],
+          "validators": [
+            "stringvalidator.oneOfValidator: value must be one of: [\"auto\" \"manual\"]"
           ]
         },
         "site": {
@@ -7021,8 +7055,32 @@
             "createdefault.stringModifier: Defaults to force_authorized when the resource is created; otherwise keeps the state's value."
           ],
           "validators": [
-            "stringvalidator.oneOfValidator: value must be one of: [\"auto\" \"force_authorized\" \"force_unauthorized\" \"mac_based\" \"multi_host\"]"
+            "stringvalidator.oneOfValidator: value must be one of: [\"auto\" \"force_authorized\" \"force_unauthorized\" \"mac_based\" \"multi_host\" \"identity\"]"
           ]
+        },
+        "dot1x_identity_scope": {
+          "kind": "attribute",
+          "type": "\"string\"",
+          "computed": true,
+          "description": "Which identities 802.1X identity control admits when `dot1x_ctrl` is `identity`: `all`, `users` or `user_groups`. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "plain",
+          "validators": [
+            "stringvalidator.oneOfValidator: value must be one of: [\"all\" \"users\" \"user_groups\"]"
+          ]
+        },
+        "dot1x_identity_ulp_user_group_ids": {
+          "kind": "attribute",
+          "type": "[\"list\",\"string\"]",
+          "computed": true,
+          "description": "IDs of the user groups 802.1X identity control admits, when `dot1x_identity_scope` is `user_groups`. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "plain"
+        },
+        "dot1x_identity_ulp_user_ids": {
+          "kind": "attribute",
+          "type": "[\"list\",\"string\"]",
+          "computed": true,
+          "description": "IDs of the users 802.1X identity control admits, when `dot1x_identity_scope` is `users`. Read-only: go-unifi has not measured whether the controller accepts a written value.",
+          "description_kind": "plain"
         },
         "dot1x_idle_timeout": {
           "kind": "attribute",
@@ -7150,7 +7208,7 @@
         "name": {
           "kind": "attribute",
           "type": "\"string\"",
-          "required": true,
+          "optional": true,
           "description": "The name of the port profile.",
           "description_kind": "plain"
         },
@@ -12346,6 +12404,13 @@
           "type": "\"string\"",
           "computed": true,
           "description": "The orchestration ID.",
+          "description_kind": "markdown"
+        },
+        "cloud_template.order": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The template order.",
           "description_kind": "markdown"
         },
         "cloud_template.organization_id": {
@@ -18582,6 +18647,13 @@
           "description": "The orchestration ID.",
           "description_kind": "markdown"
         },
+        "cloud_template.order": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The template order.",
+          "description_kind": "markdown"
+        },
         "cloud_template.organization_id": {
           "kind": "attribute",
           "type": "\"string\"",
@@ -18714,6 +18786,13 @@
           "type": "\"string\"",
           "computed": true,
           "description": "The orchestration ID.",
+          "description_kind": "markdown"
+        },
+        "cloud_template.order": {
+          "kind": "attribute",
+          "type": "\"number\"",
+          "computed": true,
+          "description": "The template order.",
           "description_kind": "markdown"
         },
         "cloud_template.organization_id": {

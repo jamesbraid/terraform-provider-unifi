@@ -107,6 +107,8 @@
     "type",
     "ubb_pair_name",
     "ups_shutdown_remaining_minutes",
+    "usb_enabled",
+    "usb_over_ip_client_mac",
     "vbms_override",
     "video_info",
     "volume",
@@ -155,6 +157,6 @@
     }
   ],
   "resource": "unifi_device",
-  "source_specification_sha256": "c759f4d0f113e04b72b841a4162fa500518791b655876020710c946c36807e3b",
+  "source_specification_sha256": "588bc69fed97682e2dd1208560bf25c3e9c17956e53995888052c16b415700b1",
   "surface_kind": "list_resource"
 }

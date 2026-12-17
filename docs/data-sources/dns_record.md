@@ -80,6 +80,7 @@ Read-Only:
 - `config_id` (String) The template configuration ID.
 - `detached` (Boolean) Whether the object is detached from the template.
 - `orchestration_id` (String) The orchestration ID.
+- `order` (Number) The template order.
 - `organization_id` (String) The organization ID.
 - `revision_id` (String) The template revision ID.
 - `template_id` (String) The template ID.

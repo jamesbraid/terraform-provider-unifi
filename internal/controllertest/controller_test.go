@@ -309,7 +309,7 @@ func TestStopToleratesTheNilControllerAFailedStartReturns(t *testing.T) {
 }
 
 func TestDefaultWANCarriesALoadBalanceTypeOnlyWhereRequired(t *testing.T) {
-	for version, want := range map[string]string{"10.6.109": "", "11.0.104": "failover-only"} {
+	for version, want := range map[string]string{"10.6.109": "", "11.1.61": "failover-only"} {
 		got := ""
 		if wan := defaultWAN(version); wan.WANLoadBalanceType != nil {
 			got = *wan.WANLoadBalanceType

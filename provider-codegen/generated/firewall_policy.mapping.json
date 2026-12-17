@@ -181,7 +181,7 @@
     }
   ],
   "omitted_reasons": {
-    "absent_on_release": 2,
+    "absent_on_release": 5,
     "envelope": 6,
     "unmeasured": 5
   },
@@ -243,6 +243,27 @@
     {
       "structural_name": "site_id",
       "reason": "envelope"
+    },
+    {
+      "structural_name": "source.web_domains",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "source.web_group_id",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
+    },
+    {
+      "structural_name": "source.web_matching_type",
+      "reason": "absent_on_release",
+      "releases": [
+        "10.6.109"
+      ]
     }
   ],
   "computed_only": [

@@ -32,6 +32,7 @@ import (
 // be served by no surface, so an entry cannot outlive what it describes.
 var unservedSensitiveCollections = map[string]string{
 	"teleport_token": "no provider surface serves teleport tokens",
+	"wireguard_user": "go-unifi has no type for the wireguard_user collection",
 }
 
 // providerOpinionSensitive is the ledger of Sensitive attributes the
@@ -70,11 +71,9 @@ var providerOpinionSensitive = map[string]map[string]bool{
 		"guest_access.wechat_app_secret":             true,
 		"guest_access.wechat_secret_key":             true,
 	},
-	// The WireGuard client preshared key is not in the controller's
-	// declaration; the peer public key and the imported configuration file
-	// content are hand-defined claim members with no wire of their own.
+	// The peer public key and the imported configuration file content are
+	// hand-defined claim members with no wire of their own.
 	"vpn_client": {
-		"wireguard.preshared_key":         true,
 		"wireguard.peer.public_key":       true,
 		"wireguard.configuration.content": true,
 	},
@@ -91,9 +90,6 @@ var providerOpinionSensitive = map[string]map[string]bool{
 		"openvpn.server_crt":        true,
 		"openvpn.shared_client_crt": true,
 	},
-	// Per-network preshared keys; the controller declares only x_passphrase
-	// for wlanconf.
-	"wlan": {"private_preshared_keys.password": true},
 }
 
 // agreementPolicyMember is the slice of a policy field, grouping member or
