@@ -55,15 +55,16 @@ and 11.0.104, and carries what it measured on each.
 
 - **`unifi_port_profile.name` is optional again.** v0.116.0 made it
   required because Network 11.0.104 refused a create without it.
-  go-unifi's 11.1.61 measurements record no such refusal, and neither do
-  10.6.109's, so the provider no longer requires it. Configurations that
-  set it are unaffected.
+  go-unifi measured 10.6.109 and 11.1.61 accepting such a create, so the
+  provider no longer requires it. Without a name the controller calls
+  the profile "Unnamed Port Profile". Configurations that set it are
+  unaffected.
 - **`unifi_firewall_policy` still refuses `source.matching_target =
   "EXTERNAL_SOURCE"` at plan time,** now on go-unifi's measurement
   rather than for lack of one. On UniFi Network 10.6.109 and 11.1.61 the
-  controller stores such a policy and its firewall-policy list then
-  answers HTTP 500, so every `unifi_firewall_policy` in the site would
-  fail to read. The error now says go-unifi measured the release
+  create answers HTTP 500 with no id, and the firewall-policy list
+  answers HTTP 500 from then on, so every `unifi_firewall_policy` in the
+  site would fail to read and the policy cannot be deleted. The error now says go-unifi measured the release
   refusing the value. No release lifts the refusal.
 - **`unifi_wlan`'s `private_preshared_keys.password` and
   `unifi_vpn_client`'s `wireguard.preshared_key` stay sensitive,** now
