@@ -617,31 +617,57 @@ func policySetsSensitive(raw []byte, wire string) (bool, error) {
 // preshared_key, and the served attribute is Sensitive with no hand flag in
 // the policy to carry it.
 func TestWireguardPeerPresharedKeyIsSensitiveFromTheDeclaration(t *testing.T) {
+	assertSensitiveFromTheDeclaration(t, "wireguard_peer", "wireguardpeer", "preshared_key",
+		"unifi_wireguard_peer", "preshared_key")
+}
+
+// TestVPNClientPresharedKeyIsSensitiveFromTheDeclaration pins the WireGuard
+// client preshared key, which the policy flagged by hand until go-unifi
+// declared networkconf's wireguard_client_preshared_key secret. It has to
+// stay Sensitive now that the declaration alone carries it.
+func TestVPNClientPresharedKeyIsSensitiveFromTheDeclaration(t *testing.T) {
+	assertSensitiveFromTheDeclaration(t, "vpn_client", "networkconf", "wireguard_client_preshared_key",
+		"unifi_vpn_client", "wireguard.preshared_key")
+}
+
+// TestWLANPrivatePresharedKeyIsSensitiveFromTheDeclaration is the same pin
+// for a per-network WLAN key, flagged by hand until go-unifi declared
+// wlanconf's password secret.
+func TestWLANPrivatePresharedKeyIsSensitiveFromTheDeclaration(t *testing.T) {
+	assertSensitiveFromTheDeclaration(t, "wlan", "wlanconf", "password",
+		"unifi_wlan", "private_preshared_keys.password")
+}
+
+// assertSensitiveFromTheDeclaration checks that the surface's mapping report
+// records collection, go-unifi declares wire secret in it, the policy sets
+// no hand flag on wire, and the snapshot serves path Sensitive.
+func assertSensitiveFromTheDeclaration(t *testing.T, prefix, collection, wire, resource, path string) {
+	t.Helper()
 	var surface *sensitiveAgreementSurface
 	for _, candidate := range loadSensitiveAgreementSurfaces(t) {
-		if candidate.prefix == "wireguard_peer" {
+		if candidate.prefix == prefix {
 			surface = &candidate
 		}
 	}
 	if surface == nil {
-		t.Fatal("no wireguard_peer surface loaded")
+		t.Fatalf("no %s surface loaded", prefix)
 	}
-	if surface.collection != "wireguardpeer" {
-		t.Fatalf("wireguard_peer's mapping report records collection %q, want wireguardpeer", surface.collection)
+	if surface.collection != collection {
+		t.Fatalf("%s's mapping report records collection %q, want %s", prefix, surface.collection, collection)
 	}
-	if !slices.Contains(ui.SensitiveFieldsByCollection[surface.collection], "preshared_key") {
-		t.Fatalf("go-unifi no longer declares preshared_key secret in %q", surface.collection)
+	if !slices.Contains(ui.SensitiveFieldsByCollection[collection], wire) {
+		t.Fatalf("go-unifi no longer declares %s secret in %q", wire, collection)
 	}
-	raw, err := os.ReadFile(filepath.Join("..", "provider-codegen", "policy", "wireguard_peer.json"))
+	raw, err := os.ReadFile(filepath.Join("..", "provider-codegen", "policy", prefix+".json"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if set, err := policySetsSensitive(raw, "preshared_key"); err != nil || set {
-		t.Fatalf("wireguard_peer's policy hand-sets sensitive on preshared_key (err %v); the flag must come from go-unifi", err)
+	if set, err := policySetsSensitive(raw, wire); err != nil || set {
+		t.Fatalf("%s's policy hand-sets sensitive on %s (err %v); the flag must come from go-unifi", prefix, wire, err)
 	}
-	fact, ok := loadCommittedSchemaSnapshot(t).Resources["unifi_wireguard_peer"].Attributes["preshared_key"]
+	fact, ok := loadCommittedSchemaSnapshot(t).Resources[resource].Attributes[path]
 	if !ok || !fact.Sensitive {
-		t.Fatalf("unifi_wireguard_peer.preshared_key in the schema snapshot = %+v (present %v), want Sensitive", fact, ok)
+		t.Fatalf("%s.%s in the schema snapshot = %+v (present %v), want Sensitive", resource, path, fact, ok)
 	}
 }
 
