@@ -4,9 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
-The provider is now built on the go-unifi commit that becomes v1.118.0.
-That SDK serves UniFi Network 10.6.109 and 11.1.61, in place of 10.6.109
-and 11.0.104, and carries what it measured on each.
+## [v0.118.0] - 2026-12-18
+
+The provider is now built on go-unifi v1.118.0. That SDK serves UniFi
+Network 10.6.109 and 11.1.61, in place of 10.6.109 and 11.0.104, and
+carries what it measured on each.
 
 ### ⚠️ Breaking Changes
 
@@ -65,8 +67,9 @@ and 11.0.104, and carries what it measured on each.
   rather than for lack of one. On UniFi Network 10.6.109 and 11.1.61 the
   create answers HTTP 500 with no id, and the firewall-policy list
   answers HTTP 500 from then on, so every `unifi_firewall_policy` in the
-  site would fail to read and the policy cannot be deleted. The error now says go-unifi measured the release
-  refusing the value. No release lifts the refusal.
+  site would fail to read and the policy cannot be deleted. The error
+  now says go-unifi measured the release refusing the value. No release
+  lifts the refusal.
 - **`unifi_wlan`'s `private_preshared_keys.password` and
   `unifi_vpn_client`'s `wireguard.preshared_key` stay sensitive,** now
   because go-unifi declares them secret rather than by the provider's
