@@ -29,7 +29,7 @@ With the new go-unifi tag available:
 1. **Bump the dependency.**
 
    ```
-   go mod edit -replace github.com/ubiquiti-community/go-unifi=github.com/jamesbraid/go-unifi@vX.Y.Z
+   go mod edit -replace github.com/ubiquiti-community/go-unifi=github.com/oddparts/go-unifi@vX.Y.Z
    go mod tidy
    ```
 

@@ -6,10 +6,10 @@
 
 New functionality goes into the [go-unifi](https://github.com/ubiquiti-community/go-unifi) SDK first.
 
-This fork tracks [jamesbraid/go-unifi](https://github.com/jamesbraid/go-unifi), which carries fixes not yet upstream. Its releases are tagged on the fork, but the module still declares the upstream path, so `go.mod` redirects them with a `replace` and `go get -u` will not move the SDK. To change the SDK version:
+This fork tracks [oddparts/go-unifi](https://github.com/oddparts/go-unifi), which carries fixes not yet upstream. Its releases are tagged on the fork, but the module still declares the upstream path, so `go.mod` redirects them with a `replace` and `go get -u` will not move the SDK. To change the SDK version:
 
 ```
-go mod edit -replace github.com/ubiquiti-community/go-unifi=github.com/jamesbraid/go-unifi@vX.Y.Z
+go mod edit -replace github.com/ubiquiti-community/go-unifi=github.com/oddparts/go-unifi@vX.Y.Z
 go mod tidy
 ```
 

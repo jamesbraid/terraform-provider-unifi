@@ -1,7 +1,7 @@
 {
   "format_version": 1,
   "source": {
-    "repository": "github.com/jamesbraid/go-unifi",
+    "repository": "github.com/oddparts/go-unifi",
     "version": "v1.118.0",
     "commit": "a2062ca9536e7bba859f0d85922cc52d0acb1ab2",
     "specification_sha256": "914e5d855706c06110040679cc70f44b6ee26bc33c89edfd0afe8e828262ed46"
