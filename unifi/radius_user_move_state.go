@@ -49,7 +49,7 @@ func (r *radiusUserKitResource) moveFromAccount(
 	}
 	// Match on the provider type only (the last path segment), ignoring the host
 	// and namespace. The address varies by context: the published provider is
-	// registry.terraform.io/ubiquiti-community/unifi, but the acceptance-test
+	// registry.terraform.io/oddparts/unifi, but the acceptance-test
 	// framework registers it as registry.terraform.io/hashicorp/unifi. Both are
 	// this provider, so keying on namespace would wrongly skip the move.
 	if seg := req.SourceProviderAddress; seg != "" {

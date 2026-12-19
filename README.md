@@ -37,7 +37,7 @@ imperative summary, with a body that explains why.
 
 ## Documentation
 
-The documentation is on the [Terraform provider registry](https://registry.terraform.io/providers/ubiquiti-community/unifi/latest/docs).
+The documentation is on the [Terraform provider registry](https://registry.terraform.io/providers/oddparts/unifi/latest/docs).
 
 ## Supported Unifi Controller Versions
 
@@ -57,17 +57,41 @@ The Docker, UDM and UDM-Pro versions proxy the API slightly differently, but sho
 
 ### Terraform 1.0 and above
 
-Use the provider from its canonical Terraform Registry address,
-[`ubiquiti-community/unifi`](https://registry.terraform.io/providers/ubiquiti-community/unifi).
+Use the provider from its Terraform Registry address,
+[`oddparts/unifi`](https://registry.terraform.io/providers/oddparts/unifi):
 
-Changing the configuration does not move existing state that records the
-legacy `paultyng/unifi` address. Review the state backup and plan for the
-affected workspace, then migrate the address explicitly:
+```hcl
+terraform {
+  required_providers {
+    unifi = {
+      source  = "registry.terraform.io/oddparts/unifi"
+      version = ">= 0.118.1"
+    }
+  }
+}
+```
+
+Releases up to v0.118.1 are also published as `jamesbraid/unifi`. Later
+releases are published only as `oddparts/unifi`. A workspace on
+`jamesbraid/unifi` changes `source`, then runs `tofu init -upgrade`.
+`tofu plan` shows no changes, and on OpenTofu 1.12 and 1.13 the next apply
+rewrites the provider address in state. A tool that refuses the changed
+address can move state first:
+
+```shell
+tofu state replace-provider -auto-approve \
+  registry.terraform.io/jamesbraid/unifi \
+  registry.terraform.io/oddparts/unifi
+```
+
+State that still records the older `paultyng/unifi` or
+`ubiquiti-community/unifi` address migrates the same way, from that address.
+Review the state backup and plan for the affected workspace first:
 
 ```shell
 terraform state replace-provider \
   registry.terraform.io/paultyng/unifi \
-  registry.terraform.io/ubiquiti-community/unifi
+  registry.terraform.io/oddparts/unifi
 ```
 
 This migrates state and promises nothing about provider compatibility. Test it
