@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [v0.118.1] - 2026-12-18
+
 ### 🔄 Changed
 
 - **The provider's registry address is now `oddparts/unifi`.** The
